@@ -87,7 +87,6 @@ launcher:
     quick_add_placeholder: "Add a task, note or event"
     add: "Add"
     edit_canvas: "Edit canvas"
-    device_widget: "Device"                         # marks a widget the tablet supplies
 
   rail:
     label: "Launcher"

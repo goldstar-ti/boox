@@ -82,10 +82,10 @@ Ask Claude Code to publish the files in `design/launcher/project/` to the canvas
 
 ## Preferences from canvas review
 
-Notes left on the canvas on 13 Dec 2026. They record what to keep, and none has been applied beyond the board it was left on.
+Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies only to the board it was left on unless the line says it was carried further.
 
 - The black Mux bar on B (the mux wordmark, section tabs, and the Desk, Split and Mux switch) is the preferred heading style for Mux areas.
-- The open Notebooks header on A and B (title in caps, outlined tabs, pager on the right, no black band) is the preferred section header.
+- The open Notebooks header on A and B (title in caps, outlined tabs, pager on the right, no black band) is the preferred section header. Carried to C for Notebooks and Pinned apps, so open headers mark device content and black bands mark Mux widgets. The "Device" tag C used to draw is gone.
 - Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field.
 - On A in landscape, the single Mux column with Capture to Inbox sitting between Day and Tasks due is a keeper. It handles long titles well.
 - A list that ends just above a bordered field drops its last separator, since the field's border closes the list.

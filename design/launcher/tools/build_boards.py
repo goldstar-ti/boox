@@ -297,40 +297,6 @@ def w_pair(title, key, n, h):
 </section>''' % (n, h, title, h, key, n)
 
 
-def w_notebooks(cols, n, min_h):
-    return '''<section class="wg" style="flex: 1 1 auto">
-<div class="wh" style="height: calc(30px * var(--c))">
-<h2 style="margin: 0; font: inherit">Notebooks</h2>
-<div style="display: flex; gap: 4px">
-<button class="tab" aria-pressed="true" style="background: #fff; color: #000">Recent</button>
-<button class="tab">Pinned</button>
-<button class="tab">Folders</button>
-</div>
-<div style="display: flex; align-items: center; gap: 6px">
-<span>Device</span>
-<button class="tab" aria-label="Previous notebooks" style="padding: 0 3px">%s</button>
-<span>1 / 3</span>
-<button class="tab" aria-label="Next notebooks" style="padding: 0 3px">%s</button>
-</div>
-</div>
-<div style="flex: 1; min-height: 0; padding: calc(8px * var(--c)) 8px; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: calc(10px * var(--c)) 10px">
-%s
-</div>
-</section>''' % (ic('prev', 14), ic('fwd', 14), cols, thumbs(n, min_h))
-
-
-def w_apps(cols, n, gap=10):
-    return '''<section class="wg" style="flex: 0 0 auto">
-<div class="wh">
-<h2 style="margin: 0; font: inherit">Pinned apps</h2>
-<div style="display: flex; align-items: center; gap: 8px"><span>Device</span><button class="tab" style="height: calc(20px * var(--c))">All apps</button></div>
-</div>
-<div style="padding: 0 8px; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(calc(32px * var(--c)), 1fr); gap: 0 %dpx">
-%s
-</div>
-</section>''' % (cols, gap, app_cells(n, 'border-top'))
-
-
 COL = '<div style="display: flex; flex-direction: column; gap: calc(10px * var(--c)); min-width: 0; min-height: 0">\n%s\n</div>'
 
 MONO = {'Notes': 'No', 'Reader': 'Re', 'Library': 'Li', 'Browser': 'Br', 'Mail': 'Ml', 'Calendar': 'Ca', 'Files': 'Fi',
@@ -592,7 +558,8 @@ c_portrait = '\n'.join([
     MAIN_OPEN,
     mux_head(2),
     '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 10px">',
-    COL % '\n'.join([w_notebooks(5, 25, 110), w_apps(5, 20)]),
+    # Device content uses the open header of A and B, which sets it apart from the Mux widgets beside it.
+    COL % '\n'.join([notebooks_open(5, 25, 110), apps_open(5, 20, True)]),
     COL % '\n'.join([w_day(7, 'h2'), w_tasks(10, 'h2'), w_inbox(7, 'h2'), w_pair('Waiting', 'waiting', 4, 'h2')]),
     '</div>', '</main>', '',
     rail(RAIL_C, '1 / 2')])
@@ -646,7 +613,7 @@ c_land = '\n'.join([
     MAIN_OPEN,
     mux_head(1),
     '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px">',
-    COL % '\n'.join([w_notebooks(6, 24, 90), w_apps(6, 18, 6)]),
+    COL % '\n'.join([notebooks_open(6, 24, 90), apps_open(6, 18, True)]),
     COL % '\n'.join([w_day(9, 'h2'), w_inbox(7, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),
     COL % '\n'.join([w_tasks(13, 'h2'), w_pair('Waiting', 'waiting', 4, 'h2'), w_pair('Projects', 'projects', 3, 'h2')]),
     '</div>', '</main>', '',
