@@ -317,16 +317,16 @@ def apps_open(cols, n, ruled):
 </section>''' % (top, cols, app_cells(n, 'border-bottom'))
 
 
-def apps_column(n):
+def apps_column(n, pad=0):
     """Pinned apps as a column of their own. Its two header lines match the narrow Notebooks header beside it,
-    so the first app row starts level with the first row of notebooks."""
-    return '''<section style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
+    so the first app row starts level with the first row of notebooks. pad: px of clear space on each side."""
+    return '''<section style="min-width: 0; min-height: 0; padding: 0 %dpx; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
 <h2 class="lbl" style="height: calc(28px * var(--c)); display: flex; align-items: center; white-space: nowrap; font-size: calc(16px * var(--t))">Pinned apps</h2>
 <button class="seg" style="padding: 0 4px; text-align: center">All apps</button>
 <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(calc(32px * var(--c)), 1fr); border-top: var(--rule) solid #000">
 %s
 </div>
-</section>''' % app_cells(n, 'border-bottom')
+</section>''' % (pad, app_cells(n, 'border-bottom'))
 
 
 def mux_head_wide(grid, span):
@@ -732,7 +732,10 @@ board('C2-portrait.dc.html', 'c2-portrait', 'C2 Mux home, portrait, 3 columns', 
 
 # Landscape has five columns: Notebooks (3 across, 5 down), Pinned apps in a column of their own, and three
 # columns of Mux widgets. Each Mux column holds three widgets and 20 rows, so rows line up across all three.
-C2_LAND_GRID = ('minmax(0, 1.07fr) minmax(0, 0.47fr) repeat(3, minmax(0, 1fr))', '10px')
+# The apps column has C2_APPS_PAD of clear space on each side of its list. The ratios below keep Notebooks at
+# 280 px and the app list at 123 px, and give what is left to the three Mux columns (251 px each).
+C2_APPS_PAD = 16
+C2_LAND_GRID = ('minmax(0, 1.115fr) minmax(0, 0.617fr) repeat(3, minmax(0, 1fr))', '10px')
 C2_LAND_EXTRA = ''',
       plan: pairs([['Mon 14 Dec', '4 tasks'], ['Tue 15 Dec', '2 tasks'], ['Wed 16 Dec', '5 tasks'], ['Thu 17 Dec', '3 tasks'],
         ['Fri 18 Dec', '2 tasks'], ['Sat 19 Dec', '1 task'], ['Sun 20 Dec', 'Review']]).slice(0, fit(7)),
@@ -744,7 +747,7 @@ c2_land = '\n'.join([
     mux_head_wide(C2_LAND_GRID, 2),
     '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: %s; gap: 0 %s">' % C2_LAND_GRID,
     COL % notebooks_narrow(3, 15, 90, pages='1 / 2'),
-    apps_column(20),
+    apps_column(20, C2_APPS_PAD),
     COL % '\n'.join([w_day(9, 'h2'), w_inbox(7, 'h2'), w_pair('Review', 'review', 4, 'h2')]),
     COL % '\n'.join([w_tasks(12, 'h2'), w_pair('Projects', 'projects', 4, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),
     COL % '\n'.join([w_pair('Waiting', 'waiting', 6, 'h2'), w_pair('Plan', 'plan', 7, 'h2'), w_pair('Diary', 'diary', 7, 'h2')]),
