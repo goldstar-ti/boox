@@ -127,23 +127,55 @@ DATE_HEAD = '''<header style="display: flex; align-items: flex-end; justify-cont
 </label>
 </header>'''
 
-MUX_HEAD = '''<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000">
-<div style="display: flex; align-items: flex-end; gap: 14px">
+# Concept C header. Mux is the home screen, so the header carries two fields side by side:
+# a search over notebooks and apps (the device side) and the Mux quick add (the GTD capture).
+HEAD_OPEN = ('<header style="display: flex; @DIR@; gap: @GAP@; padding-bottom: calc(8px * var(--c)); '
+             'border-bottom: calc(var(--rule) * 2) solid #000">')
+MUX_ID = '''<div style="display: flex; align-items: flex-end; gap: 14px">
 <h1 style="margin: 0; font: 700 calc(52px * var(--t))/0.9 var(--display)">mu<span style="color: var(--accent)">x</span></h1>
 <p style="margin: 0; white-space: nowrap; font: 500 calc(13px * var(--t))/1.2 var(--text)">Home canvas<br>Sun 13 Dec, week 50</p>
 ''' + STATUS + '''
-</div>
-<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px">
-<label style="flex: 1 1 160px; max-width: @QW@px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+</div>'''
+FIELD = ('<label style="flex: @FLEX@; min-width: 0; display: flex; align-items: center; gap: 8px; '
+         'height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">')
+MUX_SEARCH = FIELD + '''
+''' + ic('search', 18) + '''
+<span class="vh">Search</span>
+<input type="search" placeholder="Search notebooks and apps" style="flex: 1; min-width: 0">
+</label>'''
+MUX_QUICK = FIELD + '''
 ''' + ic('new', 18) + '''
 <span class="vh">Quick add</span>
-<input type="text" placeholder="Quick add a task, note or event" style="flex: 1; min-width: 0">
+<input type="text" placeholder="Add a task, note or event" style="flex: 1; min-width: 0">
 </label>
-<button class="seg" style="height: calc(36px * var(--c)); background: #000; color: #fff">Add</button>
-<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap; font-variant-numeric: tabular-nums">Timer 00:42</button>
-<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap">Edit canvas</button>
-</div>
-</header>'''
+<button class="seg" style="height: calc(36px * var(--c)); background: #000; color: #fff">Add</button>'''
+MUX_TOOLS = '''<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap; font-variant-numeric: tabular-nums">Timer 00:42</button>
+<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap">Edit canvas</button>'''
+
+
+def mux_head(rows):
+    if rows == 1:
+        # Landscape. Everything on one line.
+        return '\n'.join([
+            HEAD_OPEN.replace('@DIR@', 'align-items: flex-end; justify-content: space-between').replace('@GAP@', '16px'),
+            MUX_ID,
+            '<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px">',
+            MUX_SEARCH.replace('@FLEX@', '1 1 200px; max-width: 260px'),
+            MUX_QUICK.replace('@FLEX@', '1 1 200px; max-width: 280px'),
+            MUX_TOOLS,
+            '</div>', '</header>'])
+    # Portrait. The two fields take a line of their own under the title line.
+    return '\n'.join([
+        HEAD_OPEN.replace('@DIR@', 'flex-direction: column').replace('@GAP@', 'calc(8px * var(--c))'),
+        '<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">',
+        MUX_ID,
+        '<div style="display: flex; align-items: center; gap: 6px">', MUX_TOOLS, '</div>',
+        '</div>',
+        '<div style="display: flex; align-items: center; gap: 6px">',
+        MUX_SEARCH.replace('@FLEX@', '1 1 0'),
+        MUX_QUICK.replace('@FLEX@', '1.2 1 0'),
+        '</div>', '</header>'])
+
 
 THUMB = '''<sc-for list="{{ books }}" as="b" hint-placeholder-count="@N@">
 <button aria-label="{{ b.title }}" style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
@@ -531,7 +563,7 @@ board('B-portrait.dc.html', 'b-portrait', 'B Split desk, portrait', 992, 1323, b
 # ---------------------------------------------------------------- C portrait
 c_portrait = '\n'.join([
     MAIN_OPEN,
-    MUX_HEAD.replace('@QW@', '340'),
+    mux_head(2),
     '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 10px">',
     COL % '\n'.join([w_notebooks(5, 25, 110), w_apps(5, 20)]),
     COL % '\n'.join([w_day(7, 'h2'), w_tasks(10, 'h2'), w_inbox(7, 'h2'), w_pair('Waiting', 'waiting', 4, 'h2')]),
@@ -582,7 +614,7 @@ board('B-landscape.dc.html', 'b-landscape', 'B Split desk, landscape', 1323, 992
 # ---------------------------------------------------------------- C landscape
 c_land = '\n'.join([
     MAIN_OPEN,
-    MUX_HEAD.replace('@QW@', '460'),
+    mux_head(1),
     '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px">',
     COL % '\n'.join([w_notebooks(6, 24, 90), w_apps(6, 18, 6)]),
     COL % '\n'.join([w_day(9, 'h2'), w_inbox(7, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),

@@ -26,7 +26,7 @@ launcher:
     battery_label: "Battery"                        # read aloud by a screen reader
     search_label: "Search"
     search_placeholder: "Search notebooks, apps and Mux"
-    search_placeholder_local: "Search notebooks and apps"   # used when Mux has its own pane
+    search_placeholder_local: "Search notebooks and apps"   # used in B and C, where Mux has its own pane or its own add field
 
   notebooks:
     title: "Notebooks"
@@ -84,7 +84,7 @@ launcher:
     # Concept C, where the Mux Home canvas is the home screen.
     canvas_title: "Home canvas"
     quick_add_label: "Quick add"
-    quick_add_placeholder: "Quick add a task, note or event"
+    quick_add_placeholder: "Add a task, note or event"
     add: "Add"
     edit_canvas: "Edit canvas"
     device_widget: "Device"                         # marks a widget the tablet supplies
