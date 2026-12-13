@@ -76,6 +76,8 @@ launcher:
     waiting: "Waiting"
     duties: "Duties"
     projects: "Projects"
+    plan: "Plan"                                    # sample widget on C in portrait
+    diary: "Diary"                                  # sample widget on C in portrait
     # Mux navigation, drawn by the launcher in concepts B and C.
     nav_home: "Home"
     nav_inbox: "Inbox"

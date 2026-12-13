@@ -91,6 +91,7 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies 
 - A list that ends just above a bordered field drops its last separator, since the field's border closes the list.
 - On A in landscape, the header sits on the body's two columns, so the search field is exactly as wide as the Mux panel under it.
 - On A and B, the header has three parts of one height: the date, a three-row block (week, day of year, year), and a stack with the time on one row and the battery under it. Each runs from the date's cap top to its baseline. The stack was chosen over scaling the clock and battery up. C keeps a two-row block and a side-by-side clock and battery, sized to its lowercase wordmark.
+- On C in portrait, the body is three columns. Notebooks is a 3 by 4 widget (12 per page) with its tabs on a line under the title and pager, and the pinned apps sit under it at the bottom left in two columns of ten. Mux widgets fill the other two columns with 26 rows each, so rows line up across them. Plan and Diary are sample widgets added to fill the height. The header's second line uses the same columns: search over Notebooks, the add field and its button over the Mux columns.
 - On C in landscape, the header sits on the body's three columns. The search field ends on the right edge of Notebooks, the add field is as wide as the Day, Inbox and Duties column, and the Add, Timer and Edit canvas buttons together are as wide as the Tasks, Waiting and Projects column. The buttons grow to fill their column, so no filler button is needed.
 
 ## The three concepts

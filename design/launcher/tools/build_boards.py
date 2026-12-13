@@ -212,16 +212,21 @@ def mux_head(rows, grid=None):
             MUX_ADD.replace('@GROW@', grow),
             MUX_TOOLS_RAW.replace('@GROW@', grow),
             '</div>', '</header>'])
-    # Portrait. The two fields take a line of their own under the title line.
+    # Portrait. The two fields take a line of their own under the title line. That line sits on the body's
+    # columns: the search is as wide as the Notebooks column, and the add field with its button spans the
+    # Mux columns.
+    cols, gap = grid
     return '\n'.join([
         HEAD_OPEN.replace('@DIR@', 'flex-direction: column').replace('@GAP@', 'calc(8px * var(--c))'),
         '<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">',
         MUX_ID,
         '<div style="display: flex; align-items: center; gap: 6px">', MUX_TOOLS, '</div>',
         '</div>',
-        '<div style="display: flex; align-items: center; gap: 6px">',
-        MUX_SEARCH.replace('@FLEX@', '1 1 0'),
-        MUX_QUICK.replace('@FLEX@', '1.2 1 0'),
+        '<div style="display: grid; grid-template-columns: %s; gap: 0 %s; align-items: center">' % (cols, gap),
+        MUX_SEARCH.replace('@FLEX@', '0 1 auto'),
+        '<div style="grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; min-width: 0">',
+        MUX_QUICK.replace('@FLEX@', '1 1 0'),
+        '</div>',
         '</div>', '</header>'])
 
 
@@ -248,6 +253,32 @@ def thumbs(n, min_h):
 
 def app_cells(n, edge):
     return APP.replace('@N@', str(n)).replace('@EDGE@', edge)
+
+
+NB_PAGER = '''<div style="display: flex; align-items: center; gap: 8px">
+<button class="seg" aria-label="Previous notebooks" style="padding: 0 6px">%s</button>
+<span style="font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em">1 / 3</span>
+<button class="seg" aria-label="Next notebooks" style="padding: 0 6px">%s</button>
+</div>'''
+
+
+def notebooks_narrow(cols, n, min_h, flex='10 1 auto'):
+    """The open notebooks section for a narrow column: title and pager on one line, the tabs on the next."""
+    grow = 'flex: 1 1 0; min-width: 0; padding: 0 4px; text-align: center'
+    return '''<section style="flex: %s; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 class="lbl" style="font-size: calc(16px * var(--t))">Notebooks</h2>
+%s
+</div>
+<div style="display: flex; gap: 6px">
+<button class="seg" aria-pressed="true" style="%s; background: #000; color: #fff">Recent</button>
+<button class="seg" style="%s">Pinned</button>
+<button class="seg" style="%s">Folders</button>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: calc(10px * var(--c)) 12px">
+%s
+</div>
+</section>''' % (flex, NB_PAGER % (ic('prev', 16), ic('fwd', 16)), grow, grow, grow, cols, thumbs(n, min_h))
 
 
 def notebooks_open(cols, n, min_h, flex='10 1 auto'):
@@ -442,7 +473,7 @@ LOGIC = r'''class Component extends DCLogic {
       inbox: inboxList.slice(0, Math.max(1, fit(@INBOX@) - 1)),
       waiting: waitingList.slice(0, fit(@WAITING@)),
       duties: dutyList.slice(0, fit(@DUTIES@)),
-      projects: projectList.slice(0, fit(@PROJECTS@))
+      projects: projectList.slice(0, fit(@PROJECTS@))@EXTRA@
     };
   }
 }'''
@@ -464,10 +495,11 @@ def write(name, html):
     print('%-24s %6d bytes' % (name, len(html.encode('utf-8'))))
 
 
-def board(name, ident, title, w, h, body, nums):
+def board(name, ident, title, w, h, body, nums, extra=''):
+    # extra: more render values for this board alone, written as JavaScript object entries.
     props = dict(PROPS)
     props['$preview'] = {'width': w, 'height': h}
-    logic = LOGIC.replace('@ID@', ident)
+    logic = LOGIC.replace('@ID@', ident).replace('@EXTRA@', extra)
     for key, val in nums.items():
         logic = logic.replace('@%s@' % key, str(val))
     logic = logic.replace('@IC@', json.dumps(icon_data(body), separators=(',', ':')))
@@ -581,17 +613,28 @@ board('B-portrait.dc.html', 'b-portrait', 'B Split desk, portrait', 992, 1323, b
       dict(BASE, TASKS=7, BOOKS=21, APPROWS=2, APPCOLS=8, DAY=7, INBOX=7))
 
 # ---------------------------------------------------------------- C portrait
+# Three columns. Left: a notebooks widget of 3 columns by 4 rows with the pinned apps under it.
+# Right: two columns of Mux widgets, 26 rows each, so their rows line up across the two columns.
+# The header's second line uses the same columns and gap.
+C_PORT_GRID = ('minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr)', '10px')
+# Sample rows for the two extra Mux widgets this board shows.
+C_PORT_EXTRA = ''',
+      plan: pairs([['Mon 14 Dec', '4 tasks'], ['Tue 15 Dec', '2 tasks'], ['Wed 16 Dec', '5 tasks'], ['Thu 17 Dec', '3 tasks']]).slice(0, fit(4)),
+      diary: pairs([['Sat 12 Dec', '2 pages'], ['Fri 11 Dec', '1 page'], ['Thu 10 Dec', '3 pages'], ['Wed 9 Dec', '1 page']]).slice(0, fit(4))'''
 c_portrait = '\n'.join([
     MAIN_OPEN,
-    mux_head(2),
-    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 10px">',
+    mux_head(2, C_PORT_GRID),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: %s; gap: 0 %s">' % C_PORT_GRID,
     # Device content uses the open header of A and B, which sets it apart from the Mux widgets beside it.
-    COL % '\n'.join([notebooks_open(5, 25, 110), apps_open(5, 20, True)]),
-    COL % '\n'.join([w_day(7, 'h2'), w_tasks(10, 'h2'), w_inbox(7, 'h2'), w_pair('Waiting', 'waiting', 4, 'h2')]),
+    COL % '\n'.join([notebooks_narrow(3, 12, 120), apps_open(2, 20, True)]),
+    COL % '\n'.join([w_day(9, 'h2'), w_inbox(7, 'h2'), w_pair('Waiting', 'waiting', 6, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),
+    COL % '\n'.join([w_tasks(14, 'h2'), w_pair('Projects', 'projects', 4, 'h2'), w_pair('Plan', 'plan', 4, 'h2'),
+                      w_pair('Diary', 'diary', 4, 'h2')]),
     '</div>', '</main>', '',
     rail(RAIL_C, '1 / 2')])
 board('C-portrait.dc.html', 'c-portrait', 'C Mux as launcher, portrait', 992, 1323, c_portrait,
-      dict(BASE, TASKS=10, BOOKS=25, APPROWS=4, APPCOLS=5, DAY=7, INBOX=7, WAITING=4))
+      dict(BASE, TASKS=14, BOOKS=12, APPROWS=10, APPCOLS=2, DAY=9, INBOX=7, WAITING=6, DUTIES=4, PROJECTS=4),
+      extra=C_PORT_EXTRA)
 
 # ---------------------------------------------------------------- A landscape
 MUX_PANEL = '\n'.join([
