@@ -8,7 +8,7 @@ Working files for a replacement home screen on a Boox Note Air6 C. Nothing here 
 - Link: https://claude.ai/artifact/8DyU7pJ2viHbQ7BayDZVL7
 - Slug: `3a7fb1f9-ee13-406e-947d-f6e9011a9c44`
 
-The canvas is private, so the link opens only for its owner.
+The canvas is private, so the link opens only for its owner. It has two pages. "Concepts" holds the three concepts, the GLM look and the two sheets. "C2 Mux home" holds concept C taken forward (add `#page-c2` to the link).
 
 | Board | File | Size |
 |---|---|---|
@@ -19,6 +19,8 @@ The canvas is private, so the link opens only for its owner.
 | A in GLM look, portrait and landscape | `project/GLM-portrait.dc.html`, `project/GLM-landscape.dc.html` | as above |
 | Type sheet, 21 families | `project/Type.dc.html` | 1323 x 1500 |
 | Icons sheet, ten treatments and the match tables | `project/Icons.dc.html` | 1323 x 1500 |
+| C2 Mux home, portrait, 3 columns | `project/C2-portrait.dc.html` | 992 x 1323 |
+| C2 Mux home, landscape, 5 columns | `project/C2-landscape.dc.html` | 1323 x 992 |
 
 Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
 
@@ -26,11 +28,11 @@ Frames are 992 x 1323 because that is the measured viewport of the tablet at its
 
 ```
 design/launcher/
-  project/         the canvas files as published (canvas.json and ten .dc.html artboards)
+  project/         the canvas files as published (canvas.json and twelve .dc.html artboards)
   tools/
     match_icons.py   matches apps to Tabler and Phosphor icons, writes icons.json
     icons.json       the matches and the path data the boards embed
-    build_boards.py  writes all ten artboards into project/
+    build_boards.py  writes all twelve artboards into project/
   yaml/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
@@ -92,6 +94,7 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies 
 - On A in landscape, the header sits on the body's two columns, so the search field is exactly as wide as the Mux panel under it.
 - On A and B, the header has three parts of one height: the date, a three-row block (week, day of year, year), and a stack with the time on one row and the battery under it. Each runs from the date's cap top to its baseline. The stack was chosen over scaling the clock and battery up. C keeps a two-row block and a side-by-side clock and battery, sized to its lowercase wordmark.
 - On C in portrait, the body is three columns. Notebooks is a 3 by 4 widget (12 per page) with its tabs on a line under the title and pager, and the pinned apps sit under it at the bottom left in two columns of ten. Mux widgets fill the other two columns with 26 rows each, so rows line up across them. Plan and Diary are sample widgets added to fill the height. The header's second line uses the same columns: search over Notebooks, the add field and its button over the Mux columns.
+- C in portrait was the favourite, so it moved to a page of its own as C2, with a landscape partner. C2 in landscape has five columns: Notebooks (3 across, 5 down, 15 per page), Pinned apps in a standalone column with all 20 apps, and three Mux columns of three widgets and 20 rows each. Its header is one line, with the wordmark and clock over the two device columns and search, the add field and the buttons each over one Mux column. Review, Plan and Diary are sample widgets.
 - On C in landscape, the header sits on the body's three columns. The search field ends on the right edge of Notebooks, the add field is as wide as the Day, Inbox and Duties column, and the Add, Timer and Edit canvas buttons together are as wide as the Tasks, Waiting and Projects column. The buttons grow to fill their column, so no filler button is needed.
 
 ## The three concepts

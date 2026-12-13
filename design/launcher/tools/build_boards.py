@@ -257,12 +257,12 @@ def app_cells(n, edge):
 
 NB_PAGER = '''<div style="display: flex; align-items: center; gap: 8px">
 <button class="seg" aria-label="Previous notebooks" style="padding: 0 6px">%s</button>
-<span style="font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em">1 / 3</span>
+<span style="font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em">%s</span>
 <button class="seg" aria-label="Next notebooks" style="padding: 0 6px">%s</button>
 </div>'''
 
 
-def notebooks_narrow(cols, n, min_h, flex='10 1 auto'):
+def notebooks_narrow(cols, n, min_h, flex='10 1 auto', pages='1 / 3'):
     """The open notebooks section for a narrow column: title and pager on one line, the tabs on the next."""
     grow = 'flex: 1 1 0; min-width: 0; padding: 0 4px; text-align: center'
     return '''<section style="flex: %s; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
@@ -278,7 +278,7 @@ def notebooks_narrow(cols, n, min_h, flex='10 1 auto'):
 <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: calc(10px * var(--c)) 12px">
 %s
 </div>
-</section>''' % (flex, NB_PAGER % (ic('prev', 16), ic('fwd', 16)), grow, grow, grow, cols, thumbs(n, min_h))
+</section>''' % (flex, NB_PAGER % (ic('prev', 16), pages, ic('fwd', 16)), grow, grow, grow, cols, thumbs(n, min_h))
 
 
 def notebooks_open(cols, n, min_h, flex='10 1 auto'):
@@ -315,6 +315,36 @@ def apps_open(cols, n, ruled):
 %s
 </div>
 </section>''' % (top, cols, app_cells(n, 'border-bottom'))
+
+
+def apps_column(n):
+    """Pinned apps as a column of their own. Its two header lines match the narrow Notebooks header beside it,
+    so the first app row starts level with the first row of notebooks."""
+    return '''<section style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
+<h2 class="lbl" style="height: calc(28px * var(--c)); display: flex; align-items: center; white-space: nowrap; font-size: calc(16px * var(--t))">Pinned apps</h2>
+<button class="seg" style="padding: 0 4px; text-align: center">All apps</button>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(calc(32px * var(--c)), 1fr); border-top: var(--rule) solid #000">
+%s
+</div>
+</section>''' % app_cells(n, 'border-bottom')
+
+
+def mux_head_wide(grid, span):
+    """One-line Mux header on a body of span + 3 columns. The wordmark block spans the first `span` columns
+    (the device columns). Search, the add field and the buttons each sit over one Mux column."""
+    cols, gap = grid
+    grow = 'flex: 1 1 auto; min-width: 0; padding: 0 4px; text-align: center; '
+    return '\n'.join([
+        '<header style="display: grid; grid-template-columns: %s; gap: 0 %s; align-items: end; %s">' % (cols, gap, HEAD_BASE),
+        '<div style="grid-column: 1 / %d; display: flex; min-width: 0">' % (span + 1),
+        MUX_ID,
+        '</div>',
+        MUX_SEARCH.replace('@FLEX@', '0 1 auto'),
+        MUX_QUICK_FIELD.replace('@FLEX@', '0 1 auto'),
+        '<div style="display: flex; align-items: center; gap: 6px; min-width: 0">',
+        MUX_ADD.replace('@GROW@', grow),
+        MUX_TOOLS_RAW.replace('@GROW@', grow),
+        '</div>', '</header>'])
 
 
 # Widgets, as Mux draws them: a boxed panel under an inverted title strip.
@@ -692,6 +722,37 @@ c_land = '\n'.join([
     rail(RAIL_C, '1 / 2')])
 board('C-landscape.dc.html', 'c-landscape', 'C Mux as launcher, landscape', 1323, 992, c_land,
       dict(BASE, TASKS=13, BOOKS=24, APPROWS=3, APPCOLS=6, DAY=9, INBOX=7, WAITING=4, DUTIES=4, PROJECTS=3))
+
+
+# ================================================================ C2: the Mux home taken forward, on its own page
+# Portrait is C portrait as it stands: three columns.
+board('C2-portrait.dc.html', 'c2-portrait', 'C2 Mux home, portrait, 3 columns', 992, 1323, c_portrait,
+      dict(BASE, TASKS=14, BOOKS=12, APPROWS=10, APPCOLS=2, DAY=9, INBOX=7, WAITING=6, DUTIES=4, PROJECTS=4),
+      extra=C_PORT_EXTRA)
+
+# Landscape has five columns: Notebooks (3 across, 5 down), Pinned apps in a column of their own, and three
+# columns of Mux widgets. Each Mux column holds three widgets and 20 rows, so rows line up across all three.
+C2_LAND_GRID = ('minmax(0, 1.07fr) minmax(0, 0.47fr) repeat(3, minmax(0, 1fr))', '10px')
+C2_LAND_EXTRA = ''',
+      plan: pairs([['Mon 14 Dec', '4 tasks'], ['Tue 15 Dec', '2 tasks'], ['Wed 16 Dec', '5 tasks'], ['Thu 17 Dec', '3 tasks'],
+        ['Fri 18 Dec', '2 tasks'], ['Sat 19 Dec', '1 task'], ['Sun 20 Dec', 'Review']]).slice(0, fit(7)),
+      diary: pairs([['Sat 12 Dec', '2 pages'], ['Fri 11 Dec', '1 page'], ['Thu 10 Dec', '3 pages'], ['Wed 9 Dec', '1 page'],
+        ['Tue 8 Dec', '2 pages'], ['Mon 7 Dec', '1 page'], ['Sun 6 Dec', '4 pages']]).slice(0, fit(7)),
+      review: pairs([['Weekly review', 'Today'], ['Clear the inbox', '6 left'], ['Check waiting', '6 items'], ['Plan next week', 'Open']]).slice(0, fit(4))'''
+c2_land = '\n'.join([
+    MAIN_OPEN,
+    mux_head_wide(C2_LAND_GRID, 2),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: %s; gap: 0 %s">' % C2_LAND_GRID,
+    COL % notebooks_narrow(3, 15, 90, pages='1 / 2'),
+    apps_column(20),
+    COL % '\n'.join([w_day(9, 'h2'), w_inbox(7, 'h2'), w_pair('Review', 'review', 4, 'h2')]),
+    COL % '\n'.join([w_tasks(12, 'h2'), w_pair('Projects', 'projects', 4, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),
+    COL % '\n'.join([w_pair('Waiting', 'waiting', 6, 'h2'), w_pair('Plan', 'plan', 7, 'h2'), w_pair('Diary', 'diary', 7, 'h2')]),
+    '</div>', '</main>', '',
+    rail(RAIL_C, '1 / 2')])
+board('C2-landscape.dc.html', 'c2-landscape', 'C2 Mux home, landscape, 5 columns', 1323, 992, c2_land,
+      dict(BASE, TASKS=12, BOOKS=15, APPROWS=20, APPCOLS=1, DAY=9, INBOX=7, WAITING=6, DUTIES=4, PROJECTS=4),
+      extra=C2_LAND_EXTRA)
 
 
 # ================================================================ Type and Icons sheets

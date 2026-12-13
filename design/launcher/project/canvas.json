@@ -37,6 +37,22 @@
       "x": 2806,
       "y": 0
     },
+    "C2-landscape.dc.html": {
+      "h": 992,
+      "page": "c2",
+      "title": "C2 Mux home, landscape, 5 columns",
+      "w": 1323,
+      "x": 1072,
+      "y": 0
+    },
+    "C2-portrait.dc.html": {
+      "h": 1323,
+      "page": "c2",
+      "title": "C2 Mux home, portrait, 3 columns",
+      "w": 992,
+      "x": 0,
+      "y": 0
+    },
     "GLM-landscape.dc.html": {
       "h": 992,
       "title": "A in GLM look, landscape",
@@ -93,9 +109,19 @@
     "t-portrait",
     "t-landscape",
     "t-glm",
-    "t-type"
+    "t-type",
+    "t-c2"
   ],
   "notes": {
+    "t-c2": {
+      "kind": "title1",
+      "maxW": 2395,
+      "page": "c2",
+      "text": "C2 Mux home: 3 columns in portrait, 5 in landscape",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
     "t-glm": {
       "kind": "title1",
       "maxW": 1323,
@@ -139,8 +165,19 @@
     "Type.dc.html",
     "Icons.dc.html",
     "GLM-portrait.dc.html",
-    "GLM-landscape.dc.html"
+    "GLM-landscape.dc.html",
+    "C2-portrait.dc.html",
+    "C2-landscape.dc.html"
   ],
-  "pages": [],
+  "pages": [
+    {
+      "id": "concepts",
+      "name": "Concepts"
+    },
+    {
+      "id": "c2",
+      "name": "C2 Mux home"
+    }
+  ],
   "title": "Boox launcher"
 }
