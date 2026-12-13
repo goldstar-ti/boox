@@ -80,6 +80,14 @@ Ask Claude Code to publish the files in `design/launcher/project/` to the canvas
 - The launcher draws its own clock and battery in the header. Both can be hidden.
 - Kotlin, most likely with Jetpack Compose and its animations switched off.
 
+## Preferences from canvas review
+
+Notes left on the canvas on 13 Dec 2026. They record what to keep, and none has been applied beyond the board it was left on.
+
+- The black Mux bar on B (the mux wordmark, section tabs, and the Desk, Split and Mux switch) is the preferred heading style for Mux areas.
+- The open Notebooks header on A and B (title in caps, outlined tabs, pager on the right, no black band) is the preferred section header.
+- Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field.
+
 ## The three concepts
 
 | | What it is | Gain | Cost |
