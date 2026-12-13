@@ -79,8 +79,37 @@ launcher:
     plan: "Plan"                                    # sample widget on C in portrait and on C2
     diary: "Diary"                                  # sample widget on C in portrait and on C2
     review: "Review"                                # sample widget on C2 in landscape
+    # C2 screens. Two views share a screen, split by a vertical rule.
+    screen_today_plan: "Today and plan"
+    screen_diary_review: "Diary and review"
+    view_today: "Today"
+    view_plan: "Plan"
+    view_diary: "Diary"
+    view_review: "Review"
+    week: "Week {week}"
+    # Sample widgets on the C2 screens.
+    overdue: "Overdue"
+    habits: "Habits"
+    unscheduled: "Unscheduled"
+    someday: "Someday"
+    tomorrow: "Tomorrow"
+    todays_page: "Today's page"
+    page_of: "page {page} of {pages}"
+    pages: "Pages"
+    write: "Write"
+    entries: "Entries"
+    entries_this_month: "Entries this month"
+    pages_this_month: "Pages this month"
+    on_this_day: "On this day"
+    prompts: "Prompts"
+    weekly_review: "Weekly review"
+    this_week: "This week"
+    next_week: "Next week"
+    carried_over: "Carried over"
+    mark_done: "Mark done"
     # Mux navigation, drawn by the launcher in concepts B and C.
     nav_home: "Home"
+    nav_today: "Today"                              # C2 rail: Home, Today (with Plan), Diary (with Review)
     nav_inbox: "Inbox"
     nav_plan: "Plan"
     nav_diary: "Diary"
@@ -110,6 +139,7 @@ launcher:
     next_page: "Next page"
     page: "{page} / {pages}"
     new_note: "New note"
+    new_note_short: "Note"                          # C2, under the plus on the narrow rail
 
   refresh_modes:
     # Names the launcher shows for each refresh mode. The left side is fixed.

@@ -734,7 +734,12 @@ def rail_c2(middle, pages):
     return rail(middle, pages, C2_RAIL_W, 'Note')
 
 
-c2_portrait = c_portrait.replace(rail(RAIL_C, '1 / 2'), rail_c2(RAIL_C, '1 / 2'))
+def rail_set(on):
+    """Today and Plan share a screen, and so do Diary and Review, so the C2 rail has three places."""
+    return '\n'.join(rb(word, key, ON if word == on else '') for word, key in [('Home', 'home'), ('Today', 'today'), ('Diary', 'diary')])
+
+
+c2_portrait = c_portrait.replace(rail(RAIL_C, '1 / 2'), rail_c2(rail_set('Home'), '1 / 2'))
 assert c2_portrait != c_portrait
 board('C2-portrait.dc.html', 'c2-portrait', 'C2 Mux home, portrait, 3 columns', 992, 1323, c2_portrait,
       dict(BASE, TASKS=14, BOOKS=12, APPROWS=10, APPCOLS=2, DAY=9, INBOX=7, WAITING=6, DUTIES=4, PROJECTS=4),
@@ -762,10 +767,289 @@ c2_land = '\n'.join([
     COL % '\n'.join([w_tasks(12, 'h2'), w_pair('Projects', 'projects', 4, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),
     COL % '\n'.join([w_pair('Waiting', 'waiting', 6, 'h2'), w_pair('Plan', 'plan', 7, 'h2'), w_pair('Diary', 'diary', 7, 'h2')]),
     '</div>', '</main>', '',
-    rail_c2(RAIL_C, '1 / 2')])
+    rail_c2(rail_set('Home'), '1 / 2')])
 board('C2-landscape.dc.html', 'c2-landscape', 'C2 Mux home, landscape, 5 columns', 1323, 992, c2_land,
       dict(BASE, TASKS=12, BOOKS=15, APPROWS=20, APPCOLS=1, DAY=9, INBOX=7, WAITING=6, DUTIES=4, PROJECTS=4),
       extra=C2_LAND_EXTRA)
+
+
+# ================================================================ C2 screens: two Mux views side by side
+# Every screen is cut into equal column units: three in portrait, five in landscape. A screen holds two
+# views split by one vertical rule, and each view takes a whole number of units. A widget is one unit wide
+# unless it says otherwise, so the same widget drops into any view at 1, 2 or 3 units.
+def split_grid(a, b):
+    return ('repeat(%d, minmax(0, 1fr)) var(--rule) repeat(%d, minmax(0, 1fr))' % (a, b), '10px')
+
+
+def unit_line(i, a):
+    """Grid line of unit i when the rule sits after unit a."""
+    return i if i <= a else i + 1
+
+
+def screen_head_wide(name, a, b):
+    """One-line header on the split grid: wordmark over units 1 and 2, then search, add field and buttons."""
+    cols, gap = split_grid(a, b)
+    grow = 'flex: 1 1 auto; min-width: 0; padding: 0 4px; text-align: center; '
+    at = 'grid-column: %d; '
+    return '\n'.join([
+        '<header style="display: grid; grid-template-columns: %s; gap: 0 %s; align-items: end; %s">' % (cols, gap, HEAD_BASE),
+        '<div style="grid-column: 1 / span 2; display: flex; min-width: 0">',
+        MUX_ID.replace('Home canvas', name),
+        '</div>',
+        MUX_SEARCH.replace('@FLEX@', '0 1 auto').replace('<label style="', '<label style="' + at % unit_line(3, a), 1),
+        MUX_QUICK_FIELD.replace('@FLEX@', '0 1 auto').replace('<label style="', '<label style="' + at % unit_line(4, a), 1),
+        '<div style="%sdisplay: flex; align-items: center; gap: 6px; min-width: 0">' % (at % unit_line(5, a)),
+        MUX_ADD.replace('@GROW@', grow),
+        MUX_TOOLS_RAW.replace('@GROW@', grow),
+        '</div>', '</header>'])
+
+
+def view_pager(prev, word, nxt):
+    return '''<div style="display: flex; align-items: center; gap: 8px">
+<button class="seg" aria-label="%s" style="padding: 0 6px">%s</button>
+<span style="font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em; white-space: nowrap">%s</span>
+<button class="seg" aria-label="%s" style="padding: 0 6px">%s</button>
+</div>''' % (prev, ic('prev', 16), word, nxt, ic('fwd', 16))
+
+
+def view(title, right, units, inner):
+    """One view of a split screen: an open title line, then its widgets on `units` equal columns."""
+    return '''<section aria-label="%s" style="grid-column: span %d; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
+<div style="flex: none; height: calc(28px * var(--c)); display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 class="lbl" style="font-size: calc(16px * var(--t))">%s</h2>
+%s
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); gap: 0 10px">
+%s
+</div>
+</section>''' % (title, units, title, right, units, inner)
+
+
+RULE_V = '<div aria-hidden="true" style="background: #000"></div>'
+WIDE = '<div style="grid-column: span %d; display: flex; flex-direction: column; gap: calc(10px * var(--c)); min-width: 0; min-height: 0">\n%s\n</div>'
+
+
+def w_check(title, right, key, n, note='tag'):
+    """A checklist widget. Rows carry title, tag and box (the fill of the tick box)."""
+    side = ('font: 600 calc(10px * var(--t))/1 var(--display); letter-spacing: .08em; text-transform: uppercase'
+            if note == 'tag' else 'font-size: calc(11px * var(--t))')
+    return '''<section class="wg" style="flex: %d 1 auto">
+<h3 class="wh">%s <span>%s</span></h3>
+<sc-for list="{{ %s }}" as="k" hint-placeholder-count="%d">
+<div class="row"><button aria-label="Mark done" style="flex: none; width: calc(16px * var(--c)); height: calc(16px * var(--c)); border: var(--rule) solid #000; background: {{ k.box }}"></button><span class="cut" style="flex: 1">{{ k.title }}</span><span style="%s">{{ k.tag }}</span></div>
+</sc-for>
+</section>''' % (n, title, right, key, n, side)
+
+
+def w_list(title, right, key, n):
+    return w_pair('%s <span>%s</span>' % (title, right) if right else title, key, n, 'h3')
+
+
+def w_entries(n):
+    """Diary entries at two units: date, first line, page count."""
+    return '''<section class="wg" style="flex: %d 1 auto">
+<h3 class="wh">Entries <span>December</span></h3>
+<sc-for list="{{ entries }}" as="e" hint-placeholder-count="%d">
+<div class="row"><span style="flex: none; width: calc(78px * var(--t)); font: 600 calc(14px * var(--t))/1 var(--display)">{{ e.title }}</span><span class="cut" style="flex: 1">{{ e.line }}</span><span style="font-size: calc(11px * var(--t))">{{ e.note }}</span></div>
+</sc-for>
+</section>''' % (n, n)
+
+
+def ink_page():
+    """Stand-in handwriting for the diary page: wavy words on 15 lines, a heading, a list and a small sketch."""
+    import random
+    rnd = random.Random(13)
+    out = []
+
+    def line(x, y, end, amp):
+        while x < end - 40:
+            humps = rnd.randint(2, 7)
+            step = rnd.choice([6, 7, 8])
+            if x + step * humps > end:
+                break
+            out.append('M%d %d q%.1f %d %d 0' % (x, y, step / 2, -amp, step) + (' t%d 0' % step) * (humps - 1))
+            x += step * humps + rnd.randint(12, 18)
+
+    line(36, 62, 330, 22)
+    out.append('M36 78 h270')
+    y = 128
+    for i in range(14):
+        if i in (5, 6, 7):
+            out.append('M48 %d h12 v-12 h-12 z' % y)
+            line(76, y, 360, 12)
+        else:
+            line(36, y, 564 - (rnd.randint(120, 300) if i in (3, 10, 13) else rnd.randint(0, 40)) - (190 if 4 < i < 10 else 0), 12)
+        y += 44
+    out.append('M420 330 h130 v150 h-130 z M440 440 l30 -50 l26 30 l20 -44 l22 64')
+    return ('<svg viewBox="0 0 600 780" preserveAspectRatio="xMinYMin meet" aria-hidden="true" '
+            'style="position: absolute; inset: 0; width: 100%%; height: 100%%"><path d="%s"></path></svg>' % ' '.join(out))
+
+
+def w_page(rows, fewer):
+    """The diary page of the day. It stands as tall as `rows` list rows plus the strips and gaps of the
+    `fewer` widgets its column lacks next to the columns beside it, so rows keep one height across the screen."""
+    return '''<section class="wg" style="flex: %d 1 auto">
+<h3 class="wh">Today&#39;s page <span>Sun 13 Dec, page 1 of 2</span></h3>
+<div style="flex: 1 1 auto; min-height: calc(%dpx * var(--c) + var(--rule) * %d + 30px * var(--c) * %d); position: relative; overflow: hidden">
+%s
+<div style="position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px">
+<button class="seg" style="background: #fff">Pages</button>
+<button class="seg" style="background: var(--accent); border-color: var(--accent); color: #fff">Write</button>
+</div>
+</div>
+</section>''' % (rows, 34 * fewer, 2 * fewer, rows, ink_page())
+
+
+def w_calendar(n):
+    """December 2026, Monday first. Days with an entry carry a bar, today is filled. n rows: 6 for the month, the rest counts."""
+    cell = '<span style="flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center%s">%s</span>'
+    num = 'font: 600 calc(14px * var(--t))/1 var(--display); font-variant-numeric: tabular-nums'
+    rows = ['<div class="row" style="padding: 0; gap: 0; font: 600 calc(10px * var(--t))/1 var(--display); letter-spacing: .08em">%s</div>'
+            % ''.join(cell % ('', d) for d in 'MTWTFSS')]
+    written = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12}
+    for week in range(5):
+        cells = []
+        for col in range(7):
+            day = week * 7 + col
+            if day < 1 or day > 31:
+                cells.append(cell % ('', ''))
+            elif day == 13:
+                cells.append(cell % ('; background: var(--accent); color: #fff; ' + num, '<span aria-label="Today, 13 December">13</span>'))
+            elif day in written:
+                cells.append(cell % ('; ' + num, '<span style="padding: 0 2px 2px; border-bottom: var(--rule) solid #000">%d</span>' % day))
+            else:
+                cells.append(cell % ('; ' + num, day))
+        rows.append('<div class="row" style="padding: 0; gap: 0">%s</div>' % ''.join(cells))
+    return '''<section class="wg" style="flex: %d 1 auto">
+<h3 class="wh">December 2026 <span>Week 50</span></h3>
+%s
+<sc-for list="{{ month }}" as="r" hint-placeholder-count="%d">
+<div class="row"><span class="cut" style="flex: 1">{{ r.title }}</span><span style="font-size: calc(11px * var(--t))">{{ r.note }}</span></div>
+</sc-for>
+</section>''' % (n, '\n'.join(rows), n - 6)
+
+
+# Sample rows for the screens. Every list is generic stand-in content.
+SCREEN_EXTRA = r''',
+      ...(() => {
+        const pool = [['Draft the widget list', 'Launcher'], ['Read Kotlin chapter 5', 'Study'], ['Pay the invoice', 'Admin'],
+          ['Tidy the desk', 'Home'], ['Outline the settings page', 'Launcher'], ['Book the service', 'Admin'],
+          ['Revise chapter 4 notes', 'Study'], ['Sort the notebook folders', 'Notes'], ['Test paging on device', 'Launcher'],
+          ['Water the seedlings', 'Home'], ['Write the weekly summary', 'Review'], ['Check the YAML keys', 'Launcher'],
+          ['Return the parcel', 'Admin'], ['Practice exercises 5.1', 'Study'], ['Label the templates', 'Notes'],
+          ['Draw the icon grid', 'Launcher'], ['Call the library', 'Admin'], ['Plan the weekend', 'Home'],
+          ['Merge loose pages', 'Notes'], ['Try the rows split', 'Launcher'], ['Renew the domain', 'Admin'],
+          ['Summarise chapter 5', 'Study'], ['Clear the downloads', 'Admin'], ['Measure the shelf', 'Home']];
+        const run = (from, n) => Array.from({ length: fit(n) }, (_, i) => pool[(from + i) % pool.length])
+          .map((k) => ({ title: k[0], tag: k[1], box: 'transparent' }));
+        const steps = (rows) => rows.map((r) => ({ title: r[0], tag: r[1], box: r[2] ? '#000' : 'transparent' }));
+        const week = [['Mon 14 Dec', '4 tasks'], ['Tue 15 Dec', '2 tasks'], ['Wed 16 Dec', '5 tasks'], ['Thu 17 Dec', '3 tasks'],
+          ['Fri 18 Dec', '2 tasks'], ['Sat 19 Dec', '1 task'], ['Sun 20 Dec', 'Review']];
+        return {
+          planWeek: pairs(week).slice(0, fit(7)),
+          planNext: pairs(week.concat([['Unscheduled', '9 tasks']])).slice(0, fit(8)),
+          planMon: run(0, @PA@), planTue: run(6, 7), planWed: run(13, 7), planThu: run(20, 6), planFri: run(2, 7),
+          planSat: run(9, 7), planSun: run(16, 6), planLoose: run(11, @PB@),
+          someday: pairs([['Learn bookbinding', ''], ['Stylus shortcut sheet', ''], ['Scan the old notebooks', ''], ['Second pen profile', ''],
+            ['A reading stand', ''], ['Colour test pages', ''], ['Template for letters', '']]).slice(0, fit(@PC@)),
+          overdue: steps([['Send the form', '3 days'], ['Book the check-up', '2 days'], ['Reply to the quote', '1 day'], ['Update the backup', '1 day']]).slice(0, fit(4)),
+          habits: steps([['Read 20 pages', '9 days', 1], ['Walk', '4 days', 1], ['Write the diary page', '12 days', 0], ['Stretch', '2 days', 0]]).slice(0, fit(4)),
+          reviewSteps: steps([['Clear the inbox', '6 left', 1], ['Empty loose pages', 'Done', 1], ['Review the calendar', 'Done', 1],
+            ['Check waiting', '6 items', 0], ['Review projects', '6', 0], ['Review someday', '7', 0], ['Pick three goals', 'Open', 0],
+            ['Plan next week', 'Open', 0], ['Write the summary', 'Open', 0]]).slice(0, fit(9)),
+          thisWeek: pairs([['Tasks done', '23'], ['Tasks added', '31'], ['Inbox cleared', '14'], ['Diary pages', '12'],
+            ['Focus time', '9 h 20'], ['Notebook pages', '41'], ['Carried over', '6']]).slice(0, fit(7)),
+          reviewProjects: pairs([['Launcher', '6 open'], ['Kotlin course', '3 open'], ['Garden', '2 open'], ['Reading list', '5 open'],
+            ['Home office', '1 open'], ['Archive 2025', 'Stalled']]).slice(0, fit(6)),
+          carried: steps([['Order pen nibs', '2 weeks'], ['Renew library card', '1 week'], ['Export the course notes', '1 week'], ['File loose pages', '1 week']]).slice(0, fit(4)),
+          entries: [['Sat 12 Dec', 'Walked early. Finished the grid sketch and tried two fonts.', '2 pages'],
+            ['Fri 11 Dec', 'Short day. Notes from the call, one idea for paging.', '1 page'],
+            ['Thu 10 Dec', 'Long study block, chapter 4 done. Garden plan redrawn.', '3 pages'],
+            ['Wed 9 Dec', 'Quiet. Sorted the folders.', '1 page'],
+            ['Tue 8 Dec', 'First pass at the widget sizes. Rain all afternoon.', '2 pages'],
+            ['Mon 7 Dec', 'Week plan, three goals.', '1 page'],
+            ['Sun 6 Dec', 'Weekly review, long entry.', '4 pages'],
+            ['Sat 5 Dec', 'Diagrams for the launcher.', '2 pages']].map((e) => ({ title: e[0], line: e[1], note: e[2] })).slice(0, fit(@EN@)),
+          diary: pairs([['Sat 12 Dec', '2 pages'], ['Fri 11 Dec', '1 page'], ['Thu 10 Dec', '3 pages'], ['Wed 9 Dec', '1 page'],
+            ['Tue 8 Dec', '2 pages'], ['Mon 7 Dec', '1 page'], ['Sun 6 Dec', '4 pages'], ['Sat 5 Dec', '2 pages']]).slice(0, fit(8)),
+          month: pairs([['Entries this month', '11'], ['Pages this month', '21']]),
+          onThisDay: pairs([['13 Dec 2025', '2 pages'], ['13 Nov 2026', '1 page'], ['13 Oct 2026', '3 pages'], ['13 Sep 2026', '1 page'], ['13 Aug 2026', '2 pages']]).slice(0, fit(5)),
+          prompts: steps([['Three good things', 'Done', 1], ['What moved today', 'Done', 1], ['What is stuck', 'Open', 0], ['First step tomorrow', 'Open', 0],
+            ['Sleep', '7 h', 1], ['Energy', 'Open', 0], ['One line for the week', 'Open', 0]]).slice(0, fit(7))
+        };
+      })()'''
+
+
+def screen(name, ident, title, w, h, head, a, b, left, right, on, nums, fills):
+    body = '\n'.join([
+        MAIN_OPEN, head,
+        '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: %s; gap: 0 %s">' % split_grid(a, b),
+        left, RULE_V, right,
+        '</div>', '</main>', '',
+        rail_c2(rail_set(on), '1 / 1')])
+    extra = SCREEN_EXTRA
+    for key, val in fills.items():
+        extra = extra.replace('@%s@' % key, str(val))
+    board(name, ident, title, w, h, body, dict(BASE, **nums), extra=extra)
+
+
+TODAY_R = '<span style="font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em; white-space: nowrap">Sun 13 Dec</span>'
+PLAN_R = view_pager('Previous week', 'Week 51', 'Next week')
+DIARY_R = view_pager('Previous day', 'Sun 13 Dec', 'Next day')
+REVIEW_R = view_pager('Previous week', 'Week 50', 'Next week')
+FILLS = {'PA': 9, 'PB': 6, 'PC': 4, 'EN': 5}
+
+# Today and plan, portrait. Today 2 units, Plan 1 unit. Four widgets and 26 rows in every column.
+screen('C2-today-portrait.dc.html', 'c2-today-portrait', 'C2 Today and plan, portrait, 2 + 1', 992, 1323,
+       mux_head(2, split_grid(2, 1)).replace('Home canvas', 'Today and plan'), 2, 1,
+       view('Today', TODAY_R, 2, '\n'.join([
+           COL % '\n'.join([w_day(9, 'h3'), w_inbox(7, 'h3'), w_list('Waiting', '', 'waiting', 6), w_list('Duties', '', 'duties', 4)]),
+           COL % '\n'.join([w_tasks(14, 'h3'), w_check('Overdue', '4', 'overdue', 4, 'note'), w_check('Habits', '2 of 4', 'habits', 4, 'note'),
+                             w_list('Projects', '', 'projects', 4)])])),
+       view('Plan', PLAN_R, 1, COL % '\n'.join([
+           w_list('Week 51', '17 tasks', 'planWeek', 7), w_check('Mon 14 Dec', 'Tomorrow', 'planMon', 9),
+           w_check('Unscheduled', '9', 'planLoose', 6), w_list('Someday', '', 'someday', 4)])),
+       'Today', dict(TASKS=14, DAY=9, INBOX=7, WAITING=6, DUTIES=4, PROJECTS=4), FILLS)
+
+# Today and plan, landscape. Today 2 units, Plan 3 units. Three widgets and 20 rows in every column.
+screen('C2-today-landscape.dc.html', 'c2-today-landscape', 'C2 Today and plan, landscape, 2 + 3', 1323, 992,
+       screen_head_wide('Today and plan', 2, 3), 2, 3,
+       view('Today', TODAY_R, 2, '\n'.join([
+           COL % '\n'.join([w_day(9, 'h3'), w_inbox(7, 'h3'), w_list('Duties', '', 'duties', 4)]),
+           COL % '\n'.join([w_tasks(12, 'h3'), w_list('Waiting', '', 'waiting', 4), w_list('Projects', '', 'projects', 4)])])),
+       view('Plan', PLAN_R, 3, '\n'.join([
+           COL % '\n'.join([w_check('Mon 14 Dec', '6', 'planMon', 6), w_check('Tue 15 Dec', '7', 'planTue', 7), w_check('Wed 16 Dec', '7', 'planWed', 7)]),
+           COL % '\n'.join([w_check('Thu 17 Dec', '6', 'planThu', 6), w_check('Fri 18 Dec', '7', 'planFri', 7), w_check('Sat 19 Dec', '7', 'planSat', 7)]),
+           COL % '\n'.join([w_check('Sun 20 Dec', '6', 'planSun', 6), w_check('Unscheduled', '9', 'planLoose', 7), w_list('Someday', '', 'someday', 7)])])),
+       'Today', dict(TASKS=12, DAY=9, INBOX=7, WAITING=4, DUTIES=4, PROJECTS=4), dict(FILLS, PA=6, PB=7, PC=7))
+
+# Diary and review, portrait. Diary 2 units, Review 1 unit. The page is 2 units wide and 18 rows tall, over
+# a calendar and the entry list at 1 unit each. Review holds four widgets and 26 rows.
+screen('C2-diary-portrait.dc.html', 'c2-diary-portrait', 'C2 Diary and review, portrait, 2 + 1', 992, 1323,
+       mux_head(2, split_grid(2, 1)).replace('Home canvas', 'Diary and review'), 2, 1,
+       view('Diary', DIARY_R, 2, WIDE % (2, '\n'.join([
+           w_page(18, 2),
+           '<div style="flex: 8 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px">',
+           w_calendar(8), w_list('Entries', 'December', 'diary', 8),
+           '</div>']))),
+       view('Review', REVIEW_R, 1, COL % '\n'.join([
+           w_check('Weekly review', '3 of 9', 'reviewSteps', 9, 'note'), w_list('This week', '', 'thisWeek', 7),
+           w_list('Projects', '6', 'reviewProjects', 6), w_check('Carried over', '4', 'carried', 4, 'note')])),
+       'Diary', {}, FILLS)
+
+# Diary and review, landscape. Diary 3 units, Review 2 units. The page is 2 units wide and 15 rows tall over
+# the entry list at 2 units. Three widgets and 20 rows in every other column.
+screen('C2-diary-landscape.dc.html', 'c2-diary-landscape', 'C2 Diary and review, landscape, 3 + 2', 1323, 992,
+       screen_head_wide('Diary and review', 3, 2), 3, 2,
+       view('Diary', DIARY_R, 3, '\n'.join([
+           WIDE % (2, '\n'.join([w_page(15, 1), w_entries(5)])),
+           COL % '\n'.join([w_calendar(8), w_list('On this day', '', 'onThisDay', 5), w_check('Prompts', '3 of 7', 'prompts', 7, 'note')])])),
+       view('Review', REVIEW_R, 2, '\n'.join([
+           COL % '\n'.join([w_check('Weekly review', '3 of 9', 'reviewSteps', 9, 'note'), w_list('This week', '', 'thisWeek', 7),
+                             w_check('Carried over', '4', 'carried', 4, 'note')]),
+           COL % '\n'.join([w_list('Projects', '6', 'reviewProjects', 6), w_list('Waiting', '6', 'waiting', 6),
+                             w_list('Next week', '17 tasks', 'planNext', 8)])])),
+       'Diary', dict(WAITING=6), FILLS)
 
 
 # ================================================================ Type and Icons sheets

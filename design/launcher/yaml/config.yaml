@@ -21,6 +21,9 @@ launcher:
     theme: "timetable"         # timetable | glm
     accent: "#000000"          # "#000000" ink only | "#B3261E" red | "#1F4E9C" blue
     hand: "right"              # right | left. Side the rail sits on.
+    rail_width_dp: 50          # C2. The Concepts boards use 62.
+    units_portrait: 3          # C2 screens are cut into equal column units. A view or widget takes whole units.
+    units_landscape: 5
     invert_selected: true      # selected state is black with white text
 
   # ------------------------------------------------------------------ type
