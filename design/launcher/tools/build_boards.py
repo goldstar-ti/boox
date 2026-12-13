@@ -318,10 +318,9 @@ def apps_open(cols, n, ruled):
 
 
 def apps_column(n, pad=0):
-    """Pinned apps as a column of their own. Its two header lines match the narrow Notebooks header beside it,
-    so the first app row starts level with the first row of notebooks. pad: px of clear space on each side."""
-    return '''<section style="min-width: 0; min-height: 0; padding: 0 %dpx; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
-<h2 class="lbl" style="height: calc(28px * var(--c)); display: flex; align-items: center; white-space: nowrap; font-size: calc(16px * var(--t))">Pinned apps</h2>
+    """Pinned apps as a column of their own. The list needs no title, so the All apps button heads the column,
+    level with the Notebooks title line. pad: px of clear space on each side."""
+    return '''<section aria-label="Pinned apps" style="min-width: 0; min-height: 0; padding: 0 %dpx; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
 <button class="seg" style="padding: 0 4px; text-align: center">All apps</button>
 <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(calc(32px * var(--c)), 1fr); border-top: var(--rule) solid #000">
 %s
