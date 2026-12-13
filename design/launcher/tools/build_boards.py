@@ -88,16 +88,17 @@ def rb(label, glyph, extra=''):
     return '<button class="rb"%s>%s%s</button>' % (extra, ic(glyph), label)
 
 
-def rail(middle, pages):
+def rail(middle, pages, w=62, note='New note'):
+    # w is the rail width. note is the word under the plus on the accent button.
     return '\n'.join([
-        '<nav aria-label="Launcher" style="flex: none; width: calc(62px * var(--c)); display: flex; flex-direction: column; border-left: {{ railL }}; border-right: {{ railR }}">',
+        '<nav aria-label="Launcher" style="flex: none; width: calc(%dpx * var(--c)); display: flex; flex-direction: column; border-left: {{ railL }}; border-right: {{ railR }}">' % w,
         rb('Tune', 'tune'), rb('Light', 'light'), rb('Regal', 'regal'), rb('Clean', 'clean'),
         '<div style="flex: 1; border-bottom: var(--rule) solid #000"></div>',
         middle,
         rb('Back', 'back', ' aria-label="Previous page"'),
         '<p style="margin: 0; padding: 8px 0; text-align: center; border-bottom: var(--rule) solid #000; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em">%s</p>' % pages,
         rb('Next', 'next', ' aria-label="Next page"'),
-        rb('New note', 'new', ' style="height: calc(84px * var(--c)); border-bottom: 0; background: var(--accent); color: #fff"'),
+        rb(note, 'new', ('' if note == 'New note' else ' aria-label="New note"') + ' style="height: calc(84px * var(--c)); border-bottom: 0; background: var(--accent); color: #fff"'),
         '</nav>'])
 
 
@@ -725,7 +726,17 @@ board('C-landscape.dc.html', 'c-landscape', 'C Mux as launcher, landscape', 1323
 
 # ================================================================ C2: the Mux home taken forward, on its own page
 # Portrait is C portrait as it stands: three columns.
-board('C2-portrait.dc.html', 'c2-portrait', 'C2 Mux home, portrait, 3 columns', 992, 1323, c_portrait,
+# The C2 rail is 50 px wide, and its accent button reads "Note" under the plus.
+C2_RAIL_W = 50
+
+
+def rail_c2(middle, pages):
+    return rail(middle, pages, C2_RAIL_W, 'Note')
+
+
+c2_portrait = c_portrait.replace(rail(RAIL_C, '1 / 2'), rail_c2(RAIL_C, '1 / 2'))
+assert c2_portrait != c_portrait
+board('C2-portrait.dc.html', 'c2-portrait', 'C2 Mux home, portrait, 3 columns', 992, 1323, c2_portrait,
       dict(BASE, TASKS=14, BOOKS=12, APPROWS=10, APPCOLS=2, DAY=9, INBOX=7, WAITING=6, DUTIES=4, PROJECTS=4),
       extra=C_PORT_EXTRA)
 
@@ -751,7 +762,7 @@ c2_land = '\n'.join([
     COL % '\n'.join([w_tasks(12, 'h2'), w_pair('Projects', 'projects', 4, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),
     COL % '\n'.join([w_pair('Waiting', 'waiting', 6, 'h2'), w_pair('Plan', 'plan', 7, 'h2'), w_pair('Diary', 'diary', 7, 'h2')]),
     '</div>', '</main>', '',
-    rail(RAIL_C, '1 / 2')])
+    rail_c2(RAIL_C, '1 / 2')])
 board('C2-landscape.dc.html', 'c2-landscape', 'C2 Mux home, landscape, 5 columns', 1323, 992, c2_land,
       dict(BASE, TASKS=12, BOOKS=15, APPROWS=20, APPCOLS=1, DAY=9, INBOX=7, WAITING=6, DUTIES=4, PROJECTS=4),
       extra=C2_LAND_EXTRA)
