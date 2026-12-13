@@ -8,7 +8,7 @@ Working files for a replacement home screen on a Boox Note Air6 C. Nothing here 
 - Link: https://claude.ai/artifact/8DyU7pJ2viHbQ7BayDZVL7
 - Slug: `3a7fb1f9-ee13-406e-947d-f6e9011a9c44`
 
-The canvas is private, so the link opens only for its owner. It has two pages. "Concepts" holds the three concepts, the GLM look and the two sheets. "C2 Mux home" holds concept C taken forward, with its Today and plan and Diary and review screens (add `#page-c2` to the link).
+The canvas is private, so the link opens only for its owner. It has three pages. "Concepts" holds the three concepts, the GLM look and the two sheets. "C2 Mux home" holds concept C taken forward, with its Today and plan and Diary and review screens (add `#page-c2` to the link). "C3 Cell grid" holds the same screens rebuilt on a fine cell grid, with a component sheet (`#page-c3`).
 
 | Board | File | Size |
 |---|---|---|
@@ -25,6 +25,13 @@ The canvas is private, so the link opens only for its owner. It has two pages. "
 | C2 Today and plan, landscape, 2 + 3 | `project/C2-today-landscape.dc.html` | 1323 x 992 |
 | C2 Diary and review, portrait, 2 + 1 | `project/C2-diary-portrait.dc.html` | 992 x 1323 |
 | C2 Diary and review, landscape, 3 + 2 | `project/C2-diary-landscape.dc.html` | 1323 x 992 |
+| C3 Home, portrait, 60 x 80 cells | `project/C3-home-portrait.dc.html` | 992 x 1323 |
+| C3 Home, landscape, 80 x 60 cells | `project/C3-home-landscape.dc.html` | 1323 x 992 |
+| C3 Today and plan, portrait | `project/C3-today-portrait.dc.html` | 992 x 1323 |
+| C3 Today and plan, landscape | `project/C3-today-landscape.dc.html` | 1323 x 992 |
+| C3 Diary and review, portrait | `project/C3-diary-portrait.dc.html` | 992 x 1323 |
+| C3 Diary and review, landscape | `project/C3-diary-landscape.dc.html` | 1323 x 992 |
+| C3 Components on the cell grid | `project/C3-components.dc.html` | 992 x 1323 |
 
 Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
 
@@ -32,11 +39,11 @@ Frames are 992 x 1323 because that is the measured viewport of the tablet at its
 
 ```
 design/launcher/
-  project/         the canvas files as published (canvas.json and sixteen .dc.html artboards)
+  project/         the canvas files as published (canvas.json and twenty-three .dc.html artboards)
   tools/
     match_icons.py   matches apps to Tabler and Phosphor icons, writes icons.json
     icons.json       the matches and the path data the boards embed
-    build_boards.py  writes all sixteen artboards into project/
+    build_boards.py  writes all twenty-three artboards into project/
   yaml/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
@@ -204,3 +211,56 @@ Mux is a separate web app kept in its own repository. This folder names its modu
 3. Which refresh modes the SDK accepts on this model, and how Regal behaves on a page with thumbnails.
 4. Whether a minute clock drawn with a partial update leaves visible ghosting between full refreshes.
 5. How the muted Kaleido colour renders the red and blue accents at rule weight.
+
+## C3: the cell grid
+
+C2 cut the screen into three or five column units, which left little room to give a widget with long titles more width. C3 replaces the units with one grid of square cells.
+
+- One cell is 62 device pixels, 16.53 dp. The panel is 1860 x 2480 pixels, so the grid is exactly 60 x 80 cells in portrait and 80 x 60 in landscape, and a component keeps its size in cells when the tablet turns. The artboards draw the cell at 16.5 px and leave the spare 2 x 3 px as padding.
+- Every component is placed by column, row, width and height in cells. In the generator that is `at(column, row, width, height)`.
+- Strokes are drawn inside the cells a component takes. A widget has no stroke of its own on top, each row carries its top stroke inside its two cells, and the bottom stroke sits over the last row. A widget of a strip and n rows is exactly 2 + 2n cells tall.
+- A list row and a widget strip are 2 cells tall (33 dp), and widgets stack with no cells between them, so rows meet the same lines in every widget on the screen. A tall widget can stand beside two short ones and still line up.
+- Column gutters are 1 cell. The rule between two views stands in a gutter cell.
+- Each board has a Grid tweak that draws the cells over the screen. The component sheet has it on.
+
+Fixed rows:
+
+| Part | Portrait rows | Landscape rows |
+|---|---|---|
+| Clear for the system bar | 1 to 2 | 1 to 2 |
+| Identity block (wordmark, screen name, clock) | 3 to 5 | 3 to 5 |
+| Search, add field, button group | 7 to 8 | 4 to 5 |
+| Header rule | 9 | 6 |
+| View titles | 10 to 11 | 8 to 9 |
+| Widgets | 12 to 79, 34 rows | 10 to 59, 25 rows |
+| Rail | columns 58 to 60 | columns 78 to 80 |
+
+Component sizes, width x height in cells:
+
+| Component | Size |
+|---|---|
+| Rail button | 3 x 3 |
+| New note button | 3 x 5 |
+| Rail page count | 3 x 2 |
+| Button, field, tab | any width x 2 |
+| Arrow button | 2 x 2 |
+| Tick box, inline icon | 1 x 1 |
+| Rail and app icon | 1.5 x 1.5, centred in its button or row |
+| View title | any width x 2 |
+| Widget | any width x (2 + 2 per row) |
+| Calendar | 14 wide, so a day is 2 x 2 |
+| Notebook tile | 6 x 10: thumbnail 6 x 8 (3:4), caption 6 x 2 |
+| App row | any width x 2 |
+| Identity block | 30 x 3 |
+| Header rule | any width x 1 |
+
+What changed against C2:
+
+- Widget widths follow their content. Tasks is 17 to 20 cells wide and Day 13 to 14, where both were one unit before. No title is cut on any C3 screen. Diary excerpts in the Entries widget still end in an ellipsis when long, by design.
+- Rows per column went from 26 to 34 strips and rows in portrait, and from 20 to 25 in landscape.
+- The header controls sit over body columns: search, the add field and one button group (Add, Timer, Edit canvas) with shared strokes.
+- View pagers are plain arrow buttons with no box, so nothing boxed touches the widget strip under them.
+- Rail buttons are squares of 3 x 3 cells with a 1.5 cell icon.
+- Today and plan in portrait shows widgets of three widths in one view: 14 and 20 over a band of three at 11.
+- Home in landscape gained a Device panel under the apps (sample), and shows 12 notebooks per page with larger thumbnails.
+- These boards have no chrome scale tweak, since the cell fixes every size. Text scale still applies.

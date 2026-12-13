@@ -1526,3 +1526,513 @@ glm('GLM-landscape.dc.html', 'A in GLM look, landscape', 1323, 992, '\n'.join([
     '<div style="flex: 1"></div>',
     GLM_CAPTURE,
     '</section>', '</div>']), {'BOOKS': 15, 'APPN': 10, 'DAY': 6, 'TASKS': 8})
+
+
+# ================================================================ C3: every component on one cell grid
+# The screen is a grid of square cells of U dp. 1860 x 2480 device pixels divide into 62 px cells with
+# nothing left over, which is 16.53 dp, so the grid is 60 x 80 cells in portrait and 80 x 60 in landscape,
+# and a component keeps its size in cells when the tablet turns. The artboards draw the cell at 16.5 px
+# (990 x 1320) and leave the spare 2 x 3 px as padding.
+# Every component is placed by column, row, width and height in cells, and its strokes are drawn inside
+# those cells. A list row and a widget strip are 2 cells tall, so rows meet the same lines in every widget.
+U = 16.5
+C3_CSS = '''[data-lx]{--u:16.5px}
+[data-lx] > *{direction:ltr;min-width:0;min-height:0}
+[data-lx] .w3{display:flex;flex-direction:column;overflow:hidden;border:solid #000;border-width:0 var(--rule) var(--rule)}
+[data-lx] .h3{margin:0;flex:none;height:calc(var(--u)*2);padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;font:600 calc(12px*var(--t))/1 var(--display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+[data-lx] .r3{flex:none;height:calc(var(--u)*2);display:flex;align-items:center;gap:8px;padding:0 8px;border-top:var(--rule) solid #000;min-width:0}
+[data-lx] .o3{overflow:hidden;border-bottom:var(--rule) solid #000}
+[data-lx] .o3 .r3{padding:0 4px}
+[data-lx] .b3{height:calc(var(--u)*2);padding:0 6px;display:flex;align-items:center;justify-content:center;gap:6px;border:var(--rule) solid #000;font:600 calc(12px*var(--t))/1 var(--text);white-space:nowrap}
+[data-lx] .f3{display:flex;align-items:center;gap:8px;padding:0 8px;border:var(--rule) solid #000}
+[data-lx] .f3 input{flex:1;min-width:0}
+[data-lx] .i3{flex:none;width:calc(var(--u)*2);height:calc(var(--u)*2);display:flex;align-items:center;justify-content:center}
+[data-lx] .t3{flex:none;width:var(--u);height:var(--u);border:var(--rule) solid #000}
+[data-lx] .n3{flex:none;font-size:calc(11px*var(--t));white-space:nowrap}
+[data-lx] .g3{flex:none;font:600 calc(10px*var(--t))/1 var(--display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+[data-lx] .rb3{flex:none;height:calc(var(--u)*3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-bottom:var(--rule) solid #000;font:600 calc(10px*var(--t))/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+[data-lx] .rb3 svg{width:calc(var(--u)*1.5);height:calc(var(--u)*1.5)}
+[data-lx] .r3 svg,[data-lx] .b3 svg,[data-lx] .f3 svg,[data-lx] .i3 svg{width:var(--u);height:var(--u)}
+[data-lx] .r3 svg.app{width:calc(var(--u)*1.5);height:calc(var(--u)*1.5)}
+[data-lx] .cap{margin:0;font:500 calc(11px*var(--t))/var(--u) var(--text);white-space:nowrap}'''
+NEED = set()
+
+
+def at(c, r, w, h):
+    return 'grid-area: %d / %d / span %d / span %d' % (r, c, h, w)
+
+
+def rows(src, n):
+    """Ask for the first n rows of a sample list, and give back the name the template reads them by."""
+    NEED.add((src, n))
+    return '%s_%d' % (src, n)
+
+
+ROW = {
+    'pair': '<div class="r3"><span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3">{{ r.note }}</span></div>',
+    'plain': '<div class="r3"><span class="cut" style="flex: 1">{{ r.title }}</span></div>',
+    'tag': '<div class="r3"><button class="t3" aria-label="Mark done" style="background: {{ r.box }}"></button><span class="cut" style="flex: 1">{{ r.title }}</span><span class="g3">{{ r.note }}</span></div>',
+    'note': '<div class="r3"><button class="t3" aria-label="Mark done" style="background: {{ r.box }}"></button><span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3">{{ r.note }}</span></div>',
+    'tick': '<div class="r3"><button class="t3" aria-label="Mark done" style="background: {{ r.box }}"></button><span class="cut" style="flex: 1">{{ r.title }}</span></div>',
+    'day': '<div class="r3" style="background: {{ r.bg }}; color: {{ r.fg }}; border-top-color: {{ r.edge }}"><span style="flex: none; width: calc(var(--u) * 2.5); font: 600 calc(14px * var(--t))/1 var(--display); font-variant-numeric: tabular-nums">{{ r.time }}</span><span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3">{{ r.note }}</span></div>',
+    'entry': '<div class="r3"><span style="flex: none; width: calc(var(--u) * 5); font: 600 calc(14px * var(--t))/1 var(--display); white-space: nowrap">{{ r.title }}</span><span class="cut" style="flex: 1">{{ r.line }}</span><span class="n3">{{ r.note }}</span></div>',
+}
+CAPTURE_ROW = ('<div class="r3" style="padding-right: 0"><label style="flex: 1; min-width: 0; display: flex"><span class="vh">Capture to Inbox</span>'
+               '<input type="text" placeholder="Capture" style="flex: 1; min-width: 0"></label>'
+               '<button style="align-self: stretch; padding: 0 10px; background: #000; color: #fff; font: 600 calc(12px * var(--t))/1 var(--text)">Send</button></div>')
+
+
+def each(src, n, kind):
+    return '<sc-for list="{{ %s }}" as="r" hint-placeholder-count="%d">\n%s\n</sc-for>' % (rows(src, n), n, ROW[kind])
+
+
+def widget(title, right, inner, n):
+    """A widget is a strip and n rows, so it is 2 + 2n cells tall. Returns (cells tall, html for a place)."""
+    head = '%s <span>%s</span>' % (title, right) if right else title
+    return (2 + 2 * n, lambda place: '<section class="w3" style="%s">\n<h3 class="h3">%s</h3>\n%s\n</section>' % (place, head, inner))
+
+
+def w3(title, right, src, n, kind='pair'):
+    return widget(title, right, each(src, n, kind), n)
+
+
+def w3_inbox(n):
+    return widget('Inbox', '6', CAPTURE_ROW + '\n' + each('inbox', n - 1, 'plain'), n)
+
+
+def w3_page(n):
+    inner = '''<div style="flex: 1; position: relative; overflow: hidden">
+%s
+<div style="position: absolute; right: var(--u); bottom: var(--u); display: flex; gap: var(--u)">
+<button class="b3" style="width: calc(var(--u) * 4); background: #fff">Pages</button>
+<button class="b3" style="width: calc(var(--u) * 4); background: var(--accent); border-color: var(--accent); color: #fff">Write</button>
+</div>
+</div>''' % ink_page()
+    return widget('Today&#39;s page', 'Sun 13 Dec, page 1 of 2', inner, n)
+
+
+def w3_calendar(counts):
+    """December 2026 on 14 columns, so a day is a square of 2 x 2 cells. Six rows for the month, then counts."""
+    cell = '<span style="flex: 1; align-self: stretch; display: flex; align-items: center; justify-content: center%s">%s</span>'
+    num = 'font: 600 calc(14px * var(--t))/1 var(--display); font-variant-numeric: tabular-nums'
+    out = ['<div class="r3" style="padding: 0; gap: 0; font: 600 calc(10px * var(--t))/1 var(--display); letter-spacing: .08em">%s</div>'
+           % ''.join(cell % ('', d) for d in 'MTWTFSS')]
+    written = {1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12}
+    for week in range(5):
+        cells = []
+        for col in range(7):
+            day = week * 7 + col
+            if day < 1 or day > 31:
+                cells.append(cell % ('', ''))
+            elif day == 13:
+                cells.append(cell % ('; background: var(--accent); color: #fff; ' + num, '<span aria-label="Today, 13 December">13</span>'))
+            elif day in written:
+                cells.append(cell % ('; ' + num, '<span style="padding: 0 2px 2px; border-bottom: var(--rule) solid #000">%d</span>' % day))
+            else:
+                cells.append(cell % ('; ' + num, day))
+        out.append('<div class="r3" style="padding: 0; gap: 0">%s</div>' % ''.join(cells))
+    return widget('December 2026', 'Week 50', '\n'.join(out) + '\n' + each('month', counts, 'pair'), 6 + counts)
+
+
+def stack(c, r, w, widgets):
+    """Widgets one under another from row r, with no cells between them. Returns (html, next free row)."""
+    out = []
+    for tall, make in widgets:
+        out.append(make(at(c, r, w, tall)))
+        r += tall
+    return '\n'.join(out), r
+
+
+def band(r, places, widgets):
+    """Widgets side by side on one row: places are (column, width) pairs."""
+    return '\n'.join(make(at(c, r, w, tall)) for (c, w), (tall, make) in zip(places, widgets))
+
+
+def identity(name):
+    return '<div style="%s; display: flex; align-items: flex-end">\n%s\n</div>' % (at(2, 3, 30, 3), MUX_ID.replace('Home canvas', name))
+
+
+def field3(place, key, label, hint, kind='text'):
+    return ('<label class="f3" style="%s">%s<span class="vh">%s</span><input type="%s" placeholder="%s"></label>'
+            % (place, ic(key), label, kind, hint))
+
+
+def controls(r, search, add, group):
+    """The header's three controls, each given the columns of the body part it sits over."""
+    return '\n'.join([
+        field3(at(search[0], r, search[1], 2), 'search', 'Search', 'Search notebooks and apps', 'search'),
+        field3(at(add[0], r, add[1], 2), 'new', 'Quick add', 'Add a task, note or event'),
+        '<div style="%s; display: flex">' % at(group[0], r, group[1], 2),
+        '<button class="b3" style="flex: 1 1 auto; background: #000; color: #fff">Add</button>',
+        '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1); font-variant-numeric: tabular-nums">Timer 00:42</button>',
+        '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1)">Edit canvas</button>',
+        '</div>'])
+
+
+def head_rule(r, w):
+    return ('<div aria-hidden="true" style="%s; display: flex; align-items: center"><div style="flex: 1; height: calc(var(--rule) * 2); background: #000"></div></div>'
+            % at(2, r, w, 1))
+
+
+def split_rule(c, r, h):
+    return ('<div aria-hidden="true" style="%s; display: flex; justify-content: center"><div style="width: var(--rule); background: #000"></div></div>'
+            % at(c, r, 1, h))
+
+
+def pager3(prev, word, nxt):
+    return ('<div style="display: flex; align-items: center; height: calc(var(--u) * 2)">'
+            '<button class="i3" aria-label="%s">%s</button>'
+            '<span style="padding: 0 4px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em; white-space: nowrap">%s</span>'
+            '<button class="i3" aria-label="%s">%s</button></div>' % (prev, ic('prev'), word, nxt, ic('fwd')))
+
+
+def word3(word):
+    return ('<span style="height: calc(var(--u) * 2); display: flex; align-items: center; font: 600 calc(13px * var(--t))/1 var(--display); '
+            'letter-spacing: .06em; white-space: nowrap">%s</span>' % word)
+
+
+def view_title(c, r, w, title, right):
+    """Two cells tall: the title on the left, a pager or a word on the right."""
+    return '''<div style="%s; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<h2 class="lbl" style="height: calc(var(--u) * 2); display: flex; align-items: center; font-size: calc(16px * var(--t))">%s</h2>
+%s
+</div>''' % (at(c, r, w, 2), title, right)
+
+
+def rb3(label, glyph, extra=''):
+    return '<button class="rb3"%s>%s%s</button>' % (extra, ic(glyph), label)
+
+
+RAIL3_TOP = [('Tune', 'tune'), ('Light', 'light'), ('Regal', 'regal'), ('Clean', 'clean')]
+RAIL3_NAV = [('Home', 'home'), ('Today', 'today'), ('Diary', 'diary')]
+
+
+def rail3(c, r, h, on, pages='1 / 1'):
+    """The rail is 3 cells wide. Every button is a square of 3 x 3 cells with its stroke inside, and the
+    accent button is 3 x 5."""
+    return '\n'.join([
+        '<nav aria-label="Launcher" style="%s; display: flex; flex-direction: column; border-left: {{ railL }}; border-right: {{ railR }}">' % at(c, r, 3, h)]
+        + [rb3(word, key) for word, key in RAIL3_TOP]
+        + ['<div style="flex: 1; border-bottom: var(--rule) solid #000"></div>']
+        + [rb3(word, key, ON if word == on else '') for word, key in RAIL3_NAV]
+        + [rb3('Back', 'back', ' aria-label="Previous page"'),
+           '<p style="margin: 0; flex: none; height: calc(var(--u) * 2); display: flex; align-items: center; justify-content: center; border-bottom: var(--rule) solid #000; '
+           'font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em">%s</p>' % pages,
+           rb3('Next', 'next', ' aria-label="Next page"'),
+           rb3('Note', 'new', ' aria-label="New note" style="height: calc(var(--u) * 5); border-bottom: 0; background: var(--accent); color: #fff"'),
+           '</nav>'])
+
+
+def tabs3(c, r):
+    out = []
+    for i, word in enumerate(['Recent', 'Pinned', 'Folders']):
+        on = ' aria-pressed="true"' if i == 0 else ''
+        ink = '; background: #000; color: #fff' if i == 0 else ''
+        out.append('<button class="b3"%s style="%s%s">%s</button>' % (on, at(c + 7 * i, r, 6, 2), ink, word))
+    return '\n'.join(out)
+
+
+def thumbs3(c, r, n, tile, gap):
+    """Notebook tiles, 3 across. A thumbnail is 6 x 8 cells (3:4, as the page is) over a caption of 2 cells.
+    `tile` is the pitch from one row of tiles to the next and `gap` the clear cells above each thumbnail."""
+    down = n // 3
+    return '''<div style="%s; display: grid; grid-template-columns: repeat(3, calc(var(--u) * 6)); column-gap: var(--u); grid-auto-rows: calc(var(--u) * %d)">
+<sc-for list="{{ %s }}" as="b" hint-placeholder-count="%d">
+<button aria-label="{{ b.title }}" style="display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding-top: calc(var(--u) * %d)">
+<span style="position: relative; flex: none; height: calc(var(--u) * 8); border: var(--rule) solid #000"><svg viewBox="0 0 60 80" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%%; height: 100%%; stroke-width: 1.4"><path d="{{ b.ink }}" vector-effect="non-scaling-stroke"></path></svg></span>
+<span class="cut" style="flex: none; height: var(--u); font: 600 calc(12px * var(--t))/var(--u) var(--text)">{{ b.title }}</span>
+<span class="cut" style="flex: none; height: var(--u); font: 400 calc(11px * var(--t))/var(--u) var(--text)">{{ b.meta }}</span>
+</button>
+</sc-for>
+</div>''' % (at(c, r, 20, tile * down), tile, rows('books', n), n, gap)
+
+
+APP3 = '''<sc-for list="{{ %s }}" as="a" hint-placeholder-count="%d">
+<button class="r3" aria-label="{{ a.label }}">
+<sc-if value="{{ showGlyph }}" hint-placeholder-val="{{ true }}"><svg class="ic app" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ a.d }}"></path></svg></sc-if>
+<sc-if value="{{ showMono }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: calc(var(--u) * 1.5); background: #000; color: #fff; font: 700 calc(11px * var(--t))/calc(var(--u) * 1.5) var(--display); text-align: center">{{ a.mono }}</span></sc-if>
+<sc-if value="{{ showWord }}" hint-placeholder-val="{{ true }}"><span class="cut" style="font: 500 calc(13px * var(--t))/1.1 var(--text)">{{ a.label }}</span></sc-if>
+</button>
+</sc-for>'''
+
+
+def apps3(c, r, w, n, across):
+    """Pinned apps as open rows of 2 cells, `across` columns of them."""
+    return ('<div class="o3" style="%s; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); column-gap: var(--u); grid-auto-rows: calc(var(--u) * 2)">\n%s\n</div>'
+            % (at(c, r, w, 2 * n // across), across, APP3 % (rows('apps', n), n)))
+
+
+C3_EXTRA = r''',
+      showGrid: this.props.grid ?? @GRID@,
+      rtl: left ? 'rtl' : 'ltr',
+      ...(() => {
+        const pool = [['Draft the widget list', 'Launcher'], ['Read Kotlin chapter 5', 'Study'], ['Pay the invoice', 'Admin'],
+          ['Tidy the desk', 'Home'], ['Outline the settings page', 'Launcher'], ['Book the service', 'Admin'],
+          ['Revise chapter 4 notes', 'Study'], ['Sort the notebook folders', 'Notes'], ['Test paging on device', 'Launcher'],
+          ['Water the seedlings', 'Home'], ['Write the weekly summary', 'Review'], ['Check the YAML keys', 'Launcher'],
+          ['Return the parcel', 'Admin'], ['Practice exercises 5.1', 'Study'], ['Label the templates', 'Notes'],
+          ['Draw the icon grid', 'Launcher'], ['Call the library', 'Admin'], ['Plan the weekend', 'Home'],
+          ['Merge loose pages', 'Notes'], ['Try the rows split', 'Launcher'], ['Renew the domain', 'Admin'],
+          ['Summarise chapter 5', 'Study'], ['Clear the downloads', 'Admin'], ['Measure the shelf', 'Home']];
+        const run = (from, n) => Array.from({ length: n }, (_, i) => pool[(from + i) % pool.length])
+          .map((k) => ({ title: k[0], note: k[1], box: 'transparent' }));
+        const steps = (list) => list.map((r) => ({ title: r[0], note: r[1], box: r[2] ? '#000' : 'transparent' }));
+        const week = [['Mon 14 Dec', '4 tasks'], ['Tue 15 Dec', '2 tasks'], ['Wed 16 Dec', '5 tasks'], ['Thu 17 Dec', '3 tasks'],
+          ['Fri 18 Dec', '2 tasks'], ['Sat 19 Dec', '1 task'], ['Sun 20 Dec', 'Review']];
+        const S = {
+          day: dayList.concat([{ time: '22:00', title: 'Lights out', note: '', bg: 'transparent', fg: '#000', edge: '#000' }]),
+          tasks: taskList.map((k) => ({ title: k.title, note: k.tag, box: 'transparent' })).concat(run(0, 2)),
+          inbox: inboxList.concat(pairs([['Idea: a week strip'], ['Scan the receipt']])),
+          waiting: waitingList.concat(pairs([['Warranty claim', '2 weeks'], ['Booking confirmation', 'Wed']])),
+          duties: dutyList.concat(pairs([['Vacuum', 'Sun']])),
+          projects: pairs([['Launcher', '6 open'], ['Kotlin course', '3 open'], ['Garden', '2 open'], ['Reading list', '5 open'],
+            ['Home office', '1 open'], ['Archive 2025', 'Stalled']]),
+          week: pairs(week),
+          next: pairs(week.concat([['Unscheduled', '9 tasks'], ['Someday', '7']])),
+          mon: run(0, 10), tue: run(6, 8), wed: run(13, 8), thu: run(20, 8), fri: run(2, 8), sat: run(9, 8), sun: run(16, 8), loose: run(11, 8),
+          someday: pairs([['Learn bookbinding', ''], ['Stylus shortcut sheet', ''], ['Scan the old notebooks', ''], ['Second pen profile', ''],
+            ['A reading stand', ''], ['Colour test pages', ''], ['Template for letters', '']]),
+          overdue: steps([['Send the form', '3 days'], ['Book the check-up', '2 days'], ['Reply to the quote', '1 day'], ['Update the backup', '1 day']]),
+          habits: steps([['Read 20 pages', '9 days', 1], ['Walk', '4 days', 1], ['Diary page', '12 days', 0], ['Stretch', '2 days', 0]]),
+          focus: pairs([['Timer', '00:42'], ['Today', '2 h 10'], ['Sessions', '3'], ['Longest', '50 min']]),
+          steps: steps([['Clear the inbox', '6 left', 1], ['Empty loose pages', 'Done', 1], ['Review the calendar', 'Done', 1],
+            ['Check waiting', '8 items', 0], ['Review projects', '6', 0], ['Review someday', '7', 0], ['Pick three goals', 'Open', 0],
+            ['Plan next week', 'Open', 0], ['Write the summary', 'Open', 0]]),
+          thisweek: pairs([['Tasks done', '23'], ['Tasks added', '31'], ['Inbox cleared', '14'], ['Diary pages', '12'],
+            ['Focus time', '9 h 20'], ['Notebook pages', '41'], ['Carried over', '6']]),
+          carried: steps([['Order pen nibs', '2 weeks'], ['Renew library card', '1 week'], ['Export the course notes', '1 week'],
+            ['File loose pages', '1 week'], ['Charge the pen case', '3 days'], ['Clean the screen', '2 days']]),
+          goals: steps([['Ship the grid sheet', '', 0], ['Finish chapter 5', '', 0], ['Three diary pages', '', 0]]),
+          review: pairs([['Weekly review', 'Today'], ['Clear the inbox', '6 left'], ['Check waiting', '8 items'], ['Plan next week', 'Open'], ['Write the summary', 'Open']]),
+          plan: pairs(week),
+          entries: [['Sat 12 Dec', 'Walked early. Finished the grid sketch.', '2 pages'],
+            ['Fri 11 Dec', 'Short day. Notes from the call.', '1 page'],
+            ['Thu 10 Dec', 'Long study block, chapter 4 done.', '3 pages'],
+            ['Wed 9 Dec', 'Quiet. Sorted the folders.', '1 page'],
+            ['Tue 8 Dec', 'First pass at the widget sizes.', '2 pages'],
+            ['Mon 7 Dec', 'Week plan, three goals.', '1 page'],
+            ['Sun 6 Dec', 'Weekly review, long entry.', '4 pages'],
+            ['Sat 5 Dec', 'Diagrams for the launcher.', '2 pages'],
+            ['Fri 4 Dec', 'No entry.', ''],
+            ['Thu 3 Dec', 'Rain. Read two chapters.', '1 page']].map((e) => ({ title: e[0], line: e[1], note: e[2] })),
+          diary: pairs([['Sat 12 Dec', '2 pages'], ['Fri 11 Dec', '1 page'], ['Thu 10 Dec', '3 pages'], ['Wed 9 Dec', '1 page'],
+            ['Tue 8 Dec', '2 pages'], ['Mon 7 Dec', '1 page'], ['Sun 6 Dec', '4 pages'], ['Sat 5 Dec', '2 pages']]),
+          month: pairs([['Entries this month', '11'], ['Pages this month', '21'], ['Longest run', '9 days'], ['Pages this year', '412']]),
+          onthisday: pairs([['13 Dec 2025', '2 pages'], ['13 Nov 2026', '1 page'], ['13 Oct 2026', '3 pages'], ['13 Sep 2026', '1 page'], ['13 Aug 2026', '2 pages']]),
+          prompts: steps([['Three good things', 'Done', 1], ['What moved today', 'Done', 1], ['What is stuck', 'Open', 0], ['First step tomorrow', 'Open', 0],
+            ['Sleep', '7 h', 1], ['Energy', 'Open', 0], ['One line for the week', 'Open', 0]]),
+          device: pairs([['Wi-Fi', 'On'], ['Bluetooth', 'Off'], ['Storage', '41 GB'], ['Sync', '08:10']]),
+          apps: appList
+        };
+        return { @LISTS@ };
+      })()'''
+C3_PROPS = dict((k, v) for k, v in PROPS.items() if k != 'chromeScale')
+
+
+def grid_overlay(cols, rws, left, top):
+    line = 'linear-gradient(to %s, rgba(0, 110, 255, %s) 1px, transparent 1px)'
+    return '''<sc-if value="{{ showGrid }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; left: %dpx; top: %dpx; width: calc(var(--u) * %d + 1px); height: calc(var(--u) * %d + 1px); z-index: 3; pointer-events: none; background-image: %s, %s, %s, %s; background-size: calc(var(--u) * 10) 100%%, 100%% calc(var(--u) * 10), var(--u) 100%%, 100%% var(--u)"></div>
+</sc-if>''' % (left, top, cols, rws, line % ('right', '.85'), line % ('bottom', '.85'), line % ('right', '.3'), line % ('bottom', '.3'))
+
+
+def board3(name, ident, title, wide, parts, grid=False):
+    """wide: landscape. parts: the placed components. NEED holds the sample rows they asked for."""
+    w, h, cols, rws = (1323, 992, 80, 60) if wide else (992, 1323, 60, 80)
+    pad = '1px 2px 1px 1px' if wide else '2px 1px 1px'
+    body = '\n'.join(parts + [grid_overlay(cols, rws, 1, 1 if wide else 2)])
+    lists = ', '.join('%s_%d: %s' % (s, n, 'pick(%d)' % n if s == 'books' else 'S.%s.slice(0, %d)' % (s, n)) for s, n in sorted(NEED))
+    NEED.clear()
+    props = dict(C3_PROPS)
+    props['grid'] = {'editor': 'boolean', 'default': grid, 'section': 'Look'}
+    props['$preview'] = {'width': w, 'height': h}
+    logic = LOGIC.replace('@ID@', ident).replace('@EXTRA@', C3_EXTRA.replace('@GRID@', 'true' if grid else 'false').replace('@LISTS@', lists))
+    for key, val in BASE.items():
+        logic = logic.replace('@%s@' % key, str(val))
+    logic = logic.replace('@IC@', json.dumps(icon_data(body), separators=(',', ':')))
+    assert not re.findall(r'@[A-Z]+@', logic), re.findall(r'@[A-Z]+@', logic)
+    root = ('<div data-lx="%s" ref="{{ setRoot }}" style="position: relative; width: %dpx; height: %dpx; overflow: hidden; background: #fff; color: #000; '
+            'font-family: var(--text); font-size: calc(13px * var(--t)); line-height: 1.25; padding: %s; display: grid; '
+            'grid-template-columns: repeat(%d, var(--u)); grid-template-rows: repeat(%d, var(--u)); direction: {{ rtl }}; '
+            '--t: {{ vT }}; --rule: {{ vRule }}; --accent: {{ accent }}; --display: {{ vDisplay }}; --text: {{ vText }}; '
+            '--ifill: {{ vIfill }}; --istroke: {{ vIstroke }}; --isw: {{ vIsw }}; --isc: {{ vIsc }}">' % (ident, w, h, pad, cols, rws))
+    write(name, page(title, FONT + '\n<style>\n' + CSS + '\n' + C3_CSS + '\n</style>', root, body, props, logic))
+
+
+def frame3(wide, name, on):
+    """What every screen has: the identity block, the header rule and the rail."""
+    if wide:
+        return [identity(name), head_rule(6, 75), rail3(78, 3, 58, on)]
+    return [identity(name), head_rule(9, 55), rail3(58, 3, 78, on)]
+
+
+TODAY3 = word3('Sun 13 Dec')
+# Portrait: rows 1-2 stay clear for the system bar, identity 3-5, controls 7-8, header rule 9, view titles 10-11,
+# widgets 12-79 (34 rows of 2 cells), row 80 clear. Landscape: identity 3-5 with the controls on 4-5, rule 6,
+# view titles 8-9, widgets 10-59 (25 rows of 2 cells), row 60 clear.
+PT, LT = 12, 10
+
+# ---------------------------------------------------------------- Home, portrait
+# Notebooks 20 columns | rule | canvas 34 columns: Day 14 and Tasks 19.
+parts = frame3(False, 'Home', 'Home') + [
+    controls(7, (2, 20), (23, 14), (38, 19)),
+    view_title(2, 10, 20, 'Notebooks', pager3('Previous notebooks', '1 / 3', 'Next notebooks')),
+    split_rule(22, 10, 70),
+    view_title(23, 10, 34, 'Canvas', word3('8 widgets')),
+    tabs3(2, PT),
+    thumbs3(2, PT + 2, 12, 11, 1),
+    '<div style="%s; display: flex; align-items: center; justify-content: space-between"><h2 class="lbl">Pinned apps</h2>'
+    '<button style="display: flex; align-items: center; gap: 4px; font: 600 calc(12px * var(--t))/1 var(--text)">All apps%s</button></div>' % (at(2, 58, 20, 2), ic('fwd', 14)),
+    apps3(2, 60, 20, 20, 2),
+    stack(23, PT, 14, [w3('Day', 'Sun 13 Dec', 'day', 10, 'day'), w3_inbox(8), w3('Waiting', '8', 'waiting', 7), w3('Duties', '', 'duties', 5)])[0],
+    stack(38, PT, 19, [w3('Tasks', '16 of 16', 'tasks', 16, 'tag'), w3('Projects', '6', 'projects', 6), w3('Plan', 'Week 51', 'plan', 4), w3('Diary', '', 'diary', 4)])[0]]
+board3('C3-home-portrait.dc.html', 'c3-home-portrait', 'C3 Home, portrait, 60 x 80 cells', False, parts)
+
+# ---------------------------------------------------------------- Home, landscape
+# Notebooks 20 | apps 8 | rule | canvas 45: 13, 17 and 13.
+parts = frame3(True, 'Home', 'Home') + [
+    controls(4, (32, 13), (46, 17), (64, 13)),
+    view_title(2, 8, 20, 'Notebooks', pager3('Previous notebooks', '1 / 3', 'Next notebooks')),
+    '<button class="b3" style="%s; border-bottom: 0">All apps</button>' % at(23, 8, 8, 2),
+    split_rule(31, 8, 52),
+    view_title(32, 8, 45, 'Canvas', word3('9 widgets')),
+    tabs3(2, LT),
+    thumbs3(2, LT + 2, 12, 12, 1),
+    apps3(23, LT, 8, 20, 1),
+    '<div class="o3" style="%s"><h2 class="lbl r3" style="padding: 0 4px">Device</h2>\n%s\n</div>' % (at(23, 50, 8, 10), each('device', 4, 'pair')),
+    stack(32, LT, 13, [w3('Day', 'Sun 13 Dec', 'day', 10, 'day'), w3_inbox(7), w3('Review', 'Week 50', 'review', 5)])[0],
+    stack(46, LT, 17, [w3('Tasks', '13 of 16', 'tasks', 13, 'tag'), w3('Projects', '', 'projects', 4), w3('Duties', '', 'duties', 5)])[0],
+    stack(64, LT, 13, [w3('Waiting', '8', 'waiting', 7), w3('Plan', 'Week 51', 'plan', 7), w3('Diary', '', 'diary', 8)])[0]]
+board3('C3-home-landscape.dc.html', 'c3-home-landscape', 'C3 Home, landscape, 80 x 60 cells', True, parts)
+
+# ---------------------------------------------------------------- Today and plan, portrait
+# Today 35 columns: Day 14 and Tasks 20 over a band of three widgets of 11. Rule. Plan 19.
+parts = frame3(False, 'Today and plan', 'Today') + [
+    controls(7, (2, 14), (17, 20), (38, 19)),
+    view_title(2, 10, 35, 'Today', TODAY3),
+    split_rule(37, 10, 70),
+    view_title(38, 10, 19, 'Plan', pager3('Previous week', 'Week 51', 'Next week')),
+    stack(2, PT, 14, [w3('Day', 'Sun 13 Dec', 'day', 10, 'day'), w3_inbox(8), w3('Waiting', '8', 'waiting', 8)])[0],
+    stack(17, PT, 20, [w3('Tasks', '16 of 16', 'tasks', 16, 'tag'), w3('Overdue', '4', 'overdue', 4, 'note'), w3('Projects', '6', 'projects', 6)])[0],
+    band(70, [(2, 11), (14, 11), (26, 11)], [w3('Duties', '', 'duties', 4), w3('Habits', '2 of 4', 'habits', 4, 'note'), w3('Focus', '', 'focus', 4)]),
+    stack(38, PT, 19, [w3('Week 51', '17 tasks', 'week', 7), w3('Mon 14 Dec', 'Tomorrow', 'mon', 10, 'tag'),
+                        w3('Unscheduled', '9', 'loose', 8, 'tag'), w3('Someday', '', 'someday', 5, 'plain')])[0]]
+board3('C3-today-portrait.dc.html', 'c3-today-portrait', 'C3 Today and plan, portrait', False, parts)
+
+# ---------------------------------------------------------------- Today and plan, landscape
+# Today 33: Day 13 and Tasks 19. Rule. Plan 41: three day columns of 13.
+parts = frame3(True, 'Today and plan', 'Today') + [
+    controls(4, (36, 13), (50, 13), (64, 13)),
+    view_title(2, 8, 33, 'Today', TODAY3),
+    split_rule(35, 8, 52),
+    view_title(36, 8, 41, 'Plan', pager3('Previous week', 'Week 51', 'Next week')),
+    stack(2, LT, 13, [w3('Day', 'Sun 13 Dec', 'day', 10, 'day'), w3_inbox(7), w3('Duties', '', 'duties', 5)])[0],
+    stack(16, LT, 19, [w3('Tasks', '14 of 16', 'tasks', 14, 'tag'), w3('Waiting', '8', 'waiting', 5), w3('Projects', '', 'projects', 3)])[0],
+    stack(36, LT, 13, [w3('Mon 14 Dec', '7', 'mon', 7, 'tick'), w3('Tue 15 Dec', '7', 'tue', 7, 'tick'), w3('Wed 16 Dec', '8', 'wed', 8, 'tick')])[0],
+    stack(50, LT, 13, [w3('Thu 17 Dec', '7', 'thu', 7, 'tick'), w3('Fri 18 Dec', '7', 'fri', 7, 'tick'), w3('Sat 19 Dec', '8', 'sat', 8, 'tick')])[0],
+    stack(64, LT, 13, [w3('Sun 20 Dec', '7', 'sun', 7, 'tick'), w3('Unscheduled', '9', 'loose', 8, 'tick'), w3('Someday', '', 'someday', 7, 'plain')])[0]]
+board3('C3-today-landscape.dc.html', 'c3-today-landscape', 'C3 Today and plan, landscape', True, parts)
+
+# ---------------------------------------------------------------- Diary and review, portrait
+# Diary 35: the page over a calendar of 14 and entries of 20. Rule. Review 19.
+parts = frame3(False, 'Diary and review', 'Diary') + [
+    controls(7, (2, 14), (17, 20), (38, 19)),
+    view_title(2, 10, 35, 'Diary', pager3('Previous day', 'Sun 13 Dec', 'Next day')),
+    split_rule(37, 10, 70),
+    view_title(38, 10, 19, 'Review', pager3('Previous week', 'Week 50', 'Next week')),
+    stack(2, PT, 35, [w3_page(22)])[0],
+    stack(2, 58, 14, [w3_calendar(4)])[0],
+    stack(17, 58, 20, [w3('Entries', 'December', 'entries', 10, 'entry')])[0],
+    stack(38, PT, 19, [w3('Weekly review', '3 of 9', 'steps', 9, 'note'), w3('This week', '', 'thisweek', 7), w3('Projects', '6', 'projects', 6),
+                        w3('Carried over', '4', 'carried', 4, 'note'), w3('Goals for week 51', '', 'goals', 3, 'tick')])[0]]
+board3('C3-diary-portrait.dc.html', 'c3-diary-portrait', 'C3 Diary and review, portrait', False, parts)
+
+# ---------------------------------------------------------------- Diary and review, landscape
+# Diary 43: the page of 28 over entries, beside a column of 14. Rule. Review 31: two columns of 15.
+parts = frame3(True, 'Diary and review', 'Diary') + [
+    controls(4, (31, 14), (46, 15), (62, 15)),
+    view_title(2, 8, 43, 'Diary', pager3('Previous day', 'Sun 13 Dec', 'Next day')),
+    split_rule(45, 8, 52),
+    view_title(46, 8, 31, 'Review', pager3('Previous week', 'Week 50', 'Next week')),
+    stack(2, LT, 28, [w3_page(18), w3('Entries', 'December', 'entries', 5, 'entry')])[0],
+    stack(31, LT, 14, [w3_calendar(4), w3('On this day', '', 'onthisday', 5), w3('Prompts', '3 of 7', 'prompts', 7, 'note')])[0],
+    stack(46, LT, 15, [w3('Weekly review', '3 of 9', 'steps', 9, 'note'), w3('This week', '', 'thisweek', 7), w3('Carried over', '6', 'carried', 6, 'note')])[0],
+    stack(62, LT, 15, [w3('Projects', '6', 'projects', 6), w3('Waiting', '8', 'waiting', 7), w3('Next week', '17 tasks', 'next', 9)])[0]]
+board3('C3-diary-landscape.dc.html', 'c3-diary-landscape', 'C3 Diary and review, landscape', True, parts)
+
+
+# ---------------------------------------------------------------- The component sheet, with the grid shown
+def cap(c, r, w, text):
+    return '<p class="cap" style="%s">%s</p>' % (at(c, r, w, 1), text)
+
+
+def rail_piece(c, r, h, inner):
+    return ('<div style="%s; display: flex; flex-direction: column; border-left: var(--rule) solid #000; border-top: var(--rule) solid #000">\n%s\n</div>'
+            % (at(c, r, 3, h), '\n'.join(inner)))
+
+
+parts = [
+    '<h1 style="%s; margin: 0; display: flex; align-items: center; font: 700 calc(28px * var(--t))/1 var(--display)">C3 components on the cell grid</h1>' % at(2, 3, 40, 2),
+    cap(2, 5, 56, 'One cell is 16.5 dp, 62 device pixels. The screen is 60 x 80 cells in portrait and 80 x 60 in landscape. Sizes below are width x height in cells.'),
+    cap(2, 6, 56, 'Strokes are drawn inside the cells a component takes. A row and a widget strip are 2 cells tall. Heavy lines mark every tenth cell.'),
+    # Rail
+    cap(2, 8, 12, 'Rail button, 3 x 3'),
+    rail_piece(2, 9, 12, [rb3(word, key) for word, key in RAIL3_TOP]),
+    cap(2, 22, 12, 'Selected, 3 x 3'),
+    rail_piece(2, 23, 9, [rb3(word, key, ON if word == 'Today' else '') for word, key in RAIL3_NAV]),
+    cap(2, 33, 12, 'Pager, 3 x 3, 3 x 2, 3 x 3'),
+    rail_piece(2, 34, 8, [rb3('Back', 'back'),
+                          '<p style="margin: 0; flex: none; height: calc(var(--u) * 2); display: flex; align-items: center; justify-content: center; border-bottom: var(--rule) solid #000; '
+                          'font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em">1 / 2</p>', rb3('Next', 'next')]),
+    cap(2, 43, 12, 'New note, 3 x 5'),
+    rail_piece(2, 44, 5, [rb3('Note', 'new', ' style="height: calc(var(--u) * 5); border-bottom: 0; background: var(--accent); color: #fff"')]),
+    # Icons and small parts
+    cap(2, 51, 12, 'Icons, 1 x 1 and 1.5 x 1.5'),
+    '<div style="%s; display: flex; align-items: center; justify-content: center">%s</div>' % (at(2, 52, 1, 1), ic('search', 16.5)),
+    '<div style="%s; display: flex; align-items: center; justify-content: center">%s</div>' % (at(4, 52, 2, 2), ic('home', 24.75)),
+    cap(2, 55, 12, 'Tick box, 1 x 1'),
+    '<button class="t3" aria-label="Open" style="%s"></button>' % at(2, 56, 1, 1),
+    '<button class="t3" aria-label="Done" style="%s; background: #000"></button>' % at(4, 56, 1, 1),
+    cap(2, 58, 12, 'Arrow button, 2 x 2'),
+    '<button class="i3" aria-label="Previous" style="%s">%s</button>' % (at(2, 59, 2, 2), ic('prev')),
+    '<button class="i3" aria-label="Next" style="%s">%s</button>' % (at(4, 59, 2, 2), ic('fwd')),
+    # Buttons, fields, titles
+    cap(15, 8, 20, 'Button, 4 x 2 and 7 x 2'),
+    '<button class="b3" style="%s; background: #000; color: #fff">Add</button>' % at(15, 9, 4, 2),
+    '<button class="b3" style="%s">Edit canvas</button>' % at(20, 9, 7, 2),
+    cap(15, 12, 20, 'Button group, 13 x 2, strokes shared'),
+    controls(13, (15, 14), (15, 14), (15, 13)).split('\n', 2)[2],
+    cap(15, 16, 20, 'Field, 14 x 2'),
+    field3(at(15, 17, 14, 2), 'search', 'Search', 'Search notebooks and apps', 'search'),
+    cap(15, 20, 20, 'Tabs, 6 x 2 each, 1 between'),
+    tabs3(15, 21),
+    cap(15, 24, 20, 'View title, 20 x 2'),
+    view_title(15, 25, 20, 'Plan', pager3('Previous week', 'Week 51', 'Next week')),
+    cap(15, 28, 20, 'Notebook tile, 6 x 10: thumbnail 6 x 8, caption 6 x 2'),
+    thumbs3(15, 29, 3, 10, 0),
+    cap(15, 40, 20, 'App rows, 8 x 2 each'),
+    apps3(15, 41, 8, 4, 1),
+    cap(15, 50, 20, 'Calendar, 14 x 18: a day is 2 x 2'),
+    stack(15, 51, 14, [w3_calendar(2)])[0],
+    # Widgets
+    cap(37, 8, 20, 'Day widget, 14 x 8: strip and 3 rows'),
+    stack(37, 9, 14, [w3('Day', 'Sun 13 Dec', 'day', 3, 'day')])[0],
+    cap(37, 18, 20, 'Checklist with tags, 20 x 8'),
+    stack(37, 19, 20, [w3('Tasks', '3 of 16', 'tasks', 3, 'tag')])[0],
+    cap(37, 28, 20, 'Checklist with notes, 15 x 8'),
+    stack(37, 29, 15, [w3('Weekly review', '3 of 9', 'steps', 3, 'note')])[0],
+    cap(37, 38, 20, 'Checklist, 12 x 8'),
+    stack(37, 39, 12, [w3('Mon 14 Dec', '7', 'mon', 3, 'tick')])[0],
+    cap(37, 48, 20, 'Inbox, 14 x 8: capture row and 2 rows'),
+    stack(37, 49, 14, [w3_inbox(3)])[0],
+    cap(37, 58, 20, 'List, 11 x 8'),
+    stack(37, 59, 11, [w3('Duties', '', 'duties', 3)])[0],
+    cap(37, 68, 20, 'Entries, 20 x 8'),
+    stack(37, 69, 20, [w3('Entries', 'December', 'entries', 3, 'entry')])[0],
+    # Header pieces
+    cap(2, 70, 30, 'Identity block, 30 x 3: wordmark, screen name and date, clock and battery'),
+    identity('Today and plan').replace(at(2, 3, 30, 3), at(2, 71, 30, 3)),
+    cap(2, 75, 30, 'Header rule, 30 x 1, 4 px line on its centre'),
+    head_rule(76, 30),
+]
+board3('C3-components.dc.html', 'c3-components', 'C3 Components on the cell grid', False, parts, grid=True)

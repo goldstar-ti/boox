@@ -180,3 +180,17 @@ launcher:
     panels: ["day", "tasks", "inbox"]   # also: waiting, duties, projects
     capture: true              # the Capture to Inbox field
     web_contrast: true         # Onyx web view contrast optimise, for the live pane
+
+# C3: the cell grid. One cell is 62 device pixels on the 1860 x 2480 panel, 16.53 dp.
+# Every component is placed by column, row, width and height in cells, with its strokes inside those cells.
+grid:
+  cell_px: 62
+  portrait: { columns: 60, rows: 80 }
+  landscape: { columns: 80, rows: 60 }
+  row_cells: 2                 # a list row and a widget strip
+  gutter_cells: 1              # between columns. Widgets stack with none between them.
+  system_bar_rows: 2           # kept clear at the top
+  rail: { width: 3, button: [3, 3], new_note: [3, 5], page_count: [3, 2] }
+  show_overlay: false          # draws the cells over the screen
+  # A placed component. Columns and rows count from 1.
+  # example: { widget: "tasks", column: 17, row: 12, width: 20, rows: 16 }
