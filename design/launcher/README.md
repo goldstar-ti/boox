@@ -40,7 +40,7 @@ design/launcher/
 
 ## Rebuilding the boards
 
-The artboards are generated. Edit `tools/build_boards.py`, never the `.dc.html` files, because a rebuild overwrites them.
+The artboards are generated. Edit `tools/build_boards.py`, never the `.dc.html` files, because a rebuild overwrites them. An edit made on the canvas itself has to be carried into the generator before the next rebuild, or it is lost.
 
 ```bash
 python3 design/launcher/tools/build_boards.py design/launcher/project
@@ -87,6 +87,9 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep, and none has 
 - The black Mux bar on B (the mux wordmark, section tabs, and the Desk, Split and Mux switch) is the preferred heading style for Mux areas.
 - The open Notebooks header on A and B (title in caps, outlined tabs, pager on the right, no black band) is the preferred section header.
 - Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field.
+- On A in landscape, the single Mux column with Capture to Inbox sitting between Day and Tasks due is a keeper. It handles long titles well.
+- A list that ends just above a bordered field drops its last separator, since the field's border closes the list.
+- The search field on A in landscape is 435 px wide, set on the canvas.
 
 ## The three concepts
 

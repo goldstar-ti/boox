@@ -72,6 +72,7 @@ CSS = '''body{margin:0}
 [data-lx] .wh{margin:0;flex:none;height:calc(24px*var(--c));padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;font:600 calc(12px*var(--t))/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
 [data-lx] .row{flex:1;min-height:calc(30px*var(--c));display:flex;align-items:center;gap:9px;padding:0 8px;border-top:var(--rule) solid #000}
 [data-lx] .arow{flex:1;min-height:calc(30px*var(--c));display:flex;align-items:center;gap:10px;padding:0 6px;border-bottom:var(--rule) solid #000}
+[data-lx] .noend .arow:last-child{border-bottom:0}
 [data-lx] .cut{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-lx] .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [data-lx] a{color:#000}'''
@@ -120,7 +121,7 @@ DATE_HEAD = '''<header style="display: flex; align-items: flex-end; justify-cont
 <p style="margin: 0; font: 500 calc(13px * var(--t))/1.2 var(--text)">Week 50<br>2026</p>
 ''' + STATUS + '''
 </div>
-<label style="flex: 0 1 330px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+<label style="flex: 0 1 auto; width: @SW@px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
 ''' + ic('search', 18) + '''
 <span class="vh">Search</span>
 <input type="search" placeholder="@PH@" style="flex: 1; min-width: 0">
@@ -477,7 +478,7 @@ MUX_TITLE = '''<div style="display: flex; align-items: baseline; justify-content
 
 def day_list(n, flex):
     return '''<h3 class="lbl">Day</h3>
-<ul style="flex: %s; display: flex; flex-direction: column; border-top: var(--rule) solid #000">
+<ul class="noend" style="flex: %s; display: flex; flex-direction: column; border-top: var(--rule) solid #000">
 <sc-for list="{{ day }}" as="d" hint-placeholder-count="%d">
 <li class="arow" style="background: {{ d.bg }}; color: {{ d.fg }}">
 <span style="width: 44px; font: 600 calc(15px * var(--t))/1 var(--display); font-variant-numeric: tabular-nums">{{ d.time }}</span>
@@ -496,6 +497,12 @@ CAPTURE = '''<div style="display: flex; gap: 6px">
 <button class="seg" style="height: calc(34px * var(--c)); background: #000; color: #fff">Send</button>
 <button class="seg" style="height: calc(34px * var(--c)); white-space: nowrap">Inbox 2</button>
 </div>'''
+
+
+# The same row with room under it, for where a heading follows in the same column.
+CAPTURE_SPACED = CAPTURE.replace('<div style="display: flex; gap: 6px">',
+                                 '<div style="display: flex; gap: 6px; margin-bottom: calc(10px * var(--c))">', 1)
+assert CAPTURE_SPACED != CAPTURE
 
 
 def task_list(n, flex):
@@ -519,7 +526,7 @@ SUB = '<div style="display: flex; flex-direction: column; gap: calc(8px * var(--
 # ---------------------------------------------------------------- A portrait (the entry artboard)
 a_portrait = '\n'.join([
     MAIN_OPEN,
-    DATE_HEAD.replace('@PH@', 'Search notebooks, apps and Mux'),
+    DATE_HEAD.replace('@PH@', 'Search notebooks, apps and Mux').replace('@SW@', '330'),
     notebooks_open(7, 21, 110), apps_open(5, 15, True),
     '<section style="flex: 2 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c)); padding-top: calc(10px * var(--c)); border-top: calc(var(--rule) * 2) solid #000">',
     MUX_TITLE.replace('@SYNC@', 'Synced 08:12. Showing the saved copy.'),
@@ -548,7 +555,7 @@ def mux_bar(live):
 
 b_portrait = '\n'.join([
     MAIN_OPEN,
-    DATE_HEAD.replace('@PH@', 'Search notebooks and apps'),
+    DATE_HEAD.replace('@PH@', 'Search notebooks and apps').replace('@SW@', '330'),
     notebooks_open(7, 21, 110), apps_open(8, 16, False),
     '<section aria-label="Mux, live" style="flex: 3.5 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(10px * var(--c))">',
     mux_bar(True),
@@ -576,12 +583,12 @@ board('C-portrait.dc.html', 'c-portrait', 'C Mux as launcher, portrait', 992, 13
 MUX_PANEL = '\n'.join([
     '<section style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c)); padding-left: 16px; border-left: calc(var(--rule) * 2) solid #000">',
     MUX_TITLE.replace('@SYNC@', 'Synced 08:12. Saved copy.'),
-    day_list(7, '7 1 auto'), CAPTURE, task_list(12, '12 1 auto'),
+    day_list(7, '7 1 auto'), CAPTURE_SPACED, task_list(12, '12 1 auto'),
     '</section>'])
 
 a_land = '\n'.join([
     MAIN_OPEN,
-    DATE_HEAD.replace('@PH@', 'Search notebooks, apps and Mux'),
+    DATE_HEAD.replace('@PH@', 'Search notebooks, apps and Mux').replace('@SW@', '435'),
     '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 16px">',
     '<div style="display: flex; flex-direction: column; gap: calc(12px * var(--c)); min-width: 0; min-height: 0">',
     notebooks_open(7, 28, 90), apps_open(7, 14, True),
@@ -595,7 +602,7 @@ board('A-landscape.dc.html', 'a-landscape', 'A Mux panels, landscape', 1323, 992
 # ---------------------------------------------------------------- B landscape
 b_land = '\n'.join([
     MAIN_OPEN,
-    DATE_HEAD.replace('@PH@', 'Search notebooks and apps'),
+    DATE_HEAD.replace('@PH@', 'Search notebooks and apps').replace('@SW@', '330'),
     '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 0 12px">',
     '<div style="display: flex; flex-direction: column; gap: calc(12px * var(--c)); min-width: 0; min-height: 0">',
     notebooks_open(6, 24, 90), apps_open(6, 18, False),

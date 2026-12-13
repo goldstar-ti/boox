@@ -1,20 +1,133 @@
 {
   "v": 3,
-  "createdOnFiles": { "v": 1, "at": "2026-12-13T07:14:37Z" },
-  "title": "Boox launcher",
-  "launch": { "view": "canvas" },
-  "pages": [],
+  "attachments": {},
   "boards": {
-    "Main.dc.html": { "x": 0, "y": 0, "w": 992, "h": 1323, "title": "A Mux panels, portrait" },
-    "B-portrait.dc.html": { "x": 1403, "y": 0, "w": 992, "h": 1323, "title": "B Split desk, portrait" },
-    "C-portrait.dc.html": { "x": 2806, "y": 0, "w": 992, "h": 1323, "title": "C Mux as launcher, portrait" },
-    "GLM-portrait.dc.html": { "x": 4409, "y": 0, "w": 992, "h": 1323, "title": "A in GLM look, portrait" },
-    "A-landscape.dc.html": { "x": 0, "y": 1743, "w": 1323, "h": 992, "title": "A Mux panels, landscape" },
-    "B-landscape.dc.html": { "x": 1403, "y": 1743, "w": 1323, "h": 992, "title": "B Split desk, landscape" },
-    "C-landscape.dc.html": { "x": 2806, "y": 1743, "w": 1323, "h": 992, "title": "C Mux as launcher, landscape" },
-    "GLM-landscape.dc.html": { "x": 4409, "y": 1743, "w": 1323, "h": 992, "title": "A in GLM look, landscape" },
-    "Type.dc.html": { "x": 0, "y": 3155, "w": 1323, "h": 1500, "title": "Type: 20 variable fonts and Bebas Neue" },
-    "Icons.dc.html": { "x": 1403, "y": 3155, "w": 1323, "h": 1500, "title": "Icons: Tabler, Phosphor and eight other treatments" }
+    "A-landscape.dc.html": {
+      "h": 992,
+      "title": "A Mux panels, landscape",
+      "w": 1323,
+      "x": 0,
+      "y": 1743
+    },
+    "B-landscape.dc.html": {
+      "h": 992,
+      "title": "B Split desk, landscape",
+      "w": 1323,
+      "x": 1403,
+      "y": 1743
+    },
+    "B-portrait.dc.html": {
+      "h": 1323,
+      "title": "B Split desk, portrait",
+      "w": 992,
+      "x": 1403,
+      "y": 0
+    },
+    "C-landscape.dc.html": {
+      "h": 992,
+      "title": "C Mux as launcher, landscape",
+      "w": 1323,
+      "x": 2806,
+      "y": 1743
+    },
+    "C-portrait.dc.html": {
+      "h": 1323,
+      "title": "C Mux as launcher, portrait",
+      "w": 992,
+      "x": 2806,
+      "y": 0
+    },
+    "GLM-landscape.dc.html": {
+      "h": 992,
+      "title": "A in GLM look, landscape",
+      "w": 1323,
+      "x": 4409,
+      "y": 1743
+    },
+    "GLM-portrait.dc.html": {
+      "h": 1323,
+      "title": "A in GLM look, portrait",
+      "w": 992,
+      "x": 4409,
+      "y": 0
+    },
+    "Icons.dc.html": {
+      "h": 1500,
+      "title": "Icons: Tabler, Phosphor and eight other treatments",
+      "w": 1323,
+      "x": 1403,
+      "y": 3155
+    },
+    "Main.dc.html": {
+      "h": 1323,
+      "title": "A Mux panels, portrait",
+      "w": 992,
+      "x": 0,
+      "y": 0
+    },
+    "Type.dc.html": {
+      "h": 1500,
+      "title": "Type: 20 variable fonts and Bebas Neue",
+      "w": 1323,
+      "x": 0,
+      "y": 3155
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-13T07:14:37Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/artifact/CDCaFfgBJbWAo5NfU5FVri",
+      "copiedAt": "2026-12-13T13:30:00Z",
+      "namespace": "glm-android-app",
+      "title": "GLM Android app",
+      "version": "1797071084-f95c"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t-portrait",
+    "t-landscape",
+    "t-glm",
+    "t-type"
+  ],
+  "notes": {
+    "t-glm": {
+      "kind": "title1",
+      "maxW": 1323,
+      "text": "GLM Android app look",
+      "w": 240,
+      "x": 4409,
+      "y": -300
+    },
+    "t-landscape": {
+      "kind": "title1",
+      "maxW": 4129,
+      "text": "Timetable look, landscape",
+      "w": 240,
+      "x": 0,
+      "y": 1443
+    },
+    "t-portrait": {
+      "kind": "title1",
+      "maxW": 3798,
+      "text": "Timetable look, portrait: three ways to bring Mux in",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t-type": {
+      "kind": "title1",
+      "maxW": 2726,
+      "text": "Type and icons",
+      "w": 240,
+      "x": 0,
+      "y": 2855
+    }
   },
   "order": [
     "Main.dc.html",
@@ -28,13 +141,6 @@
     "GLM-portrait.dc.html",
     "GLM-landscape.dc.html"
   ],
-  "notes": {
-    "t-portrait": { "x": 0, "y": -300, "text": "Timetable look, portrait: three ways to bring Mux in", "kind": "title1", "maxW": 3798 },
-    "t-landscape": { "x": 0, "y": 1443, "text": "Timetable look, landscape", "kind": "title1", "maxW": 4129 },
-    "t-glm": { "x": 4409, "y": -300, "text": "GLM Android app look", "kind": "title1", "maxW": 1323 },
-    "t-type": { "x": 0, "y": 2855, "text": "Type and icons", "kind": "title1", "maxW": 2726 }
-  },
-  "designSystems": [
-    { "title": "GLM Android app", "namespace": "glm-android-app", "artifact": "https://claude.ai/artifact/CDCaFfgBJbWAo5NfU5FVri", "version": "1797071084-f95c", "copiedAt": "2026-12-13T13:30:00Z" }
-  ]
+  "pages": [],
+  "title": "Boox launcher"
 }

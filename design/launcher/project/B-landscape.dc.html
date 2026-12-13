@@ -30,6 +30,7 @@ body{margin:0}
 [data-lx] .wh{margin:0;flex:none;height:calc(24px*var(--c));padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;font:600 calc(12px*var(--t))/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
 [data-lx] .row{flex:1;min-height:calc(30px*var(--c));display:flex;align-items:center;gap:9px;padding:0 8px;border-top:var(--rule) solid #000}
 [data-lx] .arow{flex:1;min-height:calc(30px*var(--c));display:flex;align-items:center;gap:10px;padding:0 6px;border-bottom:var(--rule) solid #000}
+[data-lx] .noend .arow:last-child{border-bottom:0}
 [data-lx] .cut{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-lx] .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [data-lx] a{color:#000}
@@ -49,7 +50,7 @@ body{margin:0}
 </div>
 </sc-if>
 </div>
-<label style="flex: 0 1 330px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+<label style="flex: 0 1 auto; width: 330px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="{{ g.search }}"></path></svg>
 <span class="vh">Search</span>
 <input type="search" placeholder="Search notebooks and apps" style="flex: 1; min-width: 0">
