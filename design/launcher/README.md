@@ -1,0 +1,180 @@
+# Boox launcher: design files
+
+Working files for a replacement home screen on a Boox Note Air6 C. Nothing here is app code yet. The folder holds a design canvas, the scripts that build it, and two draft YAML files the Kotlin app is meant to read.
+
+## The canvas
+
+- Title: Boox launcher
+- Link: https://claude.ai/artifact/8DyU7pJ2viHbQ7BayDZVL7
+- Slug: `3a7fb1f9-ee13-406e-947d-f6e9011a9c44`
+
+The canvas is private, so the link opens only for its owner.
+
+| Board | File | Size |
+|---|---|---|
+| A Mux panels, portrait | `project/Main.dc.html` | 992 x 1323 |
+| B Split desk, portrait | `project/B-portrait.dc.html` | 992 x 1323 |
+| C Mux as launcher, portrait | `project/C-portrait.dc.html` | 992 x 1323 |
+| A, B and C in landscape | `project/A-landscape.dc.html` and so on | 1323 x 992 |
+| A in GLM look, portrait and landscape | `project/GLM-portrait.dc.html`, `project/GLM-landscape.dc.html` | as above |
+| Type sheet, 21 families | `project/Type.dc.html` | 1323 x 1500 |
+| Icons sheet, ten treatments and the match tables | `project/Icons.dc.html` | 1323 x 1500 |
+
+Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
+
+## Folder layout
+
+```
+design/launcher/
+  project/         the canvas files as published (canvas.json and ten .dc.html artboards)
+  tools/
+    match_icons.py   matches apps to Tabler and Phosphor icons, writes icons.json
+    icons.json       the matches and the path data the boards embed
+    build_boards.py  writes all ten artboards into project/
+  yaml/
+    text.yaml        every string the launcher draws
+    config.yaml      every setting, matching the tweaks on the canvas
+```
+
+`project/ds/` is in `.gitignore`. On the canvas it holds an installed copy of the GLM Android app design system (its tokens and stylesheet). That system describes a private app, so the copy stays on the canvas and out of this public repo. The two GLM boards link to it and render unstyled without it.
+
+## Rebuilding the boards
+
+The artboards are generated. Edit `tools/build_boards.py`, never the `.dc.html` files, because a rebuild overwrites them.
+
+```bash
+python3 design/launcher/tools/build_boards.py design/launcher/project
+```
+
+To change which icon an app gets, or to move to newer icon sets, fetch the two packages and run the matcher first.
+
+```bash
+mkdir -p /tmp/icons/tabler /tmp/icons/phosphor
+```
+
+```bash
+cd /tmp/icons/tabler && npm pack @tabler/icons@3.58.0 && tar xzf tabler-icons-3.58.0.tgz
+```
+
+```bash
+cd /tmp/icons/phosphor && npm pack @phosphor-icons/core@2.1.1 && tar xzf phosphor-icons-core-2.1.1.tgz
+```
+
+```bash
+python3 -I design/launcher/tools/match_icons.py /tmp/icons/tabler/package /tmp/icons/phosphor/package design/launcher/tools/icons.json
+```
+
+## Republishing from Claude Code
+
+Ask Claude Code to publish the files in `design/launcher/project/` to the canvas with the slug above, as a patch. A patch changes only the files sent, so the installed design system under `project/ds/` on the canvas stays in place.
+
+## Decisions so far
+
+- Notebook first. Recent notebooks take the most room on every concept.
+- High density. Lists page; nothing scrolls. Row counts drop when chrome grows so a page always fits.
+- Black and white first. Colour appears only as an accent swatch, and the default accent is black.
+- Rules are 2 px at the least. 1 px reads too light on the panel.
+- Right-handed by default, with the rail on the right. A setting moves it left.
+- Text size and chrome size scale separately.
+- Every string comes from `yaml/text.yaml`, every setting from `yaml/config.yaml`.
+- The launcher draws its own clock and battery in the header. Both can be hidden.
+- Kotlin, most likely with Jetpack Compose and its animations switched off.
+
+## The three concepts
+
+| | What it is | Gain | Cost |
+|---|---|---|---|
+| A Mux panels | A native launcher. Mux appears as native panels (Day, Tasks, Inbox capture) fed by a small read-only summary and cached for offline use | Fastest and cleanest on e-ink. Works with no network. One visual language | Needs a summary endpoint in Mux, and each new Mux feature needs a panel |
+| B Split desk | Native notebooks and apps in one pane, the live Mux web app in the other | All of Mux with no new endpoint | A web view refreshes less cleanly, needs the network, and has two visual languages side by side |
+| C Mux as launcher | The Mux Home canvas is the home screen. Notebooks and apps are widgets the Android shell supplies | One place for everything. Layout is edited in Mux | Home depends on a web app loading. Device widgets need a bridge between the shell and the page |
+
+Recommended base: A, with B's live pane kept as an optional second page.
+
+## Tweaks and config keys
+
+Each artboard exposes tweaks in the canvas editor. `yaml/config.yaml` carries the same values.
+
+| Tweak | Config key | Range |
+|---|---|---|
+| Display font, Text font | `type.display`, `type.text` | the 21 families on the Type sheet |
+| Text scale | `size.text_scale` | 0.8 to 1.5 |
+| Chrome scale | `size.chrome_scale` | 0.8 to 1.5 |
+| Rule | `size.rule` | 2 to 6 px |
+| Icons | `icons.show` | icon and word, icon, word, monogram and word |
+| Icon set | `icons.set`, `icons.phosphor_weight` | Tabler, Phosphor regular, bold, fill |
+| Icon stroke | `icons.tabler_stroke` | 1 to 2.5 |
+| Accent | `look.accent` | black, red, blue |
+| Hand | `look.hand` | right, left |
+| Status | `status.show` | on, off |
+
+## Icons
+
+Two sets are bundled, both MIT licensed.
+
+- [Tabler Icons](https://github.com/tabler/tabler-icons) 3.58.0. 5,579 outline icons on a 24 px grid, drawn as strokes, so stroke weight is a setting.
+- [Phosphor Icons](https://github.com/phosphor-icons/core) 2.1.1. 1,512 icons in six weights on a 256 px grid, drawn as filled shapes.
+
+The launcher picks an icon for each app in this order, and the first hit wins.
+
+1. Override. Your choice for that package in `icons.overrides`.
+2. Role. A short table maps a role (notes, reader, gallery and so on) to an icon in each set. An app gets its role from its package name, from the standard categories it declares to Android, or from its label.
+3. Brand. Tabler `brand-*` and Phosphor `*-logo` icons, for apps named after a brand the set draws.
+4. Name. The label, or its singular, is an icon name.
+5. Tag. The label is one of an icon's search tags. The icon listing that tag earliest wins.
+6. Monogram. Two letters in a block when nothing matched.
+
+`tools/match_icons.py` is a working prototype of that order. The Icons sheet shows its result for 20 sample apps in both sets.
+
+Other treatments on the Icons sheet, for apps you would rather not map: the app's own colour icon, greyscale, one-bit threshold, the Android 13 themed monochrome layer where an app ships one (`AdaptiveIconDrawable.getMonochrome()`), a wordmark, or your own label.
+
+## Clock and battery
+
+Both sit in the header beside the date. On the device the clock can listen for the system's minute tick and redraw only its own rectangle with a fast partial update, which avoids a full-page flash. `status.clock_update` can slow that to every five minutes or to wake only.
+
+## Device notes: Boox Note Air6 C
+
+Specifications from the maker's listing: 10.3 inch Kaleido 3 panel, 1860 x 2480 at 300 ppi in black and white, 150 ppi in colour, Android 16.
+
+From the Onyx SDK documentation. None of this has been run on the device yet.
+
+- Update modes per view: `DU`, `DU_QUALITY`, `GU`, `GC`, `ANIMATION`, `ANIMATION_QUALITY`, `REGAL`, `REGAL_D`. `GU_FAST` and `GC_4` are marked deprecated.
+- `EpdController.setViewDefaultUpdateMode(view, UpdateMode.GU)` sets a view's mode. `EpdController.invalidate(view, UpdateMode.GC)` forces one full refresh, which suits a Clean button.
+- `EpdController.applyApplicationFastMode(...)` switches an app into and out of fast mode. `setWebViewContrastOptimize(webView, true)` raises contrast in a web view, relevant to a live Mux pane.
+- `FrontLightController` reads and sets the front light.
+- The pen SDK (`TouchHelper`, `RawInputCallback`) gives low-latency raw drawing on a view. That would allow a small scratch strip on the home page. It is not drawn on the canvas.
+- Gradle: `com.onyx.android.sdk:onyxsdk-device` and `onyxsdk-pen`, from the Boox Maven repository. The docs disagree on the current pen version, so check before pinning one.
+
+From reviews and Boox pages, taken from search summaries because the pages themselves could not be opened from the build environment. Treat these as leads to confirm on the tablet.
+
+- System refresh modes on the Air6 C are reported as Regal, Speed and a newer Smooth. Other Boox material names HD, Balanced, Fast and Ultrafast.
+- E Ink Center offers dark colour enhancement and a light colour filter, and lets a per-app mode override the system mode.
+- Per-app optimisation covers DPI, refresh frequency, contrast enhancement, image smoothing, dark colour enhancement and text boldness.
+
+Sources
+
+- [Onyx Android demo and SDK docs](https://github.com/onyx-intl/OnyxAndroidDemo), in particular [EPD screen update](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/EPD-Screen-Update.md), [EPD update mode](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/EPD-Update-Mode.md), [EpdController](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/EpdController.md) and [Onyx pen SDK](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/Onyx-Pen-SDK.md)
+- [Boox Note Air6 C product page](https://shop.boox.com/products/noteair6c)
+- [Notebookcheck hands-on review](https://www.notebookcheck.net/Boox-Note-Air6-C-hands-on-review-Colorful-ePaper-tablet-with-Android-multitasking.1447785.0.html)
+- [MakeUseOf review](https://www.makeuseof.com/boox-note-air-6c-review/)
+- [eWritable: Boox Note Air6 C](https://ewritable.net/brands/boox/tablets/boox-note-air6-c/) and [Boox firmware 4.2](https://ewritable.net/brands/boox/firmware/4-2/)
+
+## Mux integration
+
+Mux is a separate web app kept in its own repository. This folder names its modules only in general terms and holds no address for it. `mux.url` in `config.yaml` is a placeholder.
+
+- Panels (concept A). Mux exposes one small read-only summary: today's events, tasks due, inbox count, and a capture endpoint. The launcher caches the last copy and shows when it synced.
+- Live pane (concept B). The launcher hosts the Mux web app in a web view beside the native pane.
+- Mux as home (concept C). The launcher is a thin shell around the Mux Home canvas and injects device widgets.
+
+## Parked
+
+- Bringing the GLM app into the launcher in some form. Noted, with no design yet.
+- A raw-drawing scratch strip on the home page.
+
+## Open questions to settle on the device
+
+1. Whether the firmware lets a third-party app be set as the default Home app, and how. Reports on earlier Boox firmware say it took a workaround. Unconfirmed for this model.
+2. Whether another app can list or open Boox Notes notebooks. This is undocumented. Fallbacks are a shortcut into the Notes app, or reading a folder the Notes app exports to.
+3. Which refresh modes the SDK accepts on this model, and how Regal behaves on a page with thumbnails.
+4. Whether a minute clock drawn with a partial update leaves visible ghosting between full refreshes.
+5. How the muted Kaleido colour renders the red and blue accents at rule weight.

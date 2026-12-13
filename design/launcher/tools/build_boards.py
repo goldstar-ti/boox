@@ -1,0 +1,1069 @@
+"""Builds every artboard of the Boox launcher canvas. Each output file is self-contained.
+
+Usage:
+  python3 build_boards.py <project dir>
+
+Reads icons.json (written by match_icons.py) from this folder and writes the ten
+.dc.html artboards into <project dir>. Edit the markup here, not in the output.
+"""
+import json
+import os
+import re
+import sys
+
+OUT = sys.argv[1]
+HERE = os.path.dirname(os.path.abspath(__file__))
+ICONS = json.load(open(os.path.join(HERE, 'icons.json'), encoding='utf-8'))
+SETS = ['tabler', 'phosphor', 'phosphor-bold', 'phosphor-fill']
+SET_NAMES = ['Tabler', 'Phosphor', 'Phosphor bold', 'Phosphor fill']
+
+FAMILIES = ['Oswald', 'Inter Tight', 'Bebas Neue', 'Roboto Flex', 'Bricolage Grotesque', 'Antonio', 'League Gothic',
+            'Big Shoulders', 'Anybody', 'Sofia Sans Condensed', 'Instrument Sans', 'Hanken Grotesk', 'Schibsted Grotesk',
+            'Public Sans', 'Work Sans', 'Atkinson Hyperlegible Next', 'Geist', 'JetBrains Mono', 'Recursive', 'Literata',
+            'Roboto Serif']
+FONT = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900'
+        '&amp;family=Oswald:wght@200..700&amp;family=Bebas+Neue'
+        '&amp;family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150'
+        '&amp;family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&amp;family=Antonio:wght@100..700'
+        '&amp;family=League+Gothic:wdth@75..100&amp;family=Big+Shoulders:opsz,wght@10..72,100..900'
+        '&amp;family=Anybody:wdth,wght@50..150,100..900&amp;family=Sofia+Sans+Condensed:wght@1..1000'
+        '&amp;family=Instrument+Sans:wdth,wght@75..100,400..700&amp;family=Hanken+Grotesk:wght@100..900'
+        '&amp;family=Schibsted+Grotesk:wght@400..900&amp;family=Public+Sans:wght@100..900&amp;family=Work+Sans:wght@100..900'
+        '&amp;family=Atkinson+Hyperlegible+Next:wght@200..800&amp;family=Geist:wght@100..900'
+        '&amp;family=JetBrains+Mono:wght@100..800&amp;family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1'
+        '&amp;family=Literata:opsz,wght@7..72,200..900&amp;family=Roboto+Serif:opsz,wdth,wght,GRAD@8..144,50..150,100..900,-50..100'
+        '&amp;display=swap">')
+
+P_DISPLAY = {'editor': 'enum', 'default': 'Oswald', 'section': 'Type', 'options': FAMILIES}
+P_TEXT = {'editor': 'enum', 'default': 'Inter Tight', 'section': 'Type', 'options': ['Inter Tight', 'Oswald'] + FAMILIES[2:]}
+P_TSCALE = {'editor': 'range', 'default': 1, 'min': 0.8, 'max': 1.5, 'step': 0.05, 'section': 'Size'}
+P_RULE = {'editor': 'int', 'default': 2, 'min': 2, 'max': 6, 'unit': 'px', 'section': 'Size'}
+P_STROKE = {'editor': 'range', 'default': 2, 'min': 1, 'max': 2.5, 'step': 0.25, 'section': 'Icons'}
+PROPS = {
+    'display': P_DISPLAY, 'text': P_TEXT,
+    'textScale': P_TSCALE,
+    'chromeScale': {'editor': 'range', 'default': 1, 'min': 0.8, 'max': 1.5, 'step': 0.05, 'section': 'Size'},
+    'rule': P_RULE,
+    'icons': {'editor': 'enum', 'default': 'Icon and word', 'options': ['Icon and word', 'Icon', 'Word', 'Monogram and word'], 'section': 'Icons'},
+    'iconSet': {'editor': 'enum', 'default': 'Tabler', 'options': SET_NAMES, 'section': 'Icons'},
+    'iconStroke': P_STROKE,
+    'accent': {'editor': 'color', 'default': '#000000', 'options': ['#000000', '#B3261E', '#1F4E9C'], 'section': 'Look'},
+    'hand': {'editor': 'enum', 'default': 'Right', 'options': ['Right', 'Left'], 'section': 'Look'},
+    'status': {'editor': 'boolean', 'default': True, 'section': 'Look'},
+}
+
+CSS = '''body{margin:0}
+[data-lx]{--t:1;--c:1;--rule:2px;--accent:#000;--display:Oswald,sans-serif;--text:Inter Tight,sans-serif;--ifill:none;--istroke:currentColor;--isw:2;--isc:1}
+[data-lx],[data-lx] *{box-sizing:border-box}
+[data-lx] button,[data-lx] input{font:inherit;color:inherit;background:none;border:0;border-radius:0;margin:0;padding:0}
+[data-lx] button{cursor:pointer;text-align:left}
+[data-lx] input{outline:0}
+[data-lx] input::placeholder{color:#000;opacity:1}
+[data-lx] svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
+[data-lx] svg.ic{fill:var(--ifill);stroke:var(--istroke);stroke-width:var(--isw);stroke-linecap:round;stroke-linejoin:round}
+[data-lx] svg.ic path{transform:scale(var(--isc));transform-origin:0 0}
+[data-lx] ul{list-style:none;margin:0;padding:0}
+[data-lx] .lbl{margin:0;font:600 calc(13px*var(--t))/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+[data-lx] .rb{height:calc(60px*var(--c));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-bottom:var(--rule) solid #000;font:600 calc(10px*var(--t))/1 var(--display);letter-spacing:.06em;text-transform:uppercase}
+[data-lx] .rb svg{width:calc(22px*var(--c));height:calc(22px*var(--c))}
+[data-lx] .seg{height:calc(28px*var(--c));padding:0 10px;border:var(--rule) solid #000;font:600 calc(12px*var(--t))/1 var(--text)}
+[data-lx] .tab{height:calc(24px*var(--c));padding:0 8px;border:var(--rule) solid #fff;font:600 calc(11px*var(--t))/1 var(--text);letter-spacing:0;text-transform:none}
+[data-lx] .wg{display:flex;flex-direction:column;min-height:0;border:var(--rule) solid #000}
+[data-lx] .wh{margin:0;flex:none;height:calc(24px*var(--c));padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#000;color:#fff;font:600 calc(12px*var(--t))/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+[data-lx] .row{flex:1;min-height:calc(30px*var(--c));display:flex;align-items:center;gap:9px;padding:0 8px;border-top:var(--rule) solid #000}
+[data-lx] .arow{flex:1;min-height:calc(30px*var(--c));display:flex;align-items:center;gap:10px;padding:0 6px;border-bottom:var(--rule) solid #000}
+[data-lx] .cut{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-lx] .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-lx] a{color:#000}'''
+
+
+def ic(key, size=None):
+    """A chrome icon. Its path comes from the set chosen in Tweaks."""
+    style = '' if size is None else ' style="width: %dpx; height: %dpx"' % (size, size)
+    return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"%s><path d="{{ g.%s }}"></path></svg>' % (style, key)
+
+
+def rb(label, glyph, extra=''):
+    return '<button class="rb"%s>%s%s</button>' % (extra, ic(glyph), label)
+
+
+def rail(middle, pages):
+    return '\n'.join([
+        '<nav aria-label="Launcher" style="flex: none; width: calc(62px * var(--c)); display: flex; flex-direction: column; border-left: {{ railL }}; border-right: {{ railR }}">',
+        rb('Tune', 'tune'), rb('Light', 'light'), rb('Regal', 'regal'), rb('Clean', 'clean'),
+        '<div style="flex: 1; border-bottom: var(--rule) solid #000"></div>',
+        middle,
+        rb('Back', 'back', ' aria-label="Previous page"'),
+        '<p style="margin: 0; padding: 8px 0; text-align: center; border-bottom: var(--rule) solid #000; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em">%s</p>' % pages,
+        rb('Next', 'next', ' aria-label="Next page"'),
+        rb('New note', 'new', ' style="height: calc(84px * var(--c)); border-bottom: 0; background: var(--accent); color: #fff"'),
+        '</nav>'])
+
+
+ON = ' aria-pressed="true" style="background: #000; color: #fff"'
+RAIL_A = '\n'.join([rb('Files', 'files'), rb('Mux', 'mux'), rb('Apps', 'apps')])
+RAIL_B = '\n'.join([rb('Files', 'files'), rb('Split', 'split', ON), rb('Apps', 'apps')])
+RAIL_B_ROWS = '\n'.join([rb('Files', 'files'), rb('Split', 'splitrows', ON), rb('Apps', 'apps')])
+RAIL_C = '\n'.join([rb('Home', 'home', ON), rb('Today', 'today'), rb('Plan', 'plan'), rb('Diary', 'diary'), rb('Review', 'review')])
+
+# Time and battery, drawn by the launcher in its own header. Hidden by the Status tweak.
+STATUS = '''<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: flex-end; gap: 10px; padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
+<time datetime="08:14" style="font: 600 calc(28px * var(--t))/0.9 var(--display); font-variant-numeric: tabular-nums">08:14</time>
+<p style="margin: 0; display: flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .04em">''' + ic('battery').replace('aria-hidden="true"', 'aria-hidden="true" style="width: calc(22px * var(--c)); height: calc(22px * var(--c))"') + '''<span class="vh">Battery</span>82%</p>
+</div>
+</sc-if>'''
+
+DATE_HEAD = '''<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000">
+<div style="display: flex; align-items: flex-end; gap: 14px">
+<h1 style="margin: 0; white-space: nowrap; font: 600 calc(52px * var(--t))/0.9 var(--display); text-transform: uppercase">Sun 13 Dec</h1>
+<p style="margin: 0; font: 500 calc(13px * var(--t))/1.2 var(--text)">Week 50<br>2026</p>
+''' + STATUS + '''
+</div>
+<label style="flex: 0 1 330px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+''' + ic('search', 18) + '''
+<span class="vh">Search</span>
+<input type="search" placeholder="@PH@" style="flex: 1; min-width: 0">
+</label>
+</header>'''
+
+MUX_HEAD = '''<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000">
+<div style="display: flex; align-items: flex-end; gap: 14px">
+<h1 style="margin: 0; font: 700 calc(52px * var(--t))/0.9 var(--display)">mu<span style="color: var(--accent)">x</span></h1>
+<p style="margin: 0; white-space: nowrap; font: 500 calc(13px * var(--t))/1.2 var(--text)">Home canvas<br>Sun 13 Dec, week 50</p>
+''' + STATUS + '''
+</div>
+<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px">
+<label style="flex: 1 1 160px; max-width: @QW@px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+''' + ic('new', 18) + '''
+<span class="vh">Quick add</span>
+<input type="text" placeholder="Quick add a task, note or event" style="flex: 1; min-width: 0">
+</label>
+<button class="seg" style="height: calc(36px * var(--c)); background: #000; color: #fff">Add</button>
+<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap; font-variant-numeric: tabular-nums">Timer 00:42</button>
+<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap">Edit canvas</button>
+</div>
+</header>'''
+
+THUMB = '''<sc-for list="{{ books }}" as="b" hint-placeholder-count="@N@">
+<button aria-label="{{ b.title }}" style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<span style="position: relative; flex: 1; min-height: @MIN@px; width: 100%; border: var(--rule) solid #000"><svg viewBox="0 0 60 80" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; stroke-width: 1.4"><path d="{{ b.ink }}" vector-effect="non-scaling-stroke"></path></svg></span>
+<span class="cut" style="width: 100%; font: 600 calc(12px * var(--t))/1.2 var(--text)">{{ b.title }}</span>
+<span class="cut" style="width: 100%; font: 400 calc(11px * var(--t))/1.2 var(--text)">{{ b.meta }}</span>
+</button>
+</sc-for>'''
+
+APP = '''<sc-for list="{{ apps }}" as="a" hint-placeholder-count="@N@">
+<button aria-label="{{ a.label }}" style="display: flex; align-items: center; gap: 7px; min-width: 0; padding: 0 2px; @EDGE@: var(--rule) solid #000">
+<sc-if value="{{ showGlyph }}" hint-placeholder-val="{{ true }}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: calc(20px * var(--c)); height: calc(20px * var(--c))"><path d="{{ a.d }}"></path></svg></sc-if>
+<sc-if value="{{ showMono }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: calc(22px * var(--c)); background: #000; color: #fff; font: 700 calc(11px * var(--t))/calc(22px * var(--c)) var(--display); text-align: center">{{ a.mono }}</span></sc-if>
+<sc-if value="{{ showWord }}" hint-placeholder-val="{{ true }}"><span class="cut" style="font: 500 calc(13px * var(--t))/1.1 var(--text)">{{ a.label }}</span></sc-if>
+</button>
+</sc-for>'''
+
+
+def thumbs(n, min_h):
+    return THUMB.replace('@N@', str(n)).replace('@MIN@', str(min_h))
+
+
+def app_cells(n, edge):
+    return APP.replace('@N@', str(n)).replace('@EDGE@', edge)
+
+
+def notebooks_open(cols, n, min_h, flex='10 1 auto'):
+    """The open (unboxed) notebooks section of concepts A and B."""
+    return '''<section style="flex: %s; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c))">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h2 class="lbl" style="font-size: calc(16px * var(--t))">Notebooks</h2>
+<div style="display: flex; gap: 6px">
+<button class="seg" aria-pressed="true" style="background: #000; color: #fff">Recent</button>
+<button class="seg">Pinned</button>
+<button class="seg">Folders</button>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button class="seg" aria-label="Previous notebooks" style="padding: 0 6px">%s</button>
+<span style="font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .06em">1 / 3</span>
+<button class="seg" aria-label="Next notebooks" style="padding: 0 6px">%s</button>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: calc(10px * var(--c)) 12px">
+%s
+</div>
+</section>''' % (flex, ic('prev', 16), ic('fwd', 16), cols, thumbs(n, min_h))
+
+
+def apps_open(cols, n, ruled):
+    """The open pinned-apps band of concepts A and B."""
+    top = ' padding-top: calc(10px * var(--c)); border-top: calc(var(--rule) * 2) solid #000' if ruled else ''
+    return '''<section style="flex: 0.5 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(6px * var(--c));%s">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h2 class="lbl" style="font-size: calc(16px * var(--t))">Pinned apps</h2>
+<a href="#all-apps" style="font: 600 calc(12px * var(--t))/1 var(--text)">All apps</a>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(calc(32px * var(--c)), 1fr); gap: 0 10px; border-top: var(--rule) solid #000">
+%s
+</div>
+</section>''' % (top, cols, app_cells(n, 'border-bottom'))
+
+
+# Widgets, as Mux draws them: a boxed panel under an inverted title strip.
+def w_day(n, h):
+    return '''<section class="wg" style="flex: %d 1 auto">
+<%s class="wh">Day <span>Sun 13 Dec</span></%s>
+<sc-for list="{{ day }}" as="d" hint-placeholder-count="%d">
+<div class="row" style="background: {{ d.bg }}; color: {{ d.fg }}; border-top-color: {{ d.edge }}"><span style="width: 40px; font: 600 calc(14px * var(--t))/1 var(--display); font-variant-numeric: tabular-nums">{{ d.time }}</span><span class="cut" style="flex: 1">{{ d.title }}</span><span style="font-size: calc(11px * var(--t))">{{ d.note }}</span></div>
+</sc-for>
+</section>''' % (n, h, h, n)
+
+
+def w_tasks(n, h):
+    return '''<section class="wg" style="flex: %d 1 auto">
+<%s class="wh">Tasks <span>{{ tasksCount }}</span></%s>
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="%d">
+<div class="row"><button aria-label="Mark done" style="flex: none; width: calc(16px * var(--c)); height: calc(16px * var(--c)); border: var(--rule) solid #000"></button><span class="cut" style="flex: 1">{{ k.title }}</span><span style="font: 600 calc(10px * var(--t))/1 var(--display); letter-spacing: .08em; text-transform: uppercase">{{ k.tag }}</span></div>
+</sc-for>
+</section>''' % (n, h, h, n)
+
+
+def w_inbox(n, h):
+    return '''<section class="wg" style="flex: %d 1 auto">
+<%s class="wh">Inbox <span>6</span></%s>
+<div class="row" style="gap: 6px; padding: 0 0 0 8px"><label style="flex: 1; min-width: 0; display: flex"><span class="vh">Capture to Inbox</span><input type="text" placeholder="Capture" style="flex: 1; min-width: 0"></label><button style="align-self: stretch; padding: 0 10px; background: #000; color: #fff; font: 600 calc(12px * var(--t))/1 var(--text)">Send</button></div>
+<sc-for list="{{ inbox }}" as="n" hint-placeholder-count="%d">
+<div class="row"><span class="cut" style="flex: 1">{{ n.title }}</span></div>
+</sc-for>
+</section>''' % (n, h, h, n - 1)
+
+
+def w_pair(title, key, n, h):
+    return '''<section class="wg" style="flex: %d 1 auto">
+<%s class="wh">%s</%s>
+<sc-for list="{{ %s }}" as="r" hint-placeholder-count="%d">
+<div class="row"><span class="cut" style="flex: 1">{{ r.title }}</span><span style="font-size: calc(11px * var(--t))">{{ r.note }}</span></div>
+</sc-for>
+</section>''' % (n, h, title, h, key, n)
+
+
+def w_notebooks(cols, n, min_h):
+    return '''<section class="wg" style="flex: 1 1 auto">
+<div class="wh" style="height: calc(30px * var(--c))">
+<h2 style="margin: 0; font: inherit">Notebooks</h2>
+<div style="display: flex; gap: 4px">
+<button class="tab" aria-pressed="true" style="background: #fff; color: #000">Recent</button>
+<button class="tab">Pinned</button>
+<button class="tab">Folders</button>
+</div>
+<div style="display: flex; align-items: center; gap: 6px">
+<span>Device</span>
+<button class="tab" aria-label="Previous notebooks" style="padding: 0 3px">%s</button>
+<span>1 / 3</span>
+<button class="tab" aria-label="Next notebooks" style="padding: 0 3px">%s</button>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; padding: calc(8px * var(--c)) 8px; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: calc(10px * var(--c)) 10px">
+%s
+</div>
+</section>''' % (ic('prev', 14), ic('fwd', 14), cols, thumbs(n, min_h))
+
+
+def w_apps(cols, n, gap=10):
+    return '''<section class="wg" style="flex: 0 0 auto">
+<div class="wh">
+<h2 style="margin: 0; font: inherit">Pinned apps</h2>
+<div style="display: flex; align-items: center; gap: 8px"><span>Device</span><button class="tab" style="height: calc(20px * var(--c))">All apps</button></div>
+</div>
+<div style="padding: 0 8px; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(calc(32px * var(--c)), 1fr); gap: 0 %dpx">
+%s
+</div>
+</section>''' % (cols, gap, app_cells(n, 'border-top'))
+
+
+COL = '<div style="display: flex; flex-direction: column; gap: calc(10px * var(--c)); min-width: 0; min-height: 0">\n%s\n</div>'
+
+MONO = {'Notes': 'No', 'Reader': 'Re', 'Library': 'Li', 'Browser': 'Br', 'Mail': 'Ml', 'Calendar': 'Ca', 'Files': 'Fi',
+        'Terminal': 'Te', 'Code': 'Co', 'Docs': 'Do', 'Music': 'Mu', 'Maps': 'Mp', 'Calculator': 'Cc', 'Camera': 'Cm',
+        'Clock': 'Ck', 'Settings': 'Se', 'Gallery': 'Ga', 'Recorder': 'Rc', 'Dictionary': 'Di', 'Store': 'St'}
+
+
+def icon_data(body):
+    """The icon paths one board needs: [Tabler, Phosphor, Phosphor bold, Phosphor fill] per icon."""
+    keys = sorted(set(re.findall(r'\{\{ g\.(\w+) \}\}', body)))
+    return {
+        'chrome': {k: [ICONS['chrome'][k]['d'][s] for s in SETS] for k in keys},
+        'apps': [[a['label'], MONO[a['label']], [a['d'][s] for s in SETS]] for a in ICONS['apps']],
+    }
+
+
+LOGIC = r'''class Component extends DCLogic {
+  icons() {
+    // Paths from Tabler Icons and Phosphor Icons, both MIT. Order: Tabler, Phosphor, Phosphor bold, Phosphor fill.
+    if (!this.icData) this.icData = @IC@;
+    return this.icData;
+  }
+  setIndex() {
+    return Math.max(0, ['Tabler', 'Phosphor', 'Phosphor bold', 'Phosphor fill'].indexOf(this.props.iconSet ?? 'Tabler'));
+  }
+  vars() {
+    const p = this.props;
+    const stroked = this.setIndex() === 0;
+    return {
+      '--t': String(p.textScale ?? 1),
+      '--c': String(p.chromeScale ?? 1),
+      '--rule': (p.rule ?? 2) + 'px',
+      '--accent': p.accent ?? '#000000',
+      '--display': (p.display ?? 'Oswald') + ', sans-serif',
+      '--text': (p.text ?? 'Inter Tight') + ', sans-serif',
+      '--ifill': stroked ? 'none' : 'currentColor',
+      '--istroke': stroked ? 'currentColor' : 'none',
+      '--isw': String(p.iconStroke ?? 2),
+      '--isc': stroked ? '1' : '0.09375'
+    };
+  }
+  apply() {
+    const el = this.root || document.querySelector('[data-lx="@ID@"]');
+    if (!el) return;
+    const v = this.vars();
+    Object.keys(v).forEach((k) => el.style.setProperty(k, v[k]));
+  }
+  componentDidMount() { this.apply(); }
+  componentDidUpdate() { this.apply(); }
+  renderVals() {
+    if (!this.setRoot) this.setRoot = (el) => { this.root = el; this.apply(); };
+    const v = this.vars();
+    const si = this.setIndex();
+    const data = this.icons();
+    const g = {};
+    Object.keys(data.chrome).forEach((k) => { g[k] = data.chrome[k][si]; });
+    const c = Math.max(1, Number(this.props.chromeScale ?? 1));
+    const fit = (n) => Math.max(2, Math.floor(n / c));
+    const icons = this.props.icons ?? 'Icon and word';
+    const left = (this.props.hand ?? 'Right') === 'Left';
+    const line = 'var(--rule) solid #000';
+    const inks = [
+      'M8 14h30M8 22h44M8 30h38M8 38h42M8 46h24M8 58h40M8 66h28',
+      'M8 12h44v20H8zM8 40h20v28H8zM34 40h18M34 48h18M34 56h12',
+      'M14 16a6 6 0 1 0 .1 0M40 12h12v10H40zM20 20l20-3M30 44l-12 20h24zM30 26v18',
+      'M8 16c6-8 8 8 14 0s8 8 14 0s8 8 14 0M8 30c6-8 8 8 14 0s8 8 14 0M8 44c6-8 8 8 14 0s8 8 14 0s8 8 14 0M8 58c6-8 8 8 14 0'
+    ];
+    const dated = [
+      ['Launcher', '14 pages, 08:10'], ['Kotlin notes', '31 pages, Sat'], ['Daily page', '2 pages, Sat'],
+      ['Meeting notes', '9 pages, Fri'], ['Reading notes', '22 pages, Thu'], ['Scratch', '5 pages, Thu'], ['Ideas', '12 pages, Wed'],
+      ['Project plan', '7 pages, 8 Dec'], ['Sums', '3 pages, 7 Dec'], ['Diagrams', '18 pages, 5 Dec'], ['Lists', '4 pages, 2 Dec'],
+      ['Journal', '40 pages, 30 Nov'], ['Course notes', '26 pages, 28 Nov'], ['Recipes', '6 pages, 25 Nov'],
+      ['Garden plan', '3 pages, 21 Nov'], ['Book outline', '11 pages, 19 Nov'], ['Travel', '8 pages, 14 Nov'], ['Budget', '2 pages, 9 Nov'],
+      ['Letters', '5 pages, 3 Nov'], ['Maps', '4 pages, 30 Oct'], ['Drafts', '9 pages, 28 Oct'], ['Workshop', '13 pages, 24 Oct'],
+      ['Quotes', '6 pages, 19 Oct'], ['Templates', '10 pages, 11 Oct'], ['Fitness log', '21 pages, 6 Oct'], ['Shopping', '2 pages, 2 Oct'],
+      ['Loose pages', '17 pages, 27 Sep']
+    ];
+    const pick = (n) => dated.slice(0, n - 1).concat([['Archive 2025', '64 pages, 12 Jan']])
+      .map((b, i) => ({ title: b[0], meta: b[1], ink: inks[(i * 3 + (i >> 2)) % 4] }));
+    const appList = data.apps.map((a) => ({ label: a[0], mono: a[1], d: a[2][si] }));
+    const dayList = [
+      ['09:30', 'Weekly review', 'Next'], ['11:00', 'Call', '30 min'], ['12:30', 'Lunch', ''], ['14:30', 'Appointment', '1 h'],
+      ['16:00', 'Study block', '1 h'], ['17:30', 'Day end', ''], ['18:30', 'Check-in', '10 min'], ['19:30', 'Dinner', ''], ['21:00', 'Reading', '45 min']
+    ].map((d, i) => ({ time: d[0], title: d[1], note: d[2], bg: i === 0 ? 'var(--accent)' : 'transparent', fg: i === 0 ? '#fff' : '#000', edge: i === 0 ? '#fff' : '#000' }));
+    const taskList = [
+      ['Sketch the launcher grid', 'Launcher'], ['Read Kotlin chapter 4', 'Study'], ['Back up notebooks', 'Admin'],
+      ['Order pen nibs', 'Admin'], ['Plan next week', 'Review'], ['Try Regal on the home page', 'Launcher'],
+      ['File loose pages', 'Notes'], ['Renew library card', 'Admin'], ['Clean the screen', 'Home'],
+      ['Export the course notes', 'Study'], ['List the apps to pin', 'Launcher'], ['Charge the pen case', 'Home'],
+      ['Pick two fonts', 'Launcher'], ['Reply to the supplier', 'Admin']
+    ].map((k) => ({ title: k[0], tag: k[1] }));
+    const pairs = (rows) => rows.map((r) => ({ title: r[0], note: r[1] }));
+    const inboxList = pairs([['Photo of the whiteboard'], ['Pen strip on the home page?'], ['Variable font list'], ['Return library books'], ['Quote for shelves'], ['Page from Scratch']]);
+    const waitingList = pairs([['Reply from supplier', '3 days'], ['Parcel: pen nibs', 'Tue'], ['Refund', '1 week'], ['Library hold', 'Fri'], ['Quote for shelves', '2 days'], ['Call back', 'Mon']]);
+    const dutyList = pairs([['Bins out', 'Mon'], ['Water the plants', 'Wed'], ['Laundry', 'Thu'], ['Shopping', 'Sat']]);
+    const projectList = pairs([['Launcher', '6 open'], ['Kotlin course', '3 open'], ['Garden', '2 open'], ['Reading list', '5 open']]);
+    const tasks = taskList.slice(0, fit(@TASKS@));
+    return {
+      setRoot: this.setRoot,
+      vT: v['--t'], vC: v['--c'], vRule: v['--rule'], vDisplay: v['--display'], vText: v['--text'],
+      vIfill: v['--ifill'], vIstroke: v['--istroke'], vIsw: v['--isw'], vIsc: v['--isc'],
+      accent: v['--accent'],
+      g,
+      dir: left ? 'row-reverse' : 'row',
+      railL: left ? '0' : line,
+      railR: left ? line : '0',
+      showStatus: this.props.status ?? true,
+      showGlyph: icons === 'Icon and word' || icons === 'Icon' || icons === 'Glyph and word' || icons === 'Glyph',
+      showMono: icons === 'Monogram and word',
+      showWord: icons !== 'Icon' && icons !== 'Glyph',
+      books: pick(@BOOKS@),
+      apps: appList.slice(0, fit(@APPROWS@) * @APPCOLS@),
+      day: dayList.slice(0, fit(@DAY@)),
+      tasks,
+      tasksCount: tasks.length + ' of ' + taskList.length,
+      inbox: inboxList.slice(0, Math.max(1, fit(@INBOX@) - 1)),
+      waiting: waitingList.slice(0, fit(@WAITING@)),
+      duties: dutyList.slice(0, fit(@DUTIES@)),
+      projects: projectList.slice(0, fit(@PROJECTS@))
+    };
+  }
+}'''
+
+
+def page(title, helmet, root, body, props, logic, head=''):
+    assert "'" not in json.dumps(props), 'a quote in data-props would end the attribute'
+    return '\n'.join([
+        '<!doctype html>', '<html lang="en">', '<head>', '<meta charset="utf-8">', '<title>%s</title>' % title,
+        '<script src="./support.js"></script>'] + ([head] if head else []) + [
+        '</head>', '<body>', '<x-dc>', '<helmet>', helmet, '</helmet>',
+        root, '', body, '', '</div>', '</x-dc>',
+        "<script type=\"text/x-dc\" data-dc-script data-props='%s'>" % json.dumps(props, separators=(',', ':')),
+        logic, '</script>', '</body>', '</html>', ''])
+
+
+def write(name, html):
+    open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html)
+    print('%-24s %6d bytes' % (name, len(html.encode('utf-8'))))
+
+
+def board(name, ident, title, w, h, body, nums):
+    props = dict(PROPS)
+    props['$preview'] = {'width': w, 'height': h}
+    logic = LOGIC.replace('@ID@', ident)
+    for key, val in nums.items():
+        logic = logic.replace('@%s@' % key, str(val))
+    logic = logic.replace('@IC@', json.dumps(icon_data(body), separators=(',', ':')))
+    assert not re.findall(r'@[A-Z]+@', logic), re.findall(r'@[A-Z]+@', logic)
+    root = ('<div data-lx="%s" ref="{{ setRoot }}" style="width: %dpx; height: %dpx; overflow: hidden; background: #fff; color: #000; '
+            'font-family: var(--text); font-size: calc(13px * var(--t)); line-height: 1.25; padding-top: 36px; display: flex; flex-direction: {{ dir }}; '
+            '--t: {{ vT }}; --c: {{ vC }}; --rule: {{ vRule }}; --accent: {{ accent }}; --display: {{ vDisplay }}; --text: {{ vText }}; '
+            '--ifill: {{ vIfill }}; --istroke: {{ vIstroke }}; --isw: {{ vIsw }}; --isc: {{ vIsc }}">' % (ident, w, h))
+    write(name, page(title, FONT + '\n<style>\n' + CSS + '\n</style>', root, body, props, logic))
+
+
+MAIN_OPEN = '<main style="flex: 1; min-width: 0; padding: 0 16px 12px; display: flex; flex-direction: column; gap: calc(12px * var(--c))">'
+BASE = {'TASKS': 8, 'BOOKS': 21, 'APPROWS': 3, 'APPCOLS': 5, 'DAY': 6, 'INBOX': 6, 'WAITING': 2, 'DUTIES': 2, 'PROJECTS': 2}
+
+MUX_TITLE = '''<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<h2 style="margin: 0; display: flex; align-items: baseline; gap: 10px"><span style="font: 700 calc(24px * var(--t))/0.9 var(--display)">mu<span style="color: var(--accent)">x</span></span><span class="lbl" style="font-size: calc(16px * var(--t))">Today</span></h2>
+<p style="margin: 0; font-size: calc(11px * var(--t))">@SYNC@</p>
+<a href="#mux" style="font: 600 calc(12px * var(--t))/1 var(--text)">Open Mux</a>
+</div>'''
+
+
+def day_list(n, flex):
+    return '''<h3 class="lbl">Day</h3>
+<ul style="flex: %s; display: flex; flex-direction: column; border-top: var(--rule) solid #000">
+<sc-for list="{{ day }}" as="d" hint-placeholder-count="%d">
+<li class="arow" style="background: {{ d.bg }}; color: {{ d.fg }}">
+<span style="width: 44px; font: 600 calc(15px * var(--t))/1 var(--display); font-variant-numeric: tabular-nums">{{ d.time }}</span>
+<span class="cut" style="flex: 1">{{ d.title }}</span>
+<span style="font-size: calc(11px * var(--t))">{{ d.note }}</span>
+</li>
+</sc-for>
+</ul>''' % (flex, n)
+
+
+CAPTURE = '''<div style="display: flex; gap: 6px">
+<label style="flex: 1; min-width: 0; display: flex; align-items: center; height: calc(34px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+<span class="vh">Capture to Inbox</span>
+<input type="text" placeholder="Capture to Inbox" style="flex: 1; min-width: 0">
+</label>
+<button class="seg" style="height: calc(34px * var(--c)); background: #000; color: #fff">Send</button>
+<button class="seg" style="height: calc(34px * var(--c)); white-space: nowrap">Inbox 2</button>
+</div>'''
+
+
+def task_list(n, flex):
+    return '''<div style="display: flex; align-items: baseline; justify-content: space-between">
+<h3 class="lbl">Tasks due</h3>
+<p style="margin: 0; font-size: calc(11px * var(--t))">Page 1 of 2</p>
+</div>
+<ul style="flex: %s; display: flex; flex-direction: column; border-top: var(--rule) solid #000">
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="%d">
+<li class="arow">
+<button aria-label="Mark done" style="flex: none; width: calc(18px * var(--c)); height: calc(18px * var(--c)); border: var(--rule) solid #000"></button>
+<span class="cut" style="flex: 1">{{ k.title }}</span>
+<span style="padding: 3px 5px; border: var(--rule) solid #000; font: 600 calc(10px * var(--t))/1 var(--display); letter-spacing: .08em; text-transform: uppercase">{{ k.tag }}</span>
+</li>
+</sc-for>
+</ul>''' % (flex, n)
+
+
+SUB = '<div style="display: flex; flex-direction: column; gap: calc(8px * var(--c)); min-height: 0">\n%s\n</div>'
+
+# ---------------------------------------------------------------- A portrait (the entry artboard)
+a_portrait = '\n'.join([
+    MAIN_OPEN,
+    DATE_HEAD.replace('@PH@', 'Search notebooks, apps and Mux'),
+    notebooks_open(7, 21, 110), apps_open(5, 15, True),
+    '<section style="flex: 2 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c)); padding-top: calc(10px * var(--c)); border-top: calc(var(--rule) * 2) solid #000">',
+    MUX_TITLE.replace('@SYNC@', 'Synced 08:12. Showing the saved copy.'),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0 18px">',
+    SUB % '\n'.join([day_list(6, '1'), CAPTURE]),
+    SUB % task_list(8, '1'),
+    '</div>', '</section>', '</main>', '',
+    rail(RAIL_A, '1 / 3')])
+board('Main.dc.html', 'a-portrait', 'A Mux panels, portrait', 992, 1323, a_portrait,
+      dict(BASE, TASKS=8, BOOKS=21, APPROWS=3, APPCOLS=5, DAY=6))
+
+# ---------------------------------------------------------------- B portrait
+tab = lambda label, on=False: ('<button class="tab"%s>%s</button>' % (' aria-pressed="true" style="background: #fff; color: #000"' if on else '', label))
+
+
+def mux_bar(live):
+    return '\n'.join([
+        '<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: calc(34px * var(--c)); padding: 4px 8px; background: #000; color: #fff">',
+        '<h2 style="margin: 0; font: 700 calc(20px * var(--t))/1 var(--display)">mux</h2>',
+        '<div style="display: flex; gap: 4px">', tab('Home', True), tab('Today'), tab('Inbox'), tab('Plan'), tab('Diary'), '</div>',
+        '<p style="margin: 0 0 0 auto; font: 600 calc(12px * var(--t))/1 var(--display); letter-spacing: .06em; font-variant-numeric: tabular-nums">LIVE &middot; TIMER 00:42</p>' if live else '',
+        '<div style="display: flex; gap: 4px%s">' % ('' if live else '; margin-left: auto'), tab('Desk'), tab('Split', True), tab('Mux'),
+        '<button class="tab" aria-label="Reload Mux" style="padding: 0 4px">%s</button>' % ic('clean', 16), '</div>',
+        '</div>'])
+
+
+b_portrait = '\n'.join([
+    MAIN_OPEN,
+    DATE_HEAD.replace('@PH@', 'Search notebooks and apps'),
+    notebooks_open(7, 21, 110), apps_open(8, 16, False),
+    '<section aria-label="Mux, live" style="flex: 3.5 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(10px * var(--c))">',
+    mux_bar(True),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; gap: calc(10px * var(--c)) 10px">',
+    w_day(7, 'h3'), w_tasks(7, 'h3'), w_inbox(7, 'h3'),
+    w_pair('Waiting', 'waiting', 2, 'h3'), w_pair('Duties', 'duties', 2, 'h3'), w_pair('Projects', 'projects', 2, 'h3'),
+    '</div>', '</section>', '</main>', '',
+    rail(RAIL_B_ROWS, '1 / 3')])
+board('B-portrait.dc.html', 'b-portrait', 'B Split desk, portrait', 992, 1323, b_portrait,
+      dict(BASE, TASKS=7, BOOKS=21, APPROWS=2, APPCOLS=8, DAY=7, INBOX=7))
+
+# ---------------------------------------------------------------- C portrait
+c_portrait = '\n'.join([
+    MAIN_OPEN,
+    MUX_HEAD.replace('@QW@', '340'),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 10px">',
+    COL % '\n'.join([w_notebooks(5, 25, 110), w_apps(5, 20)]),
+    COL % '\n'.join([w_day(7, 'h2'), w_tasks(10, 'h2'), w_inbox(7, 'h2'), w_pair('Waiting', 'waiting', 4, 'h2')]),
+    '</div>', '</main>', '',
+    rail(RAIL_C, '1 / 2')])
+board('C-portrait.dc.html', 'c-portrait', 'C Mux as launcher, portrait', 992, 1323, c_portrait,
+      dict(BASE, TASKS=10, BOOKS=25, APPROWS=4, APPCOLS=5, DAY=7, INBOX=7, WAITING=4))
+
+# ---------------------------------------------------------------- A landscape
+MUX_PANEL = '\n'.join([
+    '<section style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c)); padding-left: 16px; border-left: calc(var(--rule) * 2) solid #000">',
+    MUX_TITLE.replace('@SYNC@', 'Synced 08:12. Saved copy.'),
+    day_list(7, '7 1 auto'), CAPTURE, task_list(12, '12 1 auto'),
+    '</section>'])
+
+a_land = '\n'.join([
+    MAIN_OPEN,
+    DATE_HEAD.replace('@PH@', 'Search notebooks, apps and Mux'),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 16px">',
+    '<div style="display: flex; flex-direction: column; gap: calc(12px * var(--c)); min-width: 0; min-height: 0">',
+    notebooks_open(7, 28, 90), apps_open(7, 14, True),
+    '</div>',
+    MUX_PANEL,
+    '</div>', '</main>', '',
+    rail(RAIL_A, '1 / 3')])
+board('A-landscape.dc.html', 'a-landscape', 'A Mux panels, landscape', 1323, 992, a_land,
+      dict(BASE, TASKS=12, BOOKS=28, APPROWS=2, APPCOLS=7, DAY=7))
+
+# ---------------------------------------------------------------- B landscape
+b_land = '\n'.join([
+    MAIN_OPEN,
+    DATE_HEAD.replace('@PH@', 'Search notebooks and apps'),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 0 12px">',
+    '<div style="display: flex; flex-direction: column; gap: calc(12px * var(--c)); min-width: 0; min-height: 0">',
+    notebooks_open(6, 24, 90), apps_open(6, 18, False),
+    '</div>',
+    '<section aria-label="Mux, live" style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: calc(10px * var(--c)); padding-left: 12px; border-left: calc(var(--rule) * 2) solid #000">',
+    mux_bar(False),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px">',
+    COL % '\n'.join([w_day(9, 'h3'), w_inbox(6, 'h3'), w_pair('Duties', 'duties', 4, 'h3')]),
+    COL % '\n'.join([w_tasks(9, 'h3'), w_pair('Waiting', 'waiting', 6, 'h3'), w_pair('Projects', 'projects', 4, 'h3')]),
+    '</div>', '</section>',
+    '</div>', '</main>', '',
+    rail(RAIL_B, '1 / 3')])
+board('B-landscape.dc.html', 'b-landscape', 'B Split desk, landscape', 1323, 992, b_land,
+      dict(BASE, TASKS=9, BOOKS=24, APPROWS=3, APPCOLS=6, DAY=9, INBOX=6, WAITING=6, DUTIES=4, PROJECTS=4))
+
+# ---------------------------------------------------------------- C landscape
+c_land = '\n'.join([
+    MAIN_OPEN,
+    MUX_HEAD.replace('@QW@', '460'),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px">',
+    COL % '\n'.join([w_notebooks(6, 24, 90), w_apps(6, 18, 6)]),
+    COL % '\n'.join([w_day(9, 'h2'), w_inbox(7, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),
+    COL % '\n'.join([w_tasks(13, 'h2'), w_pair('Waiting', 'waiting', 4, 'h2'), w_pair('Projects', 'projects', 3, 'h2')]),
+    '</div>', '</main>', '',
+    rail(RAIL_C, '1 / 2')])
+board('C-landscape.dc.html', 'c-landscape', 'C Mux as launcher, landscape', 1323, 992, c_land,
+      dict(BASE, TASKS=13, BOOKS=24, APPROWS=3, APPCOLS=6, DAY=9, INBOX=7, WAITING=4, DUTIES=4, PROJECTS=3))
+
+
+# ================================================================ Type and Icons sheets
+# Both hold plain <table>s with every row written out, so rows and columns stay editable on the canvas.
+TABLE_CSS = '''[data-lx] table{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;table-layout:fixed}
+[data-lx] th,[data-lx] td{padding:0 18px 0 0;text-align:left;vertical-align:middle;font-weight:400;border-bottom:var(--rule) solid #000}
+[data-lx] thead th{padding-bottom:6px;vertical-align:bottom;font:600 calc(11px*var(--t))/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+[data-lx] tr>:last-child{padding-right:0}
+[data-lx] .sm{margin:0;font-size:calc(12px*var(--t));line-height:1.3}'''
+
+
+def sheet(name, ident, title, w, h, props, css, extra_vars, body, logic):
+    root = ('<div data-lx="%s" ref="{{ setRoot }}" style="width: %dpx; height: %dpx; overflow: hidden; background: #fff; color: #000; '
+            'font-family: var(--text); font-size: calc(13px * var(--t)); line-height: 1.3; padding: 36px 32px 28px; display: flex; flex-direction: column; gap: 14px; '
+            '--t: {{ vT }}; --rule: {{ vRule }}; --display: {{ vDisplay }}; --text: {{ vText }}; %s">' % (ident, w, h, extra_vars))
+    props = dict(props)
+    props['$preview'] = {'width': w, 'height': h}
+    write(name, page(title, FONT + '\n<style>\n' + CSS + '\n' + TABLE_CSS + '\n' + css + '\n</style>', root, body, props, logic.replace('@ID@', ident)))
+
+
+SHEET_LOGIC = r'''class Component extends DCLogic {
+  vars() {
+    const p = this.props;
+    return Object.assign({
+      '--t': String(p.textScale ?? 1),
+      '--rule': (p.rule ?? 2) + 'px',
+      '--display': (p.display ?? 'Oswald') + ', sans-serif',
+      '--text': (p.text ?? 'Inter Tight') + ', sans-serif'
+    }, @VARS@);
+  }
+  apply() {
+    const el = this.root || document.querySelector('[data-lx="@ID@"]');
+    if (!el) return;
+    const v = this.vars();
+    Object.keys(v).forEach((k) => el.style.setProperty(k, v[k]));
+  }
+  componentDidMount() { this.apply(); }
+  componentDidUpdate() { this.apply(); }
+  renderVals() {
+    if (!this.setRoot) this.setRoot = (el) => { this.root = el; this.apply(); };
+    const v = this.vars();
+    return { setRoot: this.setRoot, vT: v['--t'], vRule: v['--rule'], vDisplay: v['--display'], vText: v['--text'], @VALS@ };
+  }
+}'''
+
+SHEET_HEAD = '''<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding-bottom: 10px; border-bottom: calc(var(--rule) * 2) solid #000">
+<h1 style="margin: 0; white-space: nowrap; font: 600 calc(52px * var(--t))/0.9 var(--display); text-transform: uppercase">@H1@</h1>
+<p style="margin: 0; max-width: 800px; font-size: calc(14px * var(--t)); line-height: 1.35">@P@</p>
+</header>'''
+
+
+def sheet_head(h1, p):
+    return SHEET_HEAD.replace('@H1@', h1).replace('@P@', p)
+
+
+def th(label, width):
+    return '<th scope="col" style="width: %s%%">%s</th>' % (width, label)
+
+
+# ---------------------------------------------------------------- Type
+FAM = [
+    ('Oswald', 'wght 200 to 700', 'Display default. Your pick', 'Condensed and heavy. Fits a long date in a narrow header.'),
+    ('Inter Tight', 'wght 100 to 900', 'Text default. Your pick', 'Tight spacing for dense rows. Clear numerals.'),
+    ('Bebas Neue', 'None. One weight, capitals only', 'Your pick', 'Display only. Not variable, so it ignores the weight tweak.'),
+    ('Roboto Flex', 'wght 100 to 1000, wdth 25 to 151, opsz 8 to 144, GRAD -200 to 150', 'Your pick', 'GRAD darkens strokes on e-ink without moving the layout. Works in both roles.'),
+    ('Bricolage Grotesque', 'wght 200 to 800, wdth 75 to 100, opsz 12 to 96', 'Your pick', 'Display with character. Has an optical size axis for small labels.'),
+    ('Antonio', 'wght 100 to 700', '', 'Narrow display. An alternative to Oswald.'),
+    ('League Gothic', 'wdth 75 to 100. One weight', '', 'Very narrow display. Width is its only axis.'),
+    ('Big Shoulders', 'wght 100 to 900, opsz 10 to 72', '', 'Signage display. Tall and square.'),
+    ('Anybody', 'wght 100 to 900, wdth 50 to 150', '', 'Widest width range here. One family can do heading and label.'),
+    ('Sofia Sans Condensed', 'wght 1 to 1000', '', 'Condensed text. More characters per row than Inter Tight.'),
+    ('Instrument Sans', 'wght 400 to 700, wdth 75 to 100', '', 'Text with a width axis for tight columns.'),
+    ('Hanken Grotesk', 'wght 100 to 900', '', 'Neutral text. Quiet at small sizes.'),
+    ('Schibsted Grotesk', 'wght 400 to 900', '', 'Sturdy text. Nothing lighter than regular, which suits e-ink.'),
+    ('Public Sans', 'wght 100 to 900', '', 'Plain text with open numerals.'),
+    ('Work Sans', 'wght 100 to 900', '', 'The body face of the GLM Android app.'),
+    ('Atkinson Hyperlegible Next', 'wght 200 to 800', '', 'Letterforms drawn to be told apart. Good for small meta text.'),
+    ('Geist', 'wght 100 to 900', '', 'Even rhythm. Reads like an interface face.'),
+    ('JetBrains Mono', 'wght 100 to 800', '', 'Monospace. Times and counts line up in columns.'),
+    ('Recursive', 'wght 300 to 1000, MONO 0 to 1, CASL 0 to 1, slnt -15 to 0', '', 'One family from sans to mono.'),
+    ('Literata', 'wght 200 to 900, opsz 7 to 72', '', 'Serif made for long reading on screens.'),
+    ('Roboto Serif', 'wght 100 to 900, wdth 50 to 150, opsz 8 to 144, GRAD -50 to 100', '', 'Serif with GRAD, the same e-ink advantage as Roboto Flex.'),
+]
+assert [f[0] for f in FAM] == FAMILIES
+
+
+def type_row(f):
+    face = 'font-family: %s, sans-serif' % f[0]
+    tag = '<div class="tag">%s</div>' % f[2] if f[2] else ''
+    return '\n'.join([
+        '<tr>',
+        '<th scope="row"><div class="cut fam" style="%s">%s</div>%s</th>' % (face, f[0], tag),
+        '<td><div class="hs" style="%s">Sun 13 Dec</div></td>' % face,
+        '<td><div class="cut ts" style="%s">09:30 Weekly review, 14 pages</div></td>' % face,
+        '<td><p class="sm" style="font-size: calc(11px * var(--t))">%s</p></td>' % f[1],
+        '<td><p class="sm">%s</p></td>' % f[3],
+        '</tr>'])
+
+
+TYPE_CSS = '''[data-lx] tbody th,[data-lx] tbody td{height:63px}
+[data-lx] .fam{font-weight:600;font-synthesis:none;font-size:calc(17px*var(--t));line-height:1.15}
+[data-lx] .tag{font:600 calc(10px*var(--t))/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase}
+[data-lx] .hs{white-space:nowrap;overflow:hidden;font-weight:var(--hw);font-synthesis:none;font-size:calc(var(--hs)*var(--t));line-height:1;text-transform:var(--tt)}
+[data-lx] .ts{font-size:calc(var(--ts)*var(--t));line-height:1.3}'''
+
+type_body = '\n'.join([
+    sheet_head('Type', 'Twenty variable families and Bebas Neue, each set as a launcher heading and as row text. Every one can be chosen as Display or Text in the Tweaks of any artboard.'),
+    '<table style="width: 100%">', '<thead>', '<tr>',
+    th('Family', 20), th('As a heading', 19), th('As row text', 21), th('Axes', 16), th('Note', 24),
+    '</tr>', '</thead>', '<tbody>',
+    '\n'.join(type_row(f) for f in FAM),
+    '</tbody>', '</table>'])
+
+type_logic = (SHEET_LOGIC
+              .replace('@VARS@', "{ '--hw': String(p.weight ?? 600), '--hs': (p.size ?? 30) + 'px', '--ts': (p.textSize ?? 13) + 'px', '--tt': (p.caps ?? 'Upper') === 'Upper' ? 'uppercase' : 'none' }")
+              .replace('@VALS@', "vHw: v['--hw'], vHs: v['--hs'], vTs: v['--ts'], vTt: v['--tt']"))
+type_props = {
+    'display': P_DISPLAY, 'text': P_TEXT,
+    'weight': {'editor': 'range', 'default': 600, 'min': 300, 'max': 900, 'step': 50, 'section': 'Heading sample'},
+    'size': {'editor': 'int', 'default': 30, 'min': 20, 'max': 40, 'unit': 'px', 'section': 'Heading sample'},
+    'caps': {'editor': 'enum', 'default': 'Upper', 'options': ['Upper', 'As typed'], 'section': 'Heading sample'},
+    'textSize': {'editor': 'int', 'default': 13, 'min': 11, 'max': 18, 'unit': 'px', 'section': 'Row text sample'},
+    'textScale': P_TSCALE, 'rule': P_RULE,
+}
+sheet('Type.dc.html', 'type', 'Type: 20 variable fonts and Bebas Neue', 1323, 1500, type_props,
+      '[data-lx]{--hw:600;--hs:30px;--ts:13px;--tt:uppercase}\n' + TYPE_CSS,
+      '--hw: {{ vHw }}; --hs: {{ vHs }}; --ts: {{ vTs }}; --tt: {{ vTt }}', type_body, type_logic)
+
+# ---------------------------------------------------------------- Icons
+BY_APP = {a['label']: a for a in ICONS['apps']}
+EIGHT = [
+    # label, shipped colour, ink on it, its grey, ships a themed layer
+    ('Notes', '#F08C00', '#000', '#9A9A9A', True), ('Reader', '#2F9E44', '#fff', '#737373', False),
+    ('Browser', '#1971C2', '#fff', '#606060', True), ('Mail', '#C92A2A', '#fff', '#5A5A5A', True),
+    ('Calendar', '#7048E8', '#fff', '#666666', True), ('Files', '#FFD43B', '#000', '#CFCFCF', True),
+    ('Music', '#E64980', '#fff', '#7E7E7E', True), ('Maps', '#0C8599', '#fff', '#636363', False),
+]
+ICON_CSS = '''[data-lx]{--i:48px;--isw:2}
+[data-lx] .it tbody th,[data-lx] .it tbody td{height:88px}
+[data-lx] .mt tbody th,[data-lx] .mt tbody td{height:36px;font-size:calc(12px*var(--t))}
+[data-lx] svg.art{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:calc(var(--i)*.55);height:calc(var(--i)*.55)}
+[data-lx] svg.tb{fill:none;stroke:currentColor;stroke-width:var(--isw);stroke-linecap:round;stroke-linejoin:round}
+[data-lx] svg.ph{fill:currentColor;stroke:none}
+[data-lx] .tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:8px}
+[data-lx] .cell{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+[data-lx] .tile{flex:none;width:var(--i);height:var(--i);display:grid;place-items:center}
+[data-lx] .tile svg.tb,[data-lx] .tile svg.ph{width:calc(var(--i)*.7);height:calc(var(--i)*.7)}
+[data-lx] .nm{max-width:100%;font-size:calc(11px*var(--t))}
+[data-lx] .num{flex:none;width:30px;font:600 calc(30px*var(--t))/0.9 var(--display)}
+[data-lx] .pick{display:flex;align-items:center;gap:8px;min-width:0}
+[data-lx] .pick svg{width:20px;height:20px}
+[data-lx] .by{display:inline-block;padding:3px 6px;border:var(--rule) solid #000;font:600 calc(10px*var(--t))/1 var(--display);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+[data-lx] .by.yours{background:#000;color:#fff}'''
+
+
+def svg(cls, d, view=24):
+    return '<svg class="%s" viewBox="0 0 %d %d" aria-hidden="true"><path d="%s"></path></svg>' % (cls, view, view, d)
+
+
+def tiles(make):
+    cells = []
+    for e in EIGHT:
+        cells.append('<div class="cell">%s</div>' % make(e, BY_APP[e[0]]))
+    return '<div class="tiles">\n%s\n</div>' % '\n'.join(cells)
+
+
+def name(e):
+    return '<span class="cut nm">%s</span>' % e[0]
+
+
+def art(style, e, a):
+    return '<span class="tile" style="%s">%s</span>%s' % (style, svg('art', a['d']['tabler']), name(e))
+
+
+def one_bit(e):
+    return ('#fff', '#000') if e[2] == '#000' else ('#000', '#fff')
+
+
+def themed(e):
+    return ('#fff', '#000') if e[4] else one_bit(e)
+
+
+def icon_row(num, title, how, gain, cost, make):
+    return '\n'.join([
+        '<tr>',
+        '<th scope="row"><div style="display: flex; gap: 10px; align-items: flex-start"><span class="num">%d</span><div style="min-width: 0"><div class="lbl" style="font-size: calc(15px * var(--t)); line-height: 1.1">%s</div><p class="sm" style="margin-top: 4px">%s</p></div></div></th>' % (num, title, how),
+        '<td>%s</td>' % tiles(make),
+        '<td><p class="sm"><b>Gain.</b> %s</p><p class="sm" style="margin-top: 3px"><b>Cost.</b> %s</p></td>' % (gain, cost),
+        '</tr>'])
+
+
+BY_WORD = {'override': 'Your override', 'role': 'Role table', 'brand': 'Brand', 'name': 'Name', 'tag': 'Tag', 'none': 'None'}
+
+
+def by_chip(how):
+    return '<span class="by%s">%s</span>' % (' yours' if how == 'override' else '', BY_WORD[how])
+
+
+def match_row(a):
+    return '\n'.join([
+        '<tr>',
+        '<th scope="row"><b>%s</b></th>' % a['label'],
+        '<td><div class="pick">%s<span class="cut">%s</span></div></td>' % (svg('tb', a['d']['tabler']), a['tabler']),
+        '<td>%s</td>' % by_chip(a['tablerBy']),
+        '<td><div class="pick">%s<span class="cut">%s</span></div></td>' % (svg('ph', a['d']['phosphor'], 256), a['phosphor']),
+        '<td>%s</td>' % by_chip(a['phosphorBy']),
+        '</tr>'])
+
+
+def match_table(apps):
+    return '\n'.join([
+        '<table class="mt" style="width: 100%">', '<thead>', '<tr>',
+        th('App', 15), th('Tabler', 26), th('Matched by', 17), th('Phosphor', 25), th('Matched by', 17),
+        '</tr>', '</thead>', '<tbody>',
+        '\n'.join(match_row(a) for a in apps),
+        '</tbody>', '</table>'])
+
+
+N_T = format(ICONS['counts']['tabler'], ',')
+N_P = format(ICONS['counts']['phosphor'], ',')
+icons_body = '\n'.join([
+    sheet_head('App icons', 'A launcher draws every icon itself, so each of these is a setting. Tabler and Phosphor are both bundled. '
+               'The launcher matches each app to an icon in either set, and any match can be overridden per app.'),
+    '<table class="it" style="width: 100%">', '<thead>', '<tr>',
+    th('Treatment', 21), th('Eight apps', 57), th('Tradeoff', 22),
+    '</tr>', '</thead>', '<tbody>',
+    icon_row(1, 'Colour, as shipped', 'The app&#39;s own adaptive icon, untouched.',
+             'Instant recognition.', 'Kaleido colour is 150 ppi and muted, so icons look soft beside 300 ppi text.',
+             lambda e, a: art('background: %s; color: %s' % (e[1], e[2]), e, a)),
+    icon_row(2, 'Greyscale', 'Saturation set to zero when the icon is drawn.',
+             'Keeps each icon&#39;s shape and shading.', 'Mid greys dither on e-ink, and similar icons get hard to tell apart.',
+             lambda e, a: art('background: %s; color: %s' % (e[3], e[2]), e, a)),
+    icon_row(3, 'One-bit', 'Luminance cut to black or white, with an outline so light tiles keep an edge.',
+             'Crisp at 300 ppi with no dither.', 'Fine detail and gradients drop out.',
+             lambda e, a: art('background: %s; color: %s; border: var(--rule) solid #000' % one_bit(e), e, a)),
+    icon_row(4, 'Themed layer', 'The single-colour layer some apps ship for Android 13 themed icons.',
+             'Drawn by the app&#39;s own designer for one colour.', 'Optional for apps. Reader and Maps here ship none and fall back to one-bit.',
+             lambda e, a: art('background: %s; color: %s; border: var(--rule) solid #000' % themed(e), e, a)),
+    icon_row(5, 'Tabler', '%s outline icons on a 24 px grid. Stroke weight is a setting.' % N_T,
+             'One stroke weight across the screen, set to match the rules.', 'Fine detail closes up below about 18 px.',
+             lambda e, a: '<span class="tile">%s</span>%s' % (svg('tb', a['d']['tabler']), name(e))),
+    icon_row(6, 'Phosphor regular', '%s icons, each in six weights. Regular shown.' % N_P,
+             'Rounder, friendlier drawing.', 'Lighter than the 2 px rules beside it.',
+             lambda e, a: '<span class="tile">%s</span>%s' % (svg('ph', a['d']['phosphor'], 256), name(e))),
+    icon_row(7, 'Phosphor bold', 'The same icons at the bold weight.',
+             'Holds its shape at small sizes on e-ink.', 'Busy icons start to fill in.',
+             lambda e, a: '<span class="tile">%s</span>%s' % (svg('ph', a['d']['phosphor-bold'], 256), name(e))),
+    icon_row(8, 'Phosphor fill', 'The same icons as solid shapes.',
+             'Strongest contrast. No thin strokes to break up.', 'Similar silhouettes are harder to tell apart.',
+             lambda e, a: '<span class="tile">%s</span>%s' % (svg('ph', a['d']['phosphor-fill'], 256), name(e))),
+    icon_row(9, 'Wordmark', 'No icon. The label alone, in the display font.',
+             'Densest and fastest to read. Fully monochrome.', 'Long names need a short label.',
+             lambda e, a: '<span class="cut" style="max-width: 100%%; font: 600 calc(15px * var(--t))/var(--i) var(--display); letter-spacing: .04em; text-transform: uppercase">%s</span>' % e[0]),
+    icon_row(10, 'Monogram or your label', 'Two letters in a block, or any text set per app in the YAML file.',
+             'Works for every app with no artwork.', 'You learn the codes.',
+             lambda e, a: '<span class="tile" style="background: #000; color: #fff; font: 700 calc(var(--i) * 0.4)/1 var(--display)">%s</span>%s' % (MONO[e[0]], name(e))),
+    '</tbody>', '</table>',
+    '<section style="display: flex; flex-direction: column; gap: 8px">',
+    '<div style="display: flex; align-items: baseline; gap: 24px">',
+    '<h2 class="lbl" style="font-size: calc(16px * var(--t)); white-space: nowrap">Default matches</h2>',
+    '<p class="sm">For each app the launcher tries, in order: your override, the role table, a brand icon, an icon named like the app, an icon tagged with its name, then a monogram. Overrides and the role table are YAML you edit.</p>',
+    '</div>',
+    '<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start">',
+    match_table(ICONS['apps'][:10]), match_table(ICONS['apps'][10:]),
+    '</div>', '</section>'])
+
+icons_logic = (SHEET_LOGIC
+               .replace('@VARS@', "{ '--i': (p.iconSize ?? 48) + 'px', '--isw': String(p.iconStroke ?? 2) }")
+               .replace('@VALS@', "vI: v['--i'], vIsw: v['--isw']"))
+icons_props = {
+    'display': P_DISPLAY, 'text': P_TEXT,
+    'iconSize': {'editor': 'int', 'default': 48, 'min': 32, 'max': 56, 'unit': 'px', 'section': 'Icons'},
+    'iconStroke': P_STROKE,
+    'textScale': P_TSCALE, 'rule': P_RULE,
+}
+sheet('Icons.dc.html', 'icons', 'Icons: Tabler, Phosphor and eight other treatments', 1323, 1500, icons_props, ICON_CSS,
+      '--i: {{ vI }}; --isw: {{ vIsw }}', icons_body, icons_logic)
+
+
+# ================================================================ GLM Android app look
+# Concept A redrawn in the GLM Android app design system, following its rules as written:
+# six tints of black, square 1dp boxes, 48dp targets, Poppins and Work Sans, words in place of icons.
+GLM_FONT = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700'
+            '&amp;family=Work+Sans:ital,wght@0,100..900;1,100..900&amp;display=swap">')
+GLM_HEAD = '<link rel="stylesheet" href="ds/glm-android-app/components/bundle.css">'
+GLM_CSS = '''body{margin:0}
+.app{box-sizing:border-box;--ink:#000000;--second:#4d4d4d;--rule:#a6a6a6;--band:#dbdbdb;--fill:#f0f0f0;--paper:#ffffff;--font-display:"Poppins",system-ui,sans-serif;--font-body:"Work Sans",system-ui,sans-serif;--font-serif:"Noto Serif",Georgia,serif;--touch-min:48px;--screen-pad:16px;--bar-pad:8px;--gap:8px;--gap-lg:12px;--row-gap:4px;--row-pad-y:8px;--panel-margin:6px;--aside-indent:12px;--chip-x:6px;--chip-y:2px;--button-x:16px;--button-y:8px;--circle-x:8px;--circle-y:12px;--rating-gap:2px;--marker-w:28px;--drawing-h:120px;--stroke-1:1px;--stroke-2:2px;--stroke-dash:1.5px;--stroke-rule:3px}
+.app button,.app input{border-radius:0;margin:0}
+.app h1,.app h2,.app h3{margin:0}
+.app .heading{font:400 13px/17px var(--font-display)}
+.app .section{font:600 16.9px/19.5px var(--font-display)}
+.app .nb{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.app .nb .pg{position:relative;flex:1;min-height:72px;width:100%;border:var(--stroke-1) solid var(--ink)}
+.app .nb svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:1.2}
+.app .nb .ti{font:500 13px/17px var(--font-display)}
+.app .cut{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .inp{flex:1;min-width:0;min-height:var(--touch-min);padding:0 var(--gap-lg);border:var(--stroke-1) solid var(--ink);background:var(--paper);color:var(--ink);font:14px/18px var(--font-body);outline:0}
+.app .inp::placeholder{color:var(--second);opacity:1}
+.app .wide{width:100%}
+.app .check input{width:20px;height:20px;margin:0;appearance:none;border:var(--stroke-1) solid var(--ink);background:var(--paper)}
+.app .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'''
+
+GLM_TOP = '''<header class="topbar">
+<h1 class="heading">Home</h1>
+<p class="detail">Sun 13 Dec, week 50</p>
+<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
+<p style="display: flex; align-items: center; gap: var(--gap)"><time datetime="08:14" class="chip">08:14</time><span class="detail">Battery 82%</span></p>
+</sc-if>
+<label style="flex: 1; min-width: 0; display: flex; margin-left: var(--gap-lg)"><span class="vh">Search</span><input class="inp" type="search" placeholder="Search notebooks, apps and Mux"></label>
+</header>
+<div class="divider-h"></div>'''
+
+
+def glm_notebooks(cols, n):
+    return '''<section style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg)">
+<h2 class="section">Notebooks</h2>
+<div class="btns"><button class="btn selected" aria-pressed="true">Recent</button><button class="btn">Pinned</button><button class="btn">Folders</button></div>
+<div class="btns" style="align-items: center"><button class="btn">Previous</button><p class="detail">Page 1 of 3</p><button class="btn">Next</button></div>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: var(--gap-lg)">
+<sc-for list="{{ books }}" as="b" hint-placeholder-count="%d">
+<button class="nb" aria-label="{{ b.title }}"><span class="pg"><svg viewBox="0 0 60 80" preserveAspectRatio="none" aria-hidden="true"><path d="{{ b.ink }}" vector-effect="non-scaling-stroke"></path></svg></span><span class="ti cut">{{ b.title }}</span><span class="detail cut">{{ b.meta }}</span></button>
+</sc-for>
+</div>
+</section>''' % (cols, n)
+
+
+def glm_apps(cols, n):
+    return '''<section style="flex: none; display: flex; flex-direction: column; gap: var(--gap)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 class="section">Pinned apps</h2>
+<button class="btn">All apps</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(%d, minmax(0, 1fr)); gap: var(--gap)">
+<sc-for list="{{ apps }}" as="a" hint-placeholder-count="%d">
+<button class="btn wide">{{ a.label }}</button>
+</sc-for>
+</div>
+</section>''' % (cols, n)
+
+
+GLM_MUX_HEAD = '''<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg)">
+<h2 class="section">Mux today</h2>
+<p class="detail">Synced 08:12. Saved copy.</p>
+<button class="btn">Open Mux</button>
+</div>'''
+
+
+def glm_day(n):
+    return '''<div>
+<h3 class="heading group-h" style="margin-top: 0">Day</h3>
+<div style="margin-top: var(--row-gap)">
+<sc-for list="{{ day }}" as="d" hint-placeholder-count="%d">
+<button class="entry wide" style="background: var(--paper); color: var(--ink); font: inherit; text-align: left"><span class="chip" style="margin-right: var(--gap-lg)">{{ d.time }}</span><span class="t title">{{ d.title }}</span><span class="detail note">{{ d.note }}</span></button>
+</sc-for>
+</div>
+</div>''' % n
+
+
+def glm_tasks(n):
+    return '''<div>
+<h3 class="heading group-h" style="margin-top: 0">Tasks due</h3>
+<div class="panel box" style="margin-top: var(--row-gap); padding-top: 0; padding-bottom: 0">
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="%d">
+<label class="check"><span class="m"><input type="checkbox"></span><span class="cut" style="flex: 1">{{ k.title }}</span><span class="label" style="margin-left: var(--gap)">{{ k.tag }}</span></label>
+</sc-for>
+</div>
+</div>''' % n
+
+
+GLM_CAPTURE = '''<div style="display: flex; gap: var(--gap)">
+<label style="flex: 1; min-width: 0; display: flex"><span class="vh">Capture to Inbox</span><input class="inp" type="text" placeholder="Capture to Inbox"></label>
+<button class="btn selected">Send</button>
+<button class="btn">Inbox 2</button>
+</div>'''
+
+GLM_RAIL = '''<div class="divider-v"></div>
+<nav aria-label="Launcher" style="flex: none; width: 132px; padding: var(--bar-pad); display: flex; flex-direction: column; gap: var(--gap)">
+<button class="btn wide">Tune</button>
+<button class="btn wide">Light</button>
+<button class="btn wide">Regal</button>
+<button class="btn wide">Clean</button>
+<div style="flex: 1"></div>
+<button class="btn wide">Files</button>
+<button class="btn wide">Mux</button>
+<button class="btn wide">All apps</button>
+<button class="btn wide">Previous</button>
+<p class="detail" style="text-align: center">Page 1 of 3</p>
+<button class="btn wide">Next</button>
+<button class="btn selected wide" style="min-height: calc(var(--touch-min) * 2)">New note</button>
+</nav>'''
+
+GLM_LOGIC = r'''class Component extends DCLogic {
+  renderVals() {
+    const left = (this.props.hand ?? 'Right') === 'Left';
+    const inks = [
+      'M8 14h30M8 22h44M8 30h38M8 38h42M8 46h24M8 58h40M8 66h28',
+      'M8 12h44v20H8zM8 40h20v28H8zM34 40h18M34 48h18M34 56h12',
+      'M14 16a6 6 0 1 0 .1 0M40 12h12v10H40zM20 20l20-3M30 44l-12 20h24zM30 26v18',
+      'M8 16c6-8 8 8 14 0s8 8 14 0s8 8 14 0M8 30c6-8 8 8 14 0s8 8 14 0M8 44c6-8 8 8 14 0s8 8 14 0s8 8 14 0M8 58c6-8 8 8 14 0'
+    ];
+    const dated = [
+      ['Launcher', '14 pages, 08:10'], ['Kotlin notes', '31 pages, Sat'], ['Daily page', '2 pages, Sat'],
+      ['Meeting notes', '9 pages, Fri'], ['Reading notes', '22 pages, Thu'], ['Scratch', '5 pages, Thu'], ['Ideas', '12 pages, Wed'],
+      ['Project plan', '7 pages, 8 Dec'], ['Sums', '3 pages, 7 Dec'], ['Diagrams', '18 pages, 5 Dec'], ['Lists', '4 pages, 2 Dec'],
+      ['Journal', '40 pages, 30 Nov'], ['Course notes', '26 pages, 28 Nov'], ['Recipes', '6 pages, 25 Nov'],
+      ['Garden plan', '3 pages, 21 Nov'], ['Book outline', '11 pages, 19 Nov'], ['Travel', '8 pages, 14 Nov'], ['Budget', '2 pages, 9 Nov'],
+      ['Letters', '5 pages, 3 Nov'], ['Maps', '4 pages, 30 Oct']
+    ];
+    const books = dated.slice(0, @BOOKS@ - 1).concat([['Archive 2025', '64 pages, 12 Jan']])
+      .map((b, i) => ({ title: b[0], meta: b[1], ink: inks[(i * 3 + (i >> 2)) % 4] }));
+    const apps = @APPS@.slice(0, @APPN@).map((label) => ({ label }));
+    const day = [
+      ['09:30', 'Weekly review', 'Next'], ['11:00', 'Call', '30 min'], ['12:30', 'Lunch', ''], ['14:30', 'Appointment', '1 h'],
+      ['16:00', 'Study block', '1 h'], ['17:30', 'Day end', '']
+    ].slice(0, @DAY@).map((d) => ({ time: d[0], title: d[1], note: d[2] }));
+    const tasks = [
+      ['Sketch the launcher grid', 'Launcher'], ['Read Kotlin chapter 4', 'Study'], ['Back up notebooks', 'Admin'],
+      ['Order pen nibs', 'Admin'], ['Plan next week', 'Review'], ['Try Regal on the home page', 'Launcher'],
+      ['File loose pages', 'Notes'], ['Renew library card', 'Admin']
+    ].slice(0, @TASKS@).map((k) => ({ title: k[0], tag: k[1] }));
+    return {
+      dir: left ? 'row-reverse' : 'row',
+      touch: (this.props.target ?? 48) + 'px',
+      showStatus: this.props.status ?? true,
+      books, apps, day, tasks
+    };
+  }
+}'''
+GLM_PROPS = {
+    'hand': {'editor': 'enum', 'default': 'Right', 'options': ['Right', 'Left'], 'section': 'Look'},
+    'target': {'editor': 'int', 'default': 48, 'min': 48, 'max': 64, 'unit': 'px', 'section': 'Size'},
+    'status': {'editor': 'boolean', 'default': True, 'section': 'Look'},
+}
+
+
+def glm(name, title, w, h, main, nums):
+    props = dict(GLM_PROPS)
+    props['$preview'] = {'width': w, 'height': h}
+    logic = GLM_LOGIC.replace('@APPS@', json.dumps([a['label'] for a in ICONS['apps']]))
+    for key, val in nums.items():
+        logic = logic.replace('@%s@' % key, str(val))
+    assert not re.findall(r'@[A-Z]+@', logic), re.findall(r'@[A-Z]+@', logic)
+    root = ('<div class="app" style="width: %dpx; height: %dpx; overflow: hidden; padding-top: 36px; display: flex; flex-direction: {{ dir }}; --touch-min: {{ touch }}">' % (w, h))
+    body = '\n'.join([
+        '<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">',
+        GLM_TOP,
+        main,
+        '</main>',
+        GLM_RAIL])
+    write(name, page(title, GLM_FONT + '\n<style>\n' + GLM_CSS + '\n</style>', root, body, props, logic, head=GLM_HEAD))
+
+
+GLM_PAD = 'padding: var(--gap-lg) var(--screen-pad) var(--screen-pad)'
+glm('GLM-portrait.dc.html', 'A in GLM look, portrait', 992, 1323, '\n'.join([
+    '<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-lg); %s">' % GLM_PAD,
+    glm_notebooks(6, 18), glm_apps(5, 10),
+    '<section style="flex: none; display: flex; flex-direction: column; gap: var(--gap)">',
+    GLM_MUX_HEAD,
+    '<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg)">',
+    glm_day(4), glm_tasks(4),
+    '</div>',
+    GLM_CAPTURE,
+    '</section>', '</div>']), {'BOOKS': 18, 'APPN': 10, 'DAY': 4, 'TASKS': 4})
+
+glm('GLM-landscape.dc.html', 'A in GLM look, landscape', 1323, 992, '\n'.join([
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--screen-pad); %s">' % GLM_PAD,
+    '<div style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-lg)">',
+    glm_notebooks(5, 15), glm_apps(5, 10),
+    '</div>',
+    '<section style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--gap)">',
+    GLM_MUX_HEAD, glm_day(6), glm_tasks(8),
+    '<div style="flex: 1"></div>',
+    GLM_CAPTURE,
+    '</section>', '</div>']), {'BOOKS': 15, 'APPN': 10, 'DAY': 6, 'TASKS': 8})

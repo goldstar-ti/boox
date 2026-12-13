@@ -1,0 +1,40 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-13T07:14:37Z" },
+  "title": "Boox launcher",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 992, "h": 1323, "title": "A Mux panels, portrait" },
+    "B-portrait.dc.html": { "x": 1403, "y": 0, "w": 992, "h": 1323, "title": "B Split desk, portrait" },
+    "C-portrait.dc.html": { "x": 2806, "y": 0, "w": 992, "h": 1323, "title": "C Mux as launcher, portrait" },
+    "GLM-portrait.dc.html": { "x": 4409, "y": 0, "w": 992, "h": 1323, "title": "A in GLM look, portrait" },
+    "A-landscape.dc.html": { "x": 0, "y": 1743, "w": 1323, "h": 992, "title": "A Mux panels, landscape" },
+    "B-landscape.dc.html": { "x": 1403, "y": 1743, "w": 1323, "h": 992, "title": "B Split desk, landscape" },
+    "C-landscape.dc.html": { "x": 2806, "y": 1743, "w": 1323, "h": 992, "title": "C Mux as launcher, landscape" },
+    "GLM-landscape.dc.html": { "x": 4409, "y": 1743, "w": 1323, "h": 992, "title": "A in GLM look, landscape" },
+    "Type.dc.html": { "x": 0, "y": 3155, "w": 1323, "h": 1500, "title": "Type: 20 variable fonts and Bebas Neue" },
+    "Icons.dc.html": { "x": 1403, "y": 3155, "w": 1323, "h": 1500, "title": "Icons: Tabler, Phosphor and eight other treatments" }
+  },
+  "order": [
+    "Main.dc.html",
+    "B-portrait.dc.html",
+    "C-portrait.dc.html",
+    "A-landscape.dc.html",
+    "B-landscape.dc.html",
+    "C-landscape.dc.html",
+    "Type.dc.html",
+    "Icons.dc.html",
+    "GLM-portrait.dc.html",
+    "GLM-landscape.dc.html"
+  ],
+  "notes": {
+    "t-portrait": { "x": 0, "y": -300, "text": "Timetable look, portrait: three ways to bring Mux in", "kind": "title1", "maxW": 3798 },
+    "t-landscape": { "x": 0, "y": 1443, "text": "Timetable look, landscape", "kind": "title1", "maxW": 4129 },
+    "t-glm": { "x": 4409, "y": -300, "text": "GLM Android app look", "kind": "title1", "maxW": 1323 },
+    "t-type": { "x": 0, "y": 2855, "text": "Type and icons", "kind": "title1", "maxW": 2726 }
+  },
+  "designSystems": [
+    { "title": "GLM Android app", "namespace": "glm-android-app", "artifact": "https://claude.ai/artifact/CDCaFfgBJbWAo5NfU5FVri", "version": "1797071084-f95c", "copiedAt": "2026-12-13T13:30:00Z" }
+  ]
+}

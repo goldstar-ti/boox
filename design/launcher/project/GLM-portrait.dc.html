@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A in GLM look, portrait</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/glm-android-app/components/bundle.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=Work+Sans:ital,wght@0,100..900;1,100..900&amp;display=swap">
+<style>
+body{margin:0}
+.app{box-sizing:border-box;--ink:#000000;--second:#4d4d4d;--rule:#a6a6a6;--band:#dbdbdb;--fill:#f0f0f0;--paper:#ffffff;--font-display:"Poppins",system-ui,sans-serif;--font-body:"Work Sans",system-ui,sans-serif;--font-serif:"Noto Serif",Georgia,serif;--touch-min:48px;--screen-pad:16px;--bar-pad:8px;--gap:8px;--gap-lg:12px;--row-gap:4px;--row-pad-y:8px;--panel-margin:6px;--aside-indent:12px;--chip-x:6px;--chip-y:2px;--button-x:16px;--button-y:8px;--circle-x:8px;--circle-y:12px;--rating-gap:2px;--marker-w:28px;--drawing-h:120px;--stroke-1:1px;--stroke-2:2px;--stroke-dash:1.5px;--stroke-rule:3px}
+.app button,.app input{border-radius:0;margin:0}
+.app h1,.app h2,.app h3{margin:0}
+.app .heading{font:400 13px/17px var(--font-display)}
+.app .section{font:600 16.9px/19.5px var(--font-display)}
+.app .nb{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.app .nb .pg{position:relative;flex:1;min-height:72px;width:100%;border:var(--stroke-1) solid var(--ink)}
+.app .nb svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--ink);stroke-width:1.2}
+.app .nb .ti{font:500 13px/17px var(--font-display)}
+.app .cut{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .inp{flex:1;min-width:0;min-height:var(--touch-min);padding:0 var(--gap-lg);border:var(--stroke-1) solid var(--ink);background:var(--paper);color:var(--ink);font:14px/18px var(--font-body);outline:0}
+.app .inp::placeholder{color:var(--second);opacity:1}
+.app .wide{width:100%}
+.app .check input{width:20px;height:20px;margin:0;appearance:none;border:var(--stroke-1) solid var(--ink);background:var(--paper)}
+.app .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</helmet>
+<div class="app" style="width: 992px; height: 1323px; overflow: hidden; padding-top: 36px; display: flex; flex-direction: {{ dir }}; --touch-min: {{ touch }}">
+
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<header class="topbar">
+<h1 class="heading">Home</h1>
+<p class="detail">Sun 13 Dec, week 50</p>
+<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
+<p style="display: flex; align-items: center; gap: var(--gap)"><time datetime="08:14" class="chip">08:14</time><span class="detail">Battery 82%</span></p>
+</sc-if>
+<label style="flex: 1; min-width: 0; display: flex; margin-left: var(--gap-lg)"><span class="vh">Search</span><input class="inp" type="search" placeholder="Search notebooks, apps and Mux"></label>
+</header>
+<div class="divider-h"></div>
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap-lg); padding: var(--gap-lg) var(--screen-pad) var(--screen-pad)">
+<section style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg)">
+<h2 class="section">Notebooks</h2>
+<div class="btns"><button class="btn selected" aria-pressed="true">Recent</button><button class="btn">Pinned</button><button class="btn">Folders</button></div>
+<div class="btns" style="align-items: center"><button class="btn">Previous</button><p class="detail">Page 1 of 3</p><button class="btn">Next</button></div>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: var(--gap-lg)">
+<sc-for list="{{ books }}" as="b" hint-placeholder-count="18">
+<button class="nb" aria-label="{{ b.title }}"><span class="pg"><svg viewBox="0 0 60 80" preserveAspectRatio="none" aria-hidden="true"><path d="{{ b.ink }}" vector-effect="non-scaling-stroke"></path></svg></span><span class="ti cut">{{ b.title }}</span><span class="detail cut">{{ b.meta }}</span></button>
+</sc-for>
+</div>
+</section>
+<section style="flex: none; display: flex; flex-direction: column; gap: var(--gap)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 class="section">Pinned apps</h2>
+<button class="btn">All apps</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap)">
+<sc-for list="{{ apps }}" as="a" hint-placeholder-count="10">
+<button class="btn wide">{{ a.label }}</button>
+</sc-for>
+</div>
+</section>
+<section style="flex: none; display: flex; flex-direction: column; gap: var(--gap)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--gap-lg)">
+<h2 class="section">Mux today</h2>
+<p class="detail">Synced 08:12. Saved copy.</p>
+<button class="btn">Open Mux</button>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-lg)">
+<div>
+<h3 class="heading group-h" style="margin-top: 0">Day</h3>
+<div style="margin-top: var(--row-gap)">
+<sc-for list="{{ day }}" as="d" hint-placeholder-count="4">
+<button class="entry wide" style="background: var(--paper); color: var(--ink); font: inherit; text-align: left"><span class="chip" style="margin-right: var(--gap-lg)">{{ d.time }}</span><span class="t title">{{ d.title }}</span><span class="detail note">{{ d.note }}</span></button>
+</sc-for>
+</div>
+</div>
+<div>
+<h3 class="heading group-h" style="margin-top: 0">Tasks due</h3>
+<div class="panel box" style="margin-top: var(--row-gap); padding-top: 0; padding-bottom: 0">
+<sc-for list="{{ tasks }}" as="k" hint-placeholder-count="4">
+<label class="check"><span class="m"><input type="checkbox"></span><span class="cut" style="flex: 1">{{ k.title }}</span><span class="label" style="margin-left: var(--gap)">{{ k.tag }}</span></label>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="display: flex; gap: var(--gap)">
+<label style="flex: 1; min-width: 0; display: flex"><span class="vh">Capture to Inbox</span><input class="inp" type="text" placeholder="Capture to Inbox"></label>
+<button class="btn selected">Send</button>
+<button class="btn">Inbox 2</button>
+</div>
+</section>
+</div>
+</main>
+<div class="divider-v"></div>
+<nav aria-label="Launcher" style="flex: none; width: 132px; padding: var(--bar-pad); display: flex; flex-direction: column; gap: var(--gap)">
+<button class="btn wide">Tune</button>
+<button class="btn wide">Light</button>
+<button class="btn wide">Regal</button>
+<button class="btn wide">Clean</button>
+<div style="flex: 1"></div>
+<button class="btn wide">Files</button>
+<button class="btn wide">Mux</button>
+<button class="btn wide">All apps</button>
+<button class="btn wide">Previous</button>
+<p class="detail" style="text-align: center">Page 1 of 3</p>
+<button class="btn wide">Next</button>
+<button class="btn selected wide" style="min-height: calc(var(--touch-min) * 2)">New note</button>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hand":{"editor":"enum","default":"Right","options":["Right","Left"],"section":"Look"},"target":{"editor":"int","default":48,"min":48,"max":64,"unit":"px","section":"Size"},"status":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":992,"height":1323}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const left = (this.props.hand ?? 'Right') === 'Left';
+    const inks = [
+      'M8 14h30M8 22h44M8 30h38M8 38h42M8 46h24M8 58h40M8 66h28',
+      'M8 12h44v20H8zM8 40h20v28H8zM34 40h18M34 48h18M34 56h12',
+      'M14 16a6 6 0 1 0 .1 0M40 12h12v10H40zM20 20l20-3M30 44l-12 20h24zM30 26v18',
+      'M8 16c6-8 8 8 14 0s8 8 14 0s8 8 14 0M8 30c6-8 8 8 14 0s8 8 14 0M8 44c6-8 8 8 14 0s8 8 14 0s8 8 14 0M8 58c6-8 8 8 14 0'
+    ];
+    const dated = [
+      ['Launcher', '14 pages, 08:10'], ['Kotlin notes', '31 pages, Sat'], ['Daily page', '2 pages, Sat'],
+      ['Meeting notes', '9 pages, Fri'], ['Reading notes', '22 pages, Thu'], ['Scratch', '5 pages, Thu'], ['Ideas', '12 pages, Wed'],
+      ['Project plan', '7 pages, 8 Dec'], ['Sums', '3 pages, 7 Dec'], ['Diagrams', '18 pages, 5 Dec'], ['Lists', '4 pages, 2 Dec'],
+      ['Journal', '40 pages, 30 Nov'], ['Course notes', '26 pages, 28 Nov'], ['Recipes', '6 pages, 25 Nov'],
+      ['Garden plan', '3 pages, 21 Nov'], ['Book outline', '11 pages, 19 Nov'], ['Travel', '8 pages, 14 Nov'], ['Budget', '2 pages, 9 Nov'],
+      ['Letters', '5 pages, 3 Nov'], ['Maps', '4 pages, 30 Oct']
+    ];
+    const books = dated.slice(0, 18 - 1).concat([['Archive 2025', '64 pages, 12 Jan']])
+      .map((b, i) => ({ title: b[0], meta: b[1], ink: inks[(i * 3 + (i >> 2)) % 4] }));
+    const apps = ["Notes", "Reader", "Library", "Browser", "Mail", "Calendar", "Files", "Terminal", "Code", "Docs", "Music", "Maps", "Calculator", "Camera", "Clock", "Settings", "Gallery", "Recorder", "Dictionary", "Store"].slice(0, 10).map((label) => ({ label }));
+    const day = [
+      ['09:30', 'Weekly review', 'Next'], ['11:00', 'Call', '30 min'], ['12:30', 'Lunch', ''], ['14:30', 'Appointment', '1 h'],
+      ['16:00', 'Study block', '1 h'], ['17:30', 'Day end', '']
+    ].slice(0, 4).map((d) => ({ time: d[0], title: d[1], note: d[2] }));
+    const tasks = [
+      ['Sketch the launcher grid', 'Launcher'], ['Read Kotlin chapter 4', 'Study'], ['Back up notebooks', 'Admin'],
+      ['Order pen nibs', 'Admin'], ['Plan next week', 'Review'], ['Try Regal on the home page', 'Launcher'],
+      ['File loose pages', 'Notes'], ['Renew library card', 'Admin']
+    ].slice(0, 4).map((k) => ({ title: k[0], tag: k[1] }));
+    return {
+      dir: left ? 'row-reverse' : 'row',
+      touch: (this.props.target ?? 48) + 'px',
+      showStatus: this.props.status ?? true,
+      books, apps, day, tasks
+    };
+  }
+}
+</script>
+</body>
+</html>
