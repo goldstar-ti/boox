@@ -39,7 +39,8 @@ body{margin:0}
 <div data-lx="c-landscape" ref="{{ setRoot }}" style="width: 1323px; height: 992px; overflow: hidden; background: #fff; color: #000; font-family: var(--text); font-size: calc(13px * var(--t)); line-height: 1.25; padding-top: 36px; display: flex; flex-direction: {{ dir }}; --t: {{ vT }}; --c: {{ vC }}; --rule: {{ vRule }}; --accent: {{ accent }}; --display: {{ vDisplay }}; --text: {{ vText }}; --ifill: {{ vIfill }}; --istroke: {{ vIstroke }}; --isw: {{ vIsw }}; --isc: {{ vIsc }}">
 
 <main style="flex: 1; min-width: 0; padding: 0 16px 12px; display: flex; flex-direction: column; gap: calc(12px * var(--c))">
-<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000">
+<header style="display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; align-items: end; padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0">
 <div style="display: flex; align-items: flex-end; gap: 14px">
 <h1 style="margin: 0; font: 700 calc(52px * var(--t))/0.9 var(--display)">mu<span style="color: var(--accent)">x</span></h1>
 <p style="margin: 0; height: calc(32px * var(--t)); margin-bottom: calc(-3px * var(--t)); white-space: nowrap; font: 500 calc(13px * var(--t))/calc(16px * var(--t)) var(--text)">Home canvas<br>Sun 13 Dec, week 50</p>
@@ -50,20 +51,21 @@ body{margin:0}
 </div>
 </sc-if>
 </div>
-<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px">
-<label style="flex: 1 1 200px; max-width: 260px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+<label style="flex: 1 1 0; max-width: 260px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="{{ g.search }}"></path></svg>
 <span class="vh">Search</span>
 <input type="search" placeholder="Search notebooks and apps" style="flex: 1; min-width: 0">
 </label>
-<label style="flex: 1 1 200px; max-width: 280px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+</div>
+<label style="flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="{{ g.new }}"></path></svg>
 <span class="vh">Quick add</span>
 <input type="text" placeholder="Add a task, note or event" style="flex: 1; min-width: 0">
 </label>
-<button class="seg" style="height: calc(36px * var(--c)); background: #000; color: #fff">Add</button>
-<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap; font-variant-numeric: tabular-nums">Timer 00:42</button>
-<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap">Edit canvas</button>
+<div style="display: flex; align-items: center; gap: 6px; min-width: 0">
+<button class="seg" style="flex: 1 1 auto; min-width: 0; padding: 0 4px; text-align: center; height: calc(36px * var(--c)); background: #000; color: #fff">Add</button>
+<button class="seg" style="flex: 1 1 auto; min-width: 0; padding: 0 4px; text-align: center; height: calc(36px * var(--c)); white-space: nowrap; font-variant-numeric: tabular-nums">Timer 00:42</button>
+<button class="seg" style="flex: 1 1 auto; min-width: 0; padding: 0 4px; text-align: center; height: calc(36px * var(--c)); white-space: nowrap">Edit canvas</button>
 </div>
 </header>
 <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px">

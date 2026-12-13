@@ -91,6 +91,7 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies 
 - A list that ends just above a bordered field drops its last separator, since the field's border closes the list.
 - On A in landscape, the header sits on the body's two columns, so the search field is exactly as wide as the Mux panel under it.
 - In every header, the two-line block (week and year) and the clock block share one height, and both sit on the date's baseline.
+- On C in landscape, the header sits on the body's three columns. The search field ends on the right edge of Notebooks, the add field is as wide as the Day, Inbox and Duties column, and the Add, Timer and Edit canvas buttons together are as wide as the Tasks, Waiting and Projects column. The buttons grow to fill their column, so no filler button is needed.
 
 ## The three concepts
 

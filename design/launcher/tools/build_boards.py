@@ -164,26 +164,36 @@ MUX_SEARCH = FIELD + '''
 <span class="vh">Search</span>
 <input type="search" placeholder="Search notebooks and apps" style="flex: 1; min-width: 0">
 </label>'''
-MUX_QUICK = FIELD + '''
+MUX_QUICK_FIELD = FIELD + '''
 ''' + ic('new', 18) + '''
 <span class="vh">Quick add</span>
 <input type="text" placeholder="Add a task, note or event" style="flex: 1; min-width: 0">
-</label>
-<button class="seg" style="height: calc(36px * var(--c)); background: #000; color: #fff">Add</button>'''
-MUX_TOOLS = '''<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap; font-variant-numeric: tabular-nums">Timer 00:42</button>
-<button class="seg" style="height: calc(36px * var(--c)); white-space: nowrap">Edit canvas</button>'''
+</label>'''
+# @GROW@ is empty where a button keeps its own width, and a flex rule where the group fills a column.
+MUX_ADD = '<button class="seg" style="@GROW@height: calc(36px * var(--c)); background: #000; color: #fff">Add</button>'
+MUX_QUICK = MUX_QUICK_FIELD + '\n' + MUX_ADD.replace('@GROW@', '')
+MUX_TOOLS_RAW = '''<button class="seg" style="@GROW@height: calc(36px * var(--c)); white-space: nowrap; font-variant-numeric: tabular-nums">Timer 00:42</button>
+<button class="seg" style="@GROW@height: calc(36px * var(--c)); white-space: nowrap">Edit canvas</button>'''
+MUX_TOOLS = MUX_TOOLS_RAW.replace('@GROW@', '')
 
 
-def mux_head(rows):
+def mux_head(rows, grid=None):
     if rows == 1:
-        # Landscape. Everything on one line.
+        # Landscape. One line, laid on the body's three columns (grid = columns, column gap), so each part
+        # lines up with what sits under it: the search ends on the right edge of Notebooks, the add field
+        # is as wide as the Day column, and the buttons together are as wide as the Tasks column.
+        cols, gap = grid
+        grow = 'flex: 1 1 auto; min-width: 0; padding: 0 4px; text-align: center; '
         return '\n'.join([
-            HEAD_OPEN.replace('@DIR@', 'align-items: flex-end; justify-content: space-between').replace('@GAP@', '16px'),
+            '<header style="display: grid; grid-template-columns: %s; gap: 0 %s; align-items: end; %s">' % (cols, gap, HEAD_BASE),
+            '<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; min-width: 0">',
             MUX_ID,
-            '<div style="flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px">',
-            MUX_SEARCH.replace('@FLEX@', '1 1 200px; max-width: 260px'),
-            MUX_QUICK.replace('@FLEX@', '1 1 200px; max-width: 280px'),
-            MUX_TOOLS,
+            MUX_SEARCH.replace('@FLEX@', '1 1 0; max-width: 260px'),
+            '</div>',
+            MUX_QUICK_FIELD.replace('@FLEX@', '0 1 auto'),
+            '<div style="display: flex; align-items: center; gap: 6px; min-width: 0">',
+            MUX_ADD.replace('@GROW@', grow),
+            MUX_TOOLS_RAW.replace('@GROW@', grow),
             '</div>', '</header>'])
     # Portrait. The two fields take a line of their own under the title line.
     return '\n'.join([
@@ -609,10 +619,12 @@ board('B-landscape.dc.html', 'b-landscape', 'B Split desk, landscape', 1323, 992
       dict(BASE, TASKS=9, BOOKS=24, APPROWS=3, APPCOLS=6, DAY=9, INBOX=6, WAITING=6, DUTIES=4, PROJECTS=4))
 
 # ---------------------------------------------------------------- C landscape
+# Columns and column gap. The header uses the same two values, so its parts line up with the columns below.
+C_LAND_GRID = ('minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr)', '10px')
 c_land = '\n'.join([
     MAIN_OPEN,
-    mux_head(1),
-    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px">',
+    mux_head(1, C_LAND_GRID),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: %s; gap: 0 %s">' % C_LAND_GRID,
     COL % '\n'.join([notebooks_open(6, 24, 90), apps_open(6, 18, True)]),
     COL % '\n'.join([w_day(9, 'h2'), w_inbox(7, 'h2'), w_pair('Duties', 'duties', 4, 'h2')]),
     COL % '\n'.join([w_tasks(13, 'h2'), w_pair('Waiting', 'waiting', 4, 'h2'), w_pair('Projects', 'projects', 3, 'h2')]),
