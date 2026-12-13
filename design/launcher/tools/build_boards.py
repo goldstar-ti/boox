@@ -108,15 +108,32 @@ RAIL_B_ROWS = '\n'.join([rb('Files', 'files'), rb('Split', 'splitrows', ON), rb(
 RAIL_C = '\n'.join([rb('Home', 'home', ON), rb('Today', 'today'), rb('Plan', 'plan'), rb('Diary', 'diary'), rb('Review', 'review')])
 
 # Time and battery, drawn by the launcher in its own header. Hidden by the Status tweak.
-# The two-line block (week and year, or page name and date) and the status block share one height, PAIR_H.
+# Concept C: the two-line block (page name and date) and the status block share one height, PAIR,
+# which matches the x-height of the lowercase wordmark beside them.
 # Digits are sized so their ink runs from the cap top of line one to the baseline of line two
 # (Oswald cap height 0.83em, Inter Tight 0.74em), and both blocks drop 3 px to sit on the heading's baseline.
 PAIR = 'height: calc(32px * var(--t)); margin-bottom: calc(-3px * var(--t))'
 TWO_LINE = '<p style="margin: 0; ' + PAIR + '; white-space: nowrap; font: 500 calc(13px * var(--t))/calc(16px * var(--t)) var(--text)">%s<br>%s</p>'
+BATT_IC = ic('battery').replace('aria-hidden="true"', 'aria-hidden="true" style="width: calc(22px * var(--t)); height: calc(22px * var(--t))"')
 STATUS = '''<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; align-items: baseline; gap: 10px; ''' + PAIR + '''; padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
 <time datetime="08:14" style="font: 600 calc(31px * var(--t))/0.95 var(--display); font-variant-numeric: tabular-nums">08:14</time>
-<p style="margin: 0; display: flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .04em">''' + ic('battery').replace('aria-hidden="true"', 'aria-hidden="true" style="width: calc(22px * var(--t)); height: calc(22px * var(--t))"') + '''<span class="vh">Battery</span>82%</p>
+<p style="margin: 0; display: flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .04em">''' + BATT_IC + '''<span class="vh">Battery</span>82%</p>
+</div>
+</sc-if>'''
+
+# The date header of A and B. Every part is as tall as the date: the three-line block (week, day of year, year)
+# and the status stack, which has the time on its first row and the battery on its second.
+# Ink runs from the date's cap top to its baseline, 42.25 px at scale 1 (Oswald capitals are 0.8125em, of 52 px).
+# Three lines of 16.35 px with Inter Tight's 0.735em capitals cover the same span, and so do 31 px digits
+# over a 13 px battery row. TALL is the box both blocks share. It drops 2.55 px so the last line sits on the
+# date's baseline. All of these were measured in the render with Oswald and Inter Tight, the default pair.
+TALL = 'height: calc(49.05px * var(--t)); margin-bottom: calc(-2.55px * var(--t))'
+THREE_LINE = '<p style="margin: 0; ' + TALL + '; white-space: nowrap; font: 500 calc(13px * var(--t))/calc(16.35px * var(--t)) var(--text)">%s<br>%s<br>%s</p>'
+STATUS_STACK = '''<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; justify-content: space-between; ''' + TALL + '''; padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
+<time datetime="08:14" style="font: 600 calc(31px * var(--t))/0.98 var(--display); font-variant-numeric: tabular-nums">08:14</time>
+<p style="margin: 0 0 calc(2.35px * var(--t)); height: calc(13px * var(--t)); display: flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .04em">''' + BATT_IC + '''<span class="vh">Battery</span>82%</p>
 </div>
 </sc-if>'''
 
@@ -137,8 +154,8 @@ def date_head(ph, grid=None):
         head,
         '<div style="display: flex; align-items: flex-end; gap: 14px; min-width: 0">',
         '<h1 style="margin: 0; white-space: nowrap; font: 600 calc(52px * var(--t))/0.9 var(--display); text-transform: uppercase">Sun 13 Dec</h1>',
-        TWO_LINE % ('Week 50', '2026'),
-        STATUS,
+        THREE_LINE % ('Week 50', 'Day 347', '2026'),
+        STATUS_STACK,
         '</div>',
         '<label style="%s; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">' % field,
         ic('search', 18),

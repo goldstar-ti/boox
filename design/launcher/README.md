@@ -90,7 +90,7 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies 
 - On A in landscape, the single Mux column with Capture to Inbox sitting between Day and Tasks due is a keeper. It handles long titles well.
 - A list that ends just above a bordered field drops its last separator, since the field's border closes the list.
 - On A in landscape, the header sits on the body's two columns, so the search field is exactly as wide as the Mux panel under it.
-- In every header, the two-line block (week and year) and the clock block share one height, and both sit on the date's baseline.
+- On A and B, the header has three parts of one height: the date, a three-row block (week, day of year, year), and a stack with the time on one row and the battery under it. Each runs from the date's cap top to its baseline. The stack was chosen over scaling the clock and battery up. C keeps a two-row block and a side-by-side clock and battery, sized to its lowercase wordmark.
 - On C in landscape, the header sits on the body's three columns. The search field ends on the right edge of Notebooks, the add field is as wide as the Day, Inbox and Duties column, and the Add, Timer and Edit canvas buttons together are as wide as the Tasks, Waiting and Projects column. The buttons grow to fill their column, so no filler button is needed.
 
 ## The three concepts
@@ -142,7 +142,7 @@ Other treatments on the Icons sheet, for apps you would rather not map: the app'
 
 ## Clock and battery
 
-Both sit in the header beside the date. On the device the clock can listen for the system's minute tick and redraw only its own rectangle with a fast partial update, which avoids a full-page flash. `status.clock_update` can slow that to every five minutes or to wake only.
+Both sit in the header beside the date. On A and B the time sits on one row with the battery under it (`status.layout: stacked`), and the rows of the small date block are set by `status.date_rows`. On the device the clock can listen for the system's minute tick and redraw only its own rectangle with a fast partial update, which avoids a full-page flash. `status.clock_update` can slow that to every five minutes or to wake only.
 
 ## Device notes: Boox Note Air6 C
 

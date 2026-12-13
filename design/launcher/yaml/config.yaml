@@ -53,6 +53,8 @@ launcher:
   # ------------------------------------------------------------------ status
   status:
     show: true                 # the header clock and battery as a pair
+    layout: "stacked"          # stacked puts the time on one row and the battery under it | inline sets them side by side
+    date_rows: ["week", "day_of_year", "year"]   # rows of the small block beside the date, top to bottom
     clock: true
     clock_24h: true
     clock_update: "minute"     # minute | five_minutes | on_wake

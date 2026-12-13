@@ -18,6 +18,7 @@ launcher:
     home: "Home"
     date: "{weekday} {day} {month}"                 # Sun 13 Dec
     week: "Week {week}"                             # Week 50
+    day_of_year: "Day {day_of_year}"                # Day 347
     year: "{year}"
     date_line: "{weekday} {day} {month}, week {week}"   # one-line form used by concept C and the GLM look
     clock: "{hour}:{minute}"                        # 08:14
