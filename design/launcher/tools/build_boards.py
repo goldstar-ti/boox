@@ -108,25 +108,45 @@ RAIL_B_ROWS = '\n'.join([rb('Files', 'files'), rb('Split', 'splitrows', ON), rb(
 RAIL_C = '\n'.join([rb('Home', 'home', ON), rb('Today', 'today'), rb('Plan', 'plan'), rb('Diary', 'diary'), rb('Review', 'review')])
 
 # Time and battery, drawn by the launcher in its own header. Hidden by the Status tweak.
+# The two-line block (week and year, or page name and date) and the status block share one height, PAIR_H.
+# Digits are sized so their ink runs from the cap top of line one to the baseline of line two
+# (Oswald cap height 0.83em, Inter Tight 0.74em), and both blocks drop 3 px to sit on the heading's baseline.
+PAIR = 'height: calc(32px * var(--t)); margin-bottom: calc(-3px * var(--t))'
+TWO_LINE = '<p style="margin: 0; ' + PAIR + '; white-space: nowrap; font: 500 calc(13px * var(--t))/calc(16px * var(--t)) var(--text)">%s<br>%s</p>'
 STATUS = '''<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; align-items: flex-end; gap: 10px; padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
-<time datetime="08:14" style="font: 600 calc(28px * var(--t))/0.9 var(--display); font-variant-numeric: tabular-nums">08:14</time>
-<p style="margin: 0; display: flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .04em">''' + ic('battery').replace('aria-hidden="true"', 'aria-hidden="true" style="width: calc(22px * var(--c)); height: calc(22px * var(--c))"') + '''<span class="vh">Battery</span>82%</p>
+<div style="display: flex; align-items: baseline; gap: 10px; ''' + PAIR + '''; padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
+<time datetime="08:14" style="font: 600 calc(31px * var(--t))/0.95 var(--display); font-variant-numeric: tabular-nums">08:14</time>
+<p style="margin: 0; display: flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .04em">''' + ic('battery').replace('aria-hidden="true"', 'aria-hidden="true" style="width: calc(22px * var(--t)); height: calc(22px * var(--t))"') + '''<span class="vh">Battery</span>82%</p>
 </div>
 </sc-if>'''
 
-DATE_HEAD = '''<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000">
-<div style="display: flex; align-items: flex-end; gap: 14px">
-<h1 style="margin: 0; white-space: nowrap; font: 600 calc(52px * var(--t))/0.9 var(--display); text-transform: uppercase">Sun 13 Dec</h1>
-<p style="margin: 0; font: 500 calc(13px * var(--t))/1.2 var(--text)">Week 50<br>2026</p>
-''' + STATUS + '''
-</div>
-<label style="flex: 0 1 auto; width: @SW@px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
-''' + ic('search', 18) + '''
-<span class="vh">Search</span>
-<input type="search" placeholder="@PH@" style="flex: 1; min-width: 0">
-</label>
-</header>'''
+HEAD_BASE = 'padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000'
+
+
+def date_head(ph, grid=None):
+    # grid = (columns, column gap, inset): the body's grid, and the left padding plus border of its right-hand panel.
+    if grid:
+        cols, gap, inset = grid
+        head = '<header style="display: grid; grid-template-columns: %s; gap: 0 %s; align-items: end; %s">' % (cols, gap, HEAD_BASE)
+        field = 'margin-left: %s; min-width: 0' % inset
+    else:
+        head = '<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; %s">' % HEAD_BASE
+        # Width is set with `width`, not flex-basis, so resizing the field in the canvas editor takes effect.
+        field = 'flex: 0 1 auto; width: 330px; min-width: 0'
+    return '\n'.join([
+        head,
+        '<div style="display: flex; align-items: flex-end; gap: 14px; min-width: 0">',
+        '<h1 style="margin: 0; white-space: nowrap; font: 600 calc(52px * var(--t))/0.9 var(--display); text-transform: uppercase">Sun 13 Dec</h1>',
+        TWO_LINE % ('Week 50', '2026'),
+        STATUS,
+        '</div>',
+        '<label style="%s; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">' % field,
+        ic('search', 18),
+        '<span class="vh">Search</span>',
+        '<input type="search" placeholder="%s" style="flex: 1; min-width: 0">' % ph,
+        '</label>',
+        '</header>'])
+
 
 # Concept C header. Mux is the home screen, so the header carries two fields side by side:
 # a search over notebooks and apps (the device side) and the Mux quick add (the GTD capture).
@@ -134,7 +154,7 @@ HEAD_OPEN = ('<header style="display: flex; @DIR@; gap: @GAP@; padding-bottom: c
              'border-bottom: calc(var(--rule) * 2) solid #000">')
 MUX_ID = '''<div style="display: flex; align-items: flex-end; gap: 14px">
 <h1 style="margin: 0; font: 700 calc(52px * var(--t))/0.9 var(--display)">mu<span style="color: var(--accent)">x</span></h1>
-<p style="margin: 0; white-space: nowrap; font: 500 calc(13px * var(--t))/1.2 var(--text)">Home canvas<br>Sun 13 Dec, week 50</p>
+''' + (TWO_LINE % ('Home canvas', 'Sun 13 Dec, week 50')) + '''
 ''' + STATUS + '''
 </div>'''
 FIELD = ('<label style="flex: @FLEX@; min-width: 0; display: flex; align-items: center; gap: 8px; '
@@ -526,7 +546,7 @@ SUB = '<div style="display: flex; flex-direction: column; gap: calc(8px * var(--
 # ---------------------------------------------------------------- A portrait (the entry artboard)
 a_portrait = '\n'.join([
     MAIN_OPEN,
-    DATE_HEAD.replace('@PH@', 'Search notebooks, apps and Mux').replace('@SW@', '330'),
+    date_head('Search notebooks, apps and Mux'),
     notebooks_open(7, 21, 110), apps_open(5, 15, True),
     '<section style="flex: 2 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(8px * var(--c)); padding-top: calc(10px * var(--c)); border-top: calc(var(--rule) * 2) solid #000">',
     MUX_TITLE.replace('@SYNC@', 'Synced 08:12. Showing the saved copy.'),
@@ -555,7 +575,7 @@ def mux_bar(live):
 
 b_portrait = '\n'.join([
     MAIN_OPEN,
-    DATE_HEAD.replace('@PH@', 'Search notebooks and apps').replace('@SW@', '330'),
+    date_head('Search notebooks and apps'),
     notebooks_open(7, 21, 110), apps_open(8, 16, False),
     '<section aria-label="Mux, live" style="flex: 3.5 1 auto; min-height: 0; display: flex; flex-direction: column; gap: calc(10px * var(--c))">',
     mux_bar(True),
@@ -586,10 +606,13 @@ MUX_PANEL = '\n'.join([
     day_list(7, '7 1 auto'), CAPTURE_SPACED, task_list(12, '12 1 auto'),
     '</section>'])
 
+# Columns, column gap, and the Mux panel's left padding plus border. The header uses the same three values,
+# so the search field is exactly as wide as the Mux panel under it.
+A_LAND_GRID = ('minmax(0, 1.6fr) minmax(0, 1fr)', '16px', 'calc(16px + var(--rule) * 2)')
 a_land = '\n'.join([
     MAIN_OPEN,
-    DATE_HEAD.replace('@PH@', 'Search notebooks, apps and Mux').replace('@SW@', '435'),
-    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 16px">',
+    date_head('Search notebooks, apps and Mux', A_LAND_GRID),
+    '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: %s; gap: 0 %s">' % A_LAND_GRID[:2],
     '<div style="display: flex; flex-direction: column; gap: calc(12px * var(--c)); min-width: 0; min-height: 0">',
     notebooks_open(7, 28, 90), apps_open(7, 14, True),
     '</div>',
@@ -602,7 +625,7 @@ board('A-landscape.dc.html', 'a-landscape', 'A Mux panels, landscape', 1323, 992
 # ---------------------------------------------------------------- B landscape
 b_land = '\n'.join([
     MAIN_OPEN,
-    DATE_HEAD.replace('@PH@', 'Search notebooks and apps').replace('@SW@', '330'),
+    date_head('Search notebooks and apps'),
     '<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 0 12px">',
     '<div style="display: flex; flex-direction: column; gap: calc(12px * var(--c)); min-width: 0; min-height: 0">',
     notebooks_open(6, 24, 90), apps_open(6, 18, False),

@@ -39,18 +39,18 @@ body{margin:0}
 <div data-lx="a-landscape" ref="{{ setRoot }}" style="width: 1323px; height: 992px; overflow: hidden; background: #fff; color: #000; font-family: var(--text); font-size: calc(13px * var(--t)); line-height: 1.25; padding-top: 36px; display: flex; flex-direction: {{ dir }}; --t: {{ vT }}; --c: {{ vC }}; --rule: {{ vRule }}; --accent: {{ accent }}; --display: {{ vDisplay }}; --text: {{ vText }}; --ifill: {{ vIfill }}; --istroke: {{ vIstroke }}; --isw: {{ vIsw }}; --isc: {{ vIsc }}">
 
 <main style="flex: 1; min-width: 0; padding: 0 16px 12px; display: flex; flex-direction: column; gap: calc(12px * var(--c))">
-<header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000">
-<div style="display: flex; align-items: flex-end; gap: 14px">
+<header style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0 16px; align-items: end; padding-bottom: calc(8px * var(--c)); border-bottom: calc(var(--rule) * 2) solid #000">
+<div style="display: flex; align-items: flex-end; gap: 14px; min-width: 0">
 <h1 style="margin: 0; white-space: nowrap; font: 600 calc(52px * var(--t))/0.9 var(--display); text-transform: uppercase">Sun 13 Dec</h1>
-<p style="margin: 0; font: 500 calc(13px * var(--t))/1.2 var(--text)">Week 50<br>2026</p>
+<p style="margin: 0; height: calc(32px * var(--t)); margin-bottom: calc(-3px * var(--t)); white-space: nowrap; font: 500 calc(13px * var(--t))/calc(16px * var(--t)) var(--text)">Week 50<br>2026</p>
 <sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
-<div style="display: flex; align-items: flex-end; gap: 10px; padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
-<time datetime="08:14" style="font: 600 calc(28px * var(--t))/0.9 var(--display); font-variant-numeric: tabular-nums">08:14</time>
-<p style="margin: 0; display: flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .04em"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: calc(22px * var(--c)); height: calc(22px * var(--c))"><path d="{{ g.battery }}"></path></svg><span class="vh">Battery</span>82%</p>
+<div style="display: flex; align-items: baseline; gap: 10px; height: calc(32px * var(--t)); margin-bottom: calc(-3px * var(--t)); padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
+<time datetime="08:14" style="font: 600 calc(31px * var(--t))/0.95 var(--display); font-variant-numeric: tabular-nums">08:14</time>
+<p style="margin: 0; display: flex; align-items: center; gap: 6px; font: 600 calc(13px * var(--t))/1 var(--display); letter-spacing: .04em"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: calc(22px * var(--t)); height: calc(22px * var(--t))"><path d="{{ g.battery }}"></path></svg><span class="vh">Battery</span>82%</p>
 </div>
 </sc-if>
 </div>
-<label style="flex: 0 1 auto; width: 435px; min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
+<label style="margin-left: calc(16px + var(--rule) * 2); min-width: 0; display: flex; align-items: center; gap: 8px; height: calc(36px * var(--c)); padding: 0 10px; border: var(--rule) solid #000">
 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px"><path d="{{ g.search }}"></path></svg>
 <span class="vh">Search</span>
 <input type="search" placeholder="Search notebooks, apps and Mux" style="flex: 1; min-width: 0">

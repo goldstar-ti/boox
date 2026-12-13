@@ -89,7 +89,8 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep, and none has 
 - Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field.
 - On A in landscape, the single Mux column with Capture to Inbox sitting between Day and Tasks due is a keeper. It handles long titles well.
 - A list that ends just above a bordered field drops its last separator, since the field's border closes the list.
-- The search field on A in landscape is 435 px wide, set on the canvas.
+- On A in landscape, the header sits on the body's two columns, so the search field is exactly as wide as the Mux panel under it.
+- In every header, the two-line block (week and year) and the clock block share one height, and both sit on the date's baseline.
 
 ## The three concepts
 
