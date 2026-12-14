@@ -34,6 +34,7 @@ The canvas is private, so the link opens only for its owner. It has three pages.
 | C3 Components on the cell grid | `project/C3-components.dc.html` | 992 x 1323 |
 | C3 New notebook, name from the taxonomy | `project/C3-new-notebook.dc.html` | 992 x 1323 |
 | C3 Type, Roboto Flex roles and axes | `project/C3-type.dc.html` | 992 x 1323 |
+| C3 Fonts, variable families by type | `project/C3-fonts.dc.html` | 992 x 1323 |
 
 Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
 
@@ -41,11 +42,13 @@ Frames are 992 x 1323 because that is the measured viewport of the tablet at its
 
 ```
 design/launcher/
-  project/         the canvas files as published (canvas.json and twenty-five .dc.html artboards)
+  project/         the canvas files as published (canvas.json and twenty-six .dc.html artboards)
   tools/
     match_icons.py   matches apps to Tabler and Phosphor icons, writes icons.json
     icons.json       the matches and the path data the boards embed
-    build_boards.py  writes all twenty-five artboards into project/
+    build_boards.py  writes all twenty-six artboards into project/
+    font_catalogue.py  reduces a Google Fonts catalogue to the variable families by type
+    fonts_sample.json  the snapshot the Fonts board draws, made by font_catalogue.py
   yaml/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
@@ -315,3 +318,21 @@ Board tweaks under Type move groups of roles at once: Grade (all roles), Display
 ### Header
 
 The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The mux wordmark became a logo: the word in the Logo role, filled light and drawn in outline. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's fill and outline are in `yaml/type.yaml` under `logo`.
+
+### Fonts: variable families by type
+
+The Fonts screen (`C3-fonts.dc.html`, reached from the Family row on the Type screen) picks the family for a role, a group of roles or all of them.
+
+- Source: the Google Fonts catalogue at `https://fonts.google.com/metadata/fonts`. The launcher keeps the families whose axes list is not empty and groups them by the catalogue's type: Sans serif, Serif, Handwriting, Display, Monospace.
+- Left column: the types with counts, filters by axis (Weight, Italic, Width, Optical size, Slant, Grade, custom axes), the sort order, the state of the catalogue and the families already on the device.
+- Middle column: one page of 33 families, each name drawn in its own face, with its axis tags.
+- Right column: the picked family's axes with their ranges, a sample, details, and where to use it.
+- Settings are in `yaml/type.yaml` under `catalogue`. A role can carry its own `family`.
+
+The numbers on the board are real but dated. The build machine could not reach fonts.google.com, so `tools/fonts_sample.json` was made from the npm package `google-font-metadata` 6.0.8, whose newest entry is dated 7 Jan 2026: 525 variable families out of 1,908 (Sans serif 266, Serif 99, Handwriting 77, Display 60, Monospace 23). `tools/font_catalogue.py` also reads a saved copy of the catalogue file itself, and that path has not been run against a real copy.
+
+To settle on the device:
+
+- The catalogue's field names (`familyMetadataList`, `axes`, `category`, `popularity`, `dateAdded`) are written from memory of the file's shape.
+- Where the app gets the full variable TTF for a family. The stylesheet API serves WOFF2 to browsers, and Android's `Typeface` wants TTF or OTF. Candidates are the family download manifest on fonts.google.com, the Developer API with a key, or the google/fonts repository.
+- Families other than Roboto Flex have fewer axes. The Type screen then lists only the axes the family has.

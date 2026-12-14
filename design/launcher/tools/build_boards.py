@@ -1604,6 +1604,7 @@ def role_css():
         vals += ['--%s:%s' % kv for kv in sorted(extra.items())]
         out.append('%s{%s}' % (','.join(who), ';'.join(vals)))
     out.append('[data-lx] strong,[data-lx] strong.cut,[data-lx] b{--wght:calc(700 + var(--tw))}')
+    out.append('[data-lx] .cut.ty-face,[data-lx] .ty-face{font-weight:400 !important;font-variation-settings:normal !important}')
     return '\n'.join(out)
 
 
@@ -2027,7 +2028,7 @@ C3_EXTRA = r''',
             ['Figures', 'Tabular'], ['Roles that differ from Default', '0']]),
           axes: @AXISROWS@.map((a) => ({ tag: a[0], title: a[1], note: a[2], pct: a[3] + '%' })),
           taxonomy: pairs([['Areas', '8'], ['Topics', '23'], ['Kinds', '8'], ['Stamps', '8'], ['Pattern', 'Area / Topic / Kind Date'],
-            ['Folders follow', 'Area / Topic'], ['Quick pattern', 'Quick Date and time'], ['Unfiled notebooks', '4'], ['Edit taxonomy', 'Open']])
+            ['Folders follow', 'Area / Topic'], ['Quick pattern', 'Quick Date and time'], ['Unfiled notebooks', '4'], ['Edit taxonomy', 'Open']])@MORE@
         };
         return { @LISTS@ };
       })()'''
@@ -2042,8 +2043,9 @@ def grid_overlay(cols, rws, left, top):
 </sc-if>''' % (left, top, cols, rws, line % ('right', '.85'), line % ('bottom', '.85'), line % ('right', '.3'), line % ('bottom', '.3'))
 
 
-def board3(name, ident, title, wide, parts, grid=False):
-    """wide: landscape. parts: the placed components. NEED holds the sample rows they asked for."""
+def board3(name, ident, title, wide, parts, grid=False, more='', fonts=''):
+    """wide: landscape. parts: the placed components. NEED holds the sample rows they asked for.
+    more: sample sources only this board needs. fonts: a stylesheet link for faces only this board draws."""
     w, h, cols, rws = (1323, 992, 80, 60) if wide else (992, 1323, 60, 80)
     pad = '1px 2px 1px 1px' if wide else '2px 1px 1px'
     body = tag_roles('\n'.join(parts + [grid_overlay(cols, rws, 1, 1 if wide else 2)]))
@@ -2052,7 +2054,7 @@ def board3(name, ident, title, wide, parts, grid=False):
     props = dict(C3_PROPS)
     props['grid'] = {'editor': 'boolean', 'default': grid, 'section': 'Look'}
     props['$preview'] = {'width': w, 'height': h}
-    logic = LOGIC.replace('@ID@', ident).replace('@EXTRA@', C3_EXTRA.replace('@GRID@', 'true' if grid else 'false').replace('@LISTS@', lists)
+    logic = LOGIC.replace('@ID@', ident).replace('@EXTRA@', C3_EXTRA.replace('@GRID@', 'true' if grid else 'false').replace('@LISTS@', lists).replace('@MORE@', more)
                           .replace('@ROLEROWS@', role_rows()).replace('@AXISROWS@', axis_rows('heading')))
     for key, val in BASE.items():
         logic = logic.replace('@%s@' % key, str(val))
@@ -2063,7 +2065,7 @@ def board3(name, ident, title, wide, parts, grid=False):
             'grid-template-columns: repeat(%d, var(--u)); grid-template-rows: repeat(%d, var(--u)); direction: {{ rtl }}; '
             '--t: {{ vT }}; --rule: {{ vRule }}; --accent: {{ accent }}; ' + C3_TYPE_VARS +
             '--ifill: {{ vIfill }}; --istroke: {{ vIstroke }}; --isw: {{ vIsw }}; --isc: {{ vIsc }}">') % (ident, w, h, pad, cols, rws)
-    write(name, page(title, FONT3 + '\n<style>\n' + CSS + '\n' + C3_CSS + '\n' + C3_TYPE_CSS + '\n</style>', root, body, props, logic))
+    write(name, page(title, FONT3 + fonts + '\n<style>\n' + CSS + '\n' + C3_CSS + '\n' + C3_TYPE_CSS + '\n</style>', root, body, props, logic))
 
 
 def frame3(wide, name, on, split=23):
@@ -2318,3 +2320,88 @@ parts = frame3(False, 'Type', 'Tune') + [
     view_title(2, 48, 55, 'Preview', word3('Every role as set')),
 ] + [spec_row(i, role) for i, role in enumerate(SHOWN)]
 board3('C3-type.dc.html', 'c3-type', 'C3 Type, Roboto Flex roles and axes', False, parts)
+
+# ---------------------------------------------------------------- Fonts: the variable families, by type
+# The launcher reads the Google Fonts catalogue, keeps the families that have axes and groups them by type.
+# The numbers and the one page of families drawn here come from tools/fonts_sample.json, a snapshot made by
+# tools/font_catalogue.py. Each family name is drawn in its own face.
+CAT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts_sample.json')))
+AXIS_NAME = dict((a[0], a[1]) for a in AXES)
+AXIS_NAME.update(ital='Italic')
+
+
+def fonts_link(fams):
+    """One request for every face on the page, cut down to the letters of the names."""
+    letters = ''.join(sorted(set(''.join(fams)) - set(' ')))
+    return ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?%s&amp;text=%s&amp;display=swap">'
+            % ('&amp;'.join('family=' + f.replace(' ', '+') for f in fams), letters))
+
+
+def tag_line(axes):
+    tags = [a[0] for a in axes]
+    return ' '.join(tags[:4]) + (' +%d' % (len(tags) - 4) if len(tags) > 4 else '')
+
+
+def fonts_sources():
+    page = CAT['page']
+    first = page[0]
+    rows = [[f['family'], tag_line(f['axes'])] for f in page]
+    counts = CAT['axis_counts']
+    span = lambda a: '%s to %s' % (a[1], a[2])
+    y, m, d = first['updated'].split('-')
+    return ''',
+          fonttypes: picks(%s, 0),
+          fontaxes: picks(%s, -1),
+          fontsort: picks([['Most axes'], ['Name'], ['Most used'], ['Newest']], 0),
+          catalogue: pairs([['Source', 'fonts.google.com'], ['Families', '%s'], ['With axes', '%s'], ['Refreshed', 'Sun 13 Dec'],
+            ['Refresh', 'Every 30 days'], ['Refresh now', 'Open']]),
+          ondevice: pairs([['Roboto Flex', '10 roles'], ['Literata', 'Not used'], ['JetBrains Mono', 'Not used'], ['Recursive', 'Not used'],
+            ['Fraunces', 'Not used'], ['Bundled with the app', '1'], ['Downloaded', '4']]),
+          fontlist: %s.map((f, i) => ({ title: f[0], note: f[1], face: "'" + f[0] + "', sans-serif", on: i === 0 ? 'true' : 'false',
+            bg: i === 0 ? '#000' : 'transparent', fg: i === 0 ? '#fff' : '#000' })),
+          fontaxislist: %s.map((a) => ({ tag: a[0], title: a[1], note: a[2] })),
+          fontinfo: pairs([['Type', 'Sans serif'], ['Scripts', '%d'], ['Updated', '%s'], ['Italic', 'Slant axis'], ['Status', 'On device'], ['Roles using it', '10']]),
+          fontuse: pairs([['All roles', 'Now'], ['Display roles', 'Now'], ['Text roles', 'Now'], ['Heading only', 'Now'], ['Logo only', 'Now'], ['Keep on device', 'Yes']])''' % (
+        json.dumps([[label, '{:,}'.format(n)] for key, label, n in CAT['types']]),
+        json.dumps([['Weight', str(counts['wght'])], ['Italic', str(counts['ital'])], ['Width', str(counts['wdth'])],
+                    ['Optical size', str(counts['opsz'])], ['Slant', str(counts['slnt'])], ['Grade', str(counts['GRAD'])],
+                    ['Custom axes', str(CAT['custom_axis_families'])]]),
+        '{:,}'.format(CAT['families']), '{:,}'.format(CAT['variable']),
+        json.dumps(rows),
+        json.dumps([[a[0], AXIS_NAME.get(a[0], a[0]), span(a)] for a in first['axes']]),
+        len(first['subsets']), '%d %s %s' % (int(d), ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][int(m) - 1], y))
+
+
+ROW['font'] = ('<button class="r3" aria-pressed="{{ r.on }}" style="width: 100%; background: {{ r.bg }}; color: {{ r.fg }}">'
+               '<span class="cut ty-face" style="flex: 1; font-family: {{ r.face }}; font-size: calc(14px * var(--t))">{{ r.title }}</span>'
+               '<span class="g3" style="text-transform: none">{{ r.note }}</span></button>')
+ROW['axisinfo'] = ('<div class="r3"><span class="g3" style="width: calc(var(--u) * 3); text-transform: none">{{ r.tag }}</span>'
+                   '<span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3" style="font-variant-numeric: tabular-nums">{{ r.note }}</span></div>')
+FACE = "font-family: 'Roboto Flex', sans-serif; white-space: nowrap"
+SAMPLE = ('<div style="flex: none; height: calc(var(--u) * 10); padding: 0 8px; display: flex; flex-direction: column; justify-content: space-evenly; '
+          'overflow: hidden; border-top: var(--rule) solid #000">'
+          '<span class="ty-face" style="%s; font-size: calc(44px * var(--t)); line-height: 1">Aa Gg 39</span>'
+          '<span class="ty-face" style="%s; font-size: calc(16px * var(--t)); line-height: 1">Sketch the launcher grid</span>'
+          '<span class="ty-face" style="%s; font-size: calc(12px * var(--t)); line-height: 1">Walked early, 0123456789</span></div>') % (FACE, FACE, FACE)
+shown = [f['family'] for f in CAT['page']]
+n_shown = len(shown)
+first = CAT['page'][0]
+parts = frame3(False, 'Fonts', 'Tune', 17) + [
+    field3(at(2, 7, 14, 2), 'search', 'Search families', 'Search %d families' % CAT['variable'], 'search'),
+    '<div class="f3" style="%s"><span class="g3">For</span><strong class="cut" style="flex: 1">Heading</strong>%s</div>' % (at(17, 7, 22, 2), ic('fwd')),
+    '<div style="%s; display: flex">' % at(40, 7, 17, 2),
+    '<button class="b3" style="flex: 1 1 auto">Preview</button>',
+    '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1); background: #000; color: #fff">Use</button>',
+    '</div>',
+    view_title(2, 10, 14, 'Fonts', word3('{:,} of {:,}'.format(CAT['variable'], CAT['families']))),
+    view_title(17, 10, 22, 'Sans serif', pager3('Previous families', '1 / %d' % CAT['pages'], 'Next families')),
+    view_title(40, 10, 17, first['family'], word3('%d axes' % len(first['axes']))),
+    split_rule(16, PT, 68),
+    split_rule(39, PT, 68),
+    stack(2, PT, 14, [w3('Type', 'Families', 'fonttypes', 5, 'pick'), w3('Has axis', 'Families', 'fontaxes', 7, 'pick'),
+                      w3('Sort', '', 'fontsort', 4, 'pick'), w3('Catalogue', '', 'catalogue', 6), w3('On device', '5', 'ondevice', 7)])[0],
+    stack(17, PT, 22, [w3('Family', 'Axes', 'fontlist', n_shown, 'font')])[0],
+    stack(40, PT, 17, [w3('Axis', 'Range', 'fontaxislist', len(first['axes']), 'axisinfo'), widget('Sample', 'Default', SAMPLE, 5),
+                       w3('About', '', 'fontinfo', 6), w3('Use for', '', 'fontuse', 6)])[0],
+]
+board3('C3-fonts.dc.html', 'c3-fonts', 'C3 Fonts, variable families by type', False, parts, more=fonts_sources(), fonts=fonts_link(shown))

@@ -191,6 +191,14 @@
       "w": 992,
       "x": 3547,
       "y": 0
+    },
+    "C3-fonts.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Fonts, variable families by type",
+      "w": 992,
+      "x": 3547,
+      "y": 1443
     }
   },
   "createdOnFiles": {
@@ -294,7 +302,8 @@
     "C3-diary-portrait.dc.html",
     "C3-diary-landscape.dc.html",
     "C3-new-notebook.dc.html",
-    "C3-type.dc.html"
+    "C3-type.dc.html",
+    "C3-fonts.dc.html"
   ],
   "pages": [
     {

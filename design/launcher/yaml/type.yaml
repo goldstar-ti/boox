@@ -29,6 +29,34 @@ type:
     outline_px: 2
     outline_style: "soft"      # soft (a 2 px blur, as drawn on the canvas) | crisp (a hard stroke) | none (solid fill)
 
+  # The Fonts screen: which families can be picked.
+  # The launcher reads the Google Fonts catalogue, keeps the families that have
+  # at least one axis and groups them by type. Field names below are those of
+  # the catalogue file and were not checked against a live copy from the build
+  # machine, so confirm them on the device.
+  catalogue:
+    source: "https://fonts.google.com/metadata/fonts"
+    refresh_days: 30           # 0 refreshes only when asked
+    wifi_only: true
+    variable_only: true        # a family is listed only if its "axes" list is not empty
+    group_by: "category"       # the catalogue's own type for each family
+    groups:                    # order and names on screen
+      - { category: "Sans Serif", label: "Sans serif" }
+      - { category: "Serif", label: "Serif" }
+      - { category: "Handwriting", label: "Handwriting" }
+      - { category: "Display", label: "Display" }
+      - { category: "Monospace", label: "Monospace" }
+    sort: "most_axes"          # most_axes | name | most_used (popularity) | newest (dateAdded)
+    axis_filters: ["wght", "ital", "wdth", "opsz", "slnt", "GRAD", "custom"]
+    name_in_own_face: true     # needs a small preview file per family, fetched with the catalogue page
+    families_per_page: 33
+    pinned: ["Roboto Flex"]    # always listed first in their type
+    hidden: []
+    font_folder: "fonts"       # downloaded families are kept here and work offline
+
+  # A role can name its own family with "family:". Without it the role uses "family" above.
+  # Axes a family does not have are ignored, and the Type screen lists only the axes it has.
+
   # Per axis: its name on the Type screen, its range, and the step one tap moves it.
   axes:
     wght: { name: "Weight", min: 100, max: 1000, step: 10 }
