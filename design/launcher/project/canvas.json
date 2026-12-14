@@ -183,6 +183,14 @@
       "w": 992,
       "x": 2475,
       "y": 1443
+    },
+    "C3-type.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Type, Roboto Flex roles and axes",
+      "w": 992,
+      "x": 3547,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -253,7 +261,7 @@
     },
     "t-c3": {
       "kind": "title1",
-      "maxW": 3467,
+      "maxW": 4539,
       "page": "c3",
       "text": "C3 Cell grid: 60 x 80 cells in portrait, 80 x 60 in landscape, strokes inside",
       "w": 240,
@@ -285,7 +293,8 @@
     "C3-today-landscape.dc.html",
     "C3-diary-portrait.dc.html",
     "C3-diary-landscape.dc.html",
-    "C3-new-notebook.dc.html"
+    "C3-new-notebook.dc.html",
+    "C3-type.dc.html"
   ],
   "pages": [
     {

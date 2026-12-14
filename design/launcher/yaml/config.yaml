@@ -27,7 +27,10 @@ launcher:
     invert_selected: true      # selected state is black with white text
 
   # ------------------------------------------------------------------ type
+  # C3 uses one family, Roboto Flex, with a set of axis values per role. Those
+  # live in type.yaml. The keys below apply to the earlier boards (A, B, C, C2).
   type:
+    roles_file: "type.yaml"
     display: "Oswald"          # headings, numerals, rail labels
     text: "Inter Tight"        # rows and body text
     # The 21 families on the Type sheet. 20 are variable; Bebas Neue is one weight.

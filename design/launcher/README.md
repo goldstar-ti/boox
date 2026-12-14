@@ -33,6 +33,7 @@ The canvas is private, so the link opens only for its owner. It has three pages.
 | C3 Diary and review, landscape | `project/C3-diary-landscape.dc.html` | 1323 x 992 |
 | C3 Components on the cell grid | `project/C3-components.dc.html` | 992 x 1323 |
 | C3 New notebook, name from the taxonomy | `project/C3-new-notebook.dc.html` | 992 x 1323 |
+| C3 Type, Roboto Flex roles and axes | `project/C3-type.dc.html` | 992 x 1323 |
 
 Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
 
@@ -40,15 +41,16 @@ Frames are 992 x 1323 because that is the measured viewport of the tablet at its
 
 ```
 design/launcher/
-  project/         the canvas files as published (canvas.json and twenty-four .dc.html artboards)
+  project/         the canvas files as published (canvas.json and twenty-five .dc.html artboards)
   tools/
     match_icons.py   matches apps to Tabler and Phosphor icons, writes icons.json
     icons.json       the matches and the path data the boards embed
-    build_boards.py  writes all twenty-four artboards into project/
+    build_boards.py  writes all twenty-five artboards into project/
   yaml/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
     taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
+    type.yaml        Roboto Flex: the ten type roles and every axis value of each
 ```
 
 `project/ds/` is in `.gitignore`. On the canvas it holds an installed copy of the GLM Android app design system (its tokens and stylesheet). That system describes a private app, so the copy stays on the canvas and out of this public repo. The two GLM boards link to it and render unstyled without it.
@@ -230,7 +232,7 @@ Fixed rows:
 | Part | Portrait rows | Landscape rows |
 |---|---|---|
 | Clear for the system bar | 1 to 2 | 1 to 2 |
-| Identity block (wordmark, screen name, clock) | 3 to 5 | 3 to 5 |
+| Identity block (logo, date, clock) | 3 to 5 | 3 to 5 |
 | Search, add field, button group | 7 to 8 | 4 to 5 |
 | Header rule | 9 | 6 |
 | View titles | 10 to 11 | 8 to 9 |
@@ -255,7 +257,7 @@ Component sizes, width x height in cells:
 | App row | any width x 2 |
 | App group | any width x (2 + 2 per app): title row, then app rows |
 | New notebook group | 20 x 2: New, Pen, Text, Infinite, Quick with shared strokes |
-| Identity block | 30 x 3 |
+| Identity block | 3 tall. In portrait the clock's rule stands on a column edge chosen per screen |
 | Header rule | any width x 1 |
 
 What changed against C2:
@@ -280,3 +282,36 @@ Under the notebook tiles, a New group offers Pen, Text, Infinite and Quick. Pen,
 The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then a preview of the folder the notebook lands in with its neighbours in name order. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
 
 Not settled: which notes app holds the notebooks. No public API for the built-in Notes app was found (web search only, not tested on the device), so creating a notebook of a given type and name from the launcher needs testing with adb, or a notes app whose source is open.
+
+### Type: Roboto Flex, ten roles
+
+Every C3 board is set in Roboto Flex. The earlier pages keep Oswald and Inter Tight as drawn.
+
+Text on screen belongs to one of ten roles: Logo, Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral and Button. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
+
+| Role | Size | wght | wdth | Used for |
+|---|---|---|---|---|
+| Logo | 52 | 700 | 100 | The mux logo, drawn in outline |
+| Clock | 31 | 700 | 100 | Header clock |
+| Heading | 16 | 700 | 66 | View titles, capitals |
+| Subheading | 12 | 650 | 74 | Widget strips, capitals |
+| Title | 13 | 520 | 88 | Row titles, notebook and app names |
+| Body | 13 | 420 | 88 | Running text, fields |
+| Meta | 11 | 420 | 90 | Counts and dates in rows, with a taller lowercase (YTLC 530) |
+| Label | 10 | 650 | 78 | Rail labels and tags, capitals |
+| Numeral | 14 | 650 | 66 | Times, calendar days |
+| Button | 12 | 620 | 88 | Buttons and tabs |
+
+How the boards do it, as a guide for the app:
+
+- Weight goes through `font-weight`. Optical size follows the font size. The other eleven axes go through `font-variation-settings`, which reads one custom property per axis, so a role is a handful of custom properties.
+- Classes that already mean a role carry it (`.h3` is Subheading, `.lbl` is Heading, `.b3` is Button). Markup that sets its font inline gets a `ty-` class from `tag_roles()` in the generator when a board is written.
+- In Compose the same thing is one `FontVariation.Settings` per role, built from `type.yaml`.
+
+The Type screen (`C3-type.dc.html`, reached from Tune) lists the roles, shows every setting of the picked role with a bar for its place in the range and two step buttons, and previews all ten roles under it. Values move one step per tap, which suits the panel better than a slider that redraws while dragged.
+
+Board tweaks under Type move groups of roles at once: Grade (all roles), Display weight and Display width (Logo, Clock, Heading, Subheading, Label, Numeral), Text weight and Text width (Title, Body, Meta, Button), and X height (YTLC for the text roles).
+
+### Header
+
+The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The mux wordmark became a logo: the word in the Logo role, filled light and drawn in outline. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's fill and outline are in `yaml/type.yaml` under `logo`.

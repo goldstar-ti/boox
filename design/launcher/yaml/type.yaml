@@ -1,0 +1,135 @@
+# Type: one family, ten roles, every axis.
+#
+# The launcher draws all text in Roboto Flex, a variable font with thirteen
+# axes. A role is a named set of values. Each piece of text on screen belongs
+# to one role, so changing a role changes that text everywhere.
+#
+# How to edit
+#   Change a number and keep it inside the range listed under "axes".
+#   The Type screen (Tune, then Type) edits this file one step per tap.
+#   opsz: "auto" lets the optical size follow the text size. A number pins it.
+#   Delete an axis line from a role to fall back to the value under "defaults".
+#
+# The font file must be the full variable build with all thirteen axes, bundled
+# with the app. Do not rely on the system Roboto for these axes.
+
+type:
+  family: "Roboto Flex"
+  font_file: "fonts/RobotoFlex-VariableFont.ttf"   # bundled with the app, SIL Open Font Licence
+  fallback: "sans-serif"
+  text_scale: 1.0              # multiplies every role's size. 0.8 to 1.5.
+  grade_offset: 0              # added to GRAD in every role. Raise it if text looks thin on the panel.
+  figures: "tabular"           # tabular | proportional
+
+  # The logo in the header: the word "mux" set in the logo role and drawn in outline.
+  logo:
+    text: "mux"
+    fill: "#F0F0F0"
+    outline: "#000000"
+    outline_px: 2
+    outline_style: "soft"      # soft (a 2 px blur, as drawn on the canvas) | crisp (a hard stroke) | none (solid fill)
+
+  # Per axis: its name on the Type screen, its range, and the step one tap moves it.
+  axes:
+    wght: { name: "Weight", min: 100, max: 1000, step: 10 }
+    wdth: { name: "Width", min: 25, max: 151, step: 1 }
+    opsz: { name: "Optical size", min: 8, max: 144, step: 1 }
+    GRAD: { name: "Grade", min: -200, max: 150, step: 10 }
+    slnt: { name: "Slant", min: -10, max: 0, step: 1 }
+    XTRA: { name: "Counter width", min: 323, max: 603, step: 5 }
+    XOPQ: { name: "Thick stroke", min: 27, max: 175, step: 2 }
+    YOPQ: { name: "Thin stroke", min: 25, max: 135, step: 2 }
+    YTLC: { name: "Lowercase height", min: 416, max: 570, step: 2 }
+    YTUC: { name: "Uppercase height", min: 528, max: 760, step: 2 }
+    YTAS: { name: "Ascender height", min: 649, max: 854, step: 5 }
+    YTDE: { name: "Descender depth", min: -305, max: -98, step: 5 }
+    YTFI: { name: "Figure height", min: 560, max: 788, step: 2 }
+
+  # Used by a role for any axis it does not list.
+  defaults: { wght: 400, wdth: 100, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+
+  # Other settings a role carries: size in dp before text_scale, line height as
+  # a multiple of the size, tracking in em, and capitals.
+  roles:
+    # The mux logo. Its fill and outline are under "logo" below.
+    logo:
+      size: 52
+      line_height: 0.9
+      tracking: 0.00
+      caps: false
+      axes: { wght: 700, wdth: 100, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # The clock in the header
+    clock:
+      size: 31
+      line_height: 1.1
+      tracking: 0.00
+      caps: false
+      axes: { wght: 700, wdth: 100, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # View titles: Notebooks, Canvas, Plan
+    heading:
+      size: 16
+      line_height: 1.0
+      tracking: 0.08
+      caps: true
+      axes: { wght: 700, wdth: 66, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # Widget strips, white on black
+    subheading:
+      size: 12
+      line_height: 1.0
+      tracking: 0.08
+      caps: true
+      axes: { wght: 650, wdth: 74, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # Row titles, notebook and app names
+    title:
+      size: 13
+      line_height: 1.25
+      tracking: 0.00
+      caps: false
+      axes: { wght: 520, wdth: 88, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # Running text and field text
+    body:
+      size: 13
+      line_height: 1.25
+      tracking: 0.00
+      caps: false
+      axes: { wght: 420, wdth: 88, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # Counts, dates and notes at the right of a row
+    meta:
+      size: 11
+      line_height: 1.25
+      tracking: 0.00
+      caps: false
+      axes: { wght: 420, wdth: 90, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 530, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # Rail labels, tags, small capitals
+    label:
+      size: 10
+      line_height: 1.0
+      tracking: 0.08
+      caps: true
+      axes: { wght: 650, wdth: 78, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # Times and calendar days
+    numeral:
+      size: 14
+      line_height: 1.0
+      tracking: 0.00
+      caps: false
+      axes: { wght: 650, wdth: 66, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+    # Buttons and tabs
+    button:
+      size: 12
+      line_height: 1.25
+      tracking: 0.00
+      caps: false
+      axes: { wght: 620, wdth: 88, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
+
+  # Named sets of roles. "Default" is the roles above. A preset lists only what it changes.
+  presets:
+    "Heavier for e-ink":
+      grade_offset: 50
+    "Dense":
+      roles:
+        title: { axes: { wdth: 80 } }
+        body: { axes: { wdth: 80 } }
+        meta: { axes: { wdth: 82 } }
+    "Large text":
+      text_scale: 1.2

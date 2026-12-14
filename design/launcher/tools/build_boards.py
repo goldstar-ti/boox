@@ -1545,7 +1545,8 @@ C3_CSS = '''[data-lx]{--u:16.5px}
 [data-lx] .o3 .r3{padding:0 4px}
 [data-lx] .b3{height:calc(var(--u)*2);padding:0 6px;display:flex;align-items:center;justify-content:center;gap:6px;border:var(--rule) solid #000;font:600 calc(12px*var(--t))/1 var(--text);white-space:nowrap}
 [data-lx] .f3{display:flex;align-items:center;gap:8px;padding:0 8px;border:var(--rule) solid #000}
-[data-lx] .f3 input{flex:1;min-width:0}
+[data-lx] .f3 input{flex:1;min-width:0;-webkit-appearance:none;appearance:none}
+[data-lx] .f3 input::-webkit-search-cancel-button,[data-lx] .f3 input::-webkit-search-decoration{display:none}
 [data-lx] .i3{flex:none;width:calc(var(--u)*2);height:calc(var(--u)*2);display:flex;align-items:center;justify-content:center}
 [data-lx] .t3{flex:none;width:var(--u);height:var(--u);border:var(--rule) solid #000}
 [data-lx] .n3{flex:none;font-size:calc(11px*var(--t));white-space:nowrap}
@@ -1555,6 +1556,119 @@ C3_CSS = '''[data-lx]{--u:16.5px}
 [data-lx] .r3 svg,[data-lx] .b3 svg,[data-lx] .f3 svg,[data-lx] .i3 svg{width:var(--u);height:var(--u)}
 [data-lx] .r3 svg.app{width:calc(var(--u)*1.5);height:calc(var(--u)*1.5)}
 [data-lx] .cap{margin:0;font:500 calc(11px*var(--t))/var(--u) var(--text);white-space:nowrap}'''
+# ---------------------------------------------------------------- C3 type: one family, ten roles
+# Roboto Flex carries every role. A role is a set of axis values. Weight is set through font-weight, optical
+# size follows the font size, and the other eleven axes go through font-variation-settings, which reads one
+# custom property per axis. An element takes the role of the nearest ancestor that sets those properties.
+FONT3 = ('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:'
+         'opsz,slnt,wdth,wght,GRAD,XOPQ,XTRA,YOPQ,YTAS,YTDE,YTFI,YTLC,YTUC@'
+         '8..144,-10..0,25..151,100..1000,-200..150,27..175,323..603,25..135,649..854,-305..-98,560..788,416..570,528..760'
+         '&amp;display=swap">')
+
+# The thirteen axes: tag, name, lowest, highest, the font's own default.
+AXES = [('wght', 'Weight', 100, 1000, 400), ('wdth', 'Width', 25, 151, 100), ('opsz', 'Optical size', 8, 144, 14),
+        ('GRAD', 'Grade', -200, 150, 0), ('slnt', 'Slant', -10, 0, 0), ('XTRA', 'Counter width', 323, 603, 468),
+        ('XOPQ', 'Thick stroke', 27, 175, 96), ('YOPQ', 'Thin stroke', 25, 135, 79), ('YTLC', 'Lowercase height', 416, 570, 514),
+        ('YTUC', 'Uppercase height', 528, 760, 712), ('YTAS', 'Ascender height', 649, 854, 750),
+        ('YTDE', 'Descender depth', -305, -98, -203), ('YTFI', 'Figure height', 560, 788, 738)]
+
+# key, name, group (d: display tweaks apply, t: text tweaks apply), size px, wght, wdth, tracking em, caps,
+# extra axes, classes that already carry this role, sample for the preview. Markup that sets its font inline
+# gets a ty- class from tag_roles() when a board is written.
+ROLES = [
+    ('body', 'Body', 't', 13, 420, 88, 0, False, {}, [], 'Walked early. Finished the grid sketch before breakfast.'),
+    ('title', 'Title', 't', 13, 520, 88, 0, False, {}, ['.cut'], 'Sketch the launcher grid'),
+    ('meta', 'Meta', 't', 11, 420, 90, 0, False, {'YTLC': 'calc(var(--xh) + 16)'}, ['.n3', '.cap'], '14 pages, 08:10'),
+    ('button', 'Button', 't', 12, 620, 88, 0, False, {}, ['.b3'], 'Edit canvas'),
+    ('label', 'Label', 'd', 10, 650, 78, .08, True, {'YTLC': '514'}, ['.g3', '.rb3'], 'Launcher &nbsp; Study &nbsp; Admin'),
+    ('numeral', 'Numeral', 'd', 14, 650, 66, 0, False, {}, [], '09:30 &nbsp; 11:00 &nbsp; 12:30'),
+    ('subheading', 'Subheading', 'd', 12, 650, 74, .08, True, {}, ['.h3'], 'Tasks &nbsp; 16 of 16'),
+    ('heading', 'Heading', 'd', 16, 700, 66, .08, True, {}, ['.lbl'], 'Notebooks'),
+    ('clock', 'Clock', 'd', 31, 700, 100, 0, False, {}, [], '08:14'),
+    ('logo', 'Logo', 'd', 52, 700, 100, 0, False, {}, [], 'mux'),
+]
+
+
+def role_css():
+    out = ['[data-lx]{--display:"Roboto Flex",sans-serif !important;--text:"Roboto Flex",sans-serif !important;'
+           '--g:0;--dw:0;--dx:0;--tw:0;--tx:0;--xh:514;'
+           '--GRAD:var(--g);--slnt:0;--XTRA:468;--XOPQ:96;--YOPQ:79;--YTLC:var(--xh);--YTUC:712;--YTAS:750;--YTDE:-203;--YTFI:738}',
+           '[data-lx],[data-lx] *{font-optical-sizing:auto;font-weight:var(--wght) !important;'
+           'font-variation-settings:"wdth" var(--wdth),"GRAD" var(--GRAD),"slnt" var(--slnt),"XTRA" var(--XTRA),"XOPQ" var(--XOPQ),'
+           '"YOPQ" var(--YOPQ),"YTLC" var(--YTLC),"YTUC" var(--YTUC),"YTAS" var(--YTAS),"YTDE" var(--YTDE),"YTFI" var(--YTFI) !important}']
+    for key, name, group, size, wght, wdth, track, caps, extra, sels, sample in ROLES:
+        who = ['[data-lx]'] if key == 'body' else ['[data-lx] ' + s for s in sels]
+        who.append('[data-lx] .ty-' + key)
+        w, x = ('--dw', '--dx') if group == 'd' else ('--tw', '--tx')
+        vals = ['--wght:calc(%d + var(%s))' % (wght, w), '--wdth:calc(%d + var(%s))' % (wdth, x)]
+        vals += ['--%s:%s' % kv for kv in sorted(extra.items())]
+        out.append('%s{%s}' % (','.join(who), ';'.join(vals)))
+    out.append('[data-lx] strong,[data-lx] strong.cut,[data-lx] b{--wght:calc(700 + var(--tw))}')
+    return '\n'.join(out)
+
+
+C3_TYPE_CSS = role_css()
+
+
+def tag_roles(body):
+    """Give every element that sets its font inline the class of its role, read from the tag and the font."""
+    def role_of(tag, style):
+        if 'var(--display)' in style:
+            if tag == 'time':
+                return 'clock'
+            if tag == 'h1':
+                return 'heading'
+            return 'numeral' if 'tabular-nums' in style else 'label'
+        if 'font: 600' in style and 'var(--text)' in style:
+            return 'button'
+        if 'font: 500' in style:
+            return 'title'
+        if 'font: 400' in style:
+            return 'meta'
+        return ''
+
+    def fix(m):
+        tag, attrs = m.group(1), m.group(2)
+        style = re.search(r'\sstyle="([^"]*)"', attrs)
+        role = role_of(tag, style.group(1)) if style else ''
+        if not role or 'ty-' in attrs:
+            return m.group(0)
+        if re.search(r'\sclass="', attrs):
+            attrs = re.sub(r'(\sclass=")', r'\1ty-%s ' % role, attrs, count=1)
+        else:
+            attrs = ' class="ty-%s"' % role + attrs
+        return '<%s%s>' % (tag, attrs)
+    return re.sub(r'<([a-z][a-z0-9-]*)((?:\s[^<>]*)?)>', fix, body)
+ROLE_ORDER = (9, 8, 7, 6, 1, 0, 2, 4, 5, 3)   # as listed on the Type screen, largest first
+
+
+def role_rows():
+    return json.dumps([[ROLES[k][1], '%d / %d / %d' % ROLES[k][3:6]] for k in ROLE_ORDER])
+
+
+def axis_rows(key):
+    """Every setting of one role: size and line height, the thirteen axes, tracking and capitals."""
+    role = [r for r in ROLES if r[0] == key][0]
+    size, wght, wdth, track, caps, extra = role[3:9]
+    now = dict((tag, default) for tag, name, low, high, default in AXES)
+    now.update(wght=wght, wdth=wdth, opsz=size)
+    now.update((k, v) for k, v in extra.items() if isinstance(v, int))
+    share = lambda v, low, high: round(100.0 * (v - low) / (high - low), 1)
+    out = [['size', 'Size, px', str(size), share(size, 8, 72)], ['line', 'Line height', '1.00', share(1.0, .8, 1.6)]]
+    for tag, name, low, high, default in AXES:
+        out.append([tag, name, 'Auto' if tag == 'opsz' else str(now[tag]), share(now[tag], low, high)])
+    out.append(['trck', 'Tracking, em', '%.2f' % track, share(track, -.05, .2)])
+    out.append(['case', 'Capitals', 'On' if caps else 'Off', 100 if caps else 0])
+    return json.dumps(out)
+C3_TYPE_PROPS = {
+    'grade': {'editor': 'range', 'default': 0, 'min': -200, 'max': 150, 'step': 10, 'section': 'Type'},
+    'displayWeight': {'editor': 'range', 'default': 0, 'min': -300, 'max': 200, 'step': 10, 'section': 'Type'},
+    'displayWidth': {'editor': 'range', 'default': 0, 'min': -30, 'max': 60, 'step': 2, 'section': 'Type'},
+    'textWeight': {'editor': 'range', 'default': 0, 'min': -200, 'max': 300, 'step': 10, 'section': 'Type'},
+    'textWidth': {'editor': 'range', 'default': 0, 'min': -40, 'max': 40, 'step': 2, 'section': 'Type'},
+    'xHeight': {'editor': 'range', 'default': 514, 'min': 416, 'max': 554, 'step': 2, 'section': 'Type'},
+}
+C3_TYPE_VARS = ('--g: {{ vGrade }}; --dw: {{ vDw }}; --dx: {{ vDx }}; --tw: {{ vTw }}; --tx: {{ vTx }}; --xh: {{ vXh }}; ')
 NEED = set()
 
 
@@ -1576,6 +1690,13 @@ ROW = {
     'tick': '<div class="r3"><button class="t3" aria-label="Mark done" style="background: {{ r.box }}"></button><span class="cut" style="flex: 1">{{ r.title }}</span></div>',
     'day': '<div class="r3" style="background: {{ r.bg }}; color: {{ r.fg }}; border-top-color: {{ r.edge }}"><span style="flex: none; width: calc(var(--u) * 2.5); font: 600 calc(14px * var(--t))/1 var(--display); font-variant-numeric: tabular-nums">{{ r.time }}</span><span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3">{{ r.note }}</span></div>',
     'pick': '<button class="r3" aria-pressed="{{ r.on }}" style="width: 100%; background: {{ r.bg }}; color: {{ r.fg }}"><span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3">{{ r.note }}</span></button>',
+    'axis': ('<div class="r3" style="padding-right: 0"><span class="g3" style="width: calc(var(--u) * 3); text-transform: none">{{ r.tag }}</span>'
+             '<span class="cut" style="flex: 1">{{ r.title }}</span>'
+             '<span aria-hidden="true" style="flex: none; width: calc(var(--u) * 8); height: var(--u); display: flex; border: var(--rule) solid #000">'
+             '<span style="width: {{ r.pct }}; background: #000"></span></span>'
+             '<span class="n3" style="width: calc(var(--u) * 3); text-align: right; font-variant-numeric: tabular-nums">{{ r.note }}</span>'
+             '<button class="i3" aria-label="Less" style="border-left: var(--rule) solid #000; font-size: calc(16px * var(--t))">&minus;</button>'
+             '<button class="i3" aria-label="More" style="border-left: var(--rule) solid #000; font-size: calc(16px * var(--t))">+</button></div>'),
     'entry': '<div class="r3"><span style="flex: none; width: calc(var(--u) * 5); font: 600 calc(14px * var(--t))/1 var(--display); white-space: nowrap">{{ r.title }}</span><span class="cut" style="flex: 1">{{ r.line }}</span><span class="n3">{{ r.note }}</span></div>',
 }
 CAPTURE_ROW = ('<div class="r3" style="padding-right: 0"><label style="flex: 1; min-width: 0; display: flex"><span class="vh">Capture to Inbox</span>'
@@ -1649,8 +1770,27 @@ def band(r, places, widgets):
     return '\n'.join(make(at(c, r, w, tall)) for (c, w), (tall, make) in zip(places, widgets))
 
 
-def identity(name):
-    return '<div style="%s; display: flex; align-items: flex-end">\n%s\n</div>' % (at(2, 3, 30, 3), MUX_ID.replace('Home canvas', name))
+# The header as the owner drew it on the canvas: the logo in outline, the date in bold over the week and the day
+# of the year, then the clock and battery behind a rule. In portrait that rule stands on the left edge of
+# column `split`, the edge of the field under it.
+LOGO3 = 'color: #f0f0f0; text-shadow: 0 0 2px #000'
+STATUS3 = '''<div style="display: flex; align-items: baseline; gap: 10px; ''' + PAIR + '''; padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
+<time class="ty-clock" datetime="08:14" style="font-size: calc(31px * var(--t)); line-height: 1.1; font-variant-numeric: tabular-nums">08:14</time>
+<p class="ty-label" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--t)); line-height: 1; letter-spacing: .04em">''' + BATT_IC + '''<span class="vh">Battery</span>82%</p>
+</div>'''
+
+
+def identity(split=None, row=3):
+    """split: the column the clock's rule stands on. None lets the clock follow the date, as in landscape."""
+    left = '\n'.join([
+        '<h1 class="ty-logo" style="margin: 0; font-size: calc(52px * var(--t)); line-height: 0.9; %s">mux</h1>' % LOGO3,
+        '<p class="ty-title" style="margin: 0; %s; white-space: nowrap; font-size: calc(13px * var(--t)); line-height: calc(16px * var(--t))">'
+        '<b>Sun 13 Dec</b><br>week 50 &bull; day 347</p>' % PAIR])
+    show = '<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">\n%s\n</sc-if>'
+    box = '<div style="%s; display: flex; align-items: flex-end; gap: 14px">\n%s\n</div>'
+    if split is None:
+        return box % (at(2, row, 30, 3), left + '\n' + show % STATUS3)
+    return box % (at(2, row, split - 2, 3), left) + '\n' + show % (box % (at(split, row, 12, 3), STATUS3))
 
 
 def field3(place, key, label, hint, kind='text'):
@@ -1713,7 +1853,7 @@ def rail3(c, r, h, on, pages='1 / 1'):
     accent button is 3 x 5."""
     return '\n'.join([
         '<nav aria-label="Launcher" style="%s; display: flex; flex-direction: column; border-left: {{ railL }}; border-right: {{ railR }}">' % at(c, r, 3, h)]
-        + [rb3(word, key) for word, key in RAIL3_TOP]
+        + [rb3(word, key, ON if word == on else '') for word, key in RAIL3_TOP]
         + ['<div style="flex: 1; border-bottom: var(--rule) solid #000"></div>']
         + [rb3(word, key, ON if word == on else '') for word, key in RAIL3_NAV]
         + [rb3('Back', 'back', ' aria-label="Previous page"'),
@@ -1800,6 +1940,8 @@ def app_groups(c, r, w, groups):
 SYSTEM_FIXED = (('Keyboard', 'Kb', 'keyboard'), ('Launcher', 'La', 'launcher'))
 C3_EXTRA = r''',
       showGrid: this.props.grid ?? @GRID@,
+      vGrade: String(this.props.grade ?? 0), vDw: String(this.props.displayWeight ?? 0), vDx: String(this.props.displayWidth ?? 0),
+      vTw: String(this.props.textWeight ?? 0), vTx: String(this.props.textWidth ?? 0), vXh: String(this.props.xHeight ?? 514),
       rtl: left ? 'rtl' : 'ltr',
       ...(() => {
         const pool = [['Draft the widget list', 'Launcher'], ['Read Kotlin chapter 5', 'Study'], ['Pay the invoice', 'Admin'],
@@ -1880,12 +2022,17 @@ C3_EXTRA = r''',
             ['Study / Kotlin course / Notes 2026-12-10', 'Thu'], ['Home / Garden / Plan 2026-W49', 'Wed'], ['Scratch 02', 'Tue']]),
           lands: picks([['Exercises 2026-11-30'], ['Lecture 2026-12-01'], ['Lecture 2026-12-08'], ['Meeting 2026-12-06'], ['Meeting 2026-12-13', 'New'],
             ['Notes 2026-11-21'], ['Notes 2026-12-10'], ['Plan 2026-W49'], ['Review 2026-11']], 4),
+          roles: picks(@ROLEROWS@, 2),
+          typeglobal: pairs([['Family', 'Roboto Flex'], ['Text scale', '1.00'], ['Grade, added to every role', '0'], ['Optical size', 'Follows size'],
+            ['Figures', 'Tabular'], ['Roles that differ from Default', '0']]),
+          axes: @AXISROWS@.map((a) => ({ tag: a[0], title: a[1], note: a[2], pct: a[3] + '%' })),
           taxonomy: pairs([['Areas', '8'], ['Topics', '23'], ['Kinds', '8'], ['Stamps', '8'], ['Pattern', 'Area / Topic / Kind Date'],
             ['Folders follow', 'Area / Topic'], ['Quick pattern', 'Quick Date and time'], ['Unfiled notebooks', '4'], ['Edit taxonomy', 'Open']])
         };
         return { @LISTS@ };
       })()'''
-C3_PROPS = dict((k, v) for k, v in PROPS.items() if k != 'chromeScale')
+C3_PROPS = dict((k, v) for k, v in PROPS.items() if k not in ('chromeScale', 'display', 'text'))
+C3_PROPS.update(C3_TYPE_PROPS)
 
 
 def grid_overlay(cols, rws, left, top):
@@ -1899,13 +2046,14 @@ def board3(name, ident, title, wide, parts, grid=False):
     """wide: landscape. parts: the placed components. NEED holds the sample rows they asked for."""
     w, h, cols, rws = (1323, 992, 80, 60) if wide else (992, 1323, 60, 80)
     pad = '1px 2px 1px 1px' if wide else '2px 1px 1px'
-    body = '\n'.join(parts + [grid_overlay(cols, rws, 1, 1 if wide else 2)])
+    body = tag_roles('\n'.join(parts + [grid_overlay(cols, rws, 1, 1 if wide else 2)]))
     lists = ', '.join('%s_%d: %s' % (s, n, 'pick(%d)' % n if s == 'books' else 'S.%s.slice(0, %d)' % (s, n)) for s, n in sorted(NEED))
     NEED.clear()
     props = dict(C3_PROPS)
     props['grid'] = {'editor': 'boolean', 'default': grid, 'section': 'Look'}
     props['$preview'] = {'width': w, 'height': h}
-    logic = LOGIC.replace('@ID@', ident).replace('@EXTRA@', C3_EXTRA.replace('@GRID@', 'true' if grid else 'false').replace('@LISTS@', lists))
+    logic = LOGIC.replace('@ID@', ident).replace('@EXTRA@', C3_EXTRA.replace('@GRID@', 'true' if grid else 'false').replace('@LISTS@', lists)
+                          .replace('@ROLEROWS@', role_rows()).replace('@AXISROWS@', axis_rows('heading')))
     for key, val in BASE.items():
         logic = logic.replace('@%s@' % key, str(val))
     logic = logic.replace('@IC@', json.dumps(icon_data(body), separators=(',', ':')))
@@ -1913,16 +2061,17 @@ def board3(name, ident, title, wide, parts, grid=False):
     root = ('<div data-lx="%s" ref="{{ setRoot }}" style="position: relative; width: %dpx; height: %dpx; overflow: hidden; background: #fff; color: #000; '
             'font-family: var(--text); font-size: calc(13px * var(--t)); line-height: 1.25; padding: %s; display: grid; '
             'grid-template-columns: repeat(%d, var(--u)); grid-template-rows: repeat(%d, var(--u)); direction: {{ rtl }}; '
-            '--t: {{ vT }}; --rule: {{ vRule }}; --accent: {{ accent }}; --display: {{ vDisplay }}; --text: {{ vText }}; '
-            '--ifill: {{ vIfill }}; --istroke: {{ vIstroke }}; --isw: {{ vIsw }}; --isc: {{ vIsc }}">' % (ident, w, h, pad, cols, rws))
-    write(name, page(title, FONT + '\n<style>\n' + CSS + '\n' + C3_CSS + '\n</style>', root, body, props, logic))
+            '--t: {{ vT }}; --rule: {{ vRule }}; --accent: {{ accent }}; ' + C3_TYPE_VARS +
+            '--ifill: {{ vIfill }}; --istroke: {{ vIstroke }}; --isw: {{ vIsw }}; --isc: {{ vIsc }}">') % (ident, w, h, pad, cols, rws)
+    write(name, page(title, FONT3 + '\n<style>\n' + CSS + '\n' + C3_CSS + '\n' + C3_TYPE_CSS + '\n</style>', root, body, props, logic))
 
 
-def frame3(wide, name, on):
-    """What every screen has: the identity block, the header rule and the rail."""
+def frame3(wide, name, on, split=23):
+    """What every screen has: the identity block, the header rule and the rail. The screen's name is not drawn:
+    the rail marks the screen and the view titles name its parts."""
     if wide:
-        return [identity(name), head_rule(6, 75), rail3(78, 3, 58, on)]
-    return [identity(name), head_rule(9, 55), rail3(58, 3, 78, on)]
+        return [identity(), head_rule(6, 75), rail3(78, 3, 58, on)]
+    return [identity(split), head_rule(9, 55), rail3(58, 3, 78, on)]
 
 
 TODAY3 = word3('Sun 13 Dec')
@@ -1971,7 +2120,7 @@ board3('C3-home-landscape.dc.html', 'c3-home-landscape', 'C3 Home, landscape, 80
 
 # ---------------------------------------------------------------- Today and plan, portrait
 # Today 35 columns: Day 14 and Tasks 20 over a band of three widgets of 11. Rule. Plan 19.
-parts = frame3(False, 'Today and plan', 'Today') + [
+parts = frame3(False, 'Today and plan', 'Today', 17) + [
     controls(7, (2, 14), (17, 20), (38, 19)),
     view_title(2, 10, 35, 'Today', TODAY3),
     split_rule(37, 10, 70),
@@ -1999,7 +2148,7 @@ board3('C3-today-landscape.dc.html', 'c3-today-landscape', 'C3 Today and plan, l
 
 # ---------------------------------------------------------------- Diary and review, portrait
 # Diary 35: the page over a calendar of 14 and entries of 20. Rule. Review 19.
-parts = frame3(False, 'Diary and review', 'Diary') + [
+parts = frame3(False, 'Diary and review', 'Diary', 17) + [
     controls(7, (2, 14), (17, 20), (38, 19)),
     view_title(2, 10, 35, 'Diary', pager3('Previous day', 'Sun 13 Dec', 'Next day')),
     split_rule(37, 10, 70),
@@ -2096,8 +2245,8 @@ parts = [
     cap(37, 68, 20, 'Entries, 20 x 8'),
     stack(37, 69, 20, [w3('Entries', 'December', 'entries', 3, 'entry')])[0],
     # Header pieces
-    cap(2, 70, 30, 'Identity block, 30 x 3: wordmark, screen name and date, clock and battery'),
-    identity('Today and plan').replace(at(2, 3, 30, 3), at(2, 71, 30, 3)),
+    cap(2, 70, 30, 'Identity block, 3 tall: logo, date over week and day, clock and battery'),
+    identity(None, 71),
     cap(2, 75, 30, 'Header rule, 30 x 1, 4 px line on its centre'),
     head_rule(76, 30),
 ]
@@ -2107,7 +2256,7 @@ board3('C3-components.dc.html', 'c3-components', 'C3 Components on the cell grid
 # ---------------------------------------------------------------- New notebook: the name builder
 # A name is built from a taxonomy: one pick per level, joined by the pattern. The levels, their entries and
 # the pattern come from yaml/taxonomy.yaml. Every list below is a widget on the grid, 13 columns wide.
-parts = frame3(False, 'New notebook', 'Home') + [
+parts = frame3(False, 'New notebook', 'Home', 30) + [
     '<div class="f3" style="%s"><span class="g3">Name</span><strong class="cut" style="flex: 1">Study / Kotlin course / Meeting 2026-12-13</strong></div>' % at(2, 7, 42, 2),
     '<button class="b3" style="%s">Cancel</button>' % at(45, 7, 5, 2),
     '<button class="b3" style="%s; background: var(--accent); border-color: var(--accent); color: #fff">Create</button>' % at(51, 7, 6, 2),
@@ -2124,3 +2273,48 @@ parts = frame3(False, 'New notebook', 'Home') + [
     view_title(2, 58, 55, 'Where it lands', word3('Sorted by name')),
     band(60, [(2, 27), (30, 27)], [w3('Study / Kotlin course', '9', 'lands', 9, 'pick'), w3('Taxonomy', 'taxonomy.yaml', 'taxonomy', 9)])]
 board3('C3-new-notebook.dc.html', 'c3-new-notebook', 'C3 New notebook, name from the taxonomy', False, parts)
+
+# ---------------------------------------------------------------- Type settings
+# Reached from Tune. Roles on the left, every setting of the picked role on the right, and under both a line
+# per role drawn with its own settings. Nothing slides: a value moves one step per tap on its two buttons.
+def spec_row(i, role):
+    key, name, group, size, wght, wdth, track, caps, extra, sels, sample = role
+    style = 'font-size: calc(%dpx * var(--t)); line-height: 1; white-space: nowrap' % size
+    if track:
+        style += '; letter-spacing: %sem' % ('%.2f' % track).lstrip('0')
+    if caps:
+        style += '; text-transform: uppercase'
+    if key in ('numeral', 'clock'):
+        style += '; font-variant-numeric: tabular-nums'
+    text = '<span class="ty-%s" style="%s">%s</span>' % (key, style, sample)
+    if key == 'logo':
+        text = '<span class="ty-logo" style="%s; %s">%s</span>' % (style, LOGO3, sample)
+    if key == 'subheading':
+        text = ('<span class="ty-subheading" style="%s; height: calc(var(--u) * 2); padding: 0 8px; display: flex; align-items: center; '
+                'background: #000; color: #fff">%s</span>' % (style, sample))
+    if key == 'button':
+        text = '<span class="b3">%s</span>' % sample
+    last = '; border-bottom: var(--rule) solid #000' if i == len(ROLES) - 1 else ''
+    return ('<div style="%s; display: flex; align-items: center; gap: 8px; padding: 0 8px; overflow: hidden; border-top: var(--rule) solid #000%s">'
+            '<span class="g3" style="width: calc(var(--u) * 6)">%s</span><span style="flex: 1; min-width: 0; display: flex">%s</span>'
+            '<span class="n3" style="font-variant-numeric: tabular-nums">%d px, wght %d, wdth %d</span></div>'
+            % (at(2, 50 + 3 * i, 55, 3), last, name, text, size, wght, wdth))
+
+
+SHOWN = [ROLES[k] for k in ROLE_ORDER]
+parts = frame3(False, 'Type', 'Tune') + [
+    '<div class="f3" style="%s"><span class="g3">Preset</span><strong class="cut" style="flex: 1">Default</strong>%s</div>' % (at(2, 7, 20, 2), ic('fwd')),
+    '<div style="%s; display: flex">' % at(23, 7, 34, 2),
+    '<button class="b3" style="flex: 1 1 auto">Copy from role</button>',
+    '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1)">Reset role</button>',
+    '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1)">Reset all</button>',
+    '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1); background: #000; color: #fff">Save</button>',
+    '</div>',
+    view_title(2, 10, 20, 'Roles', word3('10')),
+    view_title(23, 10, 34, 'Heading', word3('Roboto Flex, 13 axes')),
+    split_rule(22, PT, 36),
+    stack(2, PT, 20, [w3('Role', 'Size / wght / wdth', 'roles', 10, 'pick'), w3('All roles', 'type.yaml', 'typeglobal', 6)])[0],
+    stack(23, PT, 34, [w3('Setting', 'Step', 'axes', 17, 'axis')])[0],
+    view_title(2, 48, 55, 'Preview', word3('Every role as set')),
+] + [spec_row(i, role) for i, role in enumerate(SHOWN)]
+board3('C3-type.dc.html', 'c3-type', 'C3 Type, Roboto Flex roles and axes', False, parts)

@@ -21,6 +21,9 @@ launcher:
     day_of_year: "Day {day_of_year}"                # Day 347
     year: "{year}"
     date_line: "{weekday} {day} {month}, week {week}"   # one-line form used by concept C and the GLM look
+    # C3 header: the date in bold over the week and the day of the year.
+    date_bold: "{weekday} {day} {month}"            # Sun 13 Dec
+    week_day_line: "week {week} \u2022 day {day_of_year}"   # week 50 • day 347
     clock: "{hour}:{minute}"                        # 08:14
     battery: "{percent}%"                           # 82%, shown beside the battery icon
     battery_words: "Battery {percent}%"             # form used where icons are off
@@ -49,6 +52,37 @@ launcher:
     new_text: "Text"
     new_infinite: "Infinite"
     new_quick: "Quick"
+
+  # C3 Type: the settings screen for type.yaml. Role and axis names come from type.yaml.
+  type_screen:
+    screen: "Type"
+    preset: "Preset"
+    copy_from_role: "Copy from role"
+    reset_role: "Reset role"
+    reset_all: "Reset all"
+    save: "Save"
+    roles_title: "Roles"
+    role_strip: "Role"
+    role_summary: "Size / wght / wdth"
+    all_roles: "All roles"
+    family: "Family"
+    text_scale: "Text scale"
+    grade_offset: "Grade, added to every role"
+    optical_size: "Optical size"
+    optical_auto: "Follows size"
+    figures: "Figures"
+    differ: "Roles that differ from Default"
+    setting: "Setting"
+    step: "Step"
+    less: "Less"
+    more: "More"
+    size: "Size, px"
+    line_height: "Line height"
+    tracking: "Tracking, em"
+    capitals: "Capitals"
+    preview_title: "Preview"
+    preview_hint: "Every role as set"
+    summary: "{size} px, wght {wght}, wdth {wdth}"
 
   # C3 New notebook: the name builder. Level names and entries live in taxonomy.yaml.
   new_notebook:
