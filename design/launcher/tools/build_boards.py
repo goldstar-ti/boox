@@ -2294,7 +2294,7 @@ parts = frame3(False, 'New notebook', 'Home', 30) + [
         w3('Folder', '', 'folders', 4, 'pick'), w3('Then', '', 'thens', 4, 'pick')]),
     view_title(2, 44, 55, 'Shortcuts', word3('One tap fills the name')),
     band(46, [(2, 27), (30, 27)], [w3('Presets', '5', 'presets', 5), w3('Recent names', '', 'recentnames', 5)]),
-    view_title(2, 58, 55, 'Where it lands', word3('Sorted by name')),
+    view_title(2, 58, 55, 'Folder contents', word3('Sorted by name')),
     band(60, [(2, 27), (30, 27)], [w3('Study / Kotlin course', '9', 'lands', 9, 'pick'), w3('Taxonomy', 'taxonomy.yaml', 'taxonomy', 9)])]
 board3('C3-new-notebook.dc.html', 'c3-new-notebook', 'C3 New notebook, name from the taxonomy', False, parts)
 

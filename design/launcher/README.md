@@ -282,7 +282,7 @@ Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (in
 
 Under the notebook tiles, a New group offers Pen, Text, Infinite and Quick. Pen, Text and Infinite open the New notebook screen with the type set. Quick skips naming and uses `quick_pattern`. The rail's Note button is unchanged.
 
-The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then a preview of the folder the notebook lands in with its neighbours in name order. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
+The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then the contents of the folder the notebook is saved in, sorted by name. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
 
 Not settled: which notes app holds the notebooks. No public API for the built-in Notes app was found (web search only, not tested on the device), so creating a notebook of a given type and name from the launcher needs testing with adb, or a notes app whose source is open.
 

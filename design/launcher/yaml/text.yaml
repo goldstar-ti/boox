@@ -170,7 +170,7 @@ launcher:
     shortcuts_hint: "One tap fills the name"
     presets: "Presets"
     recent_names: "Recent names"
-    lands_title: "Where it lands"
+    lands_title: "Folder contents"
     lands_hint: "Sorted by name"
     lands_new: "New"
     taxonomy: "Taxonomy"
