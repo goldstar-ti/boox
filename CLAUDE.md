@@ -51,7 +51,7 @@ The icon matcher and its inputs are described in the design README under "Rebuil
 - Black and white first. Rules are 2 device pixels at the least.
 - Notebooks take the most room on Home. The rail is on the right for a right-handed stylus.
 - Text and chrome scale separately.
-- Type is Roboto Flex with nine roles, each a set of axis values in `type.yaml`. The logo is the Mux wordmark, a vector drawing.
+- Type is Roboto Flex with nine roles, each a set of axis values in `type.yaml`. The logo in the header is the Mux wordmark (micro sign and mark), a vector drawing. The owner chose the wordmark over the mark alone.
 
 ## Writing style
 
@@ -85,4 +85,3 @@ Treat this order as a starting point. The owner decides.
 - The layout and order of the app groups (Boox, Apps, System).
 - The real list of pinned apps.
 - Whether Mux can expose a small read-only summary for the launcher's widgets.
-- Whether the header shows the wordmark or the mark alone.
