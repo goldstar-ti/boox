@@ -82,7 +82,6 @@ Treat this order as a starting point. The owner decides.
 
 - The real taxonomy for notebook names: levels, entries, separator and date format.
 - Which notes app holds the notebooks, and what Quick opens. The built-in Notes app can be listed, opened and asked to create a notebook, but only through undocumented routes.
-- Where the Tasks widget gets its tasks: Mux, or the Google Tasks web API.
 - The layout and order of the app groups (Boox, Apps, System).
 - The real list of pinned apps.
 - Whether Mux can expose a small read-only summary for the launcher's widgets.

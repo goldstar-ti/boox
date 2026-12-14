@@ -292,7 +292,7 @@ Quick note. The action `com.onyx.intent.action.QUICK_NOTE` starts `CreateQuickNo
 
 - Calendar. The standard Android calendar provider (`CalendarContract`) holds the owner's Google calendars, kept in sync by the Google account. A launcher reads it with the `READ_CALENDAR` permission. It reads the local copy, so it works without a network. This suits the Day widget.
 - Tasks and reminders. The tablet has no Boox task or reminder app, and no provider for either. The Boox clock app has alarms and timers only.
-- Google Tasks and Google Calendar reminders are not in the calendar provider. The one route found is the Google Tasks web API, which needs a sign-in and the network. Keep reminders were not checked. Mux remains the planned source for tasks.
+- Google Tasks and Google Calendar reminders are not in the calendar provider. The one route found is the Google Tasks web API, which needs a sign-in and the network. Keep reminders were not checked.
 
 ## Open questions to settle on the device
 
@@ -301,7 +301,6 @@ Quick note. The action `com.onyx.intent.action.QUICK_NOTE` starts `CreateQuickNo
 3. Which refresh modes the SDK accepts on this model, and how Regal behaves on a page with thumbnails.
 4. Whether a minute clock drawn with a partial update leaves visible ghosting between full refreshes.
 5. How the muted Kaleido colour renders the red and blue accents at rule weight.
-6. Where the Tasks widget gets its tasks: Mux, or the Google Tasks web API.
 
 ## C3: the cell grid
 
