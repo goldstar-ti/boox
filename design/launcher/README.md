@@ -179,7 +179,7 @@ Both sit in the header beside the date. On A and B the time sits on one row with
 
 Specifications from the maker's listing: 10.3 inch Kaleido 3 panel, 1860 x 2480 at 300 ppi in black and white, 150 ppi in colour, Android 16.
 
-From the Onyx SDK documentation. None of this has been run on the device yet.
+From the Onyx SDK documentation. None of this has been run on the device yet. What has been measured on the device is under "Measured on the device" below.
 
 - Update modes per view: `DU`, `DU_QUALITY`, `GU`, `GC`, `ANIMATION`, `ANIMATION_QUALITY`, `REGAL`, `REGAL_D`. `GU_FAST` and `GC_4` are marked deprecated.
 - `EpdController.setViewDefaultUpdateMode(view, UpdateMode.GU)` sets a view's mode. `EpdController.invalidate(view, UpdateMode.GC)` forces one full refresh, which suits a Clean button.
@@ -215,13 +215,93 @@ Mux is a separate web app kept in its own repository. This folder names its modu
 - Bringing the GLM app into the launcher in some form. Noted, with no design yet.
 - A raw-drawing scratch strip on the home page.
 
+## Measured on the device
+
+Checked with adb on 14 Dec 2026. Firmware 4.3.1 (built 16 Oct 2026), Android 16, SDK 36. The build fingerprint still names an Android 13 base.
+
+### Screen
+
+- 1860 x 2480 pixels at density 300, so an app sees 992 x 1323 dp, with a smallest width of 992 dp. This confirms the artboard size. The panel itself measures about 319 dpi, but Android lays out at 300.
+- The system font scale is set to 0.7. Text sized in `sp` is drawn at 70 % of its size, so the type roles in `type.yaml` need to be sized in `dp`, or divided by the font scale, to keep the sizes on the boards.
+- The Boox taskbar along the bottom is 126 px (67 dp) tall.
+
+### Default Home app
+
+- The Home app is the standard Android role `android.app.role.HOME`. Its holder is the Boox launcher, `com.onyx`. The standard Android screen for choosing the Home app is present.
+- Test: a third-party launcher already on the tablet was made the role holder, and the Home key then opened it. It kept the role through sleep and wake. The role was then given back to `com.onyx`.
+- The launcher therefore needs only the usual `HOME` and `DEFAULT` intent categories. No workaround was needed on this firmware.
+- Not tested: whether the choice survives a reboot, whether the Home button on the Boox taskbar follows it (only the standard Home key was sent), and making the choice by hand in Settings.
+
+```bash
+adb shell cmd role get-role-holders android.app.role.HOME
+adb shell cmd role add-role-holder android.app.role.HOME <package>
+```
+
+### Boox Notes app
+
+Package `com.onyx.android.note`, version 46313, a system app. Boox publishes no documentation for it. What follows was read from the app's manifest and code, then tried with adb. Any Notes update can change it.
+
+- The app has no app-drawer entry. It opens from the Notes tab of the Boox home screen. Its library screen cannot be opened from another app.
+- On Android 11 and later the launcher needs `<queries><package android:name="com.onyx.android.note" /></queries>` in its manifest to see the app.
+
+List notebooks. The app shares its notebook table through a content provider with no permission:
+
+```
+content://com.onyx.android.sdk.note.ContentProvider/NoteModel
+```
+
+| Column | What it held on the device |
+|---|---|
+| `uniqueId` | The notebook's ID, 32 hex characters. Used to open it. |
+| `parentUniqueId` | The folder's ID. `NULL` for a notebook in the root folder. |
+| `title` | The name shown in Notes. |
+| `type` | 1 for every notebook. No folders existed, so a folder's row was not seen. |
+| `pageCount` | The number of pages. |
+| `createdAt`, `updatedAt` | Milliseconds since 1970. |
+| `status` | 1 on all but one notebook, which had 0. Meaning not known. |
+| `favorite`, `activeScene`, `thumbnailRes` | Read but not explained yet. `thumbnailRes` was empty on every notebook. |
+
+The table was read through the adb shell. Reading it from the launcher's own process still needs checking in the first build.
+
+Open a notebook. Start the activity by its component name and pass the notebook's `uniqueId`:
+
+| Part | Value |
+|---|---|
+| Component | `com.onyx.android.note/.note.ui.OpenNoteByDocIdActivity` |
+| `note_document_id` | String, the notebook's `uniqueId`. Required. |
+| `note_title` | String. Optional. |
+| `position` | Integer. Optional. |
+
+In the code, `OpenNoteIntentsKt.noteDocIdFromIntent` reads the ID, and the app's own `RouterUtils` opens notes the same way. On the tablet a notebook opened in the editor with its pages unchanged.
+
+Create a notebook. Start the editor by its component name with a JSON description of the new notebook:
+
+| Part | Value |
+|---|---|
+| Component | `com.onyx.android.note/.note.ui.ScribbleActivity` |
+| `OPEN_NOTE_BEAN` | String, JSON: `{"title":"<name>","create":true}`, with `"parentUniqueId":"<folder id>"` added to place it in a folder |
+| `CREATE_NOTE_INTENT_ID` | String, any new random ID |
+
+This copies the app's own `StartNewNoteAction` and `RouterUtils.createNoteActivity`. The JSON is read with fastjson, so the keys are the bean's public field and setter names. On the tablet, the request opened the Notes app's own new notebook screen with the name already filled in, and with Page layout, a template picker, and Create and Cancel buttons. Pressing Create made the notebook in the root folder with the given title. Notes gave it its own `uniqueId` and opened it in the editor.
+
+So the launcher can choose the name and the folder. The template and the page layout are chosen on the Notes screen, which costs one tap. The bean also has fields for background, page size and scene (`setBkGroundRes`, `setPageRect`, `setActiveScene`). Whether they set the type and template, or skip that screen, has not been read or tested.
+
+Quick note. The action `com.onyx.intent.action.QUICK_NOTE` starts `CreateQuickNoteActivity`. Its code saves any open notebook and builds the new title itself, from a prefix and the folder. It was not run.
+
+### Calendar, tasks and reminders
+
+- Calendar. The standard Android calendar provider (`CalendarContract`) holds the owner's Google calendars, kept in sync by the Google account. A launcher reads it with the `READ_CALENDAR` permission. It reads the local copy, so it works without a network. This suits the Day widget.
+- Tasks and reminders. The tablet has no Boox task or reminder app, and no provider for either. The Boox clock app has alarms and timers only.
+- Google Tasks and Google Calendar reminders are not in the calendar provider. The one route found is the Google Tasks web API, which needs a sign-in and the network. Keep reminders were not checked. Mux remains the planned source for tasks.
+
 ## Open questions to settle on the device
 
-1. Whether the firmware lets a third-party app be set as the default Home app, and how. Reports on earlier Boox firmware say it took a workaround. Unconfirmed for this model.
-2. Whether another app can list or open Boox Notes notebooks. This is undocumented. Fallbacks are a shortcut into the Notes app, or reading a folder the Notes app exports to.
+1. Default Home app: settled. See "Measured on the device". Still to check: after a reboot, and with the Home button on the Boox taskbar.
+2. Boox Notes: settled for listing, opening and creating. See "Measured on the device". Still to find out: what `status` means, how a folder row looks, where thumbnails are kept, and whether the bean can set the type and template.
 3. Which refresh modes the SDK accepts on this model, and how Regal behaves on a page with thumbnails.
 4. Whether a minute clock drawn with a partial update leaves visible ghosting between full refreshes.
 5. How the muted Kaleido colour renders the red and blue accents at rule weight.
+6. Where the Tasks widget gets its tasks: Mux, or the Google Tasks web API.
 
 ## C3: the cell grid
 
@@ -288,7 +368,7 @@ Under the notebook tiles, a New group offers Pen, Text, Infinite and Quick. Pen,
 
 The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then the contents of the folder the notebook is saved in, sorted by name. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
 
-Not settled: which notes app holds the notebooks. No public API for the built-in Notes app was found (web search only, not tested on the device), so creating a notebook of a given type and name from the launcher needs testing with adb, or a notes app whose source is open.
+Not settled: which notes app holds the notebooks. Boox publishes no API for the built-in Notes app, but its code shows routes to list, open and create notebooks from another app, and all three worked with adb (see "Measured on the device"). A new notebook can be given its name and folder. The type and template are still picked on the Notes app's own screen, one tap after the launcher hands over.
 
 ### Type: Roboto Flex, nine roles
 
