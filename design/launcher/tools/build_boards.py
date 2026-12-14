@@ -2291,7 +2291,7 @@ parts = frame3(False, 'New notebook', 'Home', 30) + [
     view_title(2, 32, 55, 'Notebook', word3('Opens after Create')),
     band(34, [(2, 13), (16, 13), (30, 13), (44, 13)], [
         w3('Type', '', 'types', 4, 'pick'), w3('Template', '', 'templates', 4, 'pick'),
-        w3('Folder', '', 'folders', 4, 'pick'), w3('Then', '', 'thens', 4, 'pick')]),
+        w3('Folder', '', 'folders', 4, 'pick'), w3('After create', '', 'thens', 4, 'pick')]),
     view_title(2, 44, 55, 'Shortcuts', word3('One tap fills the name')),
     band(46, [(2, 27), (30, 27)], [w3('Presets', '5', 'presets', 5), w3('Recent names', '', 'recentnames', 5)]),
     view_title(2, 58, 55, 'Folder contents', word3('Sorted by name')),

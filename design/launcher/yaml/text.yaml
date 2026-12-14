@@ -161,7 +161,7 @@ launcher:
     folder_from_name: "From name"
     folder_choose: "Choose a folder"
     folder_none: "No folder"
-    then: "Then"
+    then: "After create"
     then_open: "Open now"
     then_pin: "Pin to Home"
     then_link: "Link to a project"

@@ -120,6 +120,10 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies 
 - Sample widgets on these screens, not taken from Mux: Overdue, Habits, Unscheduled, Someday, Today's page, the calendar, Entries, On this day, Prompts, Weekly review, This week, Carried over, Next week.
 - On C in landscape, the header sits on the body's three columns. The search field ends on the right edge of Notebooks, the add field is as wide as the Day, Inbox and Duties column, and the Add, Timer and Edit canvas buttons together are as wide as the Tasks, Waiting and Projects column. The buttons grow to fill their column, so no filler button is needed.
 
+Standing rule for every board, left on 14 Dec 2026:
+
+- Headings and labels use literal wording that names what is under them. No metaphors and no vague transitions. "Folder contents" replaced "Where it lands", and "After create" replaced "Then". Check a new heading against this before it goes on a board or into `yaml/text.yaml`.
+
 ## The three concepts
 
 | | What it is | Gain | Cost |
