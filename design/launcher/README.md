@@ -120,6 +120,10 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies 
 - Sample widgets on these screens, not taken from Mux: Overdue, Habits, Unscheduled, Someday, Today's page, the calendar, Entries, On this day, Prompts, Weekly review, This week, Carried over, Next week.
 - On C in landscape, the header sits on the body's three columns. The search field ends on the right edge of Notebooks, the add field is as wide as the Day, Inbox and Duties column, and the Add, Timer and Edit canvas buttons together are as wide as the Tasks, Waiting and Projects column. The buttons grow to fill their column, so no filler button is needed.
 
+Standing rule for every board, left on 14 Dec 2026:
+
+- Headings and labels use literal wording that names what is under them. No metaphors and no vague transitions. "Folder contents" replaced "Where it lands", and "After create" replaced "Then". Check a new heading against this before it goes on a board or into `yaml/text.yaml`.
+
 ## The three concepts
 
 | | What it is | Gain | Cost |
@@ -282,7 +286,7 @@ Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (in
 
 Under the notebook tiles, a New group offers Pen, Text, Infinite and Quick. Pen, Text and Infinite open the New notebook screen with the type set. Quick skips naming and uses `quick_pattern`. The rail's Note button is unchanged.
 
-The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then a preview of the folder the notebook lands in with its neighbours in name order. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
+The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then the contents of the folder the notebook is saved in, sorted by name. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
 
 Not settled: which notes app holds the notebooks. No public API for the built-in Notes app was found (web search only, not tested on the device), so creating a notebook of a given type and name from the launcher needs testing with adb, or a notes app whose source is open.
 
@@ -322,8 +326,8 @@ The C3 header follows a version the owner drew by hand on the C2 Today and plan 
 
 The Fonts screen (`C3-fonts.dc.html`, reached from the Family row on the Type screen) picks the family for a role, a group of roles or all of them.
 
-- Source: the Google Fonts catalogue at `https://fonts.google.com/metadata/fonts`. The launcher keeps the families whose axes list is not empty and groups them by the catalogue's type: Sans serif, Serif, Handwriting, Display, Monospace.
-- Left column: the types with counts, filters (Weight, Italic, Width, Optical size, Slant, two or more axes, custom axes), the sort order, the state of the catalogue and the families already on the device.
+- Source: the Google Fonts catalogue at `https://fonts.google.com/metadata/fonts`. The launcher keeps the Latin families with two or more axes, leaves out colour and symbol fonts, and groups the rest by the catalogue's type: Sans serif, Serif, Handwriting, Display, Monospace.
+- Left column: the types with counts, filters (Weight, Width, Optical size, Slant, Grade, three or more axes, custom axes), the sort order, the state of the catalogue and the families already on the device.
 - Middle column: one page of 33 families, each name drawn in its own face, with its axis tags.
 - Right column: the picked family's axes with their ranges, a sample, details, and where to use it.
 - Settings are in `yaml/type.yaml` under `catalogue`. A role can carry its own `family`.
@@ -342,11 +346,20 @@ What the catalogue file holds, and what the launcher does with it:
 | `popularity`, `trending`, `defaultSort` | Ranks, 1 first. `popularity` drives the Most used sort and breaks ties. |
 | `dateAdded`, `lastModified` | The Newest sort and the Updated row. |
 | `size` | File size in bytes. Median 0.26 MB for variable families, up to 51 MB for CJK families. |
-| `subsets`, `primaryScript` | 55 variable families have no `latin` subset and are hidden by default. |
-| `colorCapabilities` | 13 variable families carry colour glyphs, hidden by default. |
+| `subsets`, `primaryScript` | Latin only: a family with no `latin` subset is hidden, and so is one made for another script that carries basic Latin as well (the Noto and Anek script families). |
+| `colorCapabilities` | 13 variable families carry colour glyphs, hidden. |
 | `axisRegistry` (top level) | 56 axes with a display name, range, default, `precision` (the step, as a power of ten) and named stops. The screen takes axis names from here. |
 
-Of the 567, 404 have a weight axis and nothing else, and 154 have two or more axes. `catalogue.min_axes` in `yaml/type.yaml` decides whether the weight-only families are listed.
+Which families are listed, as the owner chose (`catalogue` in `yaml/type.yaml`, mirrored by `RULES` in `tools/font_catalogue.py`):
+
+| Rule | Setting | Left |
+|---|---|---|
+| Has axes | `variable_only: true` | 567 |
+| Two or more axes (404 have a weight axis and nothing else) | `min_axes: 2` | 154 |
+| Latin: a `latin` subset and no other `primaryScript` | `latin_only: true` | 106 |
+| No colour fonts, no symbol fonts | `hide_colour`, `hide_symbols` | 96 |
+
+The 96 are Sans serif 50, Serif 17, Display 22, Monospace 7 and Handwriting 0. No handwriting family has two axes, so that type is empty until `min_axes` is lowered. Italics are not used, so the screen has no italic filter. `fonts_sample.json` lists the 96 names by type under `by_type`.
 
 To settle on the device:
 
