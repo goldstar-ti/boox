@@ -2345,7 +2345,8 @@ parts = frame3(False, 'Type', 'Tune') + [
 board3('C3-type.dc.html', 'c3-type', 'C3 Type, Roboto Flex roles and axes', False, parts)
 
 # ---------------------------------------------------------------- Fonts: the variable families, by type
-# The launcher reads the Google Fonts catalogue, keeps the families that have axes and groups them by type.
+# The launcher reads the Google Fonts catalogue, keeps the Latin families with two or more axes (no colour or
+# symbol fonts) and groups them by type.
 # The numbers and the one page of families drawn here come from tools/fonts_sample.json, a snapshot made by
 # tools/font_catalogue.py. Each family name is drawn in its own face.
 CAT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts_sample.json')))
@@ -2378,23 +2379,24 @@ def fonts_sources():
           fonttypes: picks(%s, 0),
           fontaxes: picks(%s, -1),
           fontsort: picks([['Most axes'], ['Name'], ['Most used'], ['Newest']], 0),
-          catalogue: pairs([['Source', 'fonts.google.com'], ['Families', '%s'], ['With axes', '%s'], ['Refreshed', 'Sun 13 Dec'],
+          catalogue: pairs([['Families', '%s'], ['With axes', '%s'], ['Two or more axes', '%s'], ['Latin, no colour or symbols', '%s'],
             ['Refresh', 'Every 30 days'], ['Refresh now', 'Open']]),
-          ondevice: pairs([['Roboto Flex', '9 roles'], ['Literata', 'Not used'], ['JetBrains Mono', 'Not used'], ['Recursive', 'Not used'],
+          ondevice: pairs([['Roboto Flex', '9 roles'], ['Literata', 'Not used'], ['Martian Mono', 'Not used'], ['Recursive', 'Not used'],
             ['Fraunces', 'Not used'], ['Bundled with the app', '1'], ['Downloaded', '4']]),
           fontlist: %s.map((f, i) => ({ title: f[0], note: f[1], face: "'" + f[0] + "', sans-serif", on: i === 0 ? 'true' : 'false',
             bg: i === 0 ? '#000' : 'transparent', fg: i === 0 ? '#fff' : '#000' })),
           fontaxislist: %s.map((a) => ({ tag: a[0], title: a[1], note: a[2] })),
-          fontinfo: pairs([['Type', 'Sans serif'], ['Scripts', '%d'], ['Updated', '%s'], ['Italic', 'Slant axis'], ['File', '%s MB'], ['Status', 'On device']]),
+          fontinfo: pairs([['Type', 'Sans serif'], ['Scripts', '%d'], ['Updated', '%s'], ['Most used rank', '%s'], ['File', '%s MB'], ['Status', 'On device']]),
           fontuse: pairs([['All roles', 'Now'], ['Display roles', 'Now'], ['Text roles', 'Now'], ['Heading only', 'Now'], ['Clock only', 'Now'], ['Keep on device', 'Yes']])''' % (
         json.dumps([[label, '{:,}'.format(n)] for key, label, n in CAT['types']]),
-        json.dumps([['Weight', str(counts['wght'])], ['Italic', str(CAT['italic_families'])], ['Width', str(counts['wdth'])],
-                    ['Optical size', str(counts['opsz'])], ['Slant', str(counts['slnt'])], ['Two or more axes', str(CAT['two_or_more_axes'])],
+        json.dumps([['Weight', str(counts['wght'])], ['Width', str(counts['wdth'])], ['Optical size', str(counts['opsz'])],
+                    ['Slant', str(counts['slnt'])], ['Grade', str(counts['GRAD'])], ['Three or more axes', str(CAT['three_or_more_axes'])],
                     ['Custom axes', str(CAT['custom_axis_families'])]]),
-        '{:,}'.format(CAT['families']), '{:,}'.format(CAT['variable']),
+        '{:,}'.format(CAT['families']), '{:,}'.format(CAT['variable']), str(CAT['two_or_more_axes']), str(CAT['listed']),
         json.dumps(rows),
         json.dumps([[a[0], AXIS_NAME.get(a[0], a[0]), span(a)] for a in first['axes']]),
         len(first['subsets']), '%d %s %s' % (int(d), ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][int(m) - 1], y),
+        first.get('rank') or '[RANK]',
         ('%.1f' % (first.get('bytes', 0) / 1e6)) if first.get('bytes') else '[SIZE]')
 
 
@@ -2413,19 +2415,19 @@ shown = [f['family'] for f in CAT['page']]
 n_shown = len(shown)
 first = CAT['page'][0]
 parts = frame3(False, 'Fonts', 'Tune', 17) + [
-    field3(at(2, 7, 14, 2), 'search', 'Search families', 'Search %d families' % CAT['variable'], 'search'),
+    field3(at(2, 7, 14, 2), 'search', 'Search families', 'Search %d families' % CAT['listed'], 'search'),
     '<div class="f3" style="%s"><span class="g3">For</span><strong class="cut" style="flex: 1">Heading</strong>%s</div>' % (at(17, 7, 22, 2), ic('fwd')),
     '<div style="%s; display: flex">' % at(40, 7, 17, 2),
     '<button class="b3" style="flex: 1 1 auto">Preview</button>',
     '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1); background: #000; color: #fff">Use</button>',
     '</div>',
-    view_title(2, 10, 14, 'Fonts', word3('{:,} of {:,}'.format(CAT['variable'], CAT['families']))),
+    view_title(2, 10, 14, 'Fonts', word3('{:,} of {:,}'.format(CAT['listed'], CAT['families']))),
     view_title(17, 10, 22, 'Sans serif', pager3('Previous families', '1 / %d' % CAT['pages'], 'Next families')),
     view_title(40, 10, 17, first['family'], word3('%d axes' % len(first['axes']))),
     split_rule(16, PT, 68),
     split_rule(39, PT, 68),
     stack(2, PT, 14, [w3('Type', 'Families', 'fonttypes', 5, 'pick'), w3('Has axis', 'Families', 'fontaxes', 7, 'pick'),
-                      w3('Sort', '', 'fontsort', 4, 'pick'), w3('Catalogue', '', 'catalogue', 6), w3('On device', '5', 'ondevice', 7)])[0],
+                      w3('Sort', '', 'fontsort', 4, 'pick'), w3('Catalogue', '10 Dec 2026', 'catalogue', 6), w3('On device', '5', 'ondevice', 7)])[0],
     stack(17, PT, 22, [w3('Family', 'Axes', 'fontlist', n_shown, 'font')])[0],
     stack(40, PT, 17, [w3('Axis', 'Range', 'fontaxislist', len(first['axes']), 'axisinfo'), widget('Sample', 'Default', SAMPLE, 5),
                        w3('About', '', 'fontinfo', 6), w3('Use for', '', 'fontuse', 6)])[0],

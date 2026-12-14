@@ -32,8 +32,9 @@ type:
     full: { mu: "#0254B5", arms: "#1CC8B7", bar: "#A6E22E" }
 
   # The Fonts screen: which families can be picked.
-  # The launcher reads the Google Fonts catalogue, keeps the families that have
-  # at least one axis and groups them by type. Field names below are those of
+  # The launcher reads the Google Fonts catalogue, keeps the Latin families with
+  # two or more axes, leaves out colour and symbol fonts, and groups the rest by
+  # type. With these rules 96 of the 567 variable families are listed. Field names below are those of
   # the catalogue file, checked against a copy dated 10 Dec 2026 (1,961
   # families, 567 with axes).
   catalogue:
@@ -49,15 +50,17 @@ type:
       - { category: "Display", label: "Display" }
       - { category: "Monospace", label: "Monospace" }
     sort: "most_axes"          # most_axes | name | most_used (popularity, 1 is first) | trending | newest (dateAdded) | updated (lastModified)
-    tie_break: "most_used"     # order inside a group of equals, such as the 404 weight-only families
-    # "ital" is not an axis in the catalogue. A family has italics when a key of
-    # its "fonts" map ends in "i" (400i). "two_plus" keeps families with two or
-    # more axes, "custom" those with an axis whose tag is in capitals.
-    axis_filters: ["wght", "ital", "wdth", "opsz", "slnt", "two_plus", "custom"]
-    min_axes: 1                # 2 hides the weight-only families
-    latin_only: true           # hide families whose "subsets" lack "latin" (55 of the 567)
-    hide_colour: true          # hide families with "colorCapabilities" (13): colour glyphs dither on the panel
+    tie_break: "most_used"     # order inside a group of equals, such as families with the same number of axes
+    # Filters on the Fonts screen. "three_plus" keeps families with three or more
+    # axes, "custom" those with an axis whose tag is in capitals. Italics are not
+    # used, so there is no italic filter. (The catalogue has no "ital" axis: a
+    # family has italics when a key of its "fonts" map ends in "i".)
+    axis_filters: ["wght", "wdth", "opsz", "slnt", "GRAD", "three_plus", "custom"]
+    min_axes: 2                # 2 hides the 404 weight-only families. 1 lists them.
+    latin_only: true           # hide a family with no "latin" subset, and one whose "primaryScript" is another script
+    hide_colour: true          # hide families with "colorCapabilities": colour glyphs dither on the panel
     hide_symbols: true         # hide families classified "Symbols" (barcodes, waveforms)
+    hide_empty_types: false    # true drops a type with no listed family (Handwriting, under these rules)
     max_file_mb: 0             # 0 is no limit. "size" is the file size in bytes, up to 51 MB for CJK families
     axis_names: "registry"     # names, ranges and step precision come from the catalogue's "axisRegistry"
     name_in_own_face: true     # needs a small preview file per family, fetched with the catalogue page
