@@ -159,7 +159,7 @@ body{margin:0}
 </sc-for>
 </section>
 <sc-if value="{{ showGrid }}" hint-placeholder-val="{{ false }}">
-<div aria-hidden="true" style="position: absolute; left: 1px; top: 2px; width: calc(var(--u) * 60 + 1px); height: calc(var(--u) * 80 + 1px); z-index: 3; pointer-events: none; background-image: linear-gradient(to right, rgba(0, 110, 255, .85) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 110, 255, .85) 1px, transparent 1px), linear-gradient(to right, rgba(0, 110, 255, .3) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 110, 255, .3) 1px, transparent 1px); background-size: calc(var(--u) * 10) 100%, 100% calc(var(--u) * 10), var(--u) 100%, 100% var(--u)"></div>
+<div aria-hidden="true" style="position: absolute; left: 1px; top: 2px; width: calc(var(--u) * 60 + 1px); height: calc(var(--u) * 80 + 1px); z-index: 3; pointer-events: none; background-image: linear-gradient(to right, rgba(0, 110, 255, .85) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 110, 255, .85) 1px, transparent 1px), linear-gradient(to right, rgba(0, 110, 255, .3) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 110, 255, .3) 1px, transparent 1px); background-size: calc(var(--u) * 10) 100%, 100% calc(var(--u) * 10), var(--u) 100%, 100% var(--u)" data-locked="true"></div>
 </sc-if>
 
 </div>
@@ -282,6 +282,8 @@ class Component extends DCLogic {
         const run = (from, n) => Array.from({ length: n }, (_, i) => pool[(from + i) % pool.length])
           .map((k) => ({ title: k[0], note: k[1], box: 'transparent' }));
         const steps = (list) => list.map((r) => ({ title: r[0], note: r[1], box: r[2] ? '#000' : 'transparent' }));
+        const picks = (list, sel) => list.map((r, i) => ({ title: r[0], note: r[1] || '', on: i === sel ? 'true' : 'false',
+          bg: i === sel ? '#000' : 'transparent', fg: i === sel ? '#fff' : '#000' }));
         const week = [['Mon 14 Dec', '4 tasks'], ['Tue 15 Dec', '2 tasks'], ['Wed 16 Dec', '5 tasks'], ['Thu 17 Dec', '3 tasks'],
           ['Fri 18 Dec', '2 tasks'], ['Sat 19 Dec', '1 task'], ['Sun 20 Dec', 'Review']];
         const S = {
@@ -327,7 +329,28 @@ class Component extends DCLogic {
           prompts: steps([['Three good things', 'Done', 1], ['What moved today', 'Done', 1], ['What is stuck', 'Open', 0], ['First step tomorrow', 'Open', 0],
             ['Sleep', '7 h', 1], ['Energy', 'Open', 0], ['One line for the week', 'Open', 0]]),
           device: pairs([['Wi-Fi', 'On'], ['Bluetooth', 'Off'], ['Storage', '41 GB'], ['Sync', '08:10']]),
-          apps: appList
+          apps: appList,
+          boox: ['Notes', 'Reader', 'Library', 'Store', 'Files', 'Dictionary', 'Gallery', 'Recorder', 'Calendar', 'Calculator', 'Clock', 'Music']
+            .map((n) => appList.find((a) => a.label === n)),
+          mine: ['Browser', 'Mail', 'Docs', 'Maps', 'Code', 'Terminal', 'Camera'].map((n) => appList.find((a) => a.label === n)),
+          system: ['Settings'].map((n) => appList.find((a) => a.label === n)),
+          areas: picks([['Work'], ['Study'], ['Home'], ['Personal'], ['Admin'], ['Health'], ['Money'], ['Travel'], ['New area', '+']], 1),
+          topics: picks([['Course notes'], ['Kotlin course'], ['Language'], ['Maths'], ['Reading list'], ['Research'], ['Writing'], ['Unsorted'], ['New topic', '+']], 1),
+          kinds: picks([['Notes'], ['Meeting'], ['Journal'], ['Sketch'], ['Plan'], ['Log'], ['Draft'], ['Review'], ['New kind', '+']], 1),
+          stamps: picks([['Date', '2026-12-13'], ['Date and time', '12-13 08:14'], ['Week', '2026-W50'], ['Month', '2026-12'], ['Year', '2026'],
+            ['Number', '03'], ['Date and number', '12-13 01'], ['None', ''], ['New stamp', '+']], 0),
+          types: picks([['Pen', 'Pages'], ['Text', 'Typed'], ['Infinite', 'One canvas'], ['Quick', 'No name step']], 0),
+          templates: picks([['Blank'], ['Lined'], ['Grid'], ['Dotted']], 1),
+          folders: picks([['Study / Kotlin course', 'From name'], ['Study', ''], ['Choose a folder', ''], ['No folder', '']], 0),
+          thens: picks([['Open now'], ['Pin to Home'], ['Link to a project'], ['Stay here']], 0),
+          presets: pairs([['Daily page', 'Personal / Journal / Daily page 2026-12-13'], ['Meeting, last topic', 'Study / Kotlin course / Meeting 2026-12-13'],
+            ['Scratch', 'Scratch 03'], ['Reading notes', 'Study / Reading list / Notes 2026-12'], ['Week plan', 'Home / Plan 2026-W50']]),
+          recentnames: pairs([['Work / Launcher / Sketch 2026-12-12', 'Sat'], ['Personal / Journal / Daily page 2026-12-11', 'Fri'],
+            ['Study / Kotlin course / Notes 2026-12-10', 'Thu'], ['Home / Garden / Plan 2026-W49', 'Wed'], ['Scratch 02', 'Tue']]),
+          lands: picks([['Exercises 2026-11-30'], ['Lecture 2026-12-01'], ['Lecture 2026-12-08'], ['Meeting 2026-12-06'], ['Meeting 2026-12-13', 'New'],
+            ['Notes 2026-11-21'], ['Notes 2026-12-10'], ['Plan 2026-W49'], ['Review 2026-11']], 4),
+          taxonomy: pairs([['Areas', '8'], ['Topics', '23'], ['Kinds', '8'], ['Stamps', '8'], ['Pattern', 'Area / Topic / Kind Date'],
+            ['Folders follow', 'Area / Topic'], ['Quick pattern', 'Quick Date and time'], ['Unfiled notebooks', '4'], ['Edit taxonomy', 'Open']])
         };
         return { carried_4: S.carried.slice(0, 4), entries_10: S.entries.slice(0, 10), goals_3: S.goals.slice(0, 3), month_4: S.month.slice(0, 4), projects_6: S.projects.slice(0, 6), steps_9: S.steps.slice(0, 9), thisweek_7: S.thisweek.slice(0, 7) };
       })()

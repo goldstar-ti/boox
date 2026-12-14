@@ -43,10 +43,53 @@ launcher:
     meta_dated: "{count} pages, {day} {month}"      # 7 pages, 8 Dec
     new_note: "New note"
     empty: "No notebooks yet. New note starts one."
+    # C3: the New group under the notebook tiles. One tap per kind.
+    new_group: "New"
+    new_pen: "Pen"
+    new_text: "Text"
+    new_infinite: "Infinite"
+    new_quick: "Quick"
+
+  # C3 New notebook: the name builder. Level names and entries live in taxonomy.yaml.
+  new_notebook:
+    screen: "New notebook"
+    name_field: "Name"
+    create: "Create"
+    cancel: "Cancel"
+    name_title: "Name"
+    pattern_hint: "Pattern: {pattern}"              # Pattern: Area / Topic / Kind Date
+    level_title: "{number} {level}"                 # 1 Area
+    new_entry: "New {level}"                        # New area
+    notebook_title: "Notebook"
+    opens_hint: "Opens after Create"
+    type: "Type"
+    template: "Template"
+    folder: "Folder"
+    folder_from_name: "From name"
+    folder_choose: "Choose a folder"
+    folder_none: "No folder"
+    then: "Then"
+    then_open: "Open now"
+    then_pin: "Pin to Home"
+    then_link: "Link to a project"
+    then_stay: "Stay here"
+    shortcuts_title: "Shortcuts"
+    shortcuts_hint: "One tap fills the name"
+    presets: "Presets"
+    recent_names: "Recent names"
+    lands_title: "Where it lands"
+    lands_hint: "Sorted by name"
+    lands_new: "New"
+    taxonomy: "Taxonomy"
+    unfiled: "Unfiled notebooks"
+    edit_taxonomy: "Edit taxonomy"
 
   apps:
     title: "Pinned apps"
     all: "All apps"
+    # C3: app groups. Group names live in config.yaml under apps.groups.
+    group_count: "{count}"                          # 12
+    group_open: "Open {group}"                      # read out for the title row
     empty: "Nothing pinned. Open All apps and press and hold an app to pin it."
     # Per-app labels live in config.yaml under apps.labels, keyed by package name.
 

@@ -62,6 +62,8 @@ CHROME = {
     'review': ('chart-line', 'chart-line-up'),
     'prev': ('chevron-left', 'caret-left'),
     'fwd': ('chevron-right', 'caret-right'),
+    'keyboard': ('keyboard', 'keyboard'),
+    'launcher': ('layout-grid', 'squares-four'),
     'search': ('search', 'magnifying-glass'),
     'battery': ('battery-3', 'battery-high'),
     'clock': ('clock', 'clock'),

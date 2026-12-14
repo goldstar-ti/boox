@@ -32,6 +32,7 @@ The canvas is private, so the link opens only for its owner. It has three pages.
 | C3 Diary and review, portrait | `project/C3-diary-portrait.dc.html` | 992 x 1323 |
 | C3 Diary and review, landscape | `project/C3-diary-landscape.dc.html` | 1323 x 992 |
 | C3 Components on the cell grid | `project/C3-components.dc.html` | 992 x 1323 |
+| C3 New notebook, name from the taxonomy | `project/C3-new-notebook.dc.html` | 992 x 1323 |
 
 Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
 
@@ -39,14 +40,15 @@ Frames are 992 x 1323 because that is the measured viewport of the tablet at its
 
 ```
 design/launcher/
-  project/         the canvas files as published (canvas.json and twenty-three .dc.html artboards)
+  project/         the canvas files as published (canvas.json and twenty-four .dc.html artboards)
   tools/
     match_icons.py   matches apps to Tabler and Phosphor icons, writes icons.json
     icons.json       the matches and the path data the boards embed
-    build_boards.py  writes all twenty-three artboards into project/
+    build_boards.py  writes all twenty-four artboards into project/
   yaml/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
+    taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
 ```
 
 `project/ds/` is in `.gitignore`. On the canvas it holds an installed copy of the GLM Android app design system (its tokens and stylesheet). That system describes a private app, so the copy stays on the canvas and out of this public repo. The two GLM boards link to it and render unstyled without it.
@@ -251,6 +253,8 @@ Component sizes, width x height in cells:
 | Calendar | 14 wide, so a day is 2 x 2 |
 | Notebook tile | 6 x 10: thumbnail 6 x 8 (3:4), caption 6 x 2 |
 | App row | any width x 2 |
+| App group | any width x (2 + 2 per app): title row, then app rows |
+| New notebook group | 20 x 2: New, Pen, Text, Infinite, Quick with shared strokes |
 | Identity block | 30 x 3 |
 | Header rule | any width x 1 |
 
@@ -264,3 +268,15 @@ What changed against C2:
 - Today and plan in portrait shows widgets of three widths in one view: 14 and 20 over a band of three at 11.
 - Home in landscape gained a Device panel under the apps (sample), and shows 12 notebooks per page with larger thumbnails.
 - These boards have no chrome scale tweak, since the cell fixes every size. Text scale still applies.
+
+### App groups
+
+Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (installed by the owner) and System (settings, keyboards, launchers). A group is a title row with its name, a count and an arrow, followed by app rows. The title row opens the group in full. Landscape stacks the three groups in the apps column above the Device panel. Portrait puts Boox on the left and Apps over System on the right. Group rules, hand-picked members and rows per orientation are in `yaml/config.yaml` under `apps.groups`. App names on the boards are placeholders.
+
+### New notebook and the taxonomy
+
+Under the notebook tiles, a New group offers Pen, Text, Infinite and Quick. Pen, Text and Infinite open the New notebook screen with the type set. Quick skips naming and uses `quick_pattern`. The rail's Note button is unchanged.
+
+The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then a preview of the folder the notebook lands in with its neighbours in name order. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
+
+Not settled: which notes app holds the notebooks. No public API for the built-in Notes app was found (web search only, not tested on the device), so creating a notebook of a given type and name from the launcher needs testing with adb, or a notes app whose source is open.

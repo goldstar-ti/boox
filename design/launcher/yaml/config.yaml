@@ -161,6 +161,10 @@ launcher:
     default_tab: "recent"      # recent | pinned | folders
     thumbnails: true           # false shows titles only, which fits more per page
     new_note_template: ""      # a Boox Notes template name, or empty for blank
+    # C3: the New group under the notebook tiles. Order here is order on screen.
+    # Names, folders and presets come from taxonomy.yaml.
+    new_group: ["pen", "text", "infinite", "quick"]
+    name_builder: true         # false makes every kind behave like Quick
 
   # ------------------------------------------------------------------ apps
   apps:
@@ -168,6 +172,29 @@ launcher:
     hidden: []
     labels: {}                 # package name to your own label
     sort_all: "name"           # name | recent | most_used
+    # C3: app groups. Each group is a title row and its apps. An app joins the
+    # first group whose rule it meets, and "members" overrides every rule.
+    groups:
+      - id: "boox"
+        label: "Boox"
+        match: { package_prefix: ["com.onyx."] }   # apps that ship with the tablet
+        members: []            # package names added by hand
+        rows_portrait: 8
+        rows_landscape: 8
+      - id: "apps"
+        label: "Apps"
+        match: { rest: true }  # everything installed that no other group claims
+        members: []
+        rows_portrait: 4
+        rows_landscape: 6
+      - id: "system"
+        label: "System"
+        match: { roles: ["settings", "input_method", "home"] }   # settings, keyboards, launchers
+        members: []
+        rows_portrait: 3
+        rows_landscape: 3
+    group_layout: "stacked"    # stacked | tabs | collapsed
+    group_order_when_cut: "pinned"   # pinned | most_used
 
   # ------------------------------------------------------------------ mux
   mux:

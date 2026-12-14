@@ -175,6 +175,14 @@
       "w": 1323,
       "x": 1072,
       "y": 2886
+    },
+    "C3-new-notebook.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 New notebook, name from the taxonomy",
+      "w": 992,
+      "x": 2475,
+      "y": 1443
     }
   },
   "createdOnFiles": {
@@ -276,7 +284,8 @@
     "C3-today-portrait.dc.html",
     "C3-today-landscape.dc.html",
     "C3-diary-portrait.dc.html",
-    "C3-diary-landscape.dc.html"
+    "C3-diary-landscape.dc.html",
+    "C3-new-notebook.dc.html"
   ],
   "pages": [
     {

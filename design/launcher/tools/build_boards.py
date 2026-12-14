@@ -1575,6 +1575,7 @@ ROW = {
     'note': '<div class="r3"><button class="t3" aria-label="Mark done" style="background: {{ r.box }}"></button><span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3">{{ r.note }}</span></div>',
     'tick': '<div class="r3"><button class="t3" aria-label="Mark done" style="background: {{ r.box }}"></button><span class="cut" style="flex: 1">{{ r.title }}</span></div>',
     'day': '<div class="r3" style="background: {{ r.bg }}; color: {{ r.fg }}; border-top-color: {{ r.edge }}"><span style="flex: none; width: calc(var(--u) * 2.5); font: 600 calc(14px * var(--t))/1 var(--display); font-variant-numeric: tabular-nums">{{ r.time }}</span><span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3">{{ r.note }}</span></div>',
+    'pick': '<button class="r3" aria-pressed="{{ r.on }}" style="width: 100%; background: {{ r.bg }}; color: {{ r.fg }}"><span class="cut" style="flex: 1">{{ r.title }}</span><span class="n3">{{ r.note }}</span></button>',
     'entry': '<div class="r3"><span style="flex: none; width: calc(var(--u) * 5); font: 600 calc(14px * var(--t))/1 var(--display); white-space: nowrap">{{ r.title }}</span><span class="cut" style="flex: 1">{{ r.line }}</span><span class="n3">{{ r.note }}</span></div>',
 }
 CAPTURE_ROW = ('<div class="r3" style="padding-right: 0"><label style="flex: 1; min-width: 0; display: flex"><span class="vh">Capture to Inbox</span>'
@@ -1732,6 +1733,17 @@ def tabs3(c, r):
     return '\n'.join(out)
 
 
+def new_notebook(c, r):
+    """One tap makes a notebook of a kind: a group of 20 x 2 with shared strokes. Pen, Text and Infinite open the
+    name builder with the kind set. Quick skips it and names the notebook by the quick pattern."""
+    seg = 'flex: 1 1 0; min-width: 0; margin-left: calc(var(--rule) * -1)'
+    return '\n'.join([
+        '<div role="group" aria-label="New notebook" style="%s; display: flex">' % at(c, r, 20, 2),
+        '<span class="b3" style="flex: 1 1 0; min-width: 0; background: #000; color: #fff">%sNew</span>' % ic('new'),
+        '\n'.join('<button class="b3" style="%s">%s</button>' % (seg, word) for word in ['Pen', 'Text', 'Infinite', 'Quick']),
+        '</div>'])
+
+
 def thumbs3(c, r, n, tile, gap):
     """Notebook tiles, 3 across. A thumbnail is 6 x 8 cells (3:4, as the page is) over a caption of 2 cells.
     `tile` is the pitch from one row of tiles to the next and `gap` the clear cells above each thumbnail."""
@@ -1762,6 +1774,30 @@ def apps3(c, r, w, n, across):
             % (at(c, r, w, 2 * n // across), across, APP3 % (rows('apps', n), n)))
 
 
+APP3_FIXED = '''<button class="r3" aria-label="%s" style="width: 100%%">
+<sc-if value="{{ showGlyph }}" hint-placeholder-val="{{ true }}">%s</sc-if>
+<sc-if value="{{ showMono }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: calc(var(--u) * 1.5); background: #000; color: #fff; font: 700 calc(11px * var(--t))/calc(var(--u) * 1.5) var(--display); text-align: center">%s</span></sc-if>
+<sc-if value="{{ showWord }}" hint-placeholder-val="{{ true }}"><span class="cut" style="font: 500 calc(13px * var(--t))/1.1 var(--text)">%s</span></sc-if>
+</button>'''
+
+
+def app_group(name, count, src, n, fixed=()):
+    """One app group as rows of 2 cells: a title row with the group's size, then n apps. The title row opens
+    the whole group. `fixed` adds apps the sample icon list lacks, as (label, monogram, icon key)."""
+    title = ('<button class="lbl r3" aria-label="Open %s, %d apps" style="width: 100%%; padding: 0 4px; justify-content: space-between"><span>%s</span>'
+             '<span style="display: flex; align-items: center; gap: 2px">%d%s</span></button>' % (name, count, name, count, ic('fwd')))
+    listed = APP3.replace('<button class="r3"', '<button class="r3" style="width: 100%%"') % (rows(src, n), n)
+    extra = [APP3_FIXED % (label, ic(key).replace('class="ic"', 'class="ic app"'), mono, label) for label, mono, key in fixed]
+    return '\n'.join([title, listed] + extra)
+
+
+def app_groups(c, r, w, groups):
+    """App groups one under another in an open panel. Each group is (name, count, sample list, shown, fixed)."""
+    tall = sum(2 + 2 * (g[3] + len(g[4])) for g in groups)
+    return '<div class="o3" style="%s">\n%s\n</div>' % (at(c, r, w, tall), '\n'.join(app_group(*g) for g in groups))
+
+
+SYSTEM_FIXED = (('Keyboard', 'Kb', 'keyboard'), ('Launcher', 'La', 'launcher'))
 C3_EXTRA = r''',
       showGrid: this.props.grid ?? @GRID@,
       rtl: left ? 'rtl' : 'ltr',
@@ -1777,6 +1813,8 @@ C3_EXTRA = r''',
         const run = (from, n) => Array.from({ length: n }, (_, i) => pool[(from + i) % pool.length])
           .map((k) => ({ title: k[0], note: k[1], box: 'transparent' }));
         const steps = (list) => list.map((r) => ({ title: r[0], note: r[1], box: r[2] ? '#000' : 'transparent' }));
+        const picks = (list, sel) => list.map((r, i) => ({ title: r[0], note: r[1] || '', on: i === sel ? 'true' : 'false',
+          bg: i === sel ? '#000' : 'transparent', fg: i === sel ? '#fff' : '#000' }));
         const week = [['Mon 14 Dec', '4 tasks'], ['Tue 15 Dec', '2 tasks'], ['Wed 16 Dec', '5 tasks'], ['Thu 17 Dec', '3 tasks'],
           ['Fri 18 Dec', '2 tasks'], ['Sat 19 Dec', '1 task'], ['Sun 20 Dec', 'Review']];
         const S = {
@@ -1822,7 +1860,28 @@ C3_EXTRA = r''',
           prompts: steps([['Three good things', 'Done', 1], ['What moved today', 'Done', 1], ['What is stuck', 'Open', 0], ['First step tomorrow', 'Open', 0],
             ['Sleep', '7 h', 1], ['Energy', 'Open', 0], ['One line for the week', 'Open', 0]]),
           device: pairs([['Wi-Fi', 'On'], ['Bluetooth', 'Off'], ['Storage', '41 GB'], ['Sync', '08:10']]),
-          apps: appList
+          apps: appList,
+          boox: ['Notes', 'Reader', 'Library', 'Store', 'Files', 'Dictionary', 'Gallery', 'Recorder', 'Calendar', 'Calculator', 'Clock', 'Music']
+            .map((n) => appList.find((a) => a.label === n)),
+          mine: ['Browser', 'Mail', 'Docs', 'Maps', 'Code', 'Terminal', 'Camera'].map((n) => appList.find((a) => a.label === n)),
+          system: ['Settings'].map((n) => appList.find((a) => a.label === n)),
+          areas: picks([['Work'], ['Study'], ['Home'], ['Personal'], ['Admin'], ['Health'], ['Money'], ['Travel'], ['New area', '+']], 1),
+          topics: picks([['Course notes'], ['Kotlin course'], ['Language'], ['Maths'], ['Reading list'], ['Research'], ['Writing'], ['Unsorted'], ['New topic', '+']], 1),
+          kinds: picks([['Notes'], ['Meeting'], ['Journal'], ['Sketch'], ['Plan'], ['Log'], ['Draft'], ['Review'], ['New kind', '+']], 1),
+          stamps: picks([['Date', '2026-12-13'], ['Date and time', '12-13 08:14'], ['Week', '2026-W50'], ['Month', '2026-12'], ['Year', '2026'],
+            ['Number', '03'], ['Date and number', '12-13 01'], ['None', ''], ['New stamp', '+']], 0),
+          types: picks([['Pen', 'Pages'], ['Text', 'Typed'], ['Infinite', 'One canvas'], ['Quick', 'No name step']], 0),
+          templates: picks([['Blank'], ['Lined'], ['Grid'], ['Dotted']], 1),
+          folders: picks([['Study / Kotlin course', 'From name'], ['Study', ''], ['Choose a folder', ''], ['No folder', '']], 0),
+          thens: picks([['Open now'], ['Pin to Home'], ['Link to a project'], ['Stay here']], 0),
+          presets: pairs([['Daily page', 'Personal / Journal / Daily page 2026-12-13'], ['Meeting, last topic', 'Study / Kotlin course / Meeting 2026-12-13'],
+            ['Scratch', 'Scratch 03'], ['Reading notes', 'Study / Reading list / Notes 2026-12'], ['Week plan', 'Home / Plan 2026-W50']]),
+          recentnames: pairs([['Work / Launcher / Sketch 2026-12-12', 'Sat'], ['Personal / Journal / Daily page 2026-12-11', 'Fri'],
+            ['Study / Kotlin course / Notes 2026-12-10', 'Thu'], ['Home / Garden / Plan 2026-W49', 'Wed'], ['Scratch 02', 'Tue']]),
+          lands: picks([['Exercises 2026-11-30'], ['Lecture 2026-12-01'], ['Lecture 2026-12-08'], ['Meeting 2026-12-06'], ['Meeting 2026-12-13', 'New'],
+            ['Notes 2026-11-21'], ['Notes 2026-12-10'], ['Plan 2026-W49'], ['Review 2026-11']], 4),
+          taxonomy: pairs([['Areas', '8'], ['Topics', '23'], ['Kinds', '8'], ['Stamps', '8'], ['Pattern', 'Area / Topic / Kind Date'],
+            ['Folders follow', 'Area / Topic'], ['Quick pattern', 'Quick Date and time'], ['Unfiled notebooks', '4'], ['Edit taxonomy', 'Open']])
         };
         return { @LISTS@ };
       })()'''
@@ -1832,7 +1891,7 @@ C3_PROPS = dict((k, v) for k, v in PROPS.items() if k != 'chromeScale')
 def grid_overlay(cols, rws, left, top):
     line = 'linear-gradient(to %s, rgba(0, 110, 255, %s) 1px, transparent 1px)'
     return '''<sc-if value="{{ showGrid }}" hint-placeholder-val="{{ false }}">
-<div aria-hidden="true" style="position: absolute; left: %dpx; top: %dpx; width: calc(var(--u) * %d + 1px); height: calc(var(--u) * %d + 1px); z-index: 3; pointer-events: none; background-image: %s, %s, %s, %s; background-size: calc(var(--u) * 10) 100%%, 100%% calc(var(--u) * 10), var(--u) 100%%, 100%% var(--u)"></div>
+<div aria-hidden="true" style="position: absolute; left: %dpx; top: %dpx; width: calc(var(--u) * %d + 1px); height: calc(var(--u) * %d + 1px); z-index: 3; pointer-events: none; background-image: %s, %s, %s, %s; background-size: calc(var(--u) * 10) 100%%, 100%% calc(var(--u) * 10), var(--u) 100%%, 100%% var(--u)" data-locked="true"></div>
 </sc-if>''' % (left, top, cols, rws, line % ('right', '.85'), line % ('bottom', '.85'), line % ('right', '.3'), line % ('bottom', '.3'))
 
 
@@ -1873,7 +1932,8 @@ TODAY3 = word3('Sun 13 Dec')
 PT, LT = 12, 10
 
 # ---------------------------------------------------------------- Home, portrait
-# Notebooks 20 columns | rule | canvas 34 columns: Day 14 and Tasks 19.
+# Notebooks 20 columns | rule | canvas 34 columns: Day 14 and Tasks 19. Under the notebooks, the three app
+# groups on two columns of 9: Boox on the left, Apps and System on the right.
 parts = frame3(False, 'Home', 'Home') + [
     controls(7, (2, 20), (23, 14), (38, 19)),
     view_title(2, 10, 20, 'Notebooks', pager3('Previous notebooks', '1 / 3', 'Next notebooks')),
@@ -1881,15 +1941,18 @@ parts = frame3(False, 'Home', 'Home') + [
     view_title(23, 10, 34, 'Canvas', word3('8 widgets')),
     tabs3(2, PT),
     thumbs3(2, PT + 2, 12, 11, 1),
-    '<div style="%s; display: flex; align-items: center; justify-content: space-between"><h2 class="lbl">Pinned apps</h2>'
-    '<button style="display: flex; align-items: center; gap: 4px; font: 600 calc(12px * var(--t))/1 var(--text)">All apps%s</button></div>' % (at(2, 58, 20, 2), ic('fwd', 14)),
-    apps3(2, 60, 20, 20, 2),
+    new_notebook(2, 58),
+    '<div style="%s; display: flex; align-items: center; justify-content: space-between"><h2 class="lbl">Apps</h2>'
+    '<button style="display: flex; align-items: center; gap: 4px; font: 600 calc(12px * var(--t))/1 var(--text)">All apps%s</button></div>' % (at(2, 60, 20, 2), ic('fwd', 14)),
+    app_groups(2, 62, 9, [('Boox', 12, 'boox', 8, ())]),
+    app_groups(13, 62, 9, [('Apps', 7, 'mine', 4, ()), ('System', 5, 'system', 1, SYSTEM_FIXED)]),
     stack(23, PT, 14, [w3('Day', 'Sun 13 Dec', 'day', 10, 'day'), w3_inbox(8), w3('Waiting', '8', 'waiting', 7), w3('Duties', '', 'duties', 5)])[0],
     stack(38, PT, 19, [w3('Tasks', '16 of 16', 'tasks', 16, 'tag'), w3('Projects', '6', 'projects', 6), w3('Plan', 'Week 51', 'plan', 4), w3('Diary', '', 'diary', 4)])[0]]
 board3('C3-home-portrait.dc.html', 'c3-home-portrait', 'C3 Home, portrait, 60 x 80 cells', False, parts)
 
 # ---------------------------------------------------------------- Home, landscape
-# Notebooks 20 | apps 8 | rule | canvas 45: 13, 17 and 13.
+# Notebooks 20 | apps 8 | rule | canvas 45: 13, 17 and 13. The apps column lists the three app groups
+# one under another, 20 rows in all, over the Device panel.
 parts = frame3(True, 'Home', 'Home') + [
     controls(4, (32, 13), (46, 17), (64, 13)),
     view_title(2, 8, 20, 'Notebooks', pager3('Previous notebooks', '1 / 3', 'Next notebooks')),
@@ -1897,8 +1960,9 @@ parts = frame3(True, 'Home', 'Home') + [
     split_rule(31, 8, 52),
     view_title(32, 8, 45, 'Canvas', word3('9 widgets')),
     tabs3(2, LT),
-    thumbs3(2, LT + 2, 12, 12, 1),
-    apps3(23, LT, 8, 20, 1),
+    thumbs3(2, LT + 2, 12, 11, 1),
+    new_notebook(2, 58),
+    app_groups(23, LT, 8, [('Boox', 12, 'boox', 8, ()), ('Apps', 7, 'mine', 6, ()), ('System', 5, 'system', 1, SYSTEM_FIXED)]),
     '<div class="o3" style="%s"><h2 class="lbl r3" style="padding: 0 4px">Device</h2>\n%s\n</div>' % (at(23, 50, 8, 10), each('device', 4, 'pair')),
     stack(32, LT, 13, [w3('Day', 'Sun 13 Dec', 'day', 10, 'day'), w3_inbox(7), w3('Review', 'Week 50', 'review', 5)])[0],
     stack(46, LT, 17, [w3('Tasks', '13 of 16', 'tasks', 13, 'tag'), w3('Projects', '', 'projects', 4), w3('Duties', '', 'duties', 5)])[0],
@@ -2010,8 +2074,10 @@ parts = [
     view_title(15, 25, 20, 'Plan', pager3('Previous week', 'Week 51', 'Next week')),
     cap(15, 28, 20, 'Notebook tile, 6 x 10: thumbnail 6 x 8, caption 6 x 2'),
     thumbs3(15, 29, 3, 10, 0),
-    cap(15, 40, 20, 'App rows, 8 x 2 each'),
-    apps3(15, 41, 8, 4, 1),
+    cap(15, 40, 20, 'App group, 8 x 2 per row: title row, then apps'),
+    app_groups(15, 41, 8, [('Boox', 12, 'boox', 2, ())]),
+    cap(15, 47, 20, 'New notebook group, 20 x 2'),
+    new_notebook(15, 48),
     cap(15, 50, 20, 'Calendar, 14 x 18: a day is 2 x 2'),
     stack(15, 51, 14, [w3_calendar(2)])[0],
     # Widgets
@@ -2036,3 +2102,25 @@ parts = [
     head_rule(76, 30),
 ]
 board3('C3-components.dc.html', 'c3-components', 'C3 Components on the cell grid', False, parts, grid=True)
+
+
+# ---------------------------------------------------------------- New notebook: the name builder
+# A name is built from a taxonomy: one pick per level, joined by the pattern. The levels, their entries and
+# the pattern come from yaml/taxonomy.yaml. Every list below is a widget on the grid, 13 columns wide.
+parts = frame3(False, 'New notebook', 'Home') + [
+    '<div class="f3" style="%s"><span class="g3">Name</span><strong class="cut" style="flex: 1">Study / Kotlin course / Meeting 2026-12-13</strong></div>' % at(2, 7, 42, 2),
+    '<button class="b3" style="%s">Cancel</button>' % at(45, 7, 5, 2),
+    '<button class="b3" style="%s; background: var(--accent); border-color: var(--accent); color: #fff">Create</button>' % at(51, 7, 6, 2),
+    view_title(2, 10, 55, 'Name', word3('Pattern: Area / Topic / Kind Date')),
+    band(12, [(2, 13), (16, 13), (30, 13), (44, 13)], [
+        w3('1 Area', '8', 'areas', 9, 'pick'), w3('2 Topic', 'Study, 8', 'topics', 9, 'pick'),
+        w3('3 Kind', '8', 'kinds', 9, 'pick'), w3('4 Stamp', '8', 'stamps', 9, 'pick')]),
+    view_title(2, 32, 55, 'Notebook', word3('Opens after Create')),
+    band(34, [(2, 13), (16, 13), (30, 13), (44, 13)], [
+        w3('Type', '', 'types', 4, 'pick'), w3('Template', '', 'templates', 4, 'pick'),
+        w3('Folder', '', 'folders', 4, 'pick'), w3('Then', '', 'thens', 4, 'pick')]),
+    view_title(2, 44, 55, 'Shortcuts', word3('One tap fills the name')),
+    band(46, [(2, 27), (30, 27)], [w3('Presets', '5', 'presets', 5), w3('Recent names', '', 'recentnames', 5)]),
+    view_title(2, 58, 55, 'Where it lands', word3('Sorted by name')),
+    band(60, [(2, 27), (30, 27)], [w3('Study / Kotlin course', '9', 'lands', 9, 'pick'), w3('Taxonomy', 'taxonomy.yaml', 'taxonomy', 9)])]
+board3('C3-new-notebook.dc.html', 'c3-new-notebook', 'C3 New notebook, name from the taxonomy', False, parts)
