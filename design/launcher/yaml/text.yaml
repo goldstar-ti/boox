@@ -1,0 +1,299 @@
+# Every string the launcher draws, in one file.
+#
+# How to edit
+#   Change the text on the right of a key. Keep the key itself.
+#   Text in {braces} is filled in by the launcher. Keep the braces, move them
+#   where you like, or drop one you do not want shown.
+#   Keep every value in double quotes. Unquoted on, off, yes and no are read
+#   as true or false by YAML, and a value that starts with { or % will not parse.
+#   An empty value ("") hides that label and keeps the control.
+#
+# These are the strings on the design canvas as of 13 Dec 2026. Sample content
+# (notebook titles, events, tasks) is not here because it comes from the device
+# and from Mux at run time.
+
+launcher:
+
+  header:
+    home: "Home"
+    date: "{weekday} {day} {month}"                 # Sun 13 Dec
+    week: "Week {week}"                             # Week 50
+    day_of_year: "Day {day_of_year}"                # Day 347
+    year: "{year}"
+    date_line: "{weekday} {day} {month}, week {week}"   # one-line form used by concept C and the GLM look
+    # C3 header: the date in bold over the week and the day of the year.
+    date_bold: "{weekday} {day} {month}"            # Sun 13 Dec
+    week_day_line: "week {week} \u2022 day {day_of_year}"   # week 50 • day 347
+    clock: "{hour}:{minute}"                        # 08:14
+    battery: "{percent}%"                           # 82%, shown beside the battery icon
+    battery_words: "Battery {percent}%"             # form used where icons are off
+    battery_label: "Battery"                        # read aloud by a screen reader
+    search_label: "Search"
+    search_placeholder: "Search notebooks, apps and Mux"
+    search_placeholder_local: "Search notebooks and apps"   # used in B and C, where Mux has its own pane or its own add field
+
+  notebooks:
+    title: "Notebooks"
+    tab_recent: "Recent"
+    tab_pinned: "Pinned"
+    tab_folders: "Folders"
+    page: "{page} / {pages}"                        # 1 / 3
+    page_words: "Page {page} of {pages}"
+    previous: "Previous notebooks"
+    next: "Next notebooks"
+    meta_today: "{count} pages, {time}"             # 14 pages, 08:10
+    meta_this_week: "{count} pages, {weekday}"      # 31 pages, Sat
+    meta_dated: "{count} pages, {day} {month}"      # 7 pages, 8 Dec
+    new_note: "New note"
+    empty: "No notebooks yet. New note starts one."
+    # C3: the New group under the notebook tiles. One tap per kind.
+    new_group: "New"
+    new_pen: "Pen"
+    new_text: "Text"
+    new_infinite: "Infinite"
+    new_quick: "Quick"
+
+  # C3 Type: the settings screen for type.yaml. Role and axis names come from type.yaml.
+  type_screen:
+    screen: "Type"
+    preset: "Preset"
+    copy_from_role: "Copy from role"
+    reset_role: "Reset role"
+    reset_all: "Reset all"
+    save: "Save"
+    roles_title: "Roles"
+    role_strip: "Role"
+    role_summary: "Size / wght / wdth"
+    all_roles: "All roles"
+    family: "Family"
+    text_scale: "Text scale"
+    grade_offset: "Grade, added to every role"
+    optical_size: "Optical size"
+    optical_auto: "Follows size"
+    figures: "Figures"
+    differ: "Roles that differ from Default"
+    setting: "Setting"
+    step: "Step"
+    less: "Less"
+    more: "More"
+    size: "Size, px"
+    line_height: "Line height"
+    tracking: "Tracking, em"
+    capitals: "Capitals"
+    preview_title: "Preview"
+    preview_hint: "Every role as set"
+    summary: "{size} px, wght {wght}, wdth {wdth}"
+
+  # C3 Fonts: the family picker. Type names come from type.yaml under catalogue.groups.
+  fonts_screen:
+    screen: "Fonts"
+    search_placeholder: "Search {count} families"
+    target: "For"
+    preview: "Preview"
+    use: "Use"
+    title: "Fonts"
+    count: "{variable} of {families}"               # 567 of 1,961
+    type: "Type"
+    families: "Families"
+    has_axis: "Has axis"
+    two_plus_axes: "Two or more axes"
+    custom_axes: "Custom axes"
+    file: "File"
+    file_size: "{mb} MB"
+    logo_drawn: "Drawn mark"
+    sort: "Sort"
+    sort_most_axes: "Most axes"
+    sort_name: "Name"
+    sort_most_used: "Most used"
+    sort_newest: "Newest"
+    catalogue: "Catalogue"
+    source: "Source"
+    with_axes: "With axes"
+    refreshed: "Refreshed"
+    refresh: "Refresh"
+    refresh_every: "Every {days} days"
+    refresh_now: "Refresh now"
+    on_device: "On device"
+    not_used: "Not used"
+    roles_count: "{count} roles"
+    bundled: "Bundled with the app"
+    downloaded: "Downloaded"
+    family: "Family"
+    axes: "Axes"
+    axes_count: "{count} axes"
+    more_axes: "+{count}"
+    axis: "Axis"
+    range: "Range"
+    range_value: "{min} to {max}"
+    sample: "Sample"
+    sample_default: "Default"
+    about: "About"
+    scripts: "Scripts"
+    updated: "Updated"
+    italic: "Italic"
+    status: "Status"
+    roles_using: "Roles using it"
+    use_for: "Use for"
+    use_all: "All roles"
+    use_display: "Display roles"
+    use_text: "Text roles"
+    use_role_only: "{role} only"
+    keep: "Keep on device"
+
+  # C3 New notebook: the name builder. Level names and entries live in taxonomy.yaml.
+  new_notebook:
+    screen: "New notebook"
+    name_field: "Name"
+    create: "Create"
+    cancel: "Cancel"
+    name_title: "Name"
+    pattern_hint: "Pattern: {pattern}"              # Pattern: Area / Topic / Kind Date
+    level_title: "{number} {level}"                 # 1 Area
+    new_entry: "New {level}"                        # New area
+    notebook_title: "Notebook"
+    opens_hint: "Opens after Create"
+    type: "Type"
+    template: "Template"
+    folder: "Folder"
+    folder_from_name: "From name"
+    folder_choose: "Choose a folder"
+    folder_none: "No folder"
+    then: "Then"
+    then_open: "Open now"
+    then_pin: "Pin to Home"
+    then_link: "Link to a project"
+    then_stay: "Stay here"
+    shortcuts_title: "Shortcuts"
+    shortcuts_hint: "One tap fills the name"
+    presets: "Presets"
+    recent_names: "Recent names"
+    lands_title: "Where it lands"
+    lands_hint: "Sorted by name"
+    lands_new: "New"
+    taxonomy: "Taxonomy"
+    unfiled: "Unfiled notebooks"
+    edit_taxonomy: "Edit taxonomy"
+
+  apps:
+    title: "Pinned apps"
+    all: "All apps"
+    # C3: app groups. Group names live in config.yaml under apps.groups.
+    group_count: "{count}"                          # 12
+    group_open: "Open {group}"                      # read out for the title row
+    empty: "Nothing pinned. Open All apps and press and hold an app to pin it."
+    # Per-app labels live in config.yaml under apps.labels, keyed by package name.
+
+  mux:
+    name: "Mux"
+    today: "Today"
+    title_today: "Mux today"
+    open: "Open Mux"
+    synced: "Synced {time}. Showing the saved copy."
+    synced_short: "Synced {time}. Saved copy."
+    never_synced: "Not synced yet. Open Mux once on this network."
+    live: "Live"
+    live_pane_label: "Mux, live"
+    reload: "Reload Mux"
+    timer: "Timer {elapsed}"                        # Timer 00:42
+    day: "Day"
+    next_event: "Next"
+    tasks: "Tasks"
+    tasks_due: "Tasks due"
+    tasks_page: "Page {page} of {pages}"
+    mark_done: "Mark done"
+    # C3 samples.
+    view_notebooks: "Notebooks"
+    view_canvas: "Canvas"
+    widgets_count: "{count} widgets"
+    focus: "Focus"
+    goals: "Goals for week {week}"
+    device: "Device"
+    inbox: "Inbox"
+    inbox_count: "Inbox {count}"                    # Inbox 2
+    capture_placeholder: "Capture to Inbox"
+    capture_label: "Capture"
+    send: "Send"
+    waiting: "Waiting"
+    duties: "Duties"
+    projects: "Projects"
+    plan: "Plan"                                    # sample widget on C in portrait and on C2
+    diary: "Diary"                                  # sample widget on C in portrait and on C2
+    review: "Review"                                # sample widget on C2 in landscape
+    # C2 screens. Two views share a screen, split by a vertical rule.
+    screen_today_plan: "Today and plan"
+    screen_diary_review: "Diary and review"
+    view_today: "Today"
+    view_plan: "Plan"
+    view_diary: "Diary"
+    view_review: "Review"
+    week: "Week {week}"
+    # Sample widgets on the C2 screens.
+    overdue: "Overdue"
+    habits: "Habits"
+    unscheduled: "Unscheduled"
+    someday: "Someday"
+    tomorrow: "Tomorrow"
+    todays_page: "Today's page"
+    page_of: "page {page} of {pages}"
+    pages: "Pages"
+    write: "Write"
+    entries: "Entries"
+    entries_this_month: "Entries this month"
+    pages_this_month: "Pages this month"
+    on_this_day: "On this day"
+    prompts: "Prompts"
+    weekly_review: "Weekly review"
+    this_week: "This week"
+    next_week: "Next week"
+    carried_over: "Carried over"
+    mark_done: "Mark done"
+    # C3 samples.
+    view_notebooks: "Notebooks"
+    view_canvas: "Canvas"
+    widgets_count: "{count} widgets"
+    focus: "Focus"
+    goals: "Goals for week {week}"
+    device: "Device"
+    # Mux navigation, drawn by the launcher in concepts B and C.
+    nav_home: "Home"
+    nav_today: "Today"                              # C2 rail: Home, Today (with Plan), Diary (with Review)
+    nav_inbox: "Inbox"
+    nav_plan: "Plan"
+    nav_diary: "Diary"
+    nav_review: "Review"
+    # Concept C, where the Mux Home canvas is the home screen.
+    canvas_title: "Home canvas"
+    quick_add_label: "Quick add"
+    quick_add_placeholder: "Add a task, note or event"
+    add: "Add"
+    edit_canvas: "Edit canvas"
+
+  rail:
+    label: "Launcher"
+    tune: "Tune"                                    # opens the e-ink settings sheet
+    light: "Light"                                  # front light
+    regal: "Regal"                                  # current refresh mode. Shows the mode's own name.
+    clean: "Clean"                                  # full refresh to clear ghosting
+    files: "Files"
+    mux: "Mux"
+    apps: "Apps"
+    desk: "Desk"                                    # concept B, show the notebook pane only
+    split: "Split"                                  # concept B, show both panes
+    back: "Back"
+    next: "Next"
+    previous: "Previous"
+    previous_page: "Previous page"
+    next_page: "Next page"
+    page: "{page} / {pages}"
+    new_note: "New note"
+    new_note_short: "Note"                          # C2, under the plus on the narrow rail
+
+  refresh_modes:
+    # Names the launcher shows for each refresh mode. The left side is fixed.
+    regal: "Regal"
+    speed: "Speed"
+    smooth: "Smooth"
+    hd: "HD"
+    balanced: "Balanced"
+    fast: "Fast"
+    ultrafast: "Ultrafast"

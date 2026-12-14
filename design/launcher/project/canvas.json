@@ -1,0 +1,323 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "A-landscape.dc.html": {
+      "h": 992,
+      "title": "A Mux panels, landscape",
+      "w": 1323,
+      "x": 0,
+      "y": 1743
+    },
+    "B-landscape.dc.html": {
+      "h": 992,
+      "title": "B Split desk, landscape",
+      "w": 1323,
+      "x": 1403,
+      "y": 1743
+    },
+    "B-portrait.dc.html": {
+      "h": 1323,
+      "title": "B Split desk, portrait",
+      "w": 992,
+      "x": 1403,
+      "y": 0
+    },
+    "C-landscape.dc.html": {
+      "h": 992,
+      "title": "C Mux as launcher, landscape",
+      "w": 1323,
+      "x": 2806,
+      "y": 1743
+    },
+    "C-portrait.dc.html": {
+      "h": 1323,
+      "title": "C Mux as launcher, portrait",
+      "w": 992,
+      "x": 2806,
+      "y": 0
+    },
+    "C2-landscape.dc.html": {
+      "h": 992,
+      "page": "c2",
+      "title": "C2 Mux home, landscape, 5 columns",
+      "w": 1323,
+      "x": 1072,
+      "y": 0
+    },
+    "C2-portrait.dc.html": {
+      "h": 1323,
+      "page": "c2",
+      "title": "C2 Mux home, portrait, 3 columns",
+      "w": 992,
+      "x": 0,
+      "y": 0
+    },
+    "GLM-landscape.dc.html": {
+      "h": 992,
+      "title": "A in GLM look, landscape",
+      "w": 1323,
+      "x": 4409,
+      "y": 1743
+    },
+    "GLM-portrait.dc.html": {
+      "h": 1323,
+      "title": "A in GLM look, portrait",
+      "w": 992,
+      "x": 4409,
+      "y": 0
+    },
+    "Icons.dc.html": {
+      "h": 1500,
+      "title": "Icons: Tabler, Phosphor and eight other treatments",
+      "w": 1323,
+      "x": 1403,
+      "y": 3155
+    },
+    "Main.dc.html": {
+      "h": 1323,
+      "title": "A Mux panels, portrait",
+      "w": 992,
+      "x": 0,
+      "y": 0
+    },
+    "Type.dc.html": {
+      "h": 1500,
+      "title": "Type: 20 variable fonts and Bebas Neue",
+      "w": 1323,
+      "x": 0,
+      "y": 3155
+    },
+    "C2-today-portrait.dc.html": {
+      "h": 1323,
+      "page": "c2",
+      "title": "C2 Today and plan, portrait, 2 + 1",
+      "w": 992,
+      "x": 0,
+      "y": 1443
+    },
+    "C2-today-landscape.dc.html": {
+      "h": 992,
+      "page": "c2",
+      "title": "C2 Today and plan, landscape, 2 + 3",
+      "w": 1323,
+      "x": 1072,
+      "y": 1443
+    },
+    "C2-diary-portrait.dc.html": {
+      "h": 1323,
+      "page": "c2",
+      "title": "C2 Diary and review, portrait, 2 + 1",
+      "w": 992,
+      "x": 0,
+      "y": 2886
+    },
+    "C2-diary-landscape.dc.html": {
+      "h": 992,
+      "page": "c2",
+      "title": "C2 Diary and review, landscape, 3 + 2",
+      "w": 1323,
+      "x": 1072,
+      "y": 2886
+    },
+    "C3-home-portrait.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Home, portrait, 60 x 80 cells",
+      "w": 992,
+      "x": 0,
+      "y": 0
+    },
+    "C3-home-landscape.dc.html": {
+      "h": 992,
+      "page": "c3",
+      "title": "C3 Home, landscape, 80 x 60 cells",
+      "w": 1323,
+      "x": 1072,
+      "y": 0
+    },
+    "C3-components.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Components on the cell grid",
+      "w": 992,
+      "x": 2475,
+      "y": 0
+    },
+    "C3-today-portrait.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Today and plan, portrait",
+      "w": 992,
+      "x": 0,
+      "y": 1443
+    },
+    "C3-today-landscape.dc.html": {
+      "h": 992,
+      "page": "c3",
+      "title": "C3 Today and plan, landscape",
+      "w": 1323,
+      "x": 1072,
+      "y": 1443
+    },
+    "C3-diary-portrait.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Diary and review, portrait",
+      "w": 992,
+      "x": 0,
+      "y": 2886
+    },
+    "C3-diary-landscape.dc.html": {
+      "h": 992,
+      "page": "c3",
+      "title": "C3 Diary and review, landscape",
+      "w": 1323,
+      "x": 1072,
+      "y": 2886
+    },
+    "C3-new-notebook.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 New notebook, name from the taxonomy",
+      "w": 992,
+      "x": 2475,
+      "y": 1443
+    },
+    "C3-type.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Type, Roboto Flex roles and axes",
+      "w": 992,
+      "x": 3547,
+      "y": 0
+    },
+    "C3-fonts.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Fonts, variable families by type",
+      "w": 992,
+      "x": 3547,
+      "y": 1443
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-13T07:14:37Z",
+    "v": 1
+  },
+  "designSystems": [
+    {
+      "artifact": "https://claude.ai/artifact/CDCaFfgBJbWAo5NfU5FVri",
+      "copiedAt": "2026-12-13T13:30:00Z",
+      "namespace": "glm-android-app",
+      "title": "GLM Android app",
+      "version": "1797071084-f95c"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "t-portrait",
+    "t-landscape",
+    "t-glm",
+    "t-type",
+    "t-c2",
+    "t-c3"
+  ],
+  "notes": {
+    "t-c2": {
+      "kind": "title1",
+      "maxW": 2395,
+      "page": "c2",
+      "text": "C2 Mux screens: 3 column units in portrait, 5 in landscape",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t-glm": {
+      "kind": "title1",
+      "maxW": 1323,
+      "text": "GLM Android app look",
+      "w": 240,
+      "x": 4409,
+      "y": -300
+    },
+    "t-landscape": {
+      "kind": "title1",
+      "maxW": 4129,
+      "text": "Timetable look, landscape",
+      "w": 240,
+      "x": 0,
+      "y": 1443
+    },
+    "t-portrait": {
+      "kind": "title1",
+      "maxW": 3798,
+      "text": "Timetable look, portrait: three ways to bring Mux in",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t-type": {
+      "kind": "title1",
+      "maxW": 2726,
+      "text": "Type and icons",
+      "w": 240,
+      "x": 0,
+      "y": 2855
+    },
+    "t-c3": {
+      "kind": "title1",
+      "maxW": 4539,
+      "page": "c3",
+      "text": "C3 Cell grid: 60 x 80 cells in portrait, 80 x 60 in landscape, strokes inside",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "B-portrait.dc.html",
+    "C-portrait.dc.html",
+    "A-landscape.dc.html",
+    "B-landscape.dc.html",
+    "C-landscape.dc.html",
+    "Type.dc.html",
+    "Icons.dc.html",
+    "GLM-portrait.dc.html",
+    "GLM-landscape.dc.html",
+    "C2-portrait.dc.html",
+    "C2-landscape.dc.html",
+    "C2-today-portrait.dc.html",
+    "C2-today-landscape.dc.html",
+    "C2-diary-portrait.dc.html",
+    "C2-diary-landscape.dc.html",
+    "C3-home-portrait.dc.html",
+    "C3-home-landscape.dc.html",
+    "C3-components.dc.html",
+    "C3-today-portrait.dc.html",
+    "C3-today-landscape.dc.html",
+    "C3-diary-portrait.dc.html",
+    "C3-diary-landscape.dc.html",
+    "C3-new-notebook.dc.html",
+    "C3-type.dc.html",
+    "C3-fonts.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "concepts",
+      "name": "Concepts"
+    },
+    {
+      "id": "c2",
+      "name": "C2 Mux home"
+    },
+    {
+      "id": "c3",
+      "name": "C3 Cell grid"
+    }
+  ],
+  "title": "Boox launcher"
+}

@@ -1,0 +1,95 @@
+# The notebook taxonomy: the parts a notebook name is built from.
+#
+# The New notebook screen shows one list per level. One tap per level builds
+# the name, the launcher files the notebook in the matching folder, and
+# notebooks sort by name inside it.
+#
+# How to edit
+#   Add, remove or reorder entries. The order here is the order on screen.
+#   Keep every value in double quotes.
+#   Every entry below is a generic sample. Replace them with your own.
+#
+# A name the pattern produces: "Study / Kotlin course / Meeting 2026-12-13"
+
+taxonomy:
+  separator: " / "             # between levels. Avoid characters a file system rejects.
+  pattern: "{area}{sep}{topic}{sep}{kind} {stamp}"
+  quick_pattern: "Quick {stamp_datetime}"   # used by the Quick button, which skips the name step
+  folders_follow: ["area", "topic"]         # the notebook is filed under Area / Topic. [] files nothing.
+  skip_empty_levels: true      # a level left unpicked drops out of the name with its separator
+  remember_last: true          # opens with the last Area and Topic already picked
+  allow_new_on_screen: true    # the "New area", "New topic" rows. New entries are written back here.
+  list_page_size: 8            # entries per level before the list pages
+
+  levels:
+    # Level 1. The broad part of life or work a notebook belongs to.
+    area:
+      label: "Area"
+      entries: ["Work", "Study", "Home", "Personal", "Admin", "Health", "Money", "Travel"]
+
+    # Level 2. Topics hang off an area, so each area keeps a short list.
+    topic:
+      label: "Topic"
+      entries:
+        "Work": ["Launcher", "Clients", "Planning"]
+        "Study": ["Course notes", "Kotlin course", "Language", "Maths", "Reading list", "Research", "Writing", "Unsorted"]
+        "Home": ["Garden", "Repairs", "Household"]
+        "Personal": ["Journal", "Ideas"]
+        "Admin": ["Paperwork"]
+        "Health": ["Training"]
+        "Money": ["Budget"]
+        "Travel": ["Trips"]
+
+    # Level 3. What sort of notebook it is. A kind can set the type and template.
+    kind:
+      label: "Kind"
+      entries:
+        - { name: "Notes" }
+        - { name: "Meeting", template: "Lined" }
+        - { name: "Journal", template: "Lined" }
+        - { name: "Sketch", type: "infinite", template: "Blank" }
+        - { name: "Plan", template: "Grid" }
+        - { name: "Log", type: "text" }
+        - { name: "Draft", type: "text" }
+        - { name: "Review" }
+
+    # Level 4. The part that makes the name unique and keeps a folder in date order.
+    stamp:
+      label: "Stamp"
+      default: "date"
+      entries:
+        - { id: "date", label: "Date", format: "yyyy-MM-dd" }
+        - { id: "datetime", label: "Date and time", format: "MM-dd HH:mm" }
+        - { id: "week", label: "Week", format: "YYYY-'W'ww" }
+        - { id: "month", label: "Month", format: "yyyy-MM" }
+        - { id: "year", label: "Year", format: "yyyy" }
+        - { id: "number", label: "Number", format: "{n:02}" }       # next free number in the folder
+        - { id: "date_number", label: "Date and number", format: "MM-dd {n:02}" }
+        - { id: "none", label: "None", format: "" }
+
+  # The four notebook types on the New group. Which of them the notes app can
+  # create directly is still to be tested on the device.
+  types:
+    - { id: "pen", label: "Pen", note: "Pages" }
+    - { id: "text", label: "Text", note: "Typed" }
+    - { id: "infinite", label: "Infinite", note: "One canvas" }
+    - { id: "quick", label: "Quick", note: "No name step" }
+
+  templates: ["Blank", "Lined", "Grid", "Dotted"]
+
+  # What happens after Create.
+  then:
+    default: "open"            # open | pin | link_project | stay
+
+  # One tap fills every level. A preset can leave a level out.
+  presets:
+    - { label: "Daily page", area: "Personal", topic: "Journal", kind: "Daily page", stamp: "date", type: "pen", template: "Lined" }
+    - { label: "Meeting, last topic", area: "@last", topic: "@last", kind: "Meeting", stamp: "date", type: "pen" }
+    - { label: "Scratch", kind: "Scratch", stamp: "number", type: "pen" }
+    - { label: "Reading notes", area: "Study", topic: "Reading list", kind: "Notes", stamp: "month", type: "pen" }
+    - { label: "Week plan", area: "Home", kind: "Plan", stamp: "week", type: "pen", template: "Grid" }
+
+  # Notebooks whose names do not fit the pattern are counted as unfiled and
+  # listed on the taxonomy screen so they can be renamed in one pass.
+  unfiled:
+    show_count: true

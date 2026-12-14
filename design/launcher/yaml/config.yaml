@@ -1,0 +1,226 @@
+# Launcher settings. Draft schema, written alongside the design canvas.
+#
+# Each key under look, type, size, icons and status matches a tweak on the
+# canvas artboards, so a value you like there can be copied straight in here.
+# Keys under paging, eink, pen, notebooks, apps and mux have no tweak. They
+# describe behaviour the Kotlin app will need and are open to change.
+#
+# Nothing here is a secret. Keep tokens and passwords out of this file.
+
+launcher:
+
+  # ------------------------------------------------------------------ home
+  home:
+    concept: "panels"          # panels (A) | split (B) | canvas (C)
+    orientation: "auto"        # auto | portrait | landscape
+    # Blocks on the home page, top to bottom. Remove one to hide it.
+    blocks: ["notebooks", "apps", "mux_day", "mux_tasks"]
+
+  # ------------------------------------------------------------------ look
+  look:
+    theme: "timetable"         # timetable | glm
+    accent: "#000000"          # "#000000" ink only | "#B3261E" red | "#1F4E9C" blue
+    hand: "right"              # right | left. Side the rail sits on.
+    rail_width_dp: 50          # C2. The Concepts boards use 62.
+    units_portrait: 3          # C2 screens are cut into equal column units. A view or widget takes whole units.
+    units_landscape: 5
+    invert_selected: true      # selected state is black with white text
+
+  # ------------------------------------------------------------------ type
+  # C3 uses one family, Roboto Flex, with a set of axis values per role. Those
+  # live in type.yaml. The keys below apply to the earlier boards (A, B, C, C2).
+  type:
+    roles_file: "type.yaml"
+    display: "Oswald"          # headings, numerals, rail labels
+    text: "Inter Tight"        # rows and body text
+    # The 21 families on the Type sheet. 20 are variable; Bebas Neue is one weight.
+    #   Oswald, Inter Tight, Bebas Neue, Roboto Flex, Bricolage Grotesque,
+    #   Antonio, League Gothic, Big Shoulders, Anybody, Sofia Sans Condensed,
+    #   Instrument Sans, Hanken Grotesk, Schibsted Grotesk, Public Sans,
+    #   Work Sans, Atkinson Hyperlegible Next, Geist, JetBrains Mono,
+    #   Recursive, Literata, Roboto Serif
+    display_weight: 600
+    display_caps: true
+    # Extra variable axes, by family. Ignored for a family without that axis.
+    axes:
+      "Roboto Flex": { wdth: 100, GRAD: 0 }
+      "Bricolage Grotesque": { wdth: 100 }
+      "Recursive": { MONO: 0, CASL: 0 }
+
+  # ------------------------------------------------------------------ size
+  # Text and chrome scale separately. Rows per panel drop as chrome grows so
+  # nothing ever scrolls.
+  size:
+    text_scale: 1.0            # 0.8 to 1.5. Text only.
+    chrome_scale: 1.0          # 0.8 to 1.5. Rail, buttons, row heights, thumbnails, icons.
+    rule: 2                    # px, 2 to 6. Never below 2, which reads too light on e-ink.
+    touch_min: 48              # dp. Smallest target. A pen can go lower; a finger cannot.
+
+  # ------------------------------------------------------------------ status
+  status:
+    show: true                 # the header clock and battery as a pair
+    layout: "stacked"          # stacked puts the time on one row and the battery under it | inline sets them side by side
+    date_rows: ["week", "day_of_year", "year"]   # rows of the small block beside the date, top to bottom
+    clock: true
+    clock_24h: true
+    clock_update: "minute"     # minute | five_minutes | on_wake
+    clock_refresh: "partial"   # partial redraws only the clock's rectangle
+    battery: true
+    battery_form: "icon_and_percent"   # icon_and_percent | percent | words
+
+  # ------------------------------------------------------------------ icons
+  icons:
+    show: "icon_and_word"      # icon_and_word | icon | word | monogram_and_word
+    set: "tabler"              # tabler | phosphor
+    tabler_stroke: 2           # 1 to 2.5 in steps of 0.25
+    phosphor_weight: "regular" # thin | light | regular | bold | fill | duotone
+    size: 24                   # dp, before chrome_scale
+
+    # How an app gets its icon. First hit wins. Remove a step to skip it.
+    match_order: ["override", "role", "brand", "name", "tag", "monogram"]
+
+    # Other ways to draw an app with no match, or every app if you prefer.
+    fallback: "monogram"       # monogram | wordmark | themed_layer | one_bit | greyscale | colour
+
+    # Step 1. Your choice for one app, keyed by package name. Either set may be left out.
+    # A label, or a file of your own, works too.
+    overrides:
+      "com.example.terminal": { tabler: "terminal-2", phosphor: "terminal-window" }
+      # "com.example.reader": { label: "READ" }
+      # "com.example.maps": { file: "icons/maps.svg" }
+
+    # Step 2. A role names an icon in each set. An app gets a role from its
+    # package name, from the launcher categories it declares, or from its label.
+    roles:
+      notes:      { tabler: "notebook",   phosphor: "notebook" }
+      reader:     { tabler: "book",       phosphor: "book-open" }
+      library:    { phosphor: "books" }
+      docs:       { tabler: "file-text",  phosphor: "file-text" }
+      gallery:    { tabler: "photo",      phosphor: "image" }
+      recorder:   { tabler: "microphone", phosphor: "microphone" }
+      dictionary: { phosphor: "translate" }
+      store:      { phosphor: "storefront" }
+      music:      { phosphor: "music-notes" }
+      settings:   { phosphor: "gear" }
+
+    # Put an app in a role by package name. The standard Android categories
+    # (browser, email, calendar, music, maps, gallery, calculator, files)
+    # are read from the app itself and need no entry here.
+    role_of:
+      "com.example.notes": "notes"
+      "com.example.reader": "reader"
+
+    # Step 3. Brand icons (Tabler brand-*, Phosphor *-logo).
+    brands: true
+
+    # Launcher chrome. Fixed by the design, and yours to change.
+    chrome:
+      tune:    { tabler: "adjustments-horizontal", phosphor: "sliders-horizontal" }
+      light:   { tabler: "sun",                    phosphor: "sun" }
+      regal:   { tabler: "contrast-2",             phosphor: "circle-half" }
+      clean:   { tabler: "refresh",                phosphor: "arrows-clockwise" }
+      files:   { tabler: "folder",                 phosphor: "folder" }
+      mux:     { tabler: "checklist",              phosphor: "list-checks" }
+      apps:    { tabler: "apps",                   phosphor: "squares-four" }
+      back:    { tabler: "chevron-up",             phosphor: "caret-up" }
+      next:    { tabler: "chevron-down",           phosphor: "caret-down" }
+      new:     { tabler: "plus",                   phosphor: "plus" }
+      search:  { tabler: "search",                 phosphor: "magnifying-glass" }
+      battery: { tabler: "battery-3",              phosphor: "battery-high" }
+
+  # ------------------------------------------------------------------ paging
+  # Lists page. Nothing scrolls, so each move is one clean redraw.
+  paging:
+    notebooks_per_page: "fit"  # fit, or a number
+    tasks_per_page: "fit"
+    wrap: false                # Next on the last page goes back to the first
+    volume_keys: true          # page with the hardware keys if a case has them
+    swipe: false               # a swipe pages too. Off keeps pen strokes from paging.
+
+  # ------------------------------------------------------------------ e-ink
+  # Mode names follow the Onyx SDK. Check each on the device before relying on it.
+  eink:
+    home_refresh: "regal"      # regal | gu | du | gc. Regal is clean for text with little flashing.
+    typing_refresh: "du"       # used while a text field has focus
+    full_refresh_every: 8      # page turns between full (gc) refreshes. 0 turns this off.
+    full_refresh_on_return: true   # one gc when you come back from an app
+    animations: false
+    colour: "accent_only"      # none | accent_only | icons. Kaleido colour is 150 ppi and muted.
+    front_light:
+      show_in_rail: true
+      remember: true
+
+  # ------------------------------------------------------------------ pen
+  pen:
+    hold_ms: 350               # press and hold with the pen
+    hold_action: "pin_menu"    # pin_menu | none
+    side_button: "none"        # none | new_note | clean
+    hover_preview: false
+
+  # ------------------------------------------------------------------ notebooks
+  notebooks:
+    source: "boox_notes"       # boox_notes | export_folder | shortcuts
+    export_folder: "[YOUR EXPORT FOLDER]"   # used when source is export_folder
+    default_tab: "recent"      # recent | pinned | folders
+    thumbnails: true           # false shows titles only, which fits more per page
+    new_note_template: ""      # a Boox Notes template name, or empty for blank
+    # C3: the New group under the notebook tiles. Order here is order on screen.
+    # Names, folders and presets come from taxonomy.yaml.
+    new_group: ["pen", "text", "infinite", "quick"]
+    name_builder: true         # false makes every kind behave like Quick
+
+  # ------------------------------------------------------------------ apps
+  apps:
+    pinned: []                 # package names, in order. Empty shows the most used.
+    hidden: []
+    labels: {}                 # package name to your own label
+    sort_all: "name"           # name | recent | most_used
+    # C3: app groups. Each group is a title row and its apps. An app joins the
+    # first group whose rule it meets, and "members" overrides every rule.
+    groups:
+      - id: "boox"
+        label: "Boox"
+        match: { package_prefix: ["com.onyx."] }   # apps that ship with the tablet
+        members: []            # package names added by hand
+        rows_portrait: 8
+        rows_landscape: 8
+      - id: "apps"
+        label: "Apps"
+        match: { rest: true }  # everything installed that no other group claims
+        members: []
+        rows_portrait: 4
+        rows_landscape: 6
+      - id: "system"
+        label: "System"
+        match: { roles: ["settings", "input_method", "home"] }   # settings, keyboards, launchers
+        members: []
+        rows_portrait: 3
+        rows_landscape: 3
+    group_layout: "stacked"    # stacked | tabs | collapsed
+    group_order_when_cut: "pinned"   # pinned | most_used
+
+  # ------------------------------------------------------------------ mux
+  mux:
+    enabled: true
+    url: "[YOUR MUX URL]"
+    mode: "panels"             # panels (native, from a read-only summary) | web (live pane)
+    sync_minutes: 15
+    sync_on_wake: true
+    offline: "saved_copy"      # saved_copy | hide
+    panels: ["day", "tasks", "inbox"]   # also: waiting, duties, projects
+    capture: true              # the Capture to Inbox field
+    web_contrast: true         # Onyx web view contrast optimise, for the live pane
+
+# C3: the cell grid. One cell is 62 device pixels on the 1860 x 2480 panel, 16.53 dp.
+# Every component is placed by column, row, width and height in cells, with its strokes inside those cells.
+grid:
+  cell_px: 62
+  portrait: { columns: 60, rows: 80 }
+  landscape: { columns: 80, rows: 60 }
+  row_cells: 2                 # a list row and a widget strip
+  gutter_cells: 1              # between columns. Widgets stack with none between them.
+  system_bar_rows: 2           # kept clear at the top
+  rail: { width: 3, button: [3, 3], new_note: [3, 5], page_count: [3, 2] }
+  show_overlay: false          # draws the cells over the screen
+  # A placed component. Columns and rows count from 1.
+  # example: { widget: "tasks", column: 17, row: 12, width: 20, rows: 16 }

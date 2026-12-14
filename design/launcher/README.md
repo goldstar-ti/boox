@@ -1,0 +1,354 @@
+# Boox launcher: design files
+
+Working files for a replacement home screen on a Boox Note Air6 C. Nothing here is app code yet. The folder holds a design canvas, the scripts that build it, and two draft YAML files the Kotlin app is meant to read.
+
+## The canvas
+
+- Title: Boox launcher
+- Link: https://claude.ai/artifact/8DyU7pJ2viHbQ7BayDZVL7
+- Slug: `3a7fb1f9-ee13-406e-947d-f6e9011a9c44`
+
+The canvas is private, so the link opens only for its owner. It has three pages. "Concepts" holds the three concepts, the GLM look and the two sheets. "C2 Mux home" holds concept C taken forward, with its Today and plan and Diary and review screens (add `#page-c2` to the link). "C3 Cell grid" holds the same screens rebuilt on a fine cell grid, with a component sheet (`#page-c3`).
+
+| Board | File | Size |
+|---|---|---|
+| A Mux panels, portrait | `project/Main.dc.html` | 992 x 1323 |
+| B Split desk, portrait | `project/B-portrait.dc.html` | 992 x 1323 |
+| C Mux as launcher, portrait | `project/C-portrait.dc.html` | 992 x 1323 |
+| A, B and C in landscape | `project/A-landscape.dc.html` and so on | 1323 x 992 |
+| A in GLM look, portrait and landscape | `project/GLM-portrait.dc.html`, `project/GLM-landscape.dc.html` | as above |
+| Type sheet, 21 families | `project/Type.dc.html` | 1323 x 1500 |
+| Icons sheet, ten treatments and the match tables | `project/Icons.dc.html` | 1323 x 1500 |
+| C2 Mux home, portrait, 3 columns | `project/C2-portrait.dc.html` | 992 x 1323 |
+| C2 Mux home, landscape, 5 columns | `project/C2-landscape.dc.html` | 1323 x 992 |
+| C2 Today and plan, portrait, 2 + 1 | `project/C2-today-portrait.dc.html` | 992 x 1323 |
+| C2 Today and plan, landscape, 2 + 3 | `project/C2-today-landscape.dc.html` | 1323 x 992 |
+| C2 Diary and review, portrait, 2 + 1 | `project/C2-diary-portrait.dc.html` | 992 x 1323 |
+| C2 Diary and review, landscape, 3 + 2 | `project/C2-diary-landscape.dc.html` | 1323 x 992 |
+| C3 Home, portrait, 60 x 80 cells | `project/C3-home-portrait.dc.html` | 992 x 1323 |
+| C3 Home, landscape, 80 x 60 cells | `project/C3-home-landscape.dc.html` | 1323 x 992 |
+| C3 Today and plan, portrait | `project/C3-today-portrait.dc.html` | 992 x 1323 |
+| C3 Today and plan, landscape | `project/C3-today-landscape.dc.html` | 1323 x 992 |
+| C3 Diary and review, portrait | `project/C3-diary-portrait.dc.html` | 992 x 1323 |
+| C3 Diary and review, landscape | `project/C3-diary-landscape.dc.html` | 1323 x 992 |
+| C3 Components on the cell grid | `project/C3-components.dc.html` | 992 x 1323 |
+| C3 New notebook, name from the taxonomy | `project/C3-new-notebook.dc.html` | 992 x 1323 |
+| C3 Type, Roboto Flex roles and axes | `project/C3-type.dc.html` | 992 x 1323 |
+| C3 Fonts, variable families by type | `project/C3-fonts.dc.html` | 992 x 1323 |
+
+Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
+
+## Folder layout
+
+```
+design/launcher/
+  project/         the canvas files as published (canvas.json and twenty-six .dc.html artboards)
+  tools/
+    match_icons.py   matches apps to Tabler and Phosphor icons, writes icons.json
+    icons.json       the matches and the path data the boards embed
+    build_boards.py  writes all twenty-six artboards into project/
+    font_catalogue.py  reduces a Google Fonts catalogue to the variable families by type
+    fonts_sample.json  the snapshot the Fonts board draws, made by font_catalogue.py
+  yaml/
+    text.yaml        every string the launcher draws
+    config.yaml      every setting, matching the tweaks on the canvas
+    taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
+    type.yaml        Roboto Flex: the nine type roles and every axis value of each, the logo, the font catalogue
+```
+
+`project/ds/` is in `.gitignore`. On the canvas it holds an installed copy of the GLM Android app design system (its tokens and stylesheet). That system describes a private app, so the copy stays on the canvas and out of this public repo. The two GLM boards link to it and render unstyled without it.
+
+## Rebuilding the boards
+
+The artboards are generated. Edit `tools/build_boards.py`, never the `.dc.html` files, because a rebuild overwrites them. An edit made on the canvas itself has to be carried into the generator before the next rebuild, or it is lost.
+
+```bash
+python3 design/launcher/tools/build_boards.py design/launcher/project
+```
+
+To change which icon an app gets, or to move to newer icon sets, fetch the two packages and run the matcher first.
+
+```bash
+mkdir -p /tmp/icons/tabler /tmp/icons/phosphor
+```
+
+```bash
+cd /tmp/icons/tabler && npm pack @tabler/icons@3.58.0 && tar xzf tabler-icons-3.58.0.tgz
+```
+
+```bash
+cd /tmp/icons/phosphor && npm pack @phosphor-icons/core@2.1.1 && tar xzf phosphor-icons-core-2.1.1.tgz
+```
+
+```bash
+python3 -I design/launcher/tools/match_icons.py /tmp/icons/tabler/package /tmp/icons/phosphor/package design/launcher/tools/icons.json
+```
+
+## Republishing from Claude Code
+
+Ask Claude Code to publish the files in `design/launcher/project/` to the canvas with the slug above, as a patch. A patch changes only the files sent, so the installed design system under `project/ds/` on the canvas stays in place.
+
+## Decisions so far
+
+- Notebook first. Recent notebooks take the most room on every concept.
+- High density. Lists page; nothing scrolls. Row counts drop when chrome grows so a page always fits.
+- Black and white first. Colour appears only as an accent swatch, and the default accent is black.
+- Rules are 2 px at the least. 1 px reads too light on the panel.
+- Right-handed by default, with the rail on the right. A setting moves it left.
+- Text size and chrome size scale separately.
+- Every string comes from `yaml/text.yaml`, every setting from `yaml/config.yaml`.
+- The launcher draws its own clock and battery in the header. Both can be hidden.
+- Kotlin, most likely with Jetpack Compose and its animations switched off.
+
+## Preferences from canvas review
+
+Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies only to the board it was left on unless the line says it was carried further.
+
+- The black Mux bar on B (the mux wordmark, section tabs, and the Desk, Split and Mux switch) is the preferred heading style for Mux areas.
+- The open Notebooks header on A and B (title in caps, outlined tabs, pager on the right, no black band) is the preferred section header. Carried to C for Notebooks and Pinned apps, so open headers mark device content and black bands mark Mux widgets. The "Device" tag C used to draw is gone.
+- Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field.
+- On A in landscape, the single Mux column with Capture to Inbox sitting between Day and Tasks due is a keeper. It handles long titles well.
+- A list that ends just above a bordered field drops its last separator, since the field's border closes the list.
+- On A in landscape, the header sits on the body's two columns, so the search field is exactly as wide as the Mux panel under it.
+- On A and B, the header has three parts of one height: the date, a three-row block (week, day of year, year), and a stack with the time on one row and the battery under it. Each runs from the date's cap top to its baseline. The stack was chosen over scaling the clock and battery up. C keeps a two-row block and a side-by-side clock and battery, sized to its lowercase wordmark.
+- On C in portrait, the body is three columns. Notebooks is a 3 by 4 widget (12 per page) with its tabs on a line under the title and pager, and the pinned apps sit under it at the bottom left in two columns of ten. Mux widgets fill the other two columns with 26 rows each, so rows line up across them. Plan and Diary are sample widgets added to fill the height. The header's second line uses the same columns: search over Notebooks, the add field and its button over the Mux columns.
+- C in portrait was the favourite, so it moved to a page of its own as C2, with a landscape partner. C2 in landscape has five columns: Notebooks (3 across, 5 down, 15 per page), Pinned apps in a standalone column with all 20 apps, and three Mux columns of three widgets and 20 rows each. Its header is one line, with the wordmark and clock over the two device columns and search, the add field and the buttons each over one Mux column. The apps column has no title, since the list explains itself, and the All apps button heads it. The apps list has 16 px of clear space on each side, Notebooks stays 280 px wide, and the Mux columns are 251 px each. Review, Plan and Diary are sample widgets.
+- The C2 rail is 50 px wide, and its accent button reads "Note" under the plus. It has three places: Home, Today and Diary.
+- C2 screens use vertical splits. Each screen is cut into equal column units, three in portrait (293 px) and five in landscape (238 px), and holds two views with one vertical rule between them. Today and plan is 2 + 1 units in portrait and 2 + 3 in landscape. Diary and review is 2 + 1 in portrait and 3 + 2 in landscape. A view has an open title line with its own pager.
+- Every screen component is a widget that takes whole units, so one widget serves several sizes. Plan runs as a week summary with tomorrow's list at 1 unit and as seven day lists at 3 units. Today's page is 2 units wide. Entries shows date and page count at 1 unit, and adds the first line at 2 units. Review is one column of four widgets at 1 unit and two columns at 2 units.
+- Columns on one screen hold the same number of widgets and rows (four and 26 in portrait, three and 20 in landscape), so rows share one height. The diary page is sized as a number of rows plus the strips its column lacks, which keeps that true beside it.
+- Sample widgets on these screens, not taken from Mux: Overdue, Habits, Unscheduled, Someday, Today's page, the calendar, Entries, On this day, Prompts, Weekly review, This week, Carried over, Next week.
+- On C in landscape, the header sits on the body's three columns. The search field ends on the right edge of Notebooks, the add field is as wide as the Day, Inbox and Duties column, and the Add, Timer and Edit canvas buttons together are as wide as the Tasks, Waiting and Projects column. The buttons grow to fill their column, so no filler button is needed.
+
+## The three concepts
+
+| | What it is | Gain | Cost |
+|---|---|---|---|
+| A Mux panels | A native launcher. Mux appears as native panels (Day, Tasks, Inbox capture) fed by a small read-only summary and cached for offline use | Fastest and cleanest on e-ink. Works with no network. One visual language | Needs a summary endpoint in Mux, and each new Mux feature needs a panel |
+| B Split desk | Native notebooks and apps in one pane, the live Mux web app in the other | All of Mux with no new endpoint | A web view refreshes less cleanly, needs the network, and has two visual languages side by side |
+| C Mux as launcher | The Mux Home canvas is the home screen. Notebooks and apps are widgets the Android shell supplies | One place for everything. Layout is edited in Mux | Home depends on a web app loading. Device widgets need a bridge between the shell and the page |
+
+Recommended base: A, with B's live pane kept as an optional second page.
+
+## Tweaks and config keys
+
+Each artboard exposes tweaks in the canvas editor. `yaml/config.yaml` carries the same values.
+
+| Tweak | Config key | Range |
+|---|---|---|
+| Display font, Text font | `type.display`, `type.text` | the 21 families on the Type sheet |
+| Text scale | `size.text_scale` | 0.8 to 1.5 |
+| Chrome scale | `size.chrome_scale` | 0.8 to 1.5 |
+| Rule | `size.rule` | 2 to 6 px |
+| Icons | `icons.show` | icon and word, icon, word, monogram and word |
+| Icon set | `icons.set`, `icons.phosphor_weight` | Tabler, Phosphor regular, bold, fill |
+| Icon stroke | `icons.tabler_stroke` | 1 to 2.5 |
+| Accent | `look.accent` | black, red, blue |
+| Hand | `look.hand` | right, left |
+| Status | `status.show` | on, off |
+
+## Icons
+
+Two sets are bundled, both MIT licensed.
+
+- [Tabler Icons](https://github.com/tabler/tabler-icons) 3.58.0. 5,579 outline icons on a 24 px grid, drawn as strokes, so stroke weight is a setting.
+- [Phosphor Icons](https://github.com/phosphor-icons/core) 2.1.1. 1,512 icons in six weights on a 256 px grid, drawn as filled shapes.
+
+The launcher picks an icon for each app in this order, and the first hit wins.
+
+1. Override. Your choice for that package in `icons.overrides`.
+2. Role. A short table maps a role (notes, reader, gallery and so on) to an icon in each set. An app gets its role from its package name, from the standard categories it declares to Android, or from its label.
+3. Brand. Tabler `brand-*` and Phosphor `*-logo` icons, for apps named after a brand the set draws.
+4. Name. The label, or its singular, is an icon name.
+5. Tag. The label is one of an icon's search tags. The icon listing that tag earliest wins.
+6. Monogram. Two letters in a block when nothing matched.
+
+`tools/match_icons.py` is a working prototype of that order. The Icons sheet shows its result for 20 sample apps in both sets.
+
+Other treatments on the Icons sheet, for apps you would rather not map: the app's own colour icon, greyscale, one-bit threshold, the Android 13 themed monochrome layer where an app ships one (`AdaptiveIconDrawable.getMonochrome()`), a wordmark, or your own label.
+
+## Clock and battery
+
+Both sit in the header beside the date. On A and B the time sits on one row with the battery under it (`status.layout: stacked`), and the rows of the small date block are set by `status.date_rows`. On the device the clock can listen for the system's minute tick and redraw only its own rectangle with a fast partial update, which avoids a full-page flash. `status.clock_update` can slow that to every five minutes or to wake only.
+
+## Device notes: Boox Note Air6 C
+
+Specifications from the maker's listing: 10.3 inch Kaleido 3 panel, 1860 x 2480 at 300 ppi in black and white, 150 ppi in colour, Android 16.
+
+From the Onyx SDK documentation. None of this has been run on the device yet.
+
+- Update modes per view: `DU`, `DU_QUALITY`, `GU`, `GC`, `ANIMATION`, `ANIMATION_QUALITY`, `REGAL`, `REGAL_D`. `GU_FAST` and `GC_4` are marked deprecated.
+- `EpdController.setViewDefaultUpdateMode(view, UpdateMode.GU)` sets a view's mode. `EpdController.invalidate(view, UpdateMode.GC)` forces one full refresh, which suits a Clean button.
+- `EpdController.applyApplicationFastMode(...)` switches an app into and out of fast mode. `setWebViewContrastOptimize(webView, true)` raises contrast in a web view, relevant to a live Mux pane.
+- `FrontLightController` reads and sets the front light.
+- The pen SDK (`TouchHelper`, `RawInputCallback`) gives low-latency raw drawing on a view. That would allow a small scratch strip on the home page. It is not drawn on the canvas.
+- Gradle: `com.onyx.android.sdk:onyxsdk-device` and `onyxsdk-pen`, from the Boox Maven repository. The docs disagree on the current pen version, so check before pinning one.
+
+From reviews and Boox pages, taken from search summaries because the pages themselves could not be opened from the build environment. Treat these as leads to confirm on the tablet.
+
+- System refresh modes on the Air6 C are reported as Regal, Speed and a newer Smooth. Other Boox material names HD, Balanced, Fast and Ultrafast.
+- E Ink Center offers dark colour enhancement and a light colour filter, and lets a per-app mode override the system mode.
+- Per-app optimisation covers DPI, refresh frequency, contrast enhancement, image smoothing, dark colour enhancement and text boldness.
+
+Sources
+
+- [Onyx Android demo and SDK docs](https://github.com/onyx-intl/OnyxAndroidDemo), in particular [EPD screen update](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/EPD-Screen-Update.md), [EPD update mode](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/EPD-Update-Mode.md), [EpdController](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/EpdController.md) and [Onyx pen SDK](https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/Onyx-Pen-SDK.md)
+- [Boox Note Air6 C product page](https://shop.boox.com/products/noteair6c)
+- [Notebookcheck hands-on review](https://www.notebookcheck.net/Boox-Note-Air6-C-hands-on-review-Colorful-ePaper-tablet-with-Android-multitasking.1447785.0.html)
+- [MakeUseOf review](https://www.makeuseof.com/boox-note-air-6c-review/)
+- [eWritable: Boox Note Air6 C](https://ewritable.net/brands/boox/tablets/boox-note-air6-c/) and [Boox firmware 4.2](https://ewritable.net/brands/boox/firmware/4-2/)
+
+## Mux integration
+
+Mux is a separate web app kept in its own repository. This folder names its modules only in general terms and holds no address for it. `mux.url` in `config.yaml` is a placeholder.
+
+- Panels (concept A). Mux exposes one small read-only summary: today's events, tasks due, inbox count, and a capture endpoint. The launcher caches the last copy and shows when it synced.
+- Live pane (concept B). The launcher hosts the Mux web app in a web view beside the native pane.
+- Mux as home (concept C). The launcher is a thin shell around the Mux Home canvas and injects device widgets.
+
+## Parked
+
+- Bringing the GLM app into the launcher in some form. Noted, with no design yet.
+- A raw-drawing scratch strip on the home page.
+
+## Open questions to settle on the device
+
+1. Whether the firmware lets a third-party app be set as the default Home app, and how. Reports on earlier Boox firmware say it took a workaround. Unconfirmed for this model.
+2. Whether another app can list or open Boox Notes notebooks. This is undocumented. Fallbacks are a shortcut into the Notes app, or reading a folder the Notes app exports to.
+3. Which refresh modes the SDK accepts on this model, and how Regal behaves on a page with thumbnails.
+4. Whether a minute clock drawn with a partial update leaves visible ghosting between full refreshes.
+5. How the muted Kaleido colour renders the red and blue accents at rule weight.
+
+## C3: the cell grid
+
+C2 cut the screen into three or five column units, which left little room to give a widget with long titles more width. C3 replaces the units with one grid of square cells.
+
+- One cell is 62 device pixels, 16.53 dp. The panel is 1860 x 2480 pixels, so the grid is exactly 60 x 80 cells in portrait and 80 x 60 in landscape, and a component keeps its size in cells when the tablet turns. The artboards draw the cell at 16.5 px and leave the spare 2 x 3 px as padding.
+- Every component is placed by column, row, width and height in cells. In the generator that is `at(column, row, width, height)`.
+- Strokes are drawn inside the cells a component takes. A widget has no stroke of its own on top, each row carries its top stroke inside its two cells, and the bottom stroke sits over the last row. A widget of a strip and n rows is exactly 2 + 2n cells tall.
+- A list row and a widget strip are 2 cells tall (33 dp), and widgets stack with no cells between them, so rows meet the same lines in every widget on the screen. A tall widget can stand beside two short ones and still line up.
+- Column gutters are 1 cell. The rule between two views stands in a gutter cell.
+- Each board has a Grid tweak that draws the cells over the screen. The component sheet has it on.
+
+Fixed rows:
+
+| Part | Portrait rows | Landscape rows |
+|---|---|---|
+| Clear for the system bar | 1 to 2 | 1 to 2 |
+| Identity block (logo, date, clock) | 3 to 5 | 3 to 5 |
+| Search, add field, button group | 7 to 8 | 4 to 5 |
+| Header rule | 9 | 6 |
+| View titles | 10 to 11 | 8 to 9 |
+| Widgets | 12 to 79, 34 rows | 10 to 59, 25 rows |
+| Rail | columns 58 to 60 | columns 78 to 80 |
+
+Component sizes, width x height in cells:
+
+| Component | Size |
+|---|---|
+| Rail button | 3 x 3 |
+| New note button | 3 x 5 |
+| Rail page count | 3 x 2 |
+| Button, field, tab | any width x 2 |
+| Arrow button | 2 x 2 |
+| Tick box, inline icon | 1 x 1 |
+| Rail and app icon | 1.5 x 1.5, centred in its button or row |
+| View title | any width x 2 |
+| Widget | any width x (2 + 2 per row) |
+| Calendar | 14 wide, so a day is 2 x 2 |
+| Notebook tile | 6 x 10: thumbnail 6 x 8 (3:4), caption 6 x 2 |
+| App row | any width x 2 |
+| App group | any width x (2 + 2 per app): title row, then app rows |
+| New notebook group | 20 x 2: New, Pen, Text, Infinite, Quick with shared strokes |
+| Identity block | 3 tall. In portrait the clock's rule stands on a column edge chosen per screen |
+| Header rule | any width x 1 |
+
+What changed against C2:
+
+- Widget widths follow their content. Tasks is 17 to 20 cells wide and Day 13 to 14, where both were one unit before. No title is cut on any C3 screen. Diary excerpts in the Entries widget still end in an ellipsis when long, by design.
+- Rows per column went from 26 to 34 strips and rows in portrait, and from 20 to 25 in landscape.
+- The header controls sit over body columns: search, the add field and one button group (Add, Timer, Edit canvas) with shared strokes.
+- View pagers are plain arrow buttons with no box, so nothing boxed touches the widget strip under them.
+- Rail buttons are squares of 3 x 3 cells with a 1.5 cell icon.
+- Today and plan in portrait shows widgets of three widths in one view: 14 and 20 over a band of three at 11.
+- Home in landscape gained a Device panel under the apps (sample), and shows 12 notebooks per page with larger thumbnails.
+- These boards have no chrome scale tweak, since the cell fixes every size. Text scale still applies.
+
+### App groups
+
+Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (installed by the owner) and System (settings, keyboards, launchers). A group is a title row with its name, a count and an arrow, followed by app rows. The title row opens the group in full. Landscape stacks the three groups in the apps column above the Device panel. Portrait puts Boox on the left and Apps over System on the right. Group rules, hand-picked members and rows per orientation are in `yaml/config.yaml` under `apps.groups`. App names on the boards are placeholders.
+
+### New notebook and the taxonomy
+
+Under the notebook tiles, a New group offers Pen, Text, Infinite and Quick. Pen, Text and Infinite open the New notebook screen with the type set. Quick skips naming and uses `quick_pattern`. The rail's Note button is unchanged.
+
+The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then a preview of the folder the notebook lands in with its neighbours in name order. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
+
+Not settled: which notes app holds the notebooks. No public API for the built-in Notes app was found (web search only, not tested on the device), so creating a notebook of a given type and name from the launcher needs testing with adb, or a notes app whose source is open.
+
+### Type: Roboto Flex, nine roles
+
+Every C3 board is set in Roboto Flex. The earlier pages keep Oswald and Inter Tight as drawn.
+
+Text on screen belongs to one of nine roles: Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral and Button. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
+
+| Role | Size | wght | wdth | Used for |
+|---|---|---|---|---|
+| Clock | 31 | 700 | 100 | Header clock |
+| Heading | 16 | 700 | 66 | View titles, capitals |
+| Subheading | 12 | 650 | 74 | Widget strips, capitals |
+| Title | 13 | 520 | 88 | Row titles, notebook and app names |
+| Body | 13 | 420 | 88 | Running text, fields |
+| Meta | 11 | 420 | 90 | Counts and dates in rows, with a taller lowercase (YTLC 530) |
+| Label | 10 | 650 | 78 | Rail labels and tags, capitals |
+| Numeral | 14 | 650 | 66 | Times, calendar days |
+| Button | 12 | 620 | 88 | Buttons and tabs |
+
+How the boards do it, as a guide for the app:
+
+- Weight goes through `font-weight`. Optical size follows the font size. The other eleven axes go through `font-variation-settings`, which reads one custom property per axis, so a role is a handful of custom properties.
+- Classes that already mean a role carry it (`.h3` is Subheading, `.lbl` is Heading, `.b3` is Button). Markup that sets its font inline gets a `ty-` class from `tag_roles()` in the generator when a board is written.
+- In Compose the same thing is one `FontVariation.Settings` per role, built from `type.yaml`.
+
+The Type screen (`C3-type.dc.html`, reached from Tune) lists the roles, shows every setting of the picked role with a bar for its place in the range and two step buttons, and previews every role under it. The logo is listed first as a drawn mark, since no axis changes it. Values move one step per tap, which suits the panel better than a slider that redraws while dragged.
+
+Board tweaks under Type move groups of roles at once: Grade (all roles), Display weight and Display width (Clock, Heading, Subheading, Label, Numeral), Text weight and Text width (Title, Body, Meta, Button), and X height (YTLC for the text roles).
+
+### Header
+
+The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The logo is the Mux wordmark from the owner's identity canvas: a light micro sign in front of the switch mark, which together read "mux". It is drawn as vector paths, 3 cells high, in one ink. The `logoColour` tweak on each C3 board shows it in the identity's three colours. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's form, height and colours are in `yaml/type.yaml` under `logo`. At 3 cells the micro sign's stroke is a little under 2 device pixels, so check it on the panel and raise `height_cells` if it breaks up.
+
+### Fonts: variable families by type
+
+The Fonts screen (`C3-fonts.dc.html`, reached from the Family row on the Type screen) picks the family for a role, a group of roles or all of them.
+
+- Source: the Google Fonts catalogue at `https://fonts.google.com/metadata/fonts`. The launcher keeps the families whose axes list is not empty and groups them by the catalogue's type: Sans serif, Serif, Handwriting, Display, Monospace.
+- Left column: the types with counts, filters (Weight, Italic, Width, Optical size, Slant, two or more axes, custom axes), the sort order, the state of the catalogue and the families already on the device.
+- Middle column: one page of 33 families, each name drawn in its own face, with its axis tags.
+- Right column: the picked family's axes with their ranges, a sample, details, and where to use it.
+- Settings are in `yaml/type.yaml` under `catalogue`. A role can carry its own `family`.
+
+The numbers on the board come from the catalogue file itself, a copy dated 10 Dec 2026 that the owner supplied: 567 variable families out of 1,961 (Sans serif 294, Serif 104, Handwriting 80, Display 64, Monospace 25). `tools/font_catalogue.py` reduces that file to `tools/fonts_sample.json`. The copy itself is not in the repository. The tool also reads the npm package `google-font-metadata` for a machine that cannot reach fonts.google.com, which lags the catalogue by months.
+
+What the catalogue file holds, and what the launcher does with it:
+
+| Field | Use |
+|---|---|
+| `family`, `displayName` | The name. `displayName` is set for 135 families whose shown name differs. |
+| `category` | The five types on the Fonts screen. Values are `Sans Serif`, `Serif`, `Handwriting`, `Display`, `Monospace`. |
+| `classifications`, `stroke` | Finer tags. A family can be Sans Serif by category and Display by classification. `Symbols` marks barcode and waveform fonts, hidden by default. |
+| `axes` | `tag`, `min`, `max`, `defaultValue` per axis. Empty for a static family. |
+| `fonts` | One key per static style (`400`, `400i`). Italic is read from here: the file has no `ital` axis. |
+| `popularity`, `trending`, `defaultSort` | Ranks, 1 first. `popularity` drives the Most used sort and breaks ties. |
+| `dateAdded`, `lastModified` | The Newest sort and the Updated row. |
+| `size` | File size in bytes. Median 0.26 MB for variable families, up to 51 MB for CJK families. |
+| `subsets`, `primaryScript` | 55 variable families have no `latin` subset and are hidden by default. |
+| `colorCapabilities` | 13 variable families carry colour glyphs, hidden by default. |
+| `axisRegistry` (top level) | 56 axes with a display name, range, default, `precision` (the step, as a power of ten) and named stops. The screen takes axis names from here. |
+
+Of the 567, 404 have a weight axis and nothing else, and 154 have two or more axes. `catalogue.min_axes` in `yaml/type.yaml` decides whether the weight-only families are listed.
+
+To settle on the device:
+
+- Where the app gets the full variable TTF for a family. The stylesheet API serves WOFF2 to browsers, and Android's `Typeface` wants TTF or OTF. Candidates are the family download manifest on fonts.google.com, the Developer API with a key, or the google/fonts repository.
+- Families other than Roboto Flex have fewer axes. The Type screen then lists only the axes the family has.
