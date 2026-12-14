@@ -63,25 +63,25 @@ For board text, YAML comments, docs, commit messages and replies to the owner:
 
 ## Where the work stands
 
-Done: the C3 design (Home, Today and plan, Diary and review, New notebook, Type, Fonts, a component sheet) and the four YAML files.
+Done: the C3 design (Home, Today and plan, Diary and review, New notebook, Type, Fonts, a component sheet), the four YAML files, and step 1 below: the device checks with `adb`, recorded under "Measured on the device" in the design README.
 
-Not done: any Kotlin. Nothing has been tested on the tablet.
+Not done: any Kotlin. Still untested on the tablet: Home after a reboot, refresh modes, clock ghosting and accent colours.
 
 ## Suggested order for the app
 
-1. Settle the device questions with `adb` (see "Open questions to settle on the device" in the design README): the real density and size, whether a third-party app can be the default Home app, and whether the Notes app can be opened or asked to create a notebook from another app.
+1. Done on 14 Dec 2026. Settle the device questions with `adb` (see "Open questions to settle on the device" in the design README): the real density and size, whether a third-party app can be the default Home app, and whether the Notes app can be opened or asked to create a notebook from another app.
 2. Create the Android project at the repo root with one `app` module: a Compose activity that declares the HOME and DEFAULT intent categories, with animations off.
 3. Load `text.yaml`, `config.yaml` and `type.yaml` into typed Kotlin classes, with a test that the shipped files parse.
 4. Build the cell grid as a layout that places components by column, row, width and height in cells, and draw the header and rail from the C3 Home board.
 5. Map the nine type roles to Roboto Flex variation settings.
-6. Add the app list and app groups, then notebooks once step 1 says which route works.
+6. Add the app list and app groups, then notebooks through the Boox Notes routes in the design README (list from its content provider, open by ID, create by name and folder).
 
 Treat this order as a starting point. The owner decides.
 
 ## Questions the owner has not answered
 
 - The real taxonomy for notebook names: levels, entries, separator and date format.
-- Which notes app holds the notebooks, and what Quick opens.
+- Which notes app holds the notebooks, and what Quick opens. The built-in Notes app can be listed, opened and asked to create a notebook, but only through undocumented routes.
 - The layout and order of the app groups (Boox, Apps, System).
 - The real list of pinned apps.
 - Whether Mux can expose a small read-only summary for the launcher's widgets.
