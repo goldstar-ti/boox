@@ -92,11 +92,15 @@ launcher:
     preview: "Preview"
     use: "Use"
     title: "Fonts"
-    count: "{variable} of {families}"               # 525 of 1,908
+    count: "{variable} of {families}"               # 567 of 1,961
     type: "Type"
     families: "Families"
     has_axis: "Has axis"
+    two_plus_axes: "Two or more axes"
     custom_axes: "Custom axes"
+    file: "File"
+    file_size: "{mb} MB"
+    logo_drawn: "Drawn mark"
     sort: "Sort"
     sort_most_axes: "Most axes"
     sort_name: "Name"

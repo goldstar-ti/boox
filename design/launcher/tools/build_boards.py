@@ -1585,7 +1585,7 @@ ROLES = [
     ('subheading', 'Subheading', 'd', 12, 650, 74, .08, True, {}, ['.h3'], 'Tasks &nbsp; 16 of 16'),
     ('heading', 'Heading', 'd', 16, 700, 66, .08, True, {}, ['.lbl'], 'Notebooks'),
     ('clock', 'Clock', 'd', 31, 700, 100, 0, False, {}, [], '08:14'),
-    ('logo', 'Logo', 'd', 52, 700, 100, 0, False, {}, [], 'mux'),
+    ('logo', 'Logo', 'd', 0, 0, 0, 0, False, {}, [], ''),   # a drawing: listed on the Type screen, set by no axis
 ]
 
 
@@ -1597,6 +1597,8 @@ def role_css():
            'font-variation-settings:"wdth" var(--wdth),"GRAD" var(--GRAD),"slnt" var(--slnt),"XTRA" var(--XTRA),"XOPQ" var(--XOPQ),'
            '"YOPQ" var(--YOPQ),"YTLC" var(--YTLC),"YTUC" var(--YTUC),"YTAS" var(--YTAS),"YTDE" var(--YTDE),"YTFI" var(--YTFI) !important}']
     for key, name, group, size, wght, wdth, track, caps, extra, sels, sample in ROLES:
+        if key == 'logo':
+            continue
         who = ['[data-lx]'] if key == 'body' else ['[data-lx] ' + s for s in sels]
         who.append('[data-lx] .ty-' + key)
         w, x = ('--dw', '--dx') if group == 'd' else ('--tw', '--tx')
@@ -1644,7 +1646,7 @@ ROLE_ORDER = (9, 8, 7, 6, 1, 0, 2, 4, 5, 3)   # as listed on the Type screen, la
 
 
 def role_rows():
-    return json.dumps([[ROLES[k][1], '%d / %d / %d' % ROLES[k][3:6]] for k in ROLE_ORDER])
+    return json.dumps([[ROLES[k][1], 'Drawn mark' if ROLES[k][0] == 'logo' else '%d / %d / %d' % ROLES[k][3:6]] for k in ROLE_ORDER])
 
 
 def axis_rows(key):
@@ -1774,7 +1776,24 @@ def band(r, places, widgets):
 # The header as the owner drew it on the canvas: the logo in outline, the date in bold over the week and the day
 # of the year, then the clock and battery behind a rule. In portrait that rule stands on the left edge of
 # column `split`, the edge of the field under it.
-LOGO3 = 'color: #f0f0f0; text-shadow: 0 0 2px #000'
+# The Mux wordmark as its owner drew it on the identity canvas: a light micro sign in front of the switch mark,
+# which together read "mux". It is a drawing, so no type role or axis touches it. One ink by default, because the
+# panel is sharpest in black. The logoColour tweak fills it with the identity's three colours.
+MUX_MU = ('M0.005 39.244V26.033H0.935V31.945Q0.935 33.326 1.658 34.017Q2.381 34.708 3.593 34.708Q4.512 34.708 5.254 34.3'
+          'Q5.996 33.891 6.434 33.118Q6.873 32.344 6.873 31.258V26.033H7.803V35.336H7.021L6.952 33.376Q6.557 34.352 5.643 34.937'
+          'Q4.73 35.522 3.528 35.522Q2.672 35.522 1.985 35.168Q1.298 34.814 0.935 34.111V39.244Z')
+MUX_COLOURS = {'mu': '#0254b5', 'arm': '#1cc8b7', 'bar': '#a6e22e'}
+
+
+def mux_logo(cells=3):
+    """The wordmark cut to its own edges (56.5 by 49 units), drawn `cells` cells high."""
+    return ('<svg role="img" aria-label="Mux" viewBox="0 7.5 56.5 49" style="flex: none; display: block; '
+            'height: calc(var(--u) * %s); width: calc(var(--u) * %s * 56.5 / 49)">'
+            '<path d="%s" style="fill: {{ lgMu }}"></path>'
+            '<path d="M17.43 28.32 L9.76 20.64 A7.7 7.7 0 0 1 20.64 9.76 L28.32 17.43 Z" style="fill: {{ lgArm }}"></path>'
+            '<path d="M35.68 46.57 L43.36 54.24 A7.7 7.7 0 0 0 54.24 43.36 L46.57 35.68 Z" style="fill: {{ lgArm }}"></path>'
+            '<path d="M15.2 48.8 L48.8 15.2" style="fill: none; stroke: {{ lgBar }}; stroke-width: 15.4; stroke-linecap: round"></path></svg>'
+            % (cells, cells, MUX_MU))
 STATUS3 = '''<div style="display: flex; align-items: baseline; gap: 10px; ''' + PAIR + '''; padding-left: 14px; border-left: var(--rule) solid #000; white-space: nowrap">
 <time class="ty-clock" datetime="08:14" style="font-size: calc(31px * var(--t)); line-height: 1.1; font-variant-numeric: tabular-nums">08:14</time>
 <p class="ty-label" style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--t)); line-height: 1; letter-spacing: .04em">''' + BATT_IC + '''<span class="vh">Battery</span>82%</p>
@@ -1784,7 +1803,7 @@ STATUS3 = '''<div style="display: flex; align-items: baseline; gap: 10px; ''' + 
 def identity(split=None, row=3):
     """split: the column the clock's rule stands on. None lets the clock follow the date, as in landscape."""
     left = '\n'.join([
-        '<h1 class="ty-logo" style="margin: 0; font-size: calc(52px * var(--t)); line-height: 0.9; %s">mux</h1>' % LOGO3,
+        '<h1 style="margin: 0; line-height: 0">%s</h1>' % mux_logo(),
         '<p class="ty-title" style="margin: 0; %s; white-space: nowrap; font-size: calc(13px * var(--t)); line-height: calc(16px * var(--t))">'
         '<b>Sun 13 Dec</b><br>week 50 &bull; day 347</p>' % PAIR])
     show = '<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">\n%s\n</sc-if>'
@@ -1941,6 +1960,8 @@ def app_groups(c, r, w, groups):
 SYSTEM_FIXED = (('Keyboard', 'Kb', 'keyboard'), ('Launcher', 'La', 'launcher'))
 C3_EXTRA = r''',
       showGrid: this.props.grid ?? @GRID@,
+      lgMu: (this.props.logoColour ?? false) ? '#0254b5' : '#000', lgArm: (this.props.logoColour ?? false) ? '#1cc8b7' : '#000',
+      lgBar: (this.props.logoColour ?? false) ? '#a6e22e' : '#000',
       vGrade: String(this.props.grade ?? 0), vDw: String(this.props.displayWeight ?? 0), vDx: String(this.props.displayWidth ?? 0),
       vTw: String(this.props.textWeight ?? 0), vTx: String(this.props.textWidth ?? 0), vXh: String(this.props.xHeight ?? 514),
       rtl: left ? 'rtl' : 'ltr',
@@ -2034,6 +2055,7 @@ C3_EXTRA = r''',
       })()'''
 C3_PROPS = dict((k, v) for k, v in PROPS.items() if k not in ('chromeScale', 'display', 'text'))
 C3_PROPS.update(C3_TYPE_PROPS)
+C3_PROPS['logoColour'] = {'editor': 'boolean', 'default': False, 'section': 'Look'}
 
 
 def grid_overlay(cols, rws, left, top):
@@ -2290,7 +2312,7 @@ def spec_row(i, role):
         style += '; font-variant-numeric: tabular-nums'
     text = '<span class="ty-%s" style="%s">%s</span>' % (key, style, sample)
     if key == 'logo':
-        text = '<span class="ty-logo" style="%s; %s">%s</span>' % (style, LOGO3, sample)
+        text = mux_logo(2.5)
     if key == 'subheading':
         text = ('<span class="ty-subheading" style="%s; height: calc(var(--u) * 2); padding: 0 8px; display: flex; align-items: center; '
                 'background: #000; color: #fff">%s</span>' % (style, sample))
@@ -2299,8 +2321,9 @@ def spec_row(i, role):
     last = '; border-bottom: var(--rule) solid #000' if i == len(ROLES) - 1 else ''
     return ('<div style="%s; display: flex; align-items: center; gap: 8px; padding: 0 8px; overflow: hidden; border-top: var(--rule) solid #000%s">'
             '<span class="g3" style="width: calc(var(--u) * 6)">%s</span><span style="flex: 1; min-width: 0; display: flex">%s</span>'
-            '<span class="n3" style="font-variant-numeric: tabular-nums">%d px, wght %d, wdth %d</span></div>'
-            % (at(2, 50 + 3 * i, 55, 3), last, name, text, size, wght, wdth))
+            '<span class="n3" style="font-variant-numeric: tabular-nums">%s</span></div>'
+            % (at(2, 50 + 3 * i, 55, 3), last, name, text,
+               'Drawn, 3 cells high in the header' if key == 'logo' else '%d px, wght %d, wdth %d' % (size, wght, wdth)))
 
 
 SHOWN = [ROLES[k] for k in ROLE_ORDER]
@@ -2312,7 +2335,7 @@ parts = frame3(False, 'Type', 'Tune') + [
     '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1)">Reset all</button>',
     '<button class="b3" style="flex: 1 1 auto; margin-left: calc(var(--rule) * -1); background: #000; color: #fff">Save</button>',
     '</div>',
-    view_title(2, 10, 20, 'Roles', word3('10')),
+    view_title(2, 10, 20, 'Roles', word3('9 and the logo')),
     view_title(23, 10, 34, 'Heading', word3('Roboto Flex, 13 axes')),
     split_rule(22, PT, 36),
     stack(2, PT, 20, [w3('Role', 'Size / wght / wdth', 'roles', 10, 'pick'), w3('All roles', 'type.yaml', 'typeglobal', 6)])[0],
@@ -2326,8 +2349,10 @@ board3('C3-type.dc.html', 'c3-type', 'C3 Type, Roboto Flex roles and axes', Fals
 # The numbers and the one page of families drawn here come from tools/fonts_sample.json, a snapshot made by
 # tools/font_catalogue.py. Each family name is drawn in its own face.
 CAT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts_sample.json')))
-AXIS_NAME = dict((a[0], a[1]) for a in AXES)
-AXIS_NAME.update(ital='Italic')
+# Axis names come from the catalogue's own registry, in sentence case to match the rest of the screen.
+AXIS_NAME = dict((tag, entry[0][0] + entry[0][1:].lower()) for tag, entry in CAT.get('axis_registry', {}).items())
+for a in AXES:
+    AXIS_NAME.setdefault(a[0], a[1])
 
 
 def fonts_link(fams):
@@ -2355,21 +2380,22 @@ def fonts_sources():
           fontsort: picks([['Most axes'], ['Name'], ['Most used'], ['Newest']], 0),
           catalogue: pairs([['Source', 'fonts.google.com'], ['Families', '%s'], ['With axes', '%s'], ['Refreshed', 'Sun 13 Dec'],
             ['Refresh', 'Every 30 days'], ['Refresh now', 'Open']]),
-          ondevice: pairs([['Roboto Flex', '10 roles'], ['Literata', 'Not used'], ['JetBrains Mono', 'Not used'], ['Recursive', 'Not used'],
+          ondevice: pairs([['Roboto Flex', '9 roles'], ['Literata', 'Not used'], ['JetBrains Mono', 'Not used'], ['Recursive', 'Not used'],
             ['Fraunces', 'Not used'], ['Bundled with the app', '1'], ['Downloaded', '4']]),
           fontlist: %s.map((f, i) => ({ title: f[0], note: f[1], face: "'" + f[0] + "', sans-serif", on: i === 0 ? 'true' : 'false',
             bg: i === 0 ? '#000' : 'transparent', fg: i === 0 ? '#fff' : '#000' })),
           fontaxislist: %s.map((a) => ({ tag: a[0], title: a[1], note: a[2] })),
-          fontinfo: pairs([['Type', 'Sans serif'], ['Scripts', '%d'], ['Updated', '%s'], ['Italic', 'Slant axis'], ['Status', 'On device'], ['Roles using it', '10']]),
-          fontuse: pairs([['All roles', 'Now'], ['Display roles', 'Now'], ['Text roles', 'Now'], ['Heading only', 'Now'], ['Logo only', 'Now'], ['Keep on device', 'Yes']])''' % (
+          fontinfo: pairs([['Type', 'Sans serif'], ['Scripts', '%d'], ['Updated', '%s'], ['Italic', 'Slant axis'], ['File', '%s MB'], ['Status', 'On device']]),
+          fontuse: pairs([['All roles', 'Now'], ['Display roles', 'Now'], ['Text roles', 'Now'], ['Heading only', 'Now'], ['Clock only', 'Now'], ['Keep on device', 'Yes']])''' % (
         json.dumps([[label, '{:,}'.format(n)] for key, label, n in CAT['types']]),
-        json.dumps([['Weight', str(counts['wght'])], ['Italic', str(counts['ital'])], ['Width', str(counts['wdth'])],
-                    ['Optical size', str(counts['opsz'])], ['Slant', str(counts['slnt'])], ['Grade', str(counts['GRAD'])],
+        json.dumps([['Weight', str(counts['wght'])], ['Italic', str(CAT['italic_families'])], ['Width', str(counts['wdth'])],
+                    ['Optical size', str(counts['opsz'])], ['Slant', str(counts['slnt'])], ['Two or more axes', str(CAT['two_or_more_axes'])],
                     ['Custom axes', str(CAT['custom_axis_families'])]]),
         '{:,}'.format(CAT['families']), '{:,}'.format(CAT['variable']),
         json.dumps(rows),
         json.dumps([[a[0], AXIS_NAME.get(a[0], a[0]), span(a)] for a in first['axes']]),
-        len(first['subsets']), '%d %s %s' % (int(d), ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][int(m) - 1], y))
+        len(first['subsets']), '%d %s %s' % (int(d), ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][int(m) - 1], y),
+        ('%.1f' % (first.get('bytes', 0) / 1e6)) if first.get('bytes') else '[SIZE]')
 
 
 ROW['font'] = ('<button class="r3" aria-pressed="{{ r.on }}" style="width: 100%; background: {{ r.bg }}; color: {{ r.fg }}">'

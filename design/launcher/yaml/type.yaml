@@ -1,4 +1,4 @@
-# Type: one family, ten roles, every axis.
+# Type: one family, nine roles, every axis. The logo is a drawing and has its own section.
 #
 # The launcher draws all text in Roboto Flex, a variable font with thirteen
 # axes. A role is a named set of values. Each piece of text on screen belongs
@@ -21,19 +21,21 @@ type:
   grade_offset: 0              # added to GRAD in every role. Raise it if text looks thin on the panel.
   figures: "tabular"           # tabular | proportional
 
-  # The logo in the header: the word "mux" set in the logo role and drawn in outline.
+  # The logo in the header: the Mux wordmark, a light micro sign in front of the
+  # switch mark. It is a vector drawing bundled with the app, so no role or axis
+  # changes it. Only its height, form and colours are set here.
   logo:
-    text: "mux"
-    fill: "#F0F0F0"
-    outline: "#000000"
-    outline_px: 2
-    outline_style: "soft"      # soft (a 2 px blur, as drawn on the canvas) | crisp (a hard stroke) | none (solid fill)
+    form: "wordmark"           # wordmark (micro sign and mark) | mark (the mark alone)
+    height_cells: 3            # the header's identity block is 3 cells high
+    colour: "ink"              # ink (one colour, sharpest on the panel) | full (the three colours below)
+    ink: "#000000"
+    full: { mu: "#0254B5", arms: "#1CC8B7", bar: "#A6E22E" }
 
   # The Fonts screen: which families can be picked.
   # The launcher reads the Google Fonts catalogue, keeps the families that have
   # at least one axis and groups them by type. Field names below are those of
-  # the catalogue file and were not checked against a live copy from the build
-  # machine, so confirm them on the device.
+  # the catalogue file, checked against a copy dated 10 Dec 2026 (1,961
+  # families, 567 with axes).
   catalogue:
     source: "https://fonts.google.com/metadata/fonts"
     refresh_days: 30           # 0 refreshes only when asked
@@ -46,8 +48,18 @@ type:
       - { category: "Handwriting", label: "Handwriting" }
       - { category: "Display", label: "Display" }
       - { category: "Monospace", label: "Monospace" }
-    sort: "most_axes"          # most_axes | name | most_used (popularity) | newest (dateAdded)
-    axis_filters: ["wght", "ital", "wdth", "opsz", "slnt", "GRAD", "custom"]
+    sort: "most_axes"          # most_axes | name | most_used (popularity, 1 is first) | trending | newest (dateAdded) | updated (lastModified)
+    tie_break: "most_used"     # order inside a group of equals, such as the 404 weight-only families
+    # "ital" is not an axis in the catalogue. A family has italics when a key of
+    # its "fonts" map ends in "i" (400i). "two_plus" keeps families with two or
+    # more axes, "custom" those with an axis whose tag is in capitals.
+    axis_filters: ["wght", "ital", "wdth", "opsz", "slnt", "two_plus", "custom"]
+    min_axes: 1                # 2 hides the weight-only families
+    latin_only: true           # hide families whose "subsets" lack "latin" (55 of the 567)
+    hide_colour: true          # hide families with "colorCapabilities" (13): colour glyphs dither on the panel
+    hide_symbols: true         # hide families classified "Symbols" (barcodes, waveforms)
+    max_file_mb: 0             # 0 is no limit. "size" is the file size in bytes, up to 51 MB for CJK families
+    axis_names: "registry"     # names, ranges and step precision come from the catalogue's "axisRegistry"
     name_in_own_face: true     # needs a small preview file per family, fetched with the catalogue page
     families_per_page: 33
     pinned: ["Roboto Flex"]    # always listed first in their type
@@ -79,13 +91,6 @@ type:
   # Other settings a role carries: size in dp before text_scale, line height as
   # a multiple of the size, tracking in em, and capitals.
   roles:
-    # The mux logo. Its fill and outline are under "logo" below.
-    logo:
-      size: 52
-      line_height: 0.9
-      tracking: 0.00
-      caps: false
-      axes: { wght: 700, wdth: 100, opsz: "auto", GRAD: 0, slnt: 0, XTRA: 468, XOPQ: 96, YOPQ: 79, YTLC: 514, YTUC: 712, YTAS: 750, YTDE: -203, YTFI: 738 }
     # The clock in the header
     clock:
       size: 31

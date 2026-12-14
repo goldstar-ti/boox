@@ -53,7 +53,7 @@ design/launcher/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
     taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
-    type.yaml        Roboto Flex: the ten type roles and every axis value of each
+    type.yaml        Roboto Flex: the nine type roles and every axis value of each, the logo, the font catalogue
 ```
 
 `project/ds/` is in `.gitignore`. On the canvas it holds an installed copy of the GLM Android app design system (its tokens and stylesheet). That system describes a private app, so the copy stays on the canvas and out of this public repo. The two GLM boards link to it and render unstyled without it.
@@ -286,15 +286,14 @@ The New notebook screen builds a name from four levels, one tap each: Area, Topi
 
 Not settled: which notes app holds the notebooks. No public API for the built-in Notes app was found (web search only, not tested on the device), so creating a notebook of a given type and name from the launcher needs testing with adb, or a notes app whose source is open.
 
-### Type: Roboto Flex, ten roles
+### Type: Roboto Flex, nine roles
 
 Every C3 board is set in Roboto Flex. The earlier pages keep Oswald and Inter Tight as drawn.
 
-Text on screen belongs to one of ten roles: Logo, Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral and Button. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
+Text on screen belongs to one of nine roles: Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral and Button. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
 
 | Role | Size | wght | wdth | Used for |
 |---|---|---|---|---|
-| Logo | 52 | 700 | 100 | The mux logo, drawn in outline |
 | Clock | 31 | 700 | 100 | Header clock |
 | Heading | 16 | 700 | 66 | View titles, capitals |
 | Subheading | 12 | 650 | 74 | Widget strips, capitals |
@@ -311,28 +310,45 @@ How the boards do it, as a guide for the app:
 - Classes that already mean a role carry it (`.h3` is Subheading, `.lbl` is Heading, `.b3` is Button). Markup that sets its font inline gets a `ty-` class from `tag_roles()` in the generator when a board is written.
 - In Compose the same thing is one `FontVariation.Settings` per role, built from `type.yaml`.
 
-The Type screen (`C3-type.dc.html`, reached from Tune) lists the roles, shows every setting of the picked role with a bar for its place in the range and two step buttons, and previews all ten roles under it. Values move one step per tap, which suits the panel better than a slider that redraws while dragged.
+The Type screen (`C3-type.dc.html`, reached from Tune) lists the roles, shows every setting of the picked role with a bar for its place in the range and two step buttons, and previews every role under it. The logo is listed first as a drawn mark, since no axis changes it. Values move one step per tap, which suits the panel better than a slider that redraws while dragged.
 
-Board tweaks under Type move groups of roles at once: Grade (all roles), Display weight and Display width (Logo, Clock, Heading, Subheading, Label, Numeral), Text weight and Text width (Title, Body, Meta, Button), and X height (YTLC for the text roles).
+Board tweaks under Type move groups of roles at once: Grade (all roles), Display weight and Display width (Clock, Heading, Subheading, Label, Numeral), Text weight and Text width (Title, Body, Meta, Button), and X height (YTLC for the text roles).
 
 ### Header
 
-The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The mux wordmark became a logo: the word in the Logo role, filled light and drawn in outline. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's fill and outline are in `yaml/type.yaml` under `logo`.
+The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The logo is the Mux wordmark from the owner's identity canvas: a light micro sign in front of the switch mark, which together read "mux". It is drawn as vector paths, 3 cells high, in one ink. The `logoColour` tweak on each C3 board shows it in the identity's three colours. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's form, height and colours are in `yaml/type.yaml` under `logo`. At 3 cells the micro sign's stroke is a little under 2 device pixels, so check it on the panel and raise `height_cells` if it breaks up.
 
 ### Fonts: variable families by type
 
 The Fonts screen (`C3-fonts.dc.html`, reached from the Family row on the Type screen) picks the family for a role, a group of roles or all of them.
 
 - Source: the Google Fonts catalogue at `https://fonts.google.com/metadata/fonts`. The launcher keeps the families whose axes list is not empty and groups them by the catalogue's type: Sans serif, Serif, Handwriting, Display, Monospace.
-- Left column: the types with counts, filters by axis (Weight, Italic, Width, Optical size, Slant, Grade, custom axes), the sort order, the state of the catalogue and the families already on the device.
+- Left column: the types with counts, filters (Weight, Italic, Width, Optical size, Slant, two or more axes, custom axes), the sort order, the state of the catalogue and the families already on the device.
 - Middle column: one page of 33 families, each name drawn in its own face, with its axis tags.
 - Right column: the picked family's axes with their ranges, a sample, details, and where to use it.
 - Settings are in `yaml/type.yaml` under `catalogue`. A role can carry its own `family`.
 
-The numbers on the board are real but dated. The build machine could not reach fonts.google.com, so `tools/fonts_sample.json` was made from the npm package `google-font-metadata` 6.0.8, whose newest entry is dated 7 Jan 2026: 525 variable families out of 1,908 (Sans serif 266, Serif 99, Handwriting 77, Display 60, Monospace 23). `tools/font_catalogue.py` also reads a saved copy of the catalogue file itself, and that path has not been run against a real copy.
+The numbers on the board come from the catalogue file itself, a copy dated 10 Dec 2026 that the owner supplied: 567 variable families out of 1,961 (Sans serif 294, Serif 104, Handwriting 80, Display 64, Monospace 25). `tools/font_catalogue.py` reduces that file to `tools/fonts_sample.json`. The copy itself is not in the repository. The tool also reads the npm package `google-font-metadata` for a machine that cannot reach fonts.google.com, which lags the catalogue by months.
+
+What the catalogue file holds, and what the launcher does with it:
+
+| Field | Use |
+|---|---|
+| `family`, `displayName` | The name. `displayName` is set for 135 families whose shown name differs. |
+| `category` | The five types on the Fonts screen. Values are `Sans Serif`, `Serif`, `Handwriting`, `Display`, `Monospace`. |
+| `classifications`, `stroke` | Finer tags. A family can be Sans Serif by category and Display by classification. `Symbols` marks barcode and waveform fonts, hidden by default. |
+| `axes` | `tag`, `min`, `max`, `defaultValue` per axis. Empty for a static family. |
+| `fonts` | One key per static style (`400`, `400i`). Italic is read from here: the file has no `ital` axis. |
+| `popularity`, `trending`, `defaultSort` | Ranks, 1 first. `popularity` drives the Most used sort and breaks ties. |
+| `dateAdded`, `lastModified` | The Newest sort and the Updated row. |
+| `size` | File size in bytes. Median 0.26 MB for variable families, up to 51 MB for CJK families. |
+| `subsets`, `primaryScript` | 55 variable families have no `latin` subset and are hidden by default. |
+| `colorCapabilities` | 13 variable families carry colour glyphs, hidden by default. |
+| `axisRegistry` (top level) | 56 axes with a display name, range, default, `precision` (the step, as a power of ten) and named stops. The screen takes axis names from here. |
+
+Of the 567, 404 have a weight axis and nothing else, and 154 have two or more axes. `catalogue.min_axes` in `yaml/type.yaml` decides whether the weight-only families are listed.
 
 To settle on the device:
 
-- The catalogue's field names (`familyMetadataList`, `axes`, `category`, `popularity`, `dateAdded`) are written from memory of the file's shape.
 - Where the app gets the full variable TTF for a family. The stylesheet API serves WOFF2 to browsers, and Android's `Typeface` wants TTF or OTF. Candidates are the family download manifest on fonts.google.com, the Developer API with a key, or the google/fonts repository.
 - Families other than Roboto Flex have fewer axes. The Type screen then lists only the axes the family has.

@@ -1,44 +1,43 @@
 {
  "source": "https://fonts.google.com/metadata/fonts",
- "made_from": "npm google-font-metadata",
- "catalogue_updated": "2026-01-07",
- "families": 1908,
- "variable": 525,
+ "made_from": "metadata/fonts",
+ "catalogue_updated": "2026-12-10",
+ "families": 1961,
+ "variable": 567,
  "types": [
   [
    "sans-serif",
    "Sans serif",
-   266
+   294
   ],
   [
    "serif",
    "Serif",
-   99
+   104
   ],
   [
    "handwriting",
    "Handwriting",
-   77
+   80
   ],
   [
    "display",
    "Display",
-   60
+   64
   ],
   [
    "monospace",
    "Monospace",
-   23
+   25
   ]
  ],
  "axis_counts": {
-  "wght": 509,
-  "ital": 165,
-  "wdth": 89,
-  "opsz": 27,
-  "slnt": 21,
+  "wght": 550,
+  "wdth": 101,
+  "opsz": 29,
+  "slnt": 23,
+  "ELSH": 15,
   "CRSV": 14,
-  "ELSH": 14,
   "ELXP": 12,
   "SZP1": 6,
   "SZP2": 6,
@@ -46,17 +45,19 @@
   "XPN2": 6,
   "YPN1": 6,
   "YPN2": 6,
+  "ROND": 6,
+  "BLED": 5,
+  "GRAD": 4,
   "MORF": 3,
-  "GRAD": 3,
-  "BLED": 3,
+  "MONO": 3,
   "SCAN": 3,
   "XROT": 3,
   "YROT": 3,
-  "ROND": 2,
+  "CTRS": 2,
   "YOPQ": 2,
   "YTLC": 2,
-  "MONO": 2,
   "YELA": 2,
+  "JITT": 2,
   "ARRR": 1,
   "YEAR": 1,
   "FLAR": 1,
@@ -81,13 +82,376 @@
   "SPAC": 1,
   "XELA": 1
  },
- "custom_axis_families": 40,
+ "italic_families": 188,
+ "weight_only_families": 404,
+ "two_or_more_axes": 154,
+ "custom_axis_families": 49,
+ "colour_families": 13,
+ "symbol_families": 3,
+ "without_latin": 55,
+ "axis_registry": {
+  "ARRR": [
+   "AR Retinal Resolution",
+   10,
+   60,
+   10,
+   0
+  ],
+  "wght": [
+   "Weight",
+   1,
+   1000,
+   400,
+   0
+  ],
+  "wdth": [
+   "Width",
+   25,
+   300,
+   100,
+   -1
+  ],
+  "slnt": [
+   "Slant",
+   -90,
+   90,
+   0,
+   0
+  ],
+  "MORF": [
+   "Morph",
+   0,
+   60,
+   0,
+   0
+  ],
+  "CTRS": [
+   "Contrast",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "opsz": [
+   "Optical Size",
+   1,
+   1200,
+   14,
+   -1
+  ],
+  "CRSV": [
+   "Cursive",
+   0,
+   1,
+   0.5,
+   -1
+  ],
+  "ELSH": [
+   "Element Shape",
+   0,
+   100,
+   0,
+   -1
+  ],
+  "ELXP": [
+   "Element Expansion",
+   0,
+   100,
+   0,
+   0
+  ],
+  "SZP1": [
+   "Size of Paint 1",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "SZP2": [
+   "Size of Paint 2",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "XPN1": [
+   "Horizontal Position of Paint 1",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "XPN2": [
+   "Horizontal Position of Paint 2",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "YPN1": [
+   "Vertical Position of Paint 1",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "YPN2": [
+   "Vertical Position of Paint 2",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "YEAR": [
+   "Year",
+   -4000,
+   4000,
+   2000,
+   0
+  ],
+  "FLAR": [
+   "Flare",
+   0,
+   100,
+   0,
+   0
+  ],
+  "VOLM": [
+   "Volume",
+   0,
+   100,
+   0,
+   0
+  ],
+  "ROND": [
+   "Roundness",
+   0,
+   100,
+   0,
+   0
+  ],
+  "SOFT": [
+   "Softness",
+   0,
+   100,
+   0,
+   -1
+  ],
+  "WONK": [
+   "Wonky",
+   0,
+   1,
+   0,
+   0
+  ],
+  "SHRP": [
+   "Sharpness",
+   0,
+   100,
+   0,
+   0
+  ],
+  "GRAD": [
+   "Grade",
+   -1000,
+   1000,
+   0,
+   0
+  ],
+  "MONO": [
+   "Monospace",
+   0,
+   1,
+   0,
+   -2
+  ],
+  "ELGR": [
+   "Element Grid",
+   1,
+   2,
+   1,
+   -1
+  ],
+  "SHLN": [
+   "Shadow Length",
+   0,
+   100,
+   50,
+   -1
+  ],
+  "YOPQ": [
+   "Thin Stroke",
+   -1000,
+   2000,
+   116,
+   0
+  ],
+  "EDPT": [
+   "Extrusion Depth",
+   0,
+   1000,
+   100,
+   0
+  ],
+  "EHLT": [
+   "Edge Highlight",
+   0,
+   1000,
+   12,
+   0
+  ],
+  "YTLC": [
+   "Lowercase Height",
+   0,
+   1000,
+   500,
+   0
+  ],
+  "HEXP": [
+   "Hyper Expansion",
+   0,
+   100,
+   0,
+   -1
+  ],
+  "CASL": [
+   "Casual",
+   0,
+   1,
+   0,
+   -2
+  ],
+  "XOPQ": [
+   "Thick Stroke",
+   -1000,
+   2000,
+   88,
+   0
+  ],
+  "XTRA": [
+   "Counter Width",
+   -1000,
+   3330,
+   400,
+   0
+  ],
+  "YTAS": [
+   "Ascender Height",
+   0,
+   1000,
+   750,
+   0
+  ],
+  "YTDE": [
+   "Descender Depth",
+   -1000,
+   0,
+   -250,
+   0
+  ],
+  "YTFI": [
+   "Figure Height",
+   -1000,
+   2000,
+   600,
+   0
+  ],
+  "YTUC": [
+   "Uppercase Height",
+   0,
+   1000,
+   725,
+   0
+  ],
+  "BNCE": [
+   "Bounce",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "INFM": [
+   "Informality",
+   0,
+   100,
+   0,
+   0
+  ],
+  "SPAC": [
+   "Spacing",
+   -100,
+   100,
+   0,
+   -1
+  ],
+  "BLED": [
+   "Bleed",
+   0,
+   100,
+   0,
+   0
+  ],
+  "SCAN": [
+   "Scanlines",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "XELA": [
+   "Horizontal Element Alignment",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "YELA": [
+   "Vertical Element Alignment",
+   -100,
+   100,
+   0,
+   0
+  ],
+  "XROT": [
+   "Rotation in X",
+   -180,
+   180,
+   0,
+   0
+  ],
+  "YROT": [
+   "Rotation in Y",
+   -180,
+   180,
+   0,
+   0
+  ],
+  "JITT": [
+   "Jitter",
+   0,
+   100,
+   0,
+   0
+  ]
+ },
  "shown_type": "sans-serif",
  "pages": 9,
  "page": [
   {
    "family": "Roboto Flex",
    "axes": [
+    [
+     "wght",
+     100,
+     1000,
+     400
+    ],
+    [
+     "wdth",
+     25,
+     151,
+     100
+    ],
     [
      "opsz",
      8,
@@ -99,18 +463,6 @@
      -10,
      0,
      0
-    ],
-    [
-     "wdth",
-     25,
-     151,
-     100
-    ],
-    [
-     "wght",
-     100,
-     1000,
-     400
     ],
     [
      "GRAD",
@@ -167,7 +519,8 @@
      712
     ]
    ],
-   "updated": "2025-09-05",
+   "italic": false,
+   "updated": "2026-11-05",
    "subsets": [
     "cyrillic",
     "cyrillic-ext",
@@ -175,65 +528,75 @@
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
+   ],
+   "rank": 69,
+   "bytes": 1787292
   },
   {
-   "family": "Nunito Sans",
+   "family": "Google Sans Flex",
    "axes": [
     [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "opsz",
-     6,
-     12,
-     12
-    ],
-    [
-     "wdth",
-     75,
-     125,
-     100
-    ],
-    [
      "wght",
-     200,
+     1,
      1000,
      400
     ],
     [
-     "YTLC",
-     440,
-     540,
-     500
+     "wdth",
+     25,
+     151,
+     100
+    ],
+    [
+     "opsz",
+     1,
+     144,
+     18
+    ],
+    [
+     "slnt",
+     -10,
+     0,
+     0
+    ],
+    [
+     "ROND",
+     0,
+     100,
+     0
     ]
    ],
-   "updated": "2025-09-16",
+   "italic": false,
+   "updated": "2026-12-02",
    "subsets": [
-    "cyrillic",
-    "cyrillic-ext",
+    "canadian-aboriginal",
+    "cherokee",
     "latin",
     "latin-ext",
+    "math",
+    "nushu",
+    "symbols",
+    "syriac",
+    "tifinagh",
     "vietnamese"
-   ]
+   ],
+   "rank": 77,
+   "bytes": 3910784
   },
   {
    "family": "Recursive",
    "axes": [
     [
-     "slnt",
-     -15,
-     0,
-     0
-    ],
-    [
      "wght",
      300,
      1000,
      400
+    ],
+    [
+     "slnt",
+     -15,
+     0,
+     0
     ],
     [
      "CASL",
@@ -254,66 +617,71 @@
      0
     ]
    ],
-   "updated": "2025-09-05",
+   "italic": false,
+   "updated": "2025-09-04",
    "subsets": [
     "cyrillic-ext",
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
+   ],
+   "rank": 821,
+   "bytes": 2379132
   },
   {
-   "family": "Commissioner",
+   "family": "Nunito Sans",
    "axes": [
     [
-     "slnt",
-     -12,
-     0,
-     0
-    ],
-    [
      "wght",
-     100,
-     900,
+     200,
+     1000,
      400
     ],
     [
-     "FLAR",
-     0,
-     100,
-     0
+     "wdth",
+     75,
+     125,
+     100
     ],
     [
-     "VOLM",
-     0,
-     100,
-     0
+     "opsz",
+     6,
+     12,
+     12
+    ],
+    [
+     "YTLC",
+     440,
+     540,
+     500
     ]
    ],
-   "updated": "2025-09-10",
+   "italic": true,
+   "updated": "2025-09-16",
    "subsets": [
     "cyrillic",
     "cyrillic-ext",
-    "greek",
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
+   ],
+   "rank": 26,
+   "bytes": 564826
   },
   {
    "family": "Geologica",
    "axes": [
     [
-     "slnt",
-     -12,
-     0,
-     0
-    ],
-    [
      "wght",
      100,
      900,
      400
+    ],
+    [
+     "slnt",
+     -12,
+     0,
+     0
     ],
     [
      "CRSV",
@@ -328,6 +696,7 @@
      0
     ]
    ],
+   "italic": false,
    "updated": "2025-09-10",
    "subsets": [
     "cyrillic",
@@ -336,46 +705,25 @@
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
-  },
-  {
-   "family": "Pathway Extreme",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "opsz",
-     8,
-     144,
-     12
-    ],
-    [
-     "wdth",
-     75,
-     100,
-     100
-    ],
-    [
-     "wght",
-     100,
-     900,
-     400
-    ]
    ],
-   "updated": "2025-09-10",
-   "subsets": [
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
+   "rank": 189,
+   "bytes": 348640
   },
   {
    "family": "TikTok Sans",
    "axes": [
+    [
+     "wght",
+     300,
+     900,
+     400
+    ],
+    [
+     "wdth",
+     75,
+     150,
+     100
+    ],
     [
      "opsz",
      12,
@@ -387,21 +735,10 @@
      -6,
      0,
      0
-    ],
-    [
-     "wdth",
-     75,
-     150,
-     100
-    ],
-    [
-     "wght",
-     300,
-     900,
-     400
     ]
    ],
-   "updated": "2025-09-11",
+   "italic": false,
+   "updated": "2026-06-17",
    "subsets": [
     "cyrillic",
     "cyrillic-ext",
@@ -409,134 +746,155 @@
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
+   ],
+   "rank": 286,
+   "bytes": 761964
   },
   {
-   "family": "Advent Pro",
+   "family": "Commissioner",
    "axes": [
     [
-     "ital",
+     "wght",
+     100,
+     900,
+     400
+    ],
+    [
+     "slnt",
+     -12,
      0,
-     1,
      0
     ],
     [
-     "wdth",
+     "FLAR",
+     0,
      100,
+     0
+    ],
+    [
+     "VOLM",
+     0,
+     100,
+     0
+    ]
+   ],
+   "italic": false,
+   "updated": "2025-09-10",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "rank": 296,
+   "bytes": 742232
+  },
+  {
+   "family": "Science Gothic",
+   "axes": [
+    [
+     "wght",
+     100,
+     900,
+     400
+    ],
+    [
+     "wdth",
+     50,
      200,
      100
     ],
     [
-     "wght",
-     100,
-     900,
-     400
+     "slnt",
+     -10,
+     0,
+     0
+    ],
+    [
+     "CTRS",
+     0,
+     85,
+     0
     ]
    ],
-   "updated": "2025-09-16",
+   "italic": false,
+   "updated": "2025-11-20",
    "subsets": [
     "cyrillic",
     "cyrillic-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "rank": 582,
+   "bytes": 2726388
+  },
+  {
+   "family": "Google Sans",
+   "axes": [
+    [
+     "wght",
+     400,
+     700,
+     400
+    ],
+    [
+     "opsz",
+     17,
+     18,
+     18
+    ],
+    [
+     "GRAD",
+     -50,
+     200,
+     0
+    ]
+   ],
+   "italic": true,
+   "updated": "2026-12-08",
+   "subsets": [
+    "arabic",
+    "armenian",
+    "bengali",
+    "canadian-aboriginal",
+    "cyrillic",
+    "cyrillic-ext",
+    "devanagari",
+    "ethiopic",
+    "georgian",
     "greek",
-    "latin",
-    "latin-ext"
-   ]
-  },
-  {
-   "family": "Archivo",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     62,
-     125,
-     100
-    ],
-    [
-     "wght",
-     100,
-     900,
-     400
-    ]
-   ],
-   "updated": "2025-09-08",
-   "subsets": [
+    "greek-ext",
+    "gujarati",
+    "gurmukhi",
+    "hebrew",
+    "kannada",
+    "khmer",
+    "lao",
     "latin",
     "latin-ext",
+    "malayalam",
+    "oriya",
+    "sinhala",
+    "symbols",
+    "tamil",
+    "telugu",
+    "thai",
     "vietnamese"
-   ]
-  },
-  {
-   "family": "Asap",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     75,
-     125,
-     100
-    ],
-    [
-     "wght",
-     100,
-     900,
-     400
-    ]
    ],
-   "updated": "2025-09-05",
-   "subsets": [
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
+   "rank": 4,
+   "bytes": 10032204
   },
   {
    "family": "Bricolage Grotesque",
    "axes": [
     [
-     "opsz",
-     12,
-     96,
-     14
-    ],
-    [
-     "wdth",
-     75,
-     100,
-     100
-    ],
-    [
      "wght",
      200,
      800,
      400
-    ]
-   ],
-   "updated": "2025-09-11",
-   "subsets": [
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
-  },
-  {
-   "family": "Cabin",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
     ],
     [
      "wdth",
@@ -545,84 +903,62 @@
      100
     ],
     [
-     "wght",
-     400,
-     700,
-     400
+     "opsz",
+     12,
+     96,
+     14
     ]
    ],
-   "updated": "2025-09-11",
+   "italic": false,
+   "updated": "2026-12-08",
    "subsets": [
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
-  },
-  {
-   "family": "DM Sans",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "opsz",
-     9,
-     40,
-     14
-    ],
-    [
-     "wght",
-     100,
-     1000,
-     400
-    ]
    ],
-   "updated": "2025-09-11",
-   "subsets": [
-    "latin",
-    "latin-ext"
-   ]
+   "rank": 64,
+   "bytes": 408496
   },
   {
-   "family": "Georama",
+   "family": "Pathway Extreme",
    "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     62.5,
-     150,
-     100
-    ],
     [
      "wght",
      100,
      900,
      400
+    ],
+    [
+     "wdth",
+     75,
+     100,
+     100
+    ],
+    [
+     "opsz",
+     8,
+     144,
+     12
     ]
    ],
+   "italic": true,
    "updated": "2025-09-10",
    "subsets": [
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
+   ],
+   "rank": 695,
+   "bytes": 265264
   },
   {
-   "family": "Hubot Sans",
+   "family": "Truculenta",
    "axes": [
     [
-     "ital",
-     0,
-     1,
-     0
+     "wght",
+     100,
+     900,
+     400
     ],
     [
      "wdth",
@@ -631,198 +967,40 @@
      100
     ],
     [
-     "wght",
-     200,
-     900,
-     400
-    ]
-   ],
-   "updated": "2025-09-05",
-   "subsets": [
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
-  },
-  {
-   "family": "IBM Plex Sans",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     75,
-     100,
-     100
-    ],
-    [
-     "wght",
-     100,
-     700,
-     400
-    ]
-   ],
-   "updated": "2025-09-08",
-   "subsets": [
-    "cyrillic",
-    "cyrillic-ext",
-    "greek",
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
-  },
-  {
-   "family": "Instrument Sans",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     75,
-     100,
-     100
-    ],
-    [
-     "wght",
-     400,
-     700,
-     400
-    ]
-   ],
-   "updated": "2025-09-05",
-   "subsets": [
-    "latin",
-    "latin-ext"
-   ]
-  },
-  {
-   "family": "Inter",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
      "opsz",
-     14,
-     32,
+     12,
+     72,
      14
-    ],
+    ]
+   ],
+   "italic": false,
+   "updated": "2025-09-16",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "rank": 1166,
+   "bytes": 1052128
+  },
+  {
+   "family": "Roboto",
+   "axes": [
     [
      "wght",
      100,
      900,
      400
-    ]
-   ],
-   "updated": "2025-09-10",
-   "subsets": [
-    "cyrillic",
-    "cyrillic-ext",
-    "greek",
-    "greek-ext",
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
-  },
-  {
-   "family": "Mona Sans",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
     ],
     [
      "wdth",
      75,
-     125,
-     100
-    ],
-    [
-     "wght",
-     200,
-     900,
-     400
-    ]
-   ],
-   "updated": "2025-09-05",
-   "subsets": [
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
-  },
-  {
-   "family": "Noto Sans",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     62.5,
      100,
      100
-    ],
-    [
-     "wght",
-     100,
-     900,
-     400
     ]
    ],
-   "updated": "2025-09-11",
-   "subsets": [
-    "cyrillic",
-    "cyrillic-ext",
-    "devanagari",
-    "greek",
-    "greek-ext",
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
-  },
-  {
-   "family": "Noto Sans Display",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     62.5,
-     100,
-     100
-    ],
-    [
-     "wght",
-     100,
-     900,
-     400
-    ]
-   ],
-   "updated": "2025-09-10",
+   "italic": true,
+   "updated": "2026-02-19",
    "subsets": [
     "cyrillic",
     "cyrillic-ext",
@@ -830,31 +1008,30 @@
     "greek-ext",
     "latin",
     "latin-ext",
+    "math",
+    "symbols",
     "vietnamese"
-   ]
+   ],
+   "rank": 2,
+   "bytes": 509764
   },
   {
    "family": "Open Sans",
    "axes": [
     [
-     "ital",
-     0,
-     1,
-     0
+     "wght",
+     300,
+     800,
+     400
     ],
     [
      "wdth",
      75,
      100,
      100
-    ],
-    [
-     "wght",
-     300,
-     800,
-     400
     ]
    ],
+   "italic": true,
    "updated": "2025-09-16",
    "subsets": [
     "cyrillic",
@@ -867,61 +1044,28 @@
     "math",
     "symbols",
     "vietnamese"
-   ]
-  },
-  {
-   "family": "Radio Canada",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     75,
-     100,
-     100
-    ],
-    [
-     "wght",
-     300,
-     700,
-     400
-    ]
    ],
-   "updated": "2025-09-05",
-   "subsets": [
-    "canadian-aboriginal",
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
+   "rank": 3,
+   "bytes": 558314
   },
   {
-   "family": "Roboto",
+   "family": "Inter",
    "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     75,
-     100,
-     100
-    ],
     [
      "wght",
      100,
      900,
      400
+    ],
+    [
+     "opsz",
+     14,
+     32,
+     14
     ]
    ],
-   "updated": "2025-11-18",
+   "italic": true,
+   "updated": "2026-12-08",
    "subsets": [
     "cyrillic",
     "cyrillic-ext",
@@ -929,250 +1073,487 @@
     "greek-ext",
     "latin",
     "latin-ext",
-    "math",
-    "symbols",
     "vietnamese"
-   ]
+   ],
+   "rank": 5,
+   "bytes": 891586
+  },
+  {
+   "family": "Noto Sans",
+   "axes": [
+    [
+     "wght",
+     100,
+     900,
+     400
+    ],
+    [
+     "wdth",
+     62.5,
+     100,
+     100
+    ]
+   ],
+   "italic": true,
+   "updated": "2025-09-11",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "devanagari",
+    "greek",
+    "greek-ext",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "rank": 17,
+   "bytes": 2185868
+  },
+  {
+   "family": "DM Sans",
+   "axes": [
+    [
+     "wght",
+     100,
+     1000,
+     400
+    ],
+    [
+     "opsz",
+     9,
+     40,
+     14
+    ]
+   ],
+   "italic": true,
+   "updated": "2025-09-11",
+   "subsets": [
+    "latin",
+    "latin-ext"
+   ],
+   "rank": 21,
+   "bytes": 262602
+  },
+  {
+   "family": "Archivo",
+   "axes": [
+    [
+     "wght",
+     100,
+     900,
+     400
+    ],
+    [
+     "wdth",
+     62,
+     125,
+     100
+    ]
+   ],
+   "italic": true,
+   "updated": "2025-09-08",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "rank": 40,
+   "bytes": 699982
   },
   {
    "family": "Saira",
    "axes": [
     [
-     "ital",
-     0,
-     1,
-     0
+     "wght",
+     100,
+     900,
+     400
     ],
     [
      "wdth",
      50,
      125,
      100
-    ],
-    [
-     "wght",
-     100,
-     900,
-     400
     ]
    ],
+   "italic": true,
    "updated": "2025-11-18",
    "subsets": [
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
+   ],
+   "rank": 50,
+   "bytes": 509206
   },
   {
-   "family": "Sour Gummy",
+   "family": "IBM Plex Sans",
    "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wdth",
-     100,
-     125,
-     100
-    ],
     [
      "wght",
      100,
-     900,
+     700,
      400
+    ],
+    [
+     "wdth",
+     75,
+     100,
+     100
     ]
    ],
-   "updated": "2025-09-10",
+   "italic": true,
+   "updated": "2025-09-08",
+   "subsets": [
+    "cyrillic",
+    "cyrillic-ext",
+    "greek",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "rank": 51,
+   "bytes": 568434
+  },
+  {
+   "family": "Cairo",
+   "axes": [
+    [
+     "wght",
+     200,
+     1000,
+     400
+    ],
+    [
+     "slnt",
+     -11,
+     11,
+     0
+    ]
+   ],
+   "italic": false,
+   "updated": "2025-09-16",
+   "subsets": [
+    "arabic",
+    "latin",
+    "latin-ext"
+   ],
+   "rank": 91,
+   "bytes": 599548
+  },
+  {
+   "family": "Instrument Sans",
+   "axes": [
+    [
+     "wght",
+     400,
+     700,
+     400
+    ],
+    [
+     "wdth",
+     75,
+     100,
+     100
+    ]
+   ],
+   "italic": true,
+   "updated": "2025-09-04",
    "subsets": [
     "latin",
     "latin-ext"
-   ]
+   ],
+   "rank": 108,
+   "bytes": 198232
   },
   {
-   "family": "Truculenta",
+   "family": "Fredoka",
    "axes": [
     [
-     "opsz",
-     12,
-     72,
-     14
+     "wght",
+     300,
+     700,
+     400
     ],
     [
      "wdth",
      75,
      125,
      100
-    ],
+    ]
+   ],
+   "italic": false,
+   "updated": "2025-09-11",
+   "subsets": [
+    "hebrew",
+    "latin",
+    "latin-ext"
+   ],
+   "rank": 110,
+   "bytes": 159184
+  },
+  {
+   "family": "Noto Sans Khmer",
+   "axes": [
     [
      "wght",
      100,
      900,
      400
+    ],
+    [
+     "wdth",
+     62.5,
+     100,
+     100
     ]
    ],
-   "updated": "2025-09-16",
+   "italic": false,
+   "updated": "2025-09-11",
+   "subsets": [
+    "khmer",
+    "latin",
+    "latin-ext"
+   ],
+   "rank": 118,
+   "bytes": 359788
+  },
+  {
+   "family": "Cabin",
+   "axes": [
+    [
+     "wght",
+     400,
+     700,
+     400
+    ],
+    [
+     "wdth",
+     75,
+     100,
+     100
+    ]
+   ],
+   "italic": true,
+   "updated": "2025-09-11",
    "subsets": [
     "latin",
     "latin-ext",
     "vietnamese"
-   ]
+   ],
+   "rank": 119,
+   "bytes": 160440
   },
   {
-   "family": "Ubuntu Sans",
+   "family": "Noto Sans Arabic",
    "axes": [
     [
-     "ital",
-     0,
-     1,
-     0
+     "wght",
+     100,
+     900,
+     400
     ],
     [
      "wdth",
-     75,
+     62.5,
      100,
      100
+    ]
+   ],
+   "italic": false,
+   "updated": "2025-09-17",
+   "subsets": [
+    "arabic",
+    "latin",
+    "latin-ext",
+    "math",
+    "symbols"
+   ],
+   "rank": 135,
+   "bytes": 844676
+  },
+  {
+   "family": "Noto Sans Telugu",
+   "axes": [
+    [
+     "wght",
+     100,
+     900,
+     400
     ],
+    [
+     "wdth",
+     62.5,
+     100,
+     100
+    ]
+   ],
+   "italic": false,
+   "updated": "2025-09-08",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "telugu"
+   ],
+   "rank": 144,
+   "bytes": 888808
+  },
+  {
+   "family": "Anek Telugu",
+   "axes": [
     [
      "wght",
      100,
      800,
      400
-    ]
-   ],
-   "updated": "2025-09-02",
-   "subsets": [
-    "cyrillic",
-    "cyrillic-ext",
-    "greek",
-    "greek-ext",
-    "latin",
-    "latin-ext"
-   ]
-  },
-  {
-   "family": "Zalando Sans",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
     ],
     [
      "wdth",
      75,
      125,
      100
-    ],
-    [
-     "wght",
-     200,
-     900,
-     400
     ]
    ],
-   "updated": "2025-09-16",
-   "subsets": [
-    "latin",
-    "latin-ext"
-   ]
-  },
-  {
-   "family": "AR One Sans",
-   "axes": [
-    [
-     "wght",
-     400,
-     700,
-     400
-    ],
-    [
-     "ARRR",
-     10,
-     60,
-     10
-    ]
-   ],
-   "updated": "2025-09-16",
-   "subsets": [
-    "latin",
-    "latin-ext",
-    "vietnamese"
-   ]
-  },
-  {
-   "family": "Afacad",
-   "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
-    [
-     "wght",
-     400,
-     700,
-     400
-    ]
-   ],
-   "updated": "2025-09-05",
-   "subsets": [
-    "cyrillic-ext",
-    "latin",
-    "latin-ext",
-    "math",
-    "symbols",
-    "vietnamese"
-   ]
-  },
-  {
-   "family": "Afacad Flux",
-   "axes": [
-    [
-     "slnt",
-     -14,
-     14,
-     0
-    ],
-    [
-     "wght",
-     100,
-     1000,
-     400
-    ]
-   ],
+   "italic": false,
    "updated": "2025-09-08",
    "subsets": [
     "latin",
     "latin-ext",
-    "vietnamese"
-   ]
+    "telugu"
+   ],
+   "rank": 152,
+   "bytes": 1806540
   },
   {
-   "family": "Albert Sans",
+   "family": "Noto Sans Thai",
    "axes": [
-    [
-     "ital",
-     0,
-     1,
-     0
-    ],
     [
      "wght",
      100,
      900,
      400
+    ],
+    [
+     "wdth",
+     62.5,
+     100,
+     100
     ]
    ],
-   "updated": "2025-09-11",
+   "italic": false,
+   "updated": "2025-09-04",
    "subsets": [
     "latin",
+    "latin-ext",
+    "thai"
+   ],
+   "rank": 156,
+   "bytes": 218652
+  },
+  {
+   "family": "Asap",
+   "axes": [
+    [
+     "wght",
+     100,
+     900,
+     400
+    ],
+    [
+     "wdth",
+     75,
+     125,
+     100
+    ]
+   ],
+   "italic": true,
+   "updated": "2025-09-04",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "rank": 186,
+   "bytes": 401624
+  },
+  {
+   "family": "Noto Sans Devanagari",
+   "axes": [
+    [
+     "wght",
+     100,
+     900,
+     400
+    ],
+    [
+     "wdth",
+     62.5,
+     100,
+     100
+    ]
+   ],
+   "italic": false,
+   "updated": "2026-10-27",
+   "subsets": [
+    "devanagari",
+    "latin",
     "latin-ext"
-   ]
+   ],
+   "rank": 203,
+   "bytes": 641944
+  },
+  {
+   "family": "Noto Sans Tamil",
+   "axes": [
+    [
+     "wght",
+     100,
+     900,
+     400
+    ],
+    [
+     "wdth",
+     62.5,
+     100,
+     100
+    ]
+   ],
+   "italic": false,
+   "updated": "2025-09-16",
+   "subsets": [
+    "latin",
+    "latin-ext",
+    "tamil"
+   ],
+   "rank": 219,
+   "bytes": 340668
+  },
+  {
+   "family": "Readex Pro",
+   "axes": [
+    [
+     "wght",
+     160,
+     700,
+     400
+    ],
+    [
+     "HEXP",
+     0,
+     100,
+     0
+    ]
+   ],
+   "italic": false,
+   "updated": "2025-09-10",
+   "subsets": [
+    "arabic",
+    "latin",
+    "latin-ext",
+    "vietnamese"
+   ],
+   "rank": 228,
+   "bytes": 278544
   }
  ]
 }
