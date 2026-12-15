@@ -65,6 +65,7 @@ Install on the tablet with the Windows `adb.exe` (serial `653f09af`), because th
 - Black and white first. Rules are 2 device pixels at the least.
 - Notebooks take the most room on Home. The rail is on the right for a right-handed stylus.
 - Text and chrome scale separately.
+- The header was chosen on 15 Dec 2026 from a board the owner drew by hand ("portrait header"). The logo is on the left at 3.5 cells. The date, the items and a large clock are one run packed to the right, standing on the bottom edge of a band 3 cells high, with grey slashes between them and one light rule under the items. There is no black header rule. It is drawn on the two "C3 Header as chosen" boards and specified under "Header, as chosen" in the design README. Its settings are in `config.yaml` under `launcher.header`. The C3 screen boards still draw the earlier header.
 - Type is Roboto Flex with nine roles, each a set of axis values in `type.yaml`. The logo in the header is the Mux wordmark (micro sign and mark), a vector drawing. The owner chose the wordmark over the mark alone.
 
 ## Writing style
@@ -103,3 +104,4 @@ Treat this order as a starting point. The owner decides.
 - The layout and order of the app groups (Boox, Apps, System).
 - The real list of pinned apps.
 - Whether Mux can expose a small read-only summary for the launcher's widgets.
+- Whether the Bluetooth item should count connected devices, which needs the Nearby devices permission.
