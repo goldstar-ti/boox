@@ -54,3 +54,9 @@ dependencies {
 
     testImplementation(libs.junit)
 }
+
+// The unit tests read the YAML files straight from the design folder. Saying so here makes
+// Gradle run the tests again when a YAML file changes, instead of reusing the last result.
+tasks.withType<Test>().configureEach {
+    inputs.dir("../design/launcher/yaml")
+}
