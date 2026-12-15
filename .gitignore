@@ -28,3 +28,12 @@ replay_pid*
 
 # Design canvas: installed copy of a private design system. Kept out of this public repo.
 design/launcher/project/ds/
+
+# Android and Gradle build output
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+# The Gradle wrapper jar is a pinned build tool and belongs in the repo.
+!gradle/wrapper/gradle-wrapper.jar
