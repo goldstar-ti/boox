@@ -40,7 +40,13 @@ Build and test the app. It needs a JDK 17 and a Linux Android SDK, which on the 
 JAVA_HOME=$HOME/tools/jdk-17.0.21.1+2 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
-Install on the tablet with the Windows `adb.exe` (serial `653f09af`), because the Linux `adb` fights its server. Copy the APK to a Windows path first. Installing does not change the Home role.
+Build, install on the tablet and open the app in one step (add `--test` to run the unit tests first):
+
+```bash
+scripts/run-on-tablet.sh
+```
+
+It uses the Windows `adb.exe` (serial `653f09af`), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults. Installing does not change the Home role.
 
 ## How to work
 
