@@ -16,9 +16,10 @@ import kotlinx.serialization.Serializable
 data class MuxLocal(
     // The address Mux answers on, with no slash at the end. Every path below follows it.
     val url: String,
-    // The access gateway's service token, sent as two headers with every request.
-    val accessClientId: String,
-    val accessClientSecret: String,
+    // The access gateway's service token, sent as two headers with every request. Empty
+    // when no gateway stands in front of Mux: then the headers are not sent.
+    val accessClientId: String = "",
+    val accessClientSecret: String = "",
     val signIn: SignInForm,
     // A list key (tasks, waiting, overdue and the rest) to the path and query that fetch it.
     val lists: Map<String, String>,
@@ -47,3 +48,7 @@ fun readMuxLocal(filesDir: File): MuxLocal? {
 fun parseMuxLocal(text: String): MuxLocal =
     Yaml(configuration = YamlConfiguration(strictMode = true, yamlNamingStrategy = YamlNamingStrategy.SnakeCase))
         .decodeFromString(MuxLocal.serializer(), text)
+
+/** [path] with {today} and {tomorrow} replaced by those dates, as 2026-12-16. */
+fun fillDates(path: String, today: java.time.LocalDate): String =
+    path.replace("{today}", today.toString()).replace("{tomorrow}", today.plusDays(1).toString())

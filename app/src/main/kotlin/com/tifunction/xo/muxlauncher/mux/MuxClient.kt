@@ -60,8 +60,10 @@ class MuxClient(private val local: MuxLocal) {
             connection.readTimeout = 20_000
             // A redirect from the gateway or from Mux is an answer in itself, not a page to follow.
             connection.instanceFollowRedirects = false
-            connection.setRequestProperty("CF-Access-Client-Id", local.accessClientId)
-            connection.setRequestProperty("CF-Access-Client-Secret", local.accessClientSecret)
+            if (local.accessClientId.isNotEmpty()) {
+                connection.setRequestProperty("CF-Access-Client-Id", local.accessClientId)
+                connection.setRequestProperty("CF-Access-Client-Secret", local.accessClientSecret)
+            }
             // Asking for JSON makes Mux answer 401, not a redirect to its sign-in page, without a cookie.
             connection.setRequestProperty("Accept", "application/json")
             if (cookie != null) connection.setRequestProperty("Cookie", "${local.signIn.cookie}=$cookie")

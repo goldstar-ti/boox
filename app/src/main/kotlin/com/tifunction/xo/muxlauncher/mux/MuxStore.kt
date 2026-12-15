@@ -88,7 +88,7 @@ class MuxStore(private val filesDir: File) {
             var cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return@withContext SyncResult.SignedOut
             val fetched = HashMap<String, List<MuxItem>>()
             for ((key, path) in local.lists) {
-                when (val answer = client.get(path, cookie)) {
+                when (val answer = client.get(fillDates(path, java.time.LocalDate.now()), cookie)) {
                     is MuxAnswer.Ok -> {
                         // Mux renews the cookie now and then. Keep the newest one.
                         answer.newCookie?.let { cookie = it; sessionFile.writeText(it) }

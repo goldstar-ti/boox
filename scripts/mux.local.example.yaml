@@ -1,0 +1,32 @@
+# The shape of mux.local.yaml: what the launcher needs to reach Mux.
+#
+# This repo is public, so the filled file never goes in it. Copy this file to
+# local/mux.local.yaml (git ignores that folder), fill it in, and run
+# scripts/push-mux-local.sh. The script puts the file in the launcher's private
+# folder on the tablet, where no other app can read it.
+#
+# Keep every value in double quotes.
+
+# The address Mux answers on, with no slash at the end. Every path below follows it.
+url: "https://[YOUR MUX HOST]/[BASE PATH]"
+
+# The access gateway's service token for the tablet. Both are sent as headers with
+# every request. Leave both empty when no gateway stands in front of Mux.
+access_client_id: ""
+access_client_secret: ""
+
+# The sign-in form. The launcher posts it once per tap on Sign in and keeps only the
+# session cookie it gets back, never the password.
+sign_in:
+  path: "/[SIGN-IN PATH]"
+  user_field: "[USER FIELD NAME]"
+  password_field: "[PASSWORD FIELD NAME]"
+  extra_fields: {}             # fields sent as they are, such as the kind of device
+  cookie: "[SESSION COOKIE NAME]"
+
+# Each list the launcher shows, by key, and the path and query that fetch it.
+# {today} and {tomorrow} are replaced by the date, as 2026-12-16.
+# Keys the screens read: tasks, waiting, projects, duties, someday, overdue,
+# due_today, picked, week, unscheduled, tomorrow. A key left out shows as not set up.
+lists:
+  tasks: "/[PATH TO THE TASKS LIST]"

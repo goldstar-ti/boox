@@ -11,10 +11,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import com.tifunction.xo.muxlauncher.mux.LocalMux
+import com.tifunction.xo.muxlauncher.mux.MuxStatus
+import com.tifunction.xo.muxlauncher.mux.MuxStore
 import com.tifunction.xo.muxlauncher.settings.loadSettings
+import com.tifunction.xo.muxlauncher.ui.tasks.TasksScreen
+import kotlinx.coroutines.delay
 import com.tifunction.xo.muxlauncher.ui.LauncherTheme
 import com.tifunction.xo.muxlauncher.ui.home.HomeScreen
 import com.tifunction.xo.muxlauncher.ui.home.RailScreen
@@ -28,6 +34,9 @@ class MainActivity : ComponentActivity() {
     // The screen the rail has selected. Four screens and no back stack need no navigation
     // library: one value, which Back and the Home key set back to Home.
     private val screen = mutableStateOf(RailScreen.Home)
+
+    // The Mux lists and their saved copies, made once for the life of the activity.
+    private val mux by lazy { MuxStore(filesDir) }
 
     // Goes up each time the launcher comes back to the front (see LocalWake).
     private val wake = mutableIntStateOf(0)
@@ -45,7 +54,18 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             LauncherTheme(settings) {
-                CompositionLocalProvider(LocalWake provides wake.intValue) {
+                // Read the saved lists once, then sync on each wake and every sync_minutes after it.
+                LaunchedEffect(Unit) { mux.open() }
+                // Keyed on whether a sync can run, so signing in starts one at once.
+                val canSync = mux.status != MuxStatus.SignedOut && mux.status != MuxStatus.NotSetUp
+                LaunchedEffect(wake.intValue, canSync) {
+                    if (!settings.launcher.mux.enabled) return@LaunchedEffect
+                    while (true) {
+                        mux.sync()
+                        delay(settings.launcher.mux.syncMinutes * 60_000L)
+                    }
+                }
+                CompositionLocalProvider(LocalWake provides wake.intValue, LocalMux provides mux) {
                     // Back on any other screen returns to Home. On Home it does nothing.
                     BackHandler(enabled = screen.value != RailScreen.Home) { screen.value = RailScreen.Home }
 
@@ -54,7 +74,8 @@ class MainActivity : ComponentActivity() {
                         LauncherFrame(selected = screen.value, onSelect = { screen.value = it }) { area ->
                             when (screen.value) {
                                 RailScreen.Home -> HomeScreen(area)
-                                RailScreen.Today, RailScreen.Tasks, RailScreen.Diary -> {}
+                                RailScreen.Tasks -> TasksScreen(area)
+                                RailScreen.Today, RailScreen.Diary -> {}
                             }
                         }
                     }

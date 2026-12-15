@@ -1,0 +1,80 @@
+package com.tifunction.xo.muxlauncher.ui.widgets
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.tifunction.xo.muxlauncher.mux.LocalMux
+import com.tifunction.xo.muxlauncher.mux.MuxItem
+import com.tifunction.xo.muxlauncher.mux.MuxStatus
+import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
+
+/**
+ * A widget showing one Mux list by its key in mux.local.yaml, [rows] rows a page. Tapping
+ * the strip turns to the next page, and from the last page back to the first.
+ */
+@Composable
+fun MuxListWidget(title: String, key: String, rows: Int, modifier: Modifier) {
+    val text = LocalLauncher.current.settings.text
+    val items = LocalMux.current.list(key)
+    MuxItemsWidget(
+        title = title,
+        items = items.orEmpty(),
+        rows = rows,
+        modifier = modifier,
+        empty = if (items == null) text.get("mux", "list_not_set_up") else text.get("mux", "list_empty"),
+    )
+}
+
+/** A widget of Mux items, paged by tapping its strip. Used for lists and for lists made from several. */
+@Composable
+fun MuxItemsWidget(title: String, items: List<MuxItem>, rows: Int, modifier: Modifier, empty: String) {
+    val text = LocalLauncher.current.settings.text
+    var page by rememberSaveable(title) { mutableIntStateOf(1) }
+    val shown = pageOf(items, page, maxOf(1, rows))
+    val right = when {
+        shown.pages > 1 -> text.get("mux", "page_short", mapOf("page" to "${shown.page}", "pages" to "${shown.pages}"))
+        items.isNotEmpty() -> "${items.size}"
+        else -> ""
+    }
+    Widget(
+        title = title,
+        right = right,
+        rows = shown.items.map { item -> WidgetRow(title = item.title, note = dueNote(item), done = item.closedAt != null || item.doneToday) },
+        rowCount = rows,
+        kind = RowKind.Tick,
+        modifier = modifier,
+        empty = if (items.isEmpty() && LocalMux.current.status != MuxStatus.NotSetUp) empty else null,
+        onStrip = if (shown.pages > 1) ({ page = if (shown.page >= shown.pages) 1 else shown.page + 1 }) else null,
+    )
+}
+
+// "16 Dec" for a task with a due date, or nothing.
+@Composable
+private fun dueNote(item: MuxItem): String {
+    val due = item.dueOn?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() } ?: return ""
+    return LocalLauncher.current.settings.text.get(
+        "mux",
+        "due_short",
+        mapOf("day" to "${due.dayOfMonth}", "month" to due.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)),
+    )
+}
+
+/** The words on the right of a Mux view's title: when it last synced, or that it is not set up. */
+@Composable
+fun muxSyncWords(): String {
+    val text = LocalLauncher.current.settings.text
+    val mux = LocalMux.current
+    val time = mux.syncedAt?.let { "%02d:%02d".format(it.hour, it.minute) }
+    return when {
+        mux.status == MuxStatus.NotSetUp || mux.status == MuxStatus.SignedOut -> ""
+        time == null -> text.get("mux", "never_synced")
+        mux.status == MuxStatus.Synced -> text.get("mux", "synced_at", mapOf("time" to time))
+        else -> text.get("mux", "synced_short", mapOf("time" to time))
+    }
+}

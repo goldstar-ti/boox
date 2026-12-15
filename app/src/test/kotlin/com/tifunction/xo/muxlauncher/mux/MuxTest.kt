@@ -1,0 +1,61 @@
+package com.tifunction.xo.muxlauncher.mux
+
+import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
+import com.tifunction.xo.muxlauncher.ui.tasks.stackHeights
+import com.tifunction.xo.muxlauncher.ui.tasks.tasksColumns
+import java.io.File
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MuxTest {
+
+    @Test
+    fun theExampleLocalFileParses() {
+        val local = parseMuxLocal(File("../scripts/mux.local.example.yaml").readText())
+        assertTrue(local.lists.containsKey("tasks"))
+        assertEquals("", local.accessClientId)
+    }
+
+    // Generic sample content: the shape of a list page, with a group heading and fields the launcher skips.
+    @Test
+    fun aListPageParses() {
+        val json = """
+            {"data": [
+              {"id": 7, "kind": "task", "title": "Water the garden", "status": "to do", "due_on": "2026-12-16",
+               "planned_on": null, "closed_at": null, "done_today": false, "progress": null, "checks": {"done": 1, "all": 2}},
+              {"id": null, "title": "Group heading"},
+              {"id": 8, "kind": "task", "title": "Post the letter", "status": "done", "closed_at": "2026-12-16T09:00:00+10:00", "done_today": true}
+            ], "last_page": 1, "last_row": 3, "total": 3}
+        """.trimIndent()
+        val items = parseMuxPage(json)
+        assertEquals(listOf(7L, 8L), items.map { it.id })
+        assertEquals("2026-12-16", items[0].dueOn)
+        assertTrue(items[1].doneToday)
+    }
+
+    @Test
+    fun datesFillAPath() {
+        assertEquals("/x?from=2026-12-17&to=2026-12-17", fillDates("/x?from={tomorrow}&to={tomorrow}", LocalDate.of(2026, 12, 16)))
+        assertFalse(fillDates("/x?d={today}", LocalDate.of(2026, 12, 16)).contains("{"))
+    }
+
+    @Test
+    fun stackedWidgetsFillTheirCellsExactly() {
+        for (cells in 20..70) for (count in 1..3) {
+            val used = stackHeights(cells, count).sumOf { 2 + 2 * it }
+            assertTrue("$cells cells, $count widgets", used <= cells && cells - used < 2)
+        }
+    }
+
+    @Test
+    fun tasksColumnsFit() {
+        for (area in listOf(ScreenArea(false, 2, 56, 8, 75), ScreenArea(true, 2, 76, 8, 55))) {
+            val columns = tasksColumns(area)
+            columns.zipWithNext().forEach { (a, b) -> assertTrue(a.column + a.width < b.column) }
+            assertEquals(area.lastColumn, columns.last().column + columns.last().width - 1)
+        }
+    }
+}
