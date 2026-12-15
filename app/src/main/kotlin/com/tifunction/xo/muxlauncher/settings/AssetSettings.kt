@@ -12,5 +12,6 @@ fun loadSettings(context: Context): Settings {
         textYaml = read("text.yaml"),
         configYaml = read("config.yaml"),
         typeYaml = read("type.yaml"),
+        taxonomyYaml = read("taxonomy.yaml"),
     )
 }

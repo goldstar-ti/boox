@@ -29,6 +29,14 @@ android {
         }
     }
 
+    packaging {
+        jniLibs {
+            // Compose ships this library with its debug symbols already removed, so Gradle
+            // cannot strip it again. Saying so here removes the warning.
+            keepDebugSymbols += "**/libandroidx.graphics.path.so"
+        }
+    }
+
     buildFeatures {
         compose = true
     }

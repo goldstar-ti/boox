@@ -34,6 +34,20 @@ python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('desig
 
 The icon matcher and its inputs are described in the design README under "Rebuilding the boards".
 
+Build and test the app. It needs a JDK 17 and a Linux Android SDK, which on the owner's machine live in `~/tools` (see `local.properties`, which is not committed):
+
+```bash
+JAVA_HOME=$HOME/tools/jdk-17.0.21.1+2 ./gradlew :app:assembleDebug :app:testDebugUnitTest
+```
+
+Install on the tablet with the Windows `adb.exe` (serial `653f09af`), because the Linux `adb` fights its server. Copy the APK to a Windows path first. Installing does not change the Home role.
+
+## How to work
+
+- Update this file in the same commit as the change, so "Where the work stands" is never stale.
+- Push after every commit. Open a pull request against `main`.
+- Check once at the start of a chat whether the tablet is connected (`adb devices`). If it is, and a change touches the UI or UX, build the app and install it on the tablet. The owner checks the result on the tablet itself, not in screenshots.
+
 ## Rules that are easy to break
 
 - The artboards are generated. Edit `tools/build_boards.py`, never a `.dc.html` file. A rebuild overwrites them.
@@ -63,15 +77,15 @@ For board text, YAML comments, docs, commit messages and replies to the owner:
 
 ## Where the work stands
 
-Done: the C3 design (Home, Today and plan, Diary and review, New notebook, Type, Fonts, a component sheet), the four YAML files, and step 1 below: the device checks with `adb`, recorded under "Measured on the device" in the design README.
+Done: the C3 design (Home, Today and plan, Diary and review, New notebook, Type, Fonts, a component sheet), the four YAML files, step 1 (the device checks with `adb`, recorded under "Measured on the device" in the design README), step 2 (the Android project, package `com.tifunction.xo.muxlauncher`) and step 3 (all four YAML files load into typed classes in `app/src/main/kotlin/.../settings`, strict, with unit tests that read the shipped files).
 
-Not done: any Kotlin. Still untested on the tablet: Home after a reboot, refresh modes, clock ghosting and accent colours.
+Not done: the cell grid, the header and rail, type roles, app list and notebooks (steps 4 to 6). Still untested on the tablet: Home after a reboot, refresh modes, clock ghosting and accent colours. The owner has chosen to leave the last three until later.
 
 ## Suggested order for the app
 
 1. Done on 14 Dec 2026. Settle the device questions with `adb` (see "Open questions to settle on the device" in the design README): the real density and size, whether a third-party app can be the default Home app, and whether the Notes app can be opened or asked to create a notebook from another app.
-2. Create the Android project at the repo root with one `app` module: a Compose activity that declares the HOME and DEFAULT intent categories, with animations off.
-3. Load `text.yaml`, `config.yaml` and `type.yaml` into typed Kotlin classes, with a test that the shipped files parse.
+2. Done on 15 Dec 2026. Create the Android project at the repo root with one `app` module: a Compose activity that declares the HOME and DEFAULT intent categories, with animations off.
+3. Done on 15 Dec 2026. Load `text.yaml`, `config.yaml`, `type.yaml` and `taxonomy.yaml` into typed Kotlin classes, with a test that the shipped files parse.
 4. Build the cell grid as a layout that places components by column, row, width and height in cells, and draw the header and rail from the C3 Home board.
 5. Map the nine type roles to Roboto Flex variation settings.
 6. Add the app list and app groups, then notebooks through the Boox Notes routes in the design README (list from its content provider, open by ID, create by name and folder).

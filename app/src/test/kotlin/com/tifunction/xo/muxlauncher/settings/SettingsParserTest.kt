@@ -16,7 +16,7 @@ class SettingsParserTest {
     private fun read(name: String) = File(yamlDir, name).readText()
 
     private val settings: Settings by lazy {
-        SettingsParser.parse(read("text.yaml"), read("config.yaml"), read("type.yaml"))
+        SettingsParser.parse(read("text.yaml"), read("config.yaml"), read("type.yaml"), read("taxonomy.yaml"))
     }
 
     @Test
@@ -60,6 +60,19 @@ class SettingsParserTest {
     }
 
     @Test
+    fun taxonomyLoads() {
+        val taxonomy = settings.taxonomy
+        assertEquals(" / ", taxonomy.separator)
+        assertEquals(listOf("pen", "text", "infinite", "quick"), taxonomy.types.map { it.id })
+        // Every topic list belongs to an area that exists.
+        assertTrue(taxonomy.levels.area.entries.containsAll(taxonomy.levels.topic.entries.keys))
+        // The default stamp is one of the stamps.
+        assertTrue(taxonomy.levels.stamp.entries.any { it.id == taxonomy.levels.stamp.default })
+        // The New group in config.yaml names only types that exist.
+        assertTrue(taxonomy.types.map { it.id }.containsAll(settings.launcher.notebooks.newGroup))
+    }
+
+    @Test
     fun textFillsPlaceholders() {
         val text = settings.text
         val values = mapOf("weekday" to "Sun", "day" to "13", "month" to "Dec")
@@ -89,7 +102,7 @@ class SettingsParserTest {
     fun anUnknownKeyIsAnError() {
         val withExtraKey = read("config.yaml").replace("  home:\n", "  home:\n    not_a_setting: 1\n")
         try {
-            SettingsParser.parse(read("text.yaml"), withExtraKey, read("type.yaml"))
+            SettingsParser.parse(read("text.yaml"), withExtraKey, read("type.yaml"), read("taxonomy.yaml"))
             fail("an unknown key should throw")
         } catch (expected: Exception) {
             assertTrue(expected.message!!.contains("not_a_setting"))

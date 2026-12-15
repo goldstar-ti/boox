@@ -10,6 +10,7 @@ class Settings(
     val launcher: LauncherConfig,
     val grid: GridConfig,
     val type: TypeConfig,
+    val taxonomy: TaxonomyConfig,
 )
 
 object SettingsParser {
@@ -24,15 +25,17 @@ object SettingsParser {
     )
 
     // Takes the text of each file, not a path, so a test and the app can both call it.
-    fun parse(textYaml: String, configYaml: String, typeYaml: String): Settings {
+    fun parse(textYaml: String, configYaml: String, typeYaml: String, taxonomyYaml: String): Settings {
         val text = yaml.decodeFromString(TextFile.serializer(), textYaml)
         val config = yaml.decodeFromString(ConfigFile.serializer(), configYaml)
         val type = yaml.decodeFromString(TypeFile.serializer(), typeYaml)
+        val taxonomy = yaml.decodeFromString(TaxonomyFile.serializer(), taxonomyYaml)
         return Settings(
             text = TextCatalogue(text.launcher),
             launcher = config.launcher,
             grid = config.grid,
             type = type.type,
+            taxonomy = taxonomy.taxonomy,
         )
     }
 }
