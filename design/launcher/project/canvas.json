@@ -199,6 +199,31 @@
       "w": 992,
       "x": 3547,
       "y": 1443
+    },
+    "Artboard-cfgd.dc.html": {
+      "h": 600,
+      "handmade": true,
+      "page": "page-46pdzr",
+      "title": "Artboard 1",
+      "w": 800,
+      "x": 0,
+      "y": 0
+    },
+    "C3-header-portrait.dc.html": {
+      "h": 1323,
+      "page": "c3",
+      "title": "C3 Header options, portrait",
+      "w": 992,
+      "x": 2475,
+      "y": 2886
+    },
+    "C3-header-landscape.dc.html": {
+      "h": 992,
+      "page": "c3",
+      "title": "C3 Header options, landscape",
+      "w": 1323,
+      "x": 3547,
+      "y": 2886
     }
   },
   "createdOnFiles": {
@@ -303,7 +328,10 @@
     "C3-diary-landscape.dc.html",
     "C3-new-notebook.dc.html",
     "C3-type.dc.html",
-    "C3-fonts.dc.html"
+    "C3-fonts.dc.html",
+    "C3-header-portrait.dc.html",
+    "C3-header-landscape.dc.html",
+    "Artboard-cfgd.dc.html"
   ],
   "pages": [
     {
@@ -317,6 +345,10 @@
     {
       "id": "c3",
       "name": "C3 Cell grid"
+    },
+    {
+      "id": "page-46pdzr",
+      "name": "Screenshots"
     }
   ],
   "title": "Boox launcher"
