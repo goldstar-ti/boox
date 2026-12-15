@@ -49,6 +49,15 @@ class SettingsParserTest {
     }
 
     @Test
+    fun headerBandLoads() {
+        val header = settings.launcher.header
+        assertEquals("date", header.itemsPortrait.first())
+        assertEquals("clock", header.itemsPortrait.last())
+        // Every item in either list has a width.
+        assertTrue(header.widths.keys.containsAll(header.itemsPortrait + header.itemsLandscape))
+    }
+
+    @Test
     fun appGroupsAreBooxAppsSystem() {
         assertEquals(listOf("boox", "apps", "system"), settings.launcher.apps.groups.map { it.id })
     }
@@ -77,7 +86,7 @@ class SettingsParserTest {
         val text = settings.text
         val values = mapOf("weekday" to "Sun", "day" to "13", "month" to "Dec")
         assertEquals("Sun 13 Dec", text.get("header", "date", values))
-        assertEquals("week 50 • day 347", text.get("header", "week_day_line", mapOf("week" to "50", "day_of_year" to "347")))
+        assertEquals("w50 • d347", text.get("header", "week_day_line", mapOf("week" to "50", "day_of_year" to "347")))
         assertEquals("Notebooks", text.get("notebooks", "title"))
     }
 

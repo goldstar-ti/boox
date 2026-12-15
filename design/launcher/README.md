@@ -478,7 +478,24 @@ The clock:
 
 - One line at 56 dp, weight 900, width 100, tracking -0.03 em, with tabular figures. These are `clock_size`, `clock_weight` and `clock_tracking` under `launcher.header`. The `clock` role in `type.yaml` keeps the earlier 31 dp values for the screens not yet redrawn.
 - It is 9 cells wide, set flush right, with its baseline on the bottom edge of the band.
-- The slash in front of it is the same as the others and sits at the height of the items' text.
+- The slash in front of it is the same as the others and sits at the height of the items' text. Because the clock is set flush right and its width changes with the time, the slash is placed at least 4 dp clear of the first digit, so it never touches it (owner's request, 15 Dec 2026).
+- Wi-Fi and Bluetooth are drawn as icons, not words, so each takes 3 cells (owner's choice, 15 Dec 2026). Wi-Fi shows connected, on but not connected, or off. Bluetooth shows on or off.
+- Changes on 16 Dec 2026, from the owner's review on the tablet:
+  - Storage is 5 cells wide, which closes the gap after its text.
+  - The date's second line is shortened to "w51 • d350".
+  - The slashes are drawn at half opacity (`divider_opacity: 0.5`).
+  - The light rule under the run now carries on under the clock, to the end of the band.
+  - The search field has no box. It has one stroke under it, the same colour and thickness as the rule under the run, and is 22% of the screen wide (`search_width: 0.22`): 18 cells in landscape and 13 in portrait. That is the narrowest the placeholder fits in portrait.
+
+### Framed header (16 Dec 2026)
+
+The owner drew a second header on 16 Dec 2026, and it is now the default (`launcher.header.style: framed`). `light` brings back the band above.
+
+- A black frame spans the band, 4 rows tall (`frame_rows`). The logo stands in white on a black block at its left end, 5 cells wide. The clock stands in white on a black block at its right end, one cell wider than the clock.
+- Between the blocks is a white part with a black line 3 dp thick (`frame_stroke`) along its top and bottom. The search field sits in it one cell after the logo's block, with its light underline half a cell above the frame's line. The run of items is packed to the right against the clock's block, in the top three rows.
+- No rule under the run, and no slash in front of the clock: the frame and the clock's block do both jobs.
+- Only the logo and the clock are white on black, so the small text and the grey slashes stay on white. The clock changes every minute, so check it for ghosting in the fast refresh modes.
+- The micro sign of the logo is heavier, in both headers (`logo.mu_weight` in `type.yaml`, the owner's request): its outline is stroked 1.6 units wide on top of the drawing.
 
 The rule:
 

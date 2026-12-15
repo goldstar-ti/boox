@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -34,9 +35,13 @@ class LogoColours(val mu: Color, val arms: Color, val bar: Color) {
     }
 }
 
-/** Draws the wordmark [heightPx] tall. Its width follows from the drawing's shape. */
+/**
+ * Draws the wordmark [heightPx] tall. Its width follows from the drawing's shape.
+ * [muWeight] makes the micro sign heavier: its outline is also stroked that wide, in the
+ * drawing's units, which thickens every stem by the same amount.
+ */
 @Composable
-fun MuxLogo(heightPx: Int, colours: LogoColours, modifier: Modifier = Modifier) {
+fun MuxLogo(heightPx: Int, colours: LogoColours, modifier: Modifier = Modifier, muWeight: Float = 0f) {
     val paths = remember {
         listOf(MU, ARM_TOP, ARM_BOTTOM).map { PathParser().parsePathString(it).toPath() }
     }
@@ -49,6 +54,9 @@ fun MuxLogo(heightPx: Int, colours: LogoColours, modifier: Modifier = Modifier) 
         scale(heightPx / VIEW_HEIGHT, pivot = Offset.Zero) {
             translate(top = -VIEW_TOP) {
                 drawPath(paths[0], colours.mu)
+                if (muWeight > 0f) {
+                    drawPath(paths[0], colours.mu, style = Stroke(width = muWeight, join = StrokeJoin.Round))
+                }
                 drawPath(paths[1], colours.arms)
                 drawPath(paths[2], colours.arms)
                 drawPath(barPath, colours.bar, style = Stroke(width = BAR_WIDTH, cap = StrokeCap.Round))

@@ -23,7 +23,7 @@ launcher:
     date_line: "{weekday} {day} {month}, week {week}"   # one-line form used by concept C and the GLM look
     # C3 header: the date in bold over the week and the day of the year.
     date_bold: "{weekday} {day} {month}"            # Sun 13 Dec
-    week_day_line: "week {week} \u2022 day {day_of_year}"   # week 50 • day 347
+    week_day_line: "w{week} \u2022 d{day_of_year}"   # w50 • d347
     clock: "{hour}:{minute}"                        # 08:14
     battery: "{percent}%"                           # 82%, shown beside the battery icon
     battery_words: "Battery {percent}%"             # form used where icons are off

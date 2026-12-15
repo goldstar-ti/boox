@@ -36,9 +36,12 @@ data class TypeConfig(
 @Serializable
 data class LogoConfig(
     val form: String,
-    val heightCells: Int,
+    // May be a half cell, such as 3.5.
+    val heightCells: Double,
     val colour: String,
     val ink: String,
+    // Extra weight for the micro sign, in the drawing's units.
+    val muWeight: Double,
     val full: LogoColours,
 )
 
