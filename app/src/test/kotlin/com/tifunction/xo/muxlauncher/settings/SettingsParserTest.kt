@@ -49,6 +49,15 @@ class SettingsParserTest {
     }
 
     @Test
+    fun headerBandLoads() {
+        val header = settings.launcher.header
+        assertEquals("date", header.itemsPortrait.first())
+        assertEquals("clock", header.itemsPortrait.last())
+        // Every item in either list has a width.
+        assertTrue(header.widths.keys.containsAll(header.itemsPortrait + header.itemsLandscape))
+    }
+
+    @Test
     fun appGroupsAreBooxAppsSystem() {
         assertEquals(listOf("boox", "apps", "system"), settings.launcher.apps.groups.map { it.id })
     }

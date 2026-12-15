@@ -40,7 +40,7 @@ Build and test the app. It needs a JDK 17 and a Linux Android SDK, which on the 
 JAVA_HOME=$HOME/tools/jdk-17.0.21.1+2 ./gradlew :app:assembleDebug :app:testDebugUnitTest
 ```
 
-Build, install on the tablet and open the app in one step (add `--test` to run the unit tests first):
+Test, build, install on the tablet and open the app in one step. The unit tests run first, so a YAML change the app cannot read stops before it reaches the tablet (`--skip-tests` skips them). After opening, the script checks the app is still running and prints the crash if it is not:
 
 ```bash
 scripts/run-on-tablet.sh
@@ -87,6 +87,8 @@ For board text, YAML comments, docs, commit messages and replies to the owner:
 Done: the C3 design (Home, Today and plan, Diary and review, New notebook, Type, Fonts, a component sheet), the four YAML files, step 1 (the device checks with `adb`, recorded under "Measured on the device" in the design README), step 2 (the Android project, package `com.tifunction.xo.muxlauncher`) and step 3 (all four YAML files load into typed classes in `app/src/main/kotlin/.../settings`, strict, with unit tests that read the shipped files).
 
 Step 4 is done for the header and rail: `ui/grid/CellGrid.kt` places components by column, row, width and height in cells, and `ui/home` draws the header (logo, date, clock, battery, search, rule) and the rail in both orientations, on the tablet. The nine type roles are mapped to Roboto Flex variation settings (`ui/type/LauncherType.kt`, font in `app/src/main/assets/fonts/`), which covers step 5. The rail buttons and the search field do nothing yet.
+
+The header band the owner drew on 15 Dec 2026 (`header:` in `config.yaml`, the logo at 3.5 cells) loads into `HeaderConfig`, but the app still draws the earlier C3 header. Drawing the chosen header is the next UI task.
 
 Not done: the notebooks, apps and Mux widgets on Home, and the app list and notebook routes (step 6). Icons use the Tabler set only; `icons.set: phosphor` is not drawn.
 

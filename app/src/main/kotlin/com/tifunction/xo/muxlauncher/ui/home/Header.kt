@@ -59,7 +59,7 @@ fun IdentityBlock(showClockHere: Boolean, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        MuxLogo(heightPx = env.settings.type.logo.heightCells * env.cellPx, colours = logoColours())
+        MuxLogo(heightPx = (env.settings.type.logo.heightCells * env.cellPx).toInt(), colours = logoColours())
         // The text block is 32 dp tall and sits 3 dp below the logo's baseline edge, as on the board.
         Column(Modifier.offset(y = 3.dp)) {
             LText(text.get("header", "date_bold", dateValues(now)), role = "title", weight = 700.0)
