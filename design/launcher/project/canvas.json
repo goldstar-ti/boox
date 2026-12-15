@@ -240,6 +240,15 @@
       "w": 1323,
       "x": 1929,
       "y": -124
+    },
+    "Artboard-c66n.dc.html": {
+      "h": 463,
+      "handmade": true,
+      "page": "page-46pdzr",
+      "title": "portrait header",
+      "w": 1690,
+      "x": 3569,
+      "y": -124
     }
   },
   "createdOnFiles": {
@@ -349,7 +358,8 @@
     "C3-header-landscape.dc.html",
     "Artboard-cfgd.dc.html",
     "C3-header-portrait-dzl0.dc.html",
-    "C3-header-landscape-5gzl.dc.html"
+    "C3-header-landscape-5gzl.dc.html",
+    "Artboard-c66n.dc.html"
   ],
   "pages": [
     {

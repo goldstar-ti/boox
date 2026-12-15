@@ -68,6 +68,28 @@ launcher:
     battery: true
     battery_form: "icon_and_percent"   # icon_and_percent | percent | words
 
+  # ------------------------------------------------------------------ header
+  # The header band on the C3 screens, chosen on 15 Dec 2026: version 7 on the Header dividers boards.
+  # The logo stands on the left with the date beside it. The other items are packed so that the last one
+  # ends on the band's right edge, in the order listed. An item is a bold line over a plain line.
+  # status.clock and status.battery above still hide the clock and the battery when false.
+  header:
+    date: true                 # the date and week beside the logo
+    # Item keys: next, notebook, storage, wifi, bluetooth, light, refresh, battery, clock, tasks, inbox,
+    # timer, sync. Remove a key to hide that item. A key whose source is not built yet is skipped.
+    items_portrait: ["next", "tasks", "wifi", "bluetooth", "light", "battery", "clock"]
+    items_landscape: ["notebook", "storage", "next", "tasks", "wifi", "bluetooth", "light", "battery", "clock"]
+    # Width of each item in cells. Items take whole cells, so a longer value needs a wider item.
+    widths: { date: 8, clock: 6, battery: 5, wifi: 6, bluetooth: 6, light: 6, refresh: 5, storage: 6, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
+    align: "top"               # top hangs the items from the top of the logo | bottom stands them on its bottom edge
+    divider: "/"               # the character between two items. "" draws none
+    divider_colour: "#808080"  # a mid grey. Check it on the panel in the fast refresh modes
+    divider_size: 27           # dp at text scale 1
+    divider_weight: 300        # Roboto Flex wght
+    divider_before_first: false    # false leaves the space between the date and the first item clear
+    battery_second: "charge_mah"   # second line of the battery item: charge_mah | current_ma | none
+    bluetooth_devices: false   # true shows how many devices are connected, and asks for the Nearby devices permission
+
   # ------------------------------------------------------------------ icons
   icons:
     show: "icon_and_word"      # icon_and_word | icon | word | monogram_and_word

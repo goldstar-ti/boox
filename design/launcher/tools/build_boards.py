@@ -2445,11 +2445,13 @@ BATT_SMALL = ic('battery').replace('aria-hidden="true"', 'aria-hidden="true" sty
 HEAD_ITEMS = [
     ('date', 'Date', 8, 'Sun 13 Dec', 'week 50 &bull; day 347', 'Device clock'),
     ('clock', 'Clock', 6, '08:14', '', 'Device clock'),
-    ('battery', 'Battery', 4, BATT_SMALL + '82%', 'battery', 'Android battery state'),
+    # The owner: the icon already says battery, so the second line holds another value, the charge left in mAh.
+    ('battery', 'Battery', 5, BATT_SMALL + '82%', '3,030 mAh', 'Android battery state'),
     ('wifi', 'Wi-Fi', 6, 'Wi-Fi on', 'connected', 'Android network state'),
+    ('bluetooth', 'Bluetooth', 6, 'Bluetooth on', '1 connected', 'Android Bluetooth state'),
     ('light', 'Front light', 6, 'Light 40%', 'warm 25%', 'Boox setting, not tested'),
     ('refresh', 'Refresh mode', 5, 'Regal', 'refresh', 'Boox setting, not tested'),
-    ('storage', 'Storage', 6, '41 GB free', 'storage', 'Android storage'),
+    ('storage', 'Storage', 6, '41 GB free', 'of 64 GB', 'Android storage'),
     ('next', 'Next event', 7, 'Next 09:30', 'Planning call', 'Android calendar, with permission'),
     ('notebook', 'Last notebook', 9, 'Launcher sketches', '14 pages, 08:10', 'Boox Notes list'),
     ('tasks', 'Tasks due', 6, '6 due today', 'of 16 tasks', 'Mux summary, not built'),
@@ -2458,6 +2460,8 @@ HEAD_ITEMS = [
     ('sync', 'Mux sync', 6, 'Mux 08:02', 'last sync', 'Mux summary, not built'),
 ]
 HEAD_ITEM = dict((item[0], item) for item in HEAD_ITEMS)
+# The battery as the app drew it on 15 Dec 2026, for the two rows that show the header as built.
+HEAD_ITEM['battery_built'] = ('battery_built', 'Battery', 4, BATT_SMALL + '82%', 'battery', 'Android battery state')
 HEAD_LINES = ('<p class="ty-title" style="margin: 0; ' + PAIR + '; white-space: nowrap; font-size: calc(13px * var(--t)); '
               'line-height: calc(16px * var(--t))"><b>%s</b><br>%s</p>')
 HEAD_CLOCK = ('<div style="display: flex; align-items: baseline; ' + PAIR + '; white-space: nowrap">'
@@ -2541,19 +2545,19 @@ parts = [
     cap(2, 5, 56, 'The header band is 55 x 3 cells. An item takes whole cells and stands behind a rule. Each header below shows the band, the controls and the header rule.'),
     cap(2, 6, 56, 'The items would be a list in config.yaml, so any of them can be added, removed or put in another order.'),
 ] + head_option(8, 56, 'Now, as built on the tablet: logo, date, clock and battery. 33 of the 55 cells are empty.',
-                [head_logo(2, 9, 4)] + head_run(9, ['date'], start=6, first_rule=False) + head_run(9, ['clock', 'battery'], start=23), P_CTL
-) + head_option(17, 56, '1. Logo on the left, every item packed to the right. 7 items, 43 cells.',
+                [head_logo(2, 9, 4)] + head_run(9, ['date'], start=6, first_rule=False) + head_run(9, ['clock', 'battery_built'], start=23), P_CTL
+) + head_option(17, 56, '1. Logo on the left, every item packed to the right. 7 items, 44 cells.',
                 [head_logo(2, 18, 4)] + head_run(18, ['next', 'tasks', 'wifi', 'light', 'battery', 'date', 'clock'], end=56), P_CTL
-) + head_option(26, 56, '2. Logo in the centre. Items about the day on the left, items about the device on the right. 7 items, 43 cells.',
+) + head_option(26, 56, '2. Logo in the centre. Items about the day on the left, items about the device on the right. 7 items, 44 cells.',
                 head_run(27, DAY_ITEMS, start=2, first_rule=False) + [head_logo(27, 27, 5, True)] + head_run(27, DEVICE_ITEMS, end=56), P_CTL
-) + head_option(35, 56, '3. Logo and date on the left as now, the other items packed to the right. 7 items, 43 cells.',
+) + head_option(35, 56, '3. Logo and date on the left as now, the other items packed to the right. 7 items, 44 cells.',
                 [head_logo(2, 36, 4)] + head_run(36, ['date'], start=6, first_rule=False)
                 + head_run(36, ['next', 'tasks', 'wifi', 'light', 'battery', 'clock'], end=56), P_CTL
 ) + [
     head_table(2, 45, 55),
-    cap(2, 74, 56, 'Light and refresh mode read Boox settings, which have not been tested on the tablet. Tasks, inbox, timer and sync wait on a Mux summary.'),
-    cap(2, 75, 56, 'Wi-Fi shows the state only. The network name needs the location permission, so it is left out.'),
-    cap(2, 76, 56, 'The clock redraws each minute. Every other item should redraw only when its value changes, to keep refreshes few.'),
+    cap(2, 76, 56, 'Light and refresh mode read Boox settings, which have not been tested on the tablet. Tasks, inbox, timer and sync wait on a Mux summary.'),
+    cap(2, 77, 56, 'Wi-Fi shows the state only, since the network name needs the location permission. The Bluetooth count needs the Nearby devices permission.'),
+    cap(2, 78, 56, 'The clock redraws each minute. Every other item should redraw only when its value changes, to keep refreshes few.'),
 ]
 board3('C3-header-portrait.dc.html', 'c3-header-portrait', 'C3 Header options, portrait', False, parts)
 
@@ -2566,15 +2570,15 @@ parts = [
     cap(2, 5, 75, 'The header band is 75 x 3 cells. Now the controls share it, which leaves 26 cells for items. Options 1 to 3 move the controls under the band, as in portrait.'),
     cap(2, 6, 75, 'That move costs 2 cells of height: the widgets under the header get 24 rows in place of 25.'),
     cap(2, 8, 75, 'Now, with the controls in the band: logo, date, clock and battery. One more item of up to 8 cells fits.'),
-    head_logo(2, 9, 4)] + head_run(9, ['date'], start=6, first_rule=False) + head_run(9, ['clock', 'battery'], start=14) + [
+    head_logo(2, 9, 4)] + head_run(9, ['date'], start=6, first_rule=False) + head_run(9, ['clock', 'battery_built'], start=14) + [
     controls(10, (32, 13), (46, 17), (64, 13)),
     head_rule(12, 75),
-] + head_option(14, 76, '1. Logo on the left, every item packed to the right. 10 items, 64 cells.',
+] + head_option(14, 76, '1. Logo on the left, every item packed to the right. 10 items, 65 cells.',
                 [head_logo(2, 15, 4)] + head_run(15, ['notebook', 'sync', 'storage', 'next', 'tasks', 'wifi', 'light', 'battery', 'date', 'clock'], end=76), L_CTL
-) + head_option(23, 76, '2. Logo in the centre. Items about the day on the left, items about the device on the right. 10 items, 64 cells.',
+) + head_option(23, 76, '2. Logo in the centre. Items about the day on the left, items about the device on the right. 10 items, 65 cells.',
                 head_run(24, ['date', 'next', 'tasks', 'notebook'], start=2, first_rule=False) + [head_logo(37, 24, 5, True)]
                 + head_run(24, ['sync', 'storage', 'wifi', 'light', 'battery', 'clock'], end=76), L_CTL
-) + head_option(32, 76, '3. Logo and date on the left as now, the other items packed to the right. 10 items, 64 cells.',
+) + head_option(32, 76, '3. Logo and date on the left as now, the other items packed to the right. 10 items, 65 cells.',
                 [head_logo(2, 33, 4)] + head_run(33, ['date'], start=6, first_rule=False)
                 + head_run(33, ['notebook', 'sync', 'storage', 'next', 'tasks', 'wifi', 'light', 'battery', 'clock'], end=76), L_CTL
 ) + [
@@ -2585,6 +2589,8 @@ board3('C3-header-landscape.dc.html', 'c3-header-landscape', 'C3 Header options,
 
 
 # ---------------------------------------------------------------- Header dividers
+# Landscape leaves Mux sync out of the run since Bluetooth came in, so that clear cells stay between the date and
+# the first item.
 # The owner copied the two Header options boards to the Screenshots page of the canvas and asked for work on the
 # copies: the black rules between items read as too strong. These two boards replace the copies, under the file
 # names the canvas gave them. Every header is layout 3 (logo and date on the left, the rest packed to the right),
@@ -2602,9 +2608,19 @@ SEPS = [
     # The owner liked this one, moved the header rule up to stand right under the band, and asked for the items
     # to hang from the top of the logo so that clear space is left over that rule.
     # Then: no slash in front of the first item, and the slashes in grey.
-    ('7. Grey #808080 slashes between the items, none in front of the first. Items hang from the top of the logo, and the header rule stands right under the band.',
+    # The owner chose this header for both orientations on 15 Dec 2026, and asked for a Bluetooth item and for a
+    # second battery value in place of the word "battery".
+    ('7. Chosen on 15 Dec 2026. Grey #808080 slashes, none in front of the first item. Items hang from the top of the logo, with the header rule right under the band.',
      {'kind': 'glyph', 'glyph': '/', 'size': 27, 'weight': 300, 'top': True, 'colour': GREY, 'lead': False}),
 ]
+
+
+# The owner then edited the rule under the chosen header on the portrait board by hand: a quarter of full
+# strength, and set in 7 px at each end. It is kept here as edited until the owner says whether the app's header
+# rule should change too.
+OWNER_RULE = ('display: flex; align-items: center"',
+              'display: block; align-items: center; opacity: 0.25; height: 17px; padding-top: 7px; padding-right: 7px; '
+              'padding-bottom: 7px; padding-left: 7px"')
 
 
 def head_study(first, step, last, keys, ctl):
@@ -2616,7 +2632,7 @@ def head_study(first, step, last, keys, ctl):
                 + head_run(r + 1, keys, end=last, first_rule=sep.get('lead', True), sep=sep))
         # Hung items start on the band's top edge, so the owner moved that header's caption up a row to clear them.
         if ctl and sep.get('top'):
-            out += [cap(2, r - 1, last - 1, text)] + band + [head_rule(r + 4, last - 1), controls(r + 5, *ctl)]
+            out += [cap(2, r - 1, last - 1, text)] + band + [head_rule(r + 4, last - 1).replace(*OWNER_RULE), controls(r + 5, *ctl)]
         elif ctl:
             out += head_option(r, last, text, band, ctl)
         else:
@@ -2628,12 +2644,12 @@ parts = [
     head_title('C3 header dividers, portrait', 50),
     cap(2, 5, 56, 'Eight ways to separate the items, all on layout 3 of the Header options board. Only what stands between the items changes.'),
     cap(2, 6, 56, 'On this board a full stroke is 2 px and a half stroke is 1 px. Text height runs from the top of the capitals on line one to the baseline of line two.'),
-] + head_study(8, 9, 56, ['next', 'tasks', 'wifi', 'light', 'battery', 'clock'], P_CTL)
+] + head_study(8, 9, 56, ['next', 'tasks', 'wifi', 'bluetooth', 'light', 'battery', 'clock'], P_CTL)
 board3('C3-header-portrait-dzl0.dc.html', 'c3-header-dividers-portrait', 'C3 Header dividers, portrait', False, parts)
 
 parts = [
     head_title('C3 header dividers, landscape', 60),
     cap(2, 5, 75, 'Eight ways to separate the items, all on layout 3 of the Header options board. Only what stands between the items changes. The controls are left out to fit all eight.'),
     cap(2, 6, 75, 'On this board a full stroke is 2 px and a half stroke is 1 px. Text height runs from the top of the capitals on line one to the baseline of line two.'),
-] + head_study(8, 6, 76, ['notebook', 'sync', 'storage', 'next', 'tasks', 'wifi', 'light', 'battery', 'clock'], None)
+] + head_study(8, 6, 76, ['notebook', 'storage', 'next', 'tasks', 'wifi', 'bluetooth', 'light', 'battery', 'clock'], None)
 board3('C3-header-landscape-5gzl.dc.html', 'c3-header-dividers-landscape', 'C3 Header dividers, landscape', True, parts)

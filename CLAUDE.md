@@ -51,6 +51,7 @@ The icon matcher and its inputs are described in the design README under "Rebuil
 - Black and white first. Rules are 2 device pixels at the least.
 - Notebooks take the most room on Home. The rail is on the right for a right-handed stylus.
 - Text and chrome scale separately.
+- The header was chosen on 15 Dec 2026: logo and date on the left, the other items packed to the right, hung from the top of the logo, with grey slashes between them and the header rule right under the band. It is drawn on the two Header dividers boards (version 7) and specified under "Header, as chosen" in the design README. Its settings are in `config.yaml` under `launcher.header`. The C3 screen boards still draw the earlier header.
 - Type is Roboto Flex with nine roles, each a set of axis values in `type.yaml`. The logo in the header is the Mux wordmark (micro sign and mark), a vector drawing. The owner chose the wordmark over the mark alone.
 
 ## Writing style
@@ -85,5 +86,5 @@ Treat this order as a starting point. The owner decides.
 - The layout and order of the app groups (Boox, Apps, System).
 - The real list of pinned apps.
 - Whether Mux can expose a small read-only summary for the launcher's widgets.
-- Which header layout and which items to use. Three layouts and 13 items are on the C3 Header options boards and under "Header options" in the design README.
-- Which divider stands between header items. Eight versions are on the two Header dividers boards on the Screenshots page and under "Header dividers" in the design README.
+- Whether the header rule in the app should be lighter, as the owner drew it by hand under the chosen header on the portrait Header dividers board.
+- Whether the Bluetooth item should count connected devices, which needs the Nearby devices permission.
