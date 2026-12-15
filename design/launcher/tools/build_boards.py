@@ -2471,9 +2471,19 @@ SEP_BLACK = {'kind': 'rule', 'colour': '#000', 'width': 'var(--rule)', 'tall': '
 TEXT_TALL = 'calc(25px * var(--t))'
 
 
+# Items stand on the bottom of the band by default, with the baseline of line two on the logo's bottom edge.
+# A divider with 'top' set hangs them from the top instead: the capitals of line one, and the clock's digits,
+# start on the logo's top edge, which leaves clear space between the items and whatever is under the band.
+PAIR_TOP = 'height: calc(32px * var(--t)); margin-top: calc(-3px * var(--t))'
+CLOCK_TOP = 'height: calc(32px * var(--t)); margin-top: calc(-5.5px * var(--t))'
+
+
 def head_item(c, r, key, rule=True, sep=SEP_BLACK):
     name, cells, top, bottom = HEAD_ITEM[key][1:5]
     inner = HEAD_CLOCK % (top, top) if key == 'clock' else HEAD_LINES % (top, bottom)
+    hang = bool(sep.get('top'))
+    if hang:
+        inner = inner.replace(PAIR, CLOCK_TOP if key == 'clock' else PAIR_TOP)
     edge, lead, pad = '', '', 'padding-left: 8px'
     if rule and sep['kind'] == 'glyph':
         pad = ''
@@ -2486,8 +2496,8 @@ def head_item(c, r, key, rule=True, sep=SEP_BLACK):
                 % (sep['width'], TEXT_TALL, sep['colour']))
     elif rule:
         edge = 'border-left: %s solid %s; ' % (sep['width'], sep['colour'])
-    return ('<div data-item="%s" style="%s; display: flex; align-items: flex-end; %s%s">%s%s</div>'
-            % (key, at(c, r, cells, 3), edge, pad, lead, inner))
+    return ('<div data-item="%s" style="%s; display: flex; align-items: %s; %s%s">%s%s</div>'
+            % (key, at(c, r, cells, 3), 'flex-start' if hang else 'flex-end', edge, pad, lead, inner))
 
 
 def head_run(r, keys, start=None, end=None, first_rule=True, sep=SEP_BLACK):
@@ -2589,7 +2599,10 @@ SEPS = [
     ('4. Grey #808080, full stroke, as tall as the text.', {'kind': 'rule', 'colour': GREY, 'width': 'var(--rule)', 'tall': 'text'}),
     ('5. Grey #808080, half stroke, as tall as the text.', {'kind': 'rule', 'colour': GREY, 'width': HALF, 'tall': 'text'}),
     ('6. Bullets in place of strokes, centred on the two lines of text.', {'kind': 'glyph', 'glyph': '&bull;', 'size': 16, 'weight': 700}),
-    ('7. Slashes in place of strokes, as tall as the text.', {'kind': 'glyph', 'glyph': '/', 'size': 27, 'weight': 300}),
+    # The owner liked this one, moved the header rule up to stand right under the band, and asked for the items
+    # to hang from the top of the logo so that clear space is left over that rule.
+    ('7. Slashes in place of strokes. Items hang from the top of the logo, and the header rule stands right under the band.',
+     {'kind': 'glyph', 'glyph': '/', 'size': 27, 'weight': 300, 'top': True}),
 ]
 
 
@@ -2598,8 +2611,11 @@ def head_study(first, step, last, keys, ctl):
     out = []
     for i, (text, sep) in enumerate(SEPS):
         r = first + i * step
-        band = [head_logo(2, r + 1, 4)] + head_run(r + 1, ['date'], start=6, first_rule=False) + head_run(r + 1, keys, end=last, sep=sep)
-        if ctl:
+        band = ([head_logo(2, r + 1, 4)] + head_run(r + 1, ['date'], start=6, first_rule=False, sep=sep)
+                + head_run(r + 1, keys, end=last, sep=sep))
+        if ctl and sep.get('top'):
+            out += [cap(2, r, last - 1, text)] + band + [head_rule(r + 4, last - 1), controls(r + 5, *ctl)]
+        elif ctl:
             out += head_option(r, last, text, band, ctl)
         else:
             out += [cap(2, r, last - 1, text)] + band + [head_rule(r + 4, last - 1)]
