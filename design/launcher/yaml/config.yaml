@@ -75,6 +75,13 @@ launcher:
   # one ends on the band's right edge, in the order listed. An item is a bold line over a plain line.
   # status.clock and status.battery above still hide the clock and the battery when false.
   header:
+    # light: the band the owner drew on 15 Dec 2026, black on white with a light rule under the run.
+    # framed: the owner's mock-up of 16 Dec 2026. A black frame holds the whole header: the logo and the
+    # clock stand in white on black blocks at its ends, and the search field and the run sit on white
+    # between them. Only the logo and the clock are white on black, so the small text stays black on white.
+    style: "framed"
+    frame_rows: 4              # framed: rows the frame takes. The logo is 3.5 cells, so 4 leaves a quarter cell over and under it
+    frame_stroke: 3            # framed: dp, the black line along the top and bottom of the white part
     # Item keys: date, next, notebook, storage, wifi, bluetooth, light, refresh, battery, tasks, inbox,
     # timer, sync, clock. Remove a key to hide that item. A key whose source is not built yet is skipped.
     # A list too wide for the band loses items from the left, after the date.
@@ -94,13 +101,14 @@ launcher:
     clock_size: 56             # dp at text scale 1
     clock_weight: 900          # Roboto Flex wght
     clock_tracking: -0.03      # em
-    # The rule under the band. items: one light stroke under the run, from its first item to the end of
-    # the clock. band: the black header rule under the whole band. none: no rule.
+    # The rule under the band, for style light. items: one light stroke under the run, from its first item
+    # to the end of the clock. band: the black header rule under the whole band. none: no rule.
+    # framed draws no rule: the frame does that job.
     rule: "items"
     rule_colour: "#BFBFBF"     # a quarter of black. Check on the panel that it does not break up
     battery_second: "charge_mah"   # second line of the battery item: charge_mah | current_ma | none
-    # The search field under the logo: its width as a share of the screen, rounded to whole cells.
-    # It has no box, only a stroke under it in rule_colour, the same as the rule under the run.
+    # The search field: its width as a share of the screen, rounded to whole cells. It has no box, only a
+    # stroke under it in rule_colour. light puts it under the logo, framed puts it in the frame after the logo.
     search_width: 0.22
     bluetooth_devices: false   # true shows how many devices are connected, and asks for the Nearby devices permission
 

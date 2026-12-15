@@ -80,8 +80,13 @@ fun headerRunKeys(landscape: Boolean): List<String> {
 @Composable
 fun HeaderLogo(modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
+    val logo = env.settings.type.logo
     Box(modifier, contentAlignment = Alignment.TopStart) {
-        MuxLogo(heightPx = (env.settings.type.logo.heightCells * env.cellPx).toInt(), colours = logoColours())
+        MuxLogo(
+            heightPx = (logo.heightCells * env.cellPx).toInt(),
+            colours = logoColours(),
+            muWeight = logo.muWeight.toFloat(),
+        )
     }
 }
 
@@ -387,7 +392,7 @@ private fun dateValues(now: LocalDateTime): Map<String, String> = mapOf(
     "year" to now.year.toString(),
 )
 
-private fun clockValues(now: LocalDateTime, hour24: Boolean): Map<String, String> {
+internal fun clockValues(now: LocalDateTime, hour24: Boolean): Map<String, String> {
     val hour = if (hour24) now.hour else (now.hour % 12).let { if (it == 0) 12 else it }
     return mapOf(
         "hour" to hour.toString().padStart(2, '0'),

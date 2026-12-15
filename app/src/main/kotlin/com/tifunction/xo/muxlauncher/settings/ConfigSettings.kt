@@ -90,6 +90,11 @@ data class StatusConfig(
 // layout yet; it still draws the earlier C3 header. These values are read so the file loads.
 @Serializable
 data class HeaderConfig(
+    // light | framed
+    val style: String,
+    // framed: rows the frame takes, and the dp of its line along the white part.
+    val frameRows: Int,
+    val frameStroke: Double,
     // Item keys in order, such as date, next, wifi, battery, clock.
     val itemsPortrait: List<String>,
     val itemsLandscape: List<String>,

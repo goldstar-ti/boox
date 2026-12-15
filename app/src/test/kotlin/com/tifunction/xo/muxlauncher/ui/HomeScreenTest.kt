@@ -2,6 +2,7 @@ package com.tifunction.xo.muxlauncher.ui
 
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.SettingsParser
+import com.tifunction.xo.muxlauncher.ui.home.FramedHeaderLayout
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
 import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcons
@@ -135,5 +136,36 @@ class HomeScreenTest {
         assertEquals(listOf(3, 3), rail.button)
         assertEquals(listOf(3, 5), rail.newNote)
         assertEquals(listOf(3, 2), rail.pageCount)
+    }
+
+    // The framed header: logo block 2-6, white part, clock block of 10 cells ending on the band's last column.
+    @Test
+    fun framedHeaderCellsInPortrait() {
+        val header = settings.launcher.header
+        val layout = HomeLayout(landscape = false, grid = settings.grid, searchShare = header.searchWidth)
+        val frame = FramedHeaderLayout(layout, header.frameRows, header.widths.getValue("clock"))
+        assertEquals(2, frame.logoColumn)
+        assertEquals(7, frame.panelColumn)
+        assertEquals(47, frame.clockColumn)
+        assertEquals(10, frame.clockWidth)
+        assertEquals(8, frame.searchColumn)
+        assertEquals(5, frame.searchRow)
+        assertEquals(22, frame.runFirstColumn)
+        assertEquals(46, frame.runLastColumn)
+    }
+
+    // Every item the app can draw today fits between the search field and the clock, in both orientations.
+    @Test
+    fun framedRunKeepsEveryBuiltItem() {
+        val header = settings.launcher.header
+        val built = setOf("date", "storage", "wifi", "bluetooth", "battery")
+        for (landscape in listOf(false, true)) {
+            val layout = HomeLayout(landscape, settings.grid, header.searchWidth)
+            val frame = FramedHeaderLayout(layout, header.frameRows, header.widths.getValue("clock"))
+            val items = (if (landscape) header.itemsLandscape else header.itemsPortrait).filter { it in built }
+            val run = packHeaderRun(items, header.widths, frame.runLastColumn, frame.runFirstColumn)
+            assertEquals(items, run.map { it.first })
+            assertTrue(run.first().second >= frame.runFirstColumn)
+        }
     }
 }

@@ -29,6 +29,7 @@ type:
     height_cells: 3.5          # the band is 3 cells high. The logo hangs half a cell under it, as the owner drew it
     colour: "ink"              # ink (one colour, sharpest on the panel) | full (the three colours below)
     ink: "#000000"
+    mu_weight: 1.6             # extra weight for the micro sign, in the drawing's units. Its stem is 0.9 without it. 0 draws it as drawn
     full: { mu: "#0254B5", arms: "#1CC8B7", bar: "#A6E22E" }
 
   # The Fonts screen: which families can be picked.
