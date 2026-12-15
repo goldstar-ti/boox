@@ -37,7 +37,12 @@ The canvas is private, so the link opens only for its owner. It has four pages. 
 | C3 Fonts, variable families by type | `project/C3-fonts.dc.html` | 992 x 1323 |
 | C3 Header options, portrait | `project/C3-header-portrait.dc.html` | 992 x 1323 |
 | C3 Header options, landscape | `project/C3-header-landscape.dc.html` | 1323 x 992 |
-| Artboard 1, the first screenshot from the tablet | `project/Artboard-cfgd.dc.html` | 800 x 600 |
+| Screenshot, the first one from the tablet | `project/Artboard-cfgd.dc.html` | 800 x 600 |
+| C3 Header dividers, portrait (the owner's copy on the Screenshots page) | `project/C3-header-portrait-dzl0.dc.html` | 992 x 1323 |
+| C3 Header dividers, landscape (the owner's copy on the Screenshots page) | `project/C3-header-landscape-5gzl.dc.html` | 1323 x 992 |
+| Portrait header, drawn by hand by the owner: the chosen header (a copy taken on 15 Dec 2026) | `project/Artboard-c66n.dc.html` | 1690 x 463 |
+| C3 Header as chosen, portrait (the owner's drawing on the cell grid, Screenshots page) | `project/C3-header-chosen-portrait.dc.html` | 992 x 1323 |
+| C3 Header as chosen, landscape | `project/C3-header-chosen-landscape.dc.html` | 1323 x 992 |
 
 Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
 
@@ -45,11 +50,11 @@ Frames are 992 x 1323 because that is the measured viewport of the tablet at its
 
 ```
 design/launcher/
-  project/         the canvas files as published (canvas.json and twenty-six .dc.html artboards)
+  project/         the canvas files as published (canvas.json, the generated artboards and the boards the owner made by hand)
   tools/
     match_icons.py   matches apps to Tabler and Phosphor icons, writes icons.json
     icons.json       the matches and the path data the boards embed
-    build_boards.py  writes all twenty-six artboards into project/
+    build_boards.py  writes the generated artboards into project/
     font_catalogue.py  reduces a Google Fonts catalogue to the variable families by type
     fonts_sample.json  the snapshot the Fonts board draws, made by font_catalogue.py
   yaml/
@@ -57,6 +62,8 @@ design/launcher/
     config.yaml      every setting, matching the tweaks on the canvas
     taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
     type.yaml        Roboto Flex: the nine type roles and every axis value of each, the logo, the font catalogue
+  prompts/
+    update-header.md   a prompt for Claude Code that builds the chosen header in the app
 ```
 
 `project/ds/` is in `.gitignore`. On the canvas it holds an installed copy of the GLM Android app design system (its tokens and stylesheet). That system describes a private app, so the copy stays on the canvas and out of this public repo. The two GLM boards link to it and render unstyled without it.
@@ -402,9 +409,9 @@ Board tweaks under Type move groups of roles at once: Grade (all roles), Display
 
 ### Header
 
-The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The logo is the Mux wordmark from the owner's identity canvas: a light micro sign in front of the switch mark, which together read "mux". The owner chose the wordmark for the header over the mark alone (14 Dec 2026). It is drawn as vector paths, 3 cells high, in one ink. The `logoColour` tweak on each C3 board shows it in the identity's three colours. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's form, height and colours are in `yaml/type.yaml` under `logo`. At 3 cells the micro sign's stroke is a little under 2 device pixels, so check it on the panel and raise `height_cells` if it breaks up.
+The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The logo is the Mux wordmark from the owner's identity canvas: a light micro sign in front of the switch mark, which together read "mux". The owner chose the wordmark for the header over the mark alone (14 Dec 2026). It is drawn as vector paths, 3 cells high, in one ink. The `logoColour` tweak on each C3 board shows it in the identity's three colours. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's form, height and colours are in `yaml/type.yaml` under `logo`. At 3 cells the micro sign's stroke is thin, so check it on the panel and raise `height_cells` if it breaks up. The chosen header draws the logo at 3.5 cells (see "Header, as chosen").
 
-### Header options (open)
+### Header options
 
 The first screenshot from the tablet (15 Dec 2026) showed the header band mostly empty: in portrait the logo, date, clock and battery take 22 of its 55 cells. The owner asked for more items in it, with the logo either on the left and the items packed to the right, or in the centre with items on both sides. The two Header options boards draw three layouts, each with the controls and the header rule under the band:
 
@@ -412,11 +419,97 @@ The first screenshot from the tablet (15 Dec 2026) showed the header band mostly
 2. Logo in the centre, items about the day on the left and items about the device on the right.
 3. Logo and date on the left as built, the other items packed to the right.
 
-An item takes whole cells, is 3 cells tall and stands behind a rule. Portrait fits 7 items in 43 cells. Landscape fits 10 in 64 cells, but only if the controls move under the band as in portrait, which costs one widget row of the 25. With the controls left in the band, landscape has 26 cells for items.
+An item takes whole cells, is 3 cells tall and stands behind a rule. Portrait fits 7 items in 44 cells. Landscape fits 10 in 65 cells, but only if the controls move under the band as in portrait, which costs one widget row of the 25. With the controls left in the band, landscape has 26 cells for items.
 
-The portrait board lists the 13 items drawn or proposed. Date, clock, battery, Wi-Fi state and storage come from Android without a permission that asks the owner. The next event needs `READ_CALENDAR`. The last notebook comes from the Boox Notes list. Front light and refresh mode are Boox settings that have not been read on the tablet. Tasks due, inbox, timer and sync wait on a Mux summary. The Wi-Fi item shows the state only, because the network name needs the location permission.
+The portrait board lists the 14 items drawn or proposed. Date, clock, battery, Wi-Fi state, Bluetooth state and storage come from Android without a permission that asks the owner. The next event needs `READ_CALENDAR`. The last notebook comes from the Boox Notes list. Front light and refresh mode are Boox settings that have not been read on the tablet. Tasks due, inbox, timer and sync wait on a Mux summary. The Wi-Fi item shows the state only, because the network name needs the location permission.
 
-Nothing in `config.yaml` or `text.yaml` changes until the owner picks a layout and the items. The plan is one list of item keys per orientation, so items can be added, removed and put in another order without a code change.
+The owner picked layout 3 with the slash dividers. The settings are under "Header, as chosen" below.
+
+### Header dividers
+
+The owner found the black rules between header items too strong, and thought the cause was their height: they were as tall as the logo, not the text. The owner copied the two Header options boards to the Screenshots page and asked for variations there. The generator now writes those two copies, under the file names the canvas gave them, as a divider study. Each shows layout 3 eight times, and only what stands between the items changes:
+
+- As first drawn: black, full stroke, as tall as the logo.
+- Grey #808080 at full stroke and at half stroke, as tall as the logo.
+- Black at full stroke, then grey at full and half stroke, as tall as the text. Text height runs from the top of the capitals on line one to the baseline of line two, 25 px on the boards.
+- Bullets in place of strokes, centred on the two lines.
+- Slashes in place of strokes, as tall as the text. The owner liked this one (15 Dec 2026), moved the header rule up to stand right under the band with the controls below it, and asked for the items to hang from the top of the logo. The capitals of line one and the clock's digits now start on the logo's top edge, which leaves about a cell and a half clear over the rule. The owner then asked for no slash in front of the first item and for the slashes in grey #808080, and moved that header's caption up a row to clear the hung items.
+
+Two things to check on the tablet about grey and a half stroke. A half stroke is 1 px, under the 2 px minimum of `size.rule` in `config.yaml`. The panel draws #808080 as a mid tone, which may look uneven in the fast refresh modes.
+
+### Header, as chosen
+
+On 15 Dec 2026 the owner first chose version 7 of the divider boards, and asked for a Bluetooth item and for a second battery value in place of the word "battery". Later the same day the owner drew the header by hand on a board of their own, "portrait header" (`project/Artboard-c66n.dc.html`), starting from version 7, and chose that drawing for both orientations. The two "C3 Header as chosen" boards put the drawing on the cell grid, with the Bluetooth item and the battery charge added. They are the reference for the app. The C3 screen boards (Home, Today, Diary, New notebook) still draw the earlier header and have not been redrawn.
+
+What the drawing changed against version 7:
+
+- The date joins the run of items. It is set flush right, so it ends just before the first slash.
+- The text stands on the bottom edge of the band. It is no longer hung from the top.
+- The clock is much larger and heavier, on the right edge of the band.
+- The black header rule is gone. One light stroke runs under the items.
+- The logo is about a fifth larger and hangs under the band.
+
+Rows, the same in both orientations:
+
+| Part | Rows | Columns |
+|---|---|---|
+| Header band: logo, date, items, clock | 3 to 5 | 2 to 56 in portrait, 2 to 76 in landscape |
+| Clear, with the light rule on its top edge and the lower half-cell of the logo | 6 | |
+| Search, add field, button group | 7 to 8 | as on the boards |
+| Clear | 9 | |
+| View titles | 10 to 11 | |
+| Widgets | from 12 | |
+
+In portrait the controls stay where they were. In landscape the controls leave the band and move to rows 7 to 8, so the view titles and widgets start 2 rows lower and the widgets lose one row of 25.
+
+The band, left to right:
+
+- The logo from column 2, 3.5 cells high (`logo.height_cells` in `type.yaml`). Its top is on the top edge of the band, and it hangs half a cell into row 6. It is a little over 4 cells wide, so it takes a box of 5 cells (columns 2 to 6). Column 7 stays clear, and the run starts no further left than column 8.
+- The run: the date, the items and the clock, each a whole number of cells wide, packed so that the clock ends on the band's right edge. The cells between the logo and the date stay clear.
+
+An item:
+
+- Two lines in the `title` role at 13 dp with a 16 dp line. Line one is weight 700. The lower edge of line two's line box is on the bottom edge of the band, which puts its baseline about 3 dp above that edge.
+- Text starts 8 dp to the right of the item's left cell edge. The date is the exception: its text is set flush right and ends 8 dp before its right cell edge.
+- The divider is a slash at 27 dp, weight 300, colour #808080, centred on the item's left cell edge and on the height of the text (25 dp, from the top of the capitals on line one to the baseline of line two). The first item of the run, the date, has none.
+
+The clock:
+
+- One line at 56 dp, weight 900, width 100, tracking -0.03 em, with tabular figures. These are `clock_size`, `clock_weight` and `clock_tracking` under `launcher.header`. The `clock` role in `type.yaml` keeps the earlier 31 dp values for the screens not yet redrawn.
+- It is 9 cells wide, set flush right, with its baseline on the bottom edge of the band.
+- The slash in front of it is the same as the others and sits at the height of the items' text.
+
+The rule:
+
+- One stroke of `size.rule`, in #BFBFBF, which is black at a quarter strength. It lies on the top edge of row 6, right under the text.
+- It runs from the left edge of the date to the slash in front of the clock. Nothing is drawn under the logo or the clock.
+- `header.rule` can bring back the black rule under the whole band (`band`) or draw none (`none`).
+
+Settings are in `config.yaml` under `launcher.header`: the item list for each orientation, the width of each item in cells, the alignment, the divider, the clock, the rule, the battery's second line, and whether Bluetooth counts connected devices. Strings are in `text.yaml` under `header`. A key in a list whose source is not built yet is skipped, so the lists can match the boards before every source exists. A list too wide for the band loses items from the left, after the date.
+
+Portrait holds less than the drawing did once Bluetooth and the wider battery item are in: 47 of the 50 cells beside the logo with date, next event, tasks, Wi-Fi, Bluetooth, battery and clock. Light is left out of the portrait list for that reason. Landscape holds ten items in 68 of 70 cells.
+
+Sources and what each needs:
+
+| Item | Source | Needs |
+|---|---|---|
+| Date, clock | Device clock | Nothing |
+| Battery, line one | The `ACTION_BATTERY_CHANGED` broadcast | Nothing |
+| Battery, line two | `BatteryManager.getIntProperty`: `BATTERY_PROPERTY_CHARGE_COUNTER` is the charge left in microampere-hours, `BATTERY_PROPERTY_CURRENT_NOW` the current in microamperes | Nothing. Not read on the tablet yet |
+| Wi-Fi | `WifiManager` for on or off, `ConnectivityManager` for connected | `ACCESS_WIFI_STATE` and `ACCESS_NETWORK_STATE`, which Android grants at install |
+| Bluetooth, line one | `BluetoothAdapter` state and its `ACTION_STATE_CHANGED` broadcast | Nothing from Android 12 on, to be confirmed against the Android reference |
+| Bluetooth, line two | A count of connected devices | `BLUETOOTH_CONNECT`, which Android shows the owner as Nearby devices. Off by default (`header.bluetooth_devices`) |
+| Storage | `StatFs` on the data directory | Nothing |
+| Next event | `CalendarContract` | `READ_CALENDAR`, asked at run time |
+| Last notebook | The Boox Notes list | The route under "Boox Notes app" |
+| Front light, refresh mode | Boox settings | Not read on the tablet yet |
+| Tasks, inbox, timer, sync | A Mux summary | Not built |
+
+Notes on the battery's second line. A device that does not report a property returns `Integer.MIN_VALUE`, and the line is then left empty. The sign and the unit of the current differ between devices, so check the number against `adb shell dumpsys battery` before trusting it. The charge counter can be checked the same way: `dumpsys battery` prints it as "Charge counter". Read both values on the clock's minute tick, so the item adds no redraws of its own.
+
+Notes on the Bluetooth count. Android has no single public call that lists every connected device of every kind, so the count is left for a later step and the first build shows line one only.
+
+Three things to check on the tablet. The rule is a light grey at 2 px and the slashes a mid grey, and either may look faint or uneven in the fast refresh modes. The clock at weight 900 redraws a large black area each minute, so watch for ghosting around it. The owner's drawing does not load Roboto Flex, so the clock's width there is that of a stand-in font: in Roboto Flex at weight 900 the clock fills its 9 cells.
 
 ### Fonts: variable families by type
 

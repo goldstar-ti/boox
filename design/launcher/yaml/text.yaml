@@ -28,6 +28,21 @@ launcher:
     battery: "{percent}%"                           # 82%, shown beside the battery icon
     battery_words: "Battery {percent}%"             # form used where icons are off
     battery_label: "Battery"                        # read aloud by a screen reader
+    # C3 header items, chosen on 15 Dec 2026. An item is a bold first line over a plain second line.
+    battery_charge: "{mah} mAh"                     # 3,030 mAh, the charge left. Second line of the battery item
+    battery_current: "{ma} mA"                      # -212 mA, the current now. Used when header.battery_second is current_ma
+    wifi_on: "Wi-Fi on"
+    wifi_off: "Wi-Fi off"
+    wifi_connected: "connected"
+    wifi_not_connected: "not connected"
+    bluetooth_on: "Bluetooth on"
+    bluetooth_off: "Bluetooth off"
+    bluetooth_connected: "{count} connected"        # 1 connected. Shown only when header.bluetooth_devices is true
+    storage_free: "{free} GB free"                  # 41 GB free
+    storage_total: "of {total} GB"                  # of 64 GB
+    next_time: "Next {time}"                        # Next 09:30, over the event's title
+    next_none: "No events"
+    next_none_line: "today"
     search_label: "Search"
     search_placeholder: "Search notebooks, apps and Mux"
     search_placeholder_local: "Search notebooks and apps"   # used in B and C, where Mux has its own pane or its own add field

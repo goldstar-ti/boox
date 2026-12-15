@@ -204,7 +204,7 @@
       "h": 600,
       "handmade": true,
       "page": "page-46pdzr",
-      "title": "Artboard 1",
+      "title": "Screenshot",
       "w": 800,
       "x": 0,
       "y": 0
@@ -224,6 +224,47 @@
       "w": 1323,
       "x": 3547,
       "y": 2886
+    },
+    "C3-header-portrait-dzl0.dc.html": {
+      "h": 1323,
+      "page": "page-46pdzr",
+      "title": "Screenshot, Header options, portrait copy",
+      "w": 992,
+      "x": 857,
+      "y": -124
+    },
+    "C3-header-landscape-5gzl.dc.html": {
+      "h": 992,
+      "page": "page-46pdzr",
+      "title": "Screenshot Header options, landscape copy",
+      "w": 1323,
+      "x": 1929,
+      "y": -124
+    },
+    "Artboard-c66n.dc.html": {
+      "h": 463,
+      "handmade": true,
+      "page": "page-46pdzr",
+      "title": "portrait header",
+      "w": 1690,
+      "x": 3569,
+      "y": -124
+    },
+    "C3-header-chosen-portrait.dc.html": {
+      "h": 1323,
+      "page": "page-46pdzr",
+      "title": "C3 Header as chosen, portrait",
+      "w": 992,
+      "x": 3569,
+      "y": 460
+    },
+    "C3-header-chosen-landscape.dc.html": {
+      "h": 992,
+      "page": "page-46pdzr",
+      "title": "C3 Header as chosen, landscape",
+      "w": 1323,
+      "x": 4641,
+      "y": 460
     }
   },
   "createdOnFiles": {
@@ -331,7 +372,12 @@
     "C3-fonts.dc.html",
     "C3-header-portrait.dc.html",
     "C3-header-landscape.dc.html",
-    "Artboard-cfgd.dc.html"
+    "Artboard-cfgd.dc.html",
+    "C3-header-portrait-dzl0.dc.html",
+    "C3-header-landscape-5gzl.dc.html",
+    "Artboard-c66n.dc.html",
+    "C3-header-chosen-portrait.dc.html",
+    "C3-header-chosen-landscape.dc.html"
   ],
   "pages": [
     {
