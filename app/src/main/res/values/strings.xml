@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android requires a label here. Every string the app draws on screen
+         comes from text.yaml; this one is only the name in system lists. -->
+    <string name="app_name">Launcher</string>
+</resources>
