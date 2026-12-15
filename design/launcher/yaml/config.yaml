@@ -211,10 +211,10 @@ launcher:
     capture: true              # the Capture to Inbox field
     web_contrast: true         # Onyx web view contrast optimise, for the live pane
 
-# C3: the cell grid. One cell is 62 device pixels on the 1860 x 2480 panel, 16.53 dp.
+# C3: the cell grid. One cell is 31 device pixels on the 1860 x 2480 panel (density 300), which is 16.53 dp.
 # Every component is placed by column, row, width and height in cells, with its strokes inside those cells.
 grid:
-  cell_px: 62
+  cell_px: 31
   portrait: { columns: 60, rows: 80 }
   landscape: { columns: 80, rows: 60 }
   row_cells: 2                 # a list row and a widget strip

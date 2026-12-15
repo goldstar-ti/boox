@@ -28,7 +28,7 @@ class SettingsParserTest {
     @Test
     fun gridMatchesTheDesign() {
         val grid = settings.grid
-        assertEquals(62, grid.cellPx)
+        assertEquals(31, grid.cellPx)
         assertEquals(GridSize(columns = 60, rows = 80), grid.portrait)
         assertEquals(GridSize(columns = 80, rows = 60), grid.landscape)
     }

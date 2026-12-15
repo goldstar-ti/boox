@@ -60,7 +60,7 @@ Install on the tablet with the Windows `adb.exe` (serial `653f09af`), because th
 ## Design constraints the app must keep
 
 - Device: 1860 x 2480 pixels, Kaleido 3, Android 16. Artboards are 992 x 1323 in portrait and 1323 x 992 in landscape. Both orientations are designed.
-- Layout is a cell grid: 60 x 80 cells in portrait, 80 x 60 in landscape, one cell 62 device pixels. Components take whole cells.
+- Layout is a cell grid: 60 x 80 cells in portrait, 80 x 60 in landscape, one cell 31 device pixels (16.53 dp). Components take whole cells.
 - Nothing scrolls. Lists page. No animation.
 - Black and white first. Rules are 2 device pixels at the least.
 - Notebooks take the most room on Home. The rail is on the right for a right-handed stylus.
@@ -79,15 +79,19 @@ For board text, YAML comments, docs, commit messages and replies to the owner:
 
 Done: the C3 design (Home, Today and plan, Diary and review, New notebook, Type, Fonts, a component sheet), the four YAML files, step 1 (the device checks with `adb`, recorded under "Measured on the device" in the design README), step 2 (the Android project, package `com.tifunction.xo.muxlauncher`) and step 3 (all four YAML files load into typed classes in `app/src/main/kotlin/.../settings`, strict, with unit tests that read the shipped files).
 
-Not done: the cell grid, the header and rail, type roles, app list and notebooks (steps 4 to 6). Still untested on the tablet: Home after a reboot, refresh modes, clock ghosting and accent colours. The owner has chosen to leave the last three until later.
+Step 4 is done for the header and rail: `ui/grid/CellGrid.kt` places components by column, row, width and height in cells, and `ui/home` draws the header (logo, date, clock, battery, search, rule) and the rail in both orientations, on the tablet. The nine type roles are mapped to Roboto Flex variation settings (`ui/type/LauncherType.kt`, font in `app/src/main/assets/fonts/`), which covers step 5. The rail buttons and the search field do nothing yet.
+
+Not done: the notebooks, apps and Mux widgets on Home, and the app list and notebook routes (step 6). Icons use the Tabler set only; `icons.set: phosphor` is not drawn.
+
+Found while building: a cell is 31 device pixels, not 62 (the docs said 62). The Boox taskbar takes the bottom 126 px, so the grid has 75 rows in portrait and 55 in landscape; the widget rows on the boards need fitting to that. Still untested on the tablet: Home after a reboot, refresh modes, clock ghosting and accent colours. The owner has chosen to leave the last three until later.
 
 ## Suggested order for the app
 
 1. Done on 14 Dec 2026. Settle the device questions with `adb` (see "Open questions to settle on the device" in the design README): the real density and size, whether a third-party app can be the default Home app, and whether the Notes app can be opened or asked to create a notebook from another app.
 2. Done on 15 Dec 2026. Create the Android project at the repo root with one `app` module: a Compose activity that declares the HOME and DEFAULT intent categories, with animations off.
 3. Done on 15 Dec 2026. Load `text.yaml`, `config.yaml`, `type.yaml` and `taxonomy.yaml` into typed Kotlin classes, with a test that the shipped files parse.
-4. Build the cell grid as a layout that places components by column, row, width and height in cells, and draw the header and rail from the C3 Home board.
-5. Map the nine type roles to Roboto Flex variation settings.
+4. Done for the header and rail on 15 Dec 2026. Build the cell grid as a layout that places components by column, row, width and height in cells, and draw the header and rail from the C3 Home board.
+5. Done on 15 Dec 2026, as part of step 4. Map the nine type roles to Roboto Flex variation settings.
 6. Add the app list and app groups, then notebooks through the Boox Notes routes in the design README (list from its content provider, open by ID, create by name and folder).
 
 Treat this order as a starting point. The owner decides.
