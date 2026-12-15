@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.booxlauncher"
+    namespace = "com.tifunction.xo.muxlauncher"
     // 37.1 is the oldest platform the current Compose libraries accept.
     compileSdk {
         version = release(37) {

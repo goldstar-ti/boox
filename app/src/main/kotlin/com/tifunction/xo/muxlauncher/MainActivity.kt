@@ -1,4 +1,4 @@
-package dev.booxlauncher
+package com.tifunction.xo.muxlauncher
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
