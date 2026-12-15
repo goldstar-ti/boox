@@ -428,7 +428,7 @@ The owner found the black rules between header items too strong, and thought the
 - Grey #808080 at full stroke and at half stroke, as tall as the logo.
 - Black at full stroke, then grey at full and half stroke, as tall as the text. Text height runs from the top of the capitals on line one to the baseline of line two, 25 px on the boards.
 - Bullets in place of strokes, centred on the two lines.
-- Slashes in place of strokes, as tall as the text. The owner liked this one (15 Dec 2026), moved the header rule up to stand right under the band with the controls below it, and asked for the items to hang from the top of the logo. The capitals of line one and the clock's digits now start on the logo's top edge, which leaves about a cell and a half clear over the rule.
+- Slashes in place of strokes, as tall as the text. The owner liked this one (15 Dec 2026), moved the header rule up to stand right under the band with the controls below it, and asked for the items to hang from the top of the logo. The capitals of line one and the clock's digits now start on the logo's top edge, which leaves about a cell and a half clear over the rule. The owner then asked for no slash in front of the first item and for the slashes in grey #808080, and moved that header's caption up a row to clear the hung items.
 
 Two things to check on the tablet before choosing grey or a half stroke. A half stroke is 1 px, under the 2 px minimum of `size.rule` in `config.yaml`. The panel draws #808080 as a mid tone, which may look uneven in the fast refresh modes.
 

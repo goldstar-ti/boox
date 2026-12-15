@@ -2488,8 +2488,8 @@ def head_item(c, r, key, rule=True, sep=SEP_BLACK):
     if rule and sep['kind'] == 'glyph':
         pad = ''
         lead = ('<span aria-hidden="true" style="flex: none; width: 12px; height: %s; margin: 0 2px 0 -6px; display: flex; align-items: center; '
-                'justify-content: center; --wght: %d; font-size: calc(%dpx * var(--t)); line-height: 1">%s</span>'
-                % (TEXT_TALL, sep['weight'], sep['size'], sep['glyph']))
+                'justify-content: center; --wght: %d; font-size: calc(%dpx * var(--t)); line-height: 1; color: %s">%s</span>'
+                % (TEXT_TALL, sep['weight'], sep['size'], sep.get('colour', '#000'), sep['glyph']))
     elif rule and sep['tall'] == 'text':
         pad = ''
         lead = ('<span aria-hidden="true" style="flex: none; width: %s; height: %s; margin-right: 8px; background: %s"></span>'
@@ -2601,8 +2601,9 @@ SEPS = [
     ('6. Bullets in place of strokes, centred on the two lines of text.', {'kind': 'glyph', 'glyph': '&bull;', 'size': 16, 'weight': 700}),
     # The owner liked this one, moved the header rule up to stand right under the band, and asked for the items
     # to hang from the top of the logo so that clear space is left over that rule.
-    ('7. Slashes in place of strokes. Items hang from the top of the logo, and the header rule stands right under the band.',
-     {'kind': 'glyph', 'glyph': '/', 'size': 27, 'weight': 300, 'top': True}),
+    # Then: no slash in front of the first item, and the slashes in grey.
+    ('7. Grey #808080 slashes between the items, none in front of the first. Items hang from the top of the logo, and the header rule stands right under the band.',
+     {'kind': 'glyph', 'glyph': '/', 'size': 27, 'weight': 300, 'top': True, 'colour': GREY, 'lead': False}),
 ]
 
 
@@ -2612,13 +2613,14 @@ def head_study(first, step, last, keys, ctl):
     for i, (text, sep) in enumerate(SEPS):
         r = first + i * step
         band = ([head_logo(2, r + 1, 4)] + head_run(r + 1, ['date'], start=6, first_rule=False, sep=sep)
-                + head_run(r + 1, keys, end=last, sep=sep))
+                + head_run(r + 1, keys, end=last, first_rule=sep.get('lead', True), sep=sep))
+        # Hung items start on the band's top edge, so the owner moved that header's caption up a row to clear them.
         if ctl and sep.get('top'):
-            out += [cap(2, r, last - 1, text)] + band + [head_rule(r + 4, last - 1), controls(r + 5, *ctl)]
+            out += [cap(2, r - 1, last - 1, text)] + band + [head_rule(r + 4, last - 1), controls(r + 5, *ctl)]
         elif ctl:
             out += head_option(r, last, text, band, ctl)
         else:
-            out += [cap(2, r, last - 1, text)] + band + [head_rule(r + 4, last - 1)]
+            out += [cap(2, r - 1 if sep.get('top') else r, last - 1, text)] + band + [head_rule(r + 4, last - 1)]
     return out
 
 
