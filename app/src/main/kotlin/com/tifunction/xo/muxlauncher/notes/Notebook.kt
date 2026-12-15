@@ -26,12 +26,31 @@ data class Notebook(
     fun updated(zone: ZoneId): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(updatedAt), zone)
 }
 
-// The value of `type` for a notebook. Every row seen on the tablet had it.
+// Values read from the Notes code on 16 Dec 2026 (NoteModel, FolderStatus, NoteFavoriteMode).
+// type: 0 is a folder, 1 a notebook. status: 1 is in use, 0 is in the recycle bin, 2 is
+// deleted for good. favorite: 1 is a favourite. The Notes library shows only status 1.
+const val FOLDER_TYPE = 0
 const val NOTEBOOK_TYPE = 1
+const val STATUS_IN_USE = 1
 
-/** Notebooks, most recently changed first. */
+private fun List<Notebook>.inUse() = filter { it.status == STATUS_IN_USE }
+
+/** Notebooks in every folder, most recently changed first, as the Notes library sorts by default. */
 fun recentFirst(rows: List<Notebook>): List<Notebook> =
-    rows.filter { it.type == NOTEBOOK_TYPE }.sortedByDescending { it.updatedAt }
+    rows.inUse().filter { it.type == NOTEBOOK_TYPE }.sortedByDescending { it.updatedAt }
+
+/** The notebooks marked as favourites in Notes, in every folder, most recent first. */
+fun favourites(rows: List<Notebook>): List<Notebook> = recentFirst(rows).filter { it.favorite == 1 }
+
+/**
+ * What one folder holds: its folders by name, then its notebooks, most recent first.
+ * [folderId] null is the root folder.
+ */
+fun folderContents(rows: List<Notebook>, folderId: String?): List<Notebook> {
+    val inside = rows.inUse().filter { it.parentId == folderId }
+    return inside.filter { it.type == FOLDER_TYPE }.sortedBy { it.title.lowercase() } +
+        inside.filter { it.type == NOTEBOOK_TYPE }.sortedByDescending { it.updatedAt }
+}
 
 /**
  * Which meta line a tile shows under its title, as a key in text.yaml's notebooks section:

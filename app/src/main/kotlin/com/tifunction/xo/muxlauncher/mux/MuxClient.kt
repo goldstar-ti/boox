@@ -1,0 +1,95 @@
+package com.tifunction.xo.muxlauncher.mux
+
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+
+/** What a request to Mux gave. */
+sealed interface MuxAnswer {
+    data class Ok(val body: String, val newCookie: String?) : MuxAnswer
+
+    /** Mux wants a sign-in: no cookie, or it ran out. */
+    data object SignedOut : MuxAnswer
+
+    /** Anything else: no network, the gateway said no, Mux is down. [why] is for the log. */
+    data class Failed(val why: String) : MuxAnswer
+}
+
+/**
+ * Plain requests to Mux with the platform's HttpURLConnection: the launcher makes a few GETs
+ * and one sign-in POST, which needs no HTTP library. Every call blocks, so it is made off
+ * the main thread.
+ */
+class MuxClient(private val local: MuxLocal) {
+
+    /** GET [path] with the access headers and the session [cookie]. */
+    fun get(path: String, cookie: String?): MuxAnswer = request(path, cookie) { }
+
+    /**
+     * Signs in with the form. Called once per tap on Sign in, never retried by itself:
+     * three wrong passwords in a row lock the account. Gives back the session cookie's value.
+     */
+    fun signIn(user: String, password: String): MuxAnswer {
+        val form = local.signIn
+        val fields = mapOf(form.userField to user, form.passwordField to password) + form.extraFields
+        val body = fields.entries.joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" }
+        val answer = request(form.path, cookie = null) { connection ->
+            connection.requestMethod = "POST"
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            connection.outputStream.use { it.write(body.toByteArray()) }
+        }
+        // A good sign-in answers with a redirect and the cookie. A wrong password answers
+        // 401 with the form again, which request() turns into SignedOut.
+        return when {
+            answer is MuxAnswer.Ok && answer.newCookie != null -> answer
+            answer is MuxAnswer.Ok -> MuxAnswer.SignedOut
+            else -> answer
+        }
+    }
+
+    private fun request(path: String, cookie: String?, prepare: (HttpURLConnection) -> Unit): MuxAnswer {
+        val connection = try {
+            URL(local.url + path).openConnection() as HttpURLConnection
+        } catch (e: IOException) {
+            return MuxAnswer.Failed(e.toString())
+        }
+        return try {
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 20_000
+            // A redirect from the gateway or from Mux is an answer in itself, not a page to follow.
+            connection.instanceFollowRedirects = false
+            connection.setRequestProperty("CF-Access-Client-Id", local.accessClientId)
+            connection.setRequestProperty("CF-Access-Client-Secret", local.accessClientSecret)
+            // Asking for JSON makes Mux answer 401, not a redirect to its sign-in page, without a cookie.
+            connection.setRequestProperty("Accept", "application/json")
+            if (cookie != null) connection.setRequestProperty("Cookie", "${local.signIn.cookie}=$cookie")
+            prepare(connection)
+
+            val code = connection.responseCode
+            val newCookie = sessionCookie(connection.headerFields["Set-Cookie"].orEmpty())
+            when {
+                code == 401 -> MuxAnswer.SignedOut
+                code in 200..299 -> MuxAnswer.Ok(connection.inputStream.bufferedReader().use { it.readText() }, newCookie)
+                code in 300..399 && newCookie != null -> MuxAnswer.Ok("", newCookie)
+                else -> MuxAnswer.Failed("HTTP $code from $path")
+            }
+        } catch (e: IOException) {
+            MuxAnswer.Failed(e.toString())
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    // The session cookie's value from the Set-Cookie headers, if Mux set it.
+    private fun sessionCookie(headers: List<String>): String? {
+        val prefix = local.signIn.cookie + "="
+        return headers.firstOrNull { it.startsWith(prefix) }
+            ?.substringBefore(';')
+            ?.removePrefix(prefix)
+            ?.takeIf { it.isNotEmpty() && it != "\"\"" }
+    }
+
+    private fun enc(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
+}

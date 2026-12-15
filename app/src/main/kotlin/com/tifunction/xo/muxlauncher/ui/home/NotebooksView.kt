@@ -3,6 +3,7 @@ package com.tifunction.xo.muxlauncher.ui.home
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,12 +23,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.notes.BooxNotes
 import com.tifunction.xo.muxlauncher.notes.Notebook
 import com.tifunction.xo.muxlauncher.notes.fillStamps
 import com.tifunction.xo.muxlauncher.notes.metaKey
+import com.tifunction.xo.muxlauncher.notes.FOLDER_TYPE
+import com.tifunction.xo.muxlauncher.notes.NOTEBOOK_TYPE
+import com.tifunction.xo.muxlauncher.notes.Thumbnails
+import com.tifunction.xo.muxlauncher.notes.favourites
+import com.tifunction.xo.muxlauncher.notes.folderContents
 import com.tifunction.xo.muxlauncher.notes.recentFirst
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
@@ -75,7 +85,9 @@ fun rememberNotebooks(): NotebookLoad {
 
 /**
  * The Notebooks view on Home, from the C3 Home boards: a title with a pager, the tabs,
- * tiles 3 across, and the New group under them. Only Recent lists notebooks so far.
+ * tiles 3 across, and the New group under them. Recent lists every notebook, Pinned the
+ * Notes favourites, and Folders one folder at a time: a folder tile opens it, and tapping
+ * Folders again goes back to the root.
  */
 @Composable
 fun NotebooksView(body: HomeBody) {
@@ -86,13 +98,19 @@ fun NotebooksView(body: HomeBody) {
 
     var tab by rememberSaveable { mutableStateOf("recent") }
     var page by rememberSaveable { mutableIntStateOf(1) }
+    var folderId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val all = (load as? NotebookLoad.Read)?.rows.orEmpty()
-    val listed = if (tab == "recent") recentFirst(all) else emptyList()
+    val listed = when (tab) {
+        "pinned" -> favourites(all)
+        "folders" -> folderContents(all, folderId)
+        else -> recentFirst(all)
+    }
+    val folderName = folderId?.let { id -> all.firstOrNull { it.id == id }?.title }
     val shown = pageOf(listed, page, perPage(env.settings.launcher.paging.notebooksPerPage, body.tiles.rows * 3))
 
     ViewTitle(
-        title = text.get("notebooks", "title"),
+        title = if (tab == "folders" && folderName != null) folderName else text.get("notebooks", "title"),
         right = text.get("notebooks", "page", mapOf("page" to "${shown.page}", "pages" to "${shown.pages}")),
         previousLabel = text.get("notebooks", "previous"),
         nextLabel = text.get("notebooks", "next"),
@@ -105,7 +123,7 @@ fun NotebooksView(body: HomeBody) {
         TabButton(
             label = text.get("notebooks", "tab_$key"),
             selected = tab == key,
-            onClick = { tab = key; page = 1 },
+            onClick = { tab = key; page = 1; folderId = null },
             modifier = Modifier.cell(body.notebooksColumn + 7 * index, body.tabsRow, 6, 2),
         )
     }
@@ -113,7 +131,7 @@ fun NotebooksView(body: HomeBody) {
     // A line in place of the tiles when there is nothing to show.
     val message = when {
         load is NotebookLoad.Failed -> text.get("notebooks", "unavailable")
-        load is NotebookLoad.Read && tab != "recent" -> text.get("notebooks", "not_built")
+        load is NotebookLoad.Read && tab == "pinned" && listed.isEmpty() -> text.get("notebooks", "no_pinned")
         load is NotebookLoad.Read && listed.isEmpty() -> text.get("notebooks", "empty")
         else -> null
     }
@@ -128,9 +146,16 @@ fun NotebooksView(body: HomeBody) {
     shown.items.forEachIndexed { index, notebook ->
         NotebookTile(
             notebook = notebook,
-            meta = tileMeta(notebook, today, zone),
+            meta = if (notebook.type == FOLDER_TYPE) text.get("notebooks", "folder") else tileMeta(notebook, today, zone),
             gapCells = body.tiles.pitch - 10,
-            onClick = { context.startSafely(BooxNotes.openIntent(notebook)) },
+            onClick = {
+                if (notebook.type == FOLDER_TYPE) {
+                    folderId = notebook.id
+                    page = 1
+                } else {
+                    context.startSafely(BooxNotes.openIntent(notebook))
+                }
+            },
             modifier = Modifier.cell(
                 body.notebooksColumn + 7 * (index % 3),
                 body.tilesRow + body.tiles.pitch * (index / 3),
@@ -172,14 +197,33 @@ private fun tileMeta(notebook: Notebook, today: LocalDate, zone: ZoneId): String
 
 /**
  * A notebook tile: a clear cell (when the pitch allows), a page frame of 6 x 8 cells, then
- * the title and the meta line, one cell each. Thumbnails wait until it is known where Notes
- * keeps them, so the frame is empty.
+ * the title and the meta line, one cell each. The frame holds the thumbnail Notes made of
+ * the notebook, a folder icon for a folder, or nothing.
  */
 @Composable
 private fun NotebookTile(notebook: Notebook, meta: String, gapCells: Int, onClick: () -> Unit, modifier: Modifier) {
     val env = LocalLauncher.current
+    val context = LocalContext.current
+    val thumbnail by produceState<ImageBitmap?>(null, notebook.id, notebook.updatedAt) {
+        if (notebook.type == NOTEBOOK_TYPE && env.settings.launcher.notebooks.thumbnails) {
+            value = withContext(Dispatchers.IO) {
+                Thumbnails.load(context.contentResolver, notebook, env.cellPx * 6)?.asImageBitmap()
+            }
+        }
+    }
     Column(modifier.tap(onClick).padding(top = cellsDp(gapCells))) {
-        Box(Modifier.fillMaxWidth().height(cellsDp(8)).ruleBox(env.rulePx))
+        Box(Modifier.fillMaxWidth().height(cellsDp(8)).ruleBox(env.rulePx), contentAlignment = Alignment.Center) {
+            val image = thumbnail
+            when {
+                image != null -> Image(
+                    bitmap = image,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().padding(with(LocalDensity.current) { env.rulePx.toDp() }),
+                )
+                notebook.type == FOLDER_TYPE -> ChromeIcon("files", env.cellPx * 2, env.settings.launcher.icons.tablerStroke, Color.Black)
+            }
+        }
         Box(Modifier.fillMaxWidth().height(cellsDp(1)), contentAlignment = Alignment.CenterStart) {
             LText(notebook.title, role = "title", sizeDp = 12.0)
         }

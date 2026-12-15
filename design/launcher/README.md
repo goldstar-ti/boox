@@ -268,10 +268,15 @@ content://com.onyx.android.sdk.note.ContentProvider/NoteModel
 | `type` | 1 for every notebook. No folders existed, so a folder's row was not seen. |
 | `pageCount` | The number of pages. |
 | `createdAt`, `updatedAt` | Milliseconds since 1970. |
-| `status` | 1 on all but one notebook, which had 0. Meaning not known. |
-| `favorite`, `activeScene`, `thumbnailRes` | Read but not explained yet. `thumbnailRes` was empty on every notebook. |
+| `status` | 1 in use, 0 in the recycle bin, 2 deleted for good (`FolderStatus`). The library shows only 1. |
+| `favorite` | 1 for a favourite, 0 otherwise (`NoteFavoriteMode`). The library's Favourites view lists 1 across every folder. |
+| `thumbnailRes` | A custom cover, if one was chosen. Empty means the library uses its cached page image. |
 
-The table was read through the adb shell. Reading it from the launcher's own process still needs checking in the first build.
+`type` is 0 for a folder and 1 for a notebook. A row in the root folder has `parentUniqueId` NULL. The library sorts by `updatedAt`, newest first, by default. These values were read from the Notes code on 16 Dec 2026 and the launcher reads the table from its own process.
+
+Thumbnails. The library's page images are PNG files under `/sdcard/.noteCache/thumbnail/`, one per notebook, named by `uniqueId`. Another app reads them through the same provider, read-only: `content://com.onyx.android.sdk.note.ContentProvider/NoteThumbnail/<uniqueId>` (`NoteShapeDatabaseContentProvider.openFile`). The launcher's tiles use it.
+
+Daily memo. The PNG files under `/sdcard/note/memo/<yyyyMMdd>/` come from the Boox calendar's daily memo in `com.onyx.mail`, not from Notes. Not used.
 
 Open a notebook. Start the activity by its component name and pass the notebook's `uniqueId`:
 
@@ -307,7 +312,7 @@ Quick note. The action `com.onyx.intent.action.QUICK_NOTE` starts `CreateQuickNo
 ## Open questions to settle on the device
 
 1. Default Home app: settled. See "Measured on the device". Still to check: after a reboot, and with the Home button on the Boox taskbar.
-2. Boox Notes: settled for listing, opening and creating. See "Measured on the device". Still to find out: what `status` means, how a folder row looks, where thumbnails are kept, and whether the bean can set the type and template.
+2. Boox Notes: settled for listing, opening, creating, the recycle bin, folders, favourites and thumbnails. See "Measured on the device". Still to find out: whether the bean can set the type and template.
 3. Which refresh modes the SDK accepts on this model, and how Regal behaves on a page with thumbnails.
 4. Whether a minute clock drawn with a partial update leaves visible ghosting between full refreshes.
 5. How the muted Kaleido colour renders the red and blue accents at rule weight.

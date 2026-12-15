@@ -62,7 +62,8 @@ launcher:
     new_note: "New note"
     empty: "No notebooks yet. New note starts one."
     unavailable: "Boox Notes could not be read."
-    not_built: "Not listed yet."                    # Pinned and Folders, until their rules are read from the Notes app
+    no_pinned: "No favourites. Mark a notebook as a favourite in Notes to list it here."
+    folder: "Folder"                                # the meta line of a folder tile
     # C3: the New group under the notebook tiles. One tap per kind.
     new_group: "New"
     new_pen: "Pen"

@@ -51,6 +51,8 @@ dependencies {
     // kaml reads YAML into classes marked @Serializable.
     implementation(libs.kaml)
     implementation(libs.kotlinx.serialization.core)
+    // Mux answers in JSON. The same @Serializable classes read it, so JSON costs one module.
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
 }

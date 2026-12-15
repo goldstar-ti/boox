@@ -9,8 +9,8 @@ import org.junit.Test
 
 class NotebookTest {
 
-    private fun book(id: String, updated: Long, type: Int = NOTEBOOK_TYPE) =
-        Notebook(id, null, id, type, 1, 0, updated, 1, 0)
+    private fun book(id: String, updated: Long, type: Int = NOTEBOOK_TYPE, parent: String? = null, status: Int = STATUS_IN_USE, favorite: Int = 0) =
+        Notebook(id, parent, id, type, 1, 0, updated, status, favorite)
 
     private val stamps = listOf(
         StampEntry("date", "Date", "yyyy-MM-dd"),
@@ -19,8 +19,24 @@ class NotebookTest {
 
     @Test
     fun recentIsNewestFirstAndNotebooksOnly() {
-        val rows = listOf(book("a", 10), book("b", 30), book("folder", 40, type = 2), book("c", 20))
+        val rows = listOf(book("a", 10), book("b", 30), book("folder", 40, type = FOLDER_TYPE), book("c", 20), book("binned", 50, status = 0))
         assertEquals(listOf("b", "c", "a"), recentFirst(rows).map { it.id })
+    }
+
+    @Test
+    fun favouritesAreTheMarkedNotebooks() {
+        val rows = listOf(book("a", 10, favorite = 1), book("b", 30), book("c", 20, favorite = 1, parent = "f"))
+        assertEquals(listOf("c", "a"), favourites(rows).map { it.id })
+    }
+
+    @Test
+    fun aFolderListsItsFoldersByNameThenItsNotebooks() {
+        val rows = listOf(
+            book("Zed", 1, type = FOLDER_TYPE), book("alpha", 2, type = FOLDER_TYPE),
+            book("old", 3), book("new", 9), book("inside", 5, parent = "alpha"),
+        )
+        assertEquals(listOf("alpha", "Zed", "new", "old"), folderContents(rows, null).map { it.id })
+        assertEquals(listOf("inside"), folderContents(rows, "alpha").map { it.id })
     }
 
     @Test

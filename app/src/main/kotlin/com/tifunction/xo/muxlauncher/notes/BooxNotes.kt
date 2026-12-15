@@ -18,6 +18,11 @@ object BooxNotes {
     // The notebook table. The provider asks for no permission.
     private val notebooks: Uri = Uri.parse("content://com.onyx.android.sdk.note.ContentProvider/NoteModel")
 
+    // A notebook's thumbnail, the PNG the Notes library shows, served read-only by the same
+    // provider (NoteShapeDatabaseContentProvider.openFile, pattern NoteThumbnail/*).
+    fun thumbnailUri(notebook: Notebook): Uri =
+        Uri.parse("content://com.onyx.android.sdk.note.ContentProvider/NoteThumbnail/${notebook.id}")
+
     private val columns = arrayOf(
         "uniqueId", "parentUniqueId", "title", "type", "pageCount", "createdAt", "updatedAt", "status", "favorite",
     )

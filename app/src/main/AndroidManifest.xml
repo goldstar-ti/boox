@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- The Day and week widgets read the calendars the Google account keeps on the tablet.
+         Android asks the owner the first time. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
     <!-- Boox Notes holds the notebooks. Android 11 and later hide other apps unless the
          manifest names them, and its notebook list is read from its content provider. -->
     <queries>

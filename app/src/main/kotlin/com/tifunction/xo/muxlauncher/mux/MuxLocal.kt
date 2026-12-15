@@ -1,0 +1,49 @@
+package com.tifunction.xo.muxlauncher.mux
+
+import com.charleskorn.kaml.Yaml
+import com.charleskorn.kaml.YamlConfiguration
+import com.charleskorn.kaml.YamlNamingStrategy
+import java.io.File
+import kotlinx.serialization.Serializable
+
+/**
+ * What the launcher needs to reach Mux, read from mux.local.yaml in the app's private files.
+ * The repo is public, so none of this is in config.yaml: the address, the routes, the
+ * access token and the sign-in form's field names live only on the tablet.
+ * scripts/push-mux-local.sh puts the file there; scripts/mux.local.example.yaml shows its shape.
+ */
+@Serializable
+data class MuxLocal(
+    // The address Mux answers on, with no slash at the end. Every path below follows it.
+    val url: String,
+    // The access gateway's service token, sent as two headers with every request.
+    val accessClientId: String,
+    val accessClientSecret: String,
+    val signIn: SignInForm,
+    // A list key (tasks, waiting, overdue and the rest) to the path and query that fetch it.
+    val lists: Map<String, String>,
+)
+
+@Serializable
+data class SignInForm(
+    val path: String,
+    val userField: String,
+    val passwordField: String,
+    // Fields sent as they are, such as the kind of device signing in.
+    val extraFields: Map<String, String> = emptyMap(),
+    // The name of the session cookie the sign-in sets.
+    val cookie: String,
+)
+
+const val MUX_LOCAL_FILE = "mux.local.yaml"
+
+/** The file in [filesDir], or null when it has not been pushed to the tablet. A broken file throws, naming the key. */
+fun readMuxLocal(filesDir: File): MuxLocal? {
+    val file = File(filesDir, MUX_LOCAL_FILE)
+    if (!file.exists()) return null
+    return parseMuxLocal(file.readText())
+}
+
+fun parseMuxLocal(text: String): MuxLocal =
+    Yaml(configuration = YamlConfiguration(strictMode = true, yamlNamingStrategy = YamlNamingStrategy.SnakeCase))
+        .decodeFromString(MuxLocal.serializer(), text)
