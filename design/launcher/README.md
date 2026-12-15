@@ -37,7 +37,9 @@ The canvas is private, so the link opens only for its owner. It has four pages. 
 | C3 Fonts, variable families by type | `project/C3-fonts.dc.html` | 992 x 1323 |
 | C3 Header options, portrait | `project/C3-header-portrait.dc.html` | 992 x 1323 |
 | C3 Header options, landscape | `project/C3-header-landscape.dc.html` | 1323 x 992 |
-| Artboard 1, the first screenshot from the tablet | `project/Artboard-cfgd.dc.html` | 800 x 600 |
+| Screenshot, the first one from the tablet | `project/Artboard-cfgd.dc.html` | 800 x 600 |
+| C3 Header dividers, portrait (the owner's copy on the Screenshots page) | `project/C3-header-portrait-dzl0.dc.html` | 992 x 1323 |
+| C3 Header dividers, landscape (the owner's copy on the Screenshots page) | `project/C3-header-landscape-5gzl.dc.html` | 1323 x 992 |
 
 Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
 
@@ -417,6 +419,18 @@ An item takes whole cells, is 3 cells tall and stands behind a rule. Portrait fi
 The portrait board lists the 13 items drawn or proposed. Date, clock, battery, Wi-Fi state and storage come from Android without a permission that asks the owner. The next event needs `READ_CALENDAR`. The last notebook comes from the Boox Notes list. Front light and refresh mode are Boox settings that have not been read on the tablet. Tasks due, inbox, timer and sync wait on a Mux summary. The Wi-Fi item shows the state only, because the network name needs the location permission.
 
 Nothing in `config.yaml` or `text.yaml` changes until the owner picks a layout and the items. The plan is one list of item keys per orientation, so items can be added, removed and put in another order without a code change.
+
+### Header dividers (open)
+
+The owner found the black rules between header items too strong, and thought the cause was their height: they were as tall as the logo, not the text. The owner copied the two Header options boards to the Screenshots page and asked for variations there. The generator now writes those two copies, under the file names the canvas gave them, as a divider study. Each shows layout 3 eight times, and only what stands between the items changes:
+
+- As first drawn: black, full stroke, as tall as the logo.
+- Grey #808080 at full stroke and at half stroke, as tall as the logo.
+- Black at full stroke, then grey at full and half stroke, as tall as the text. Text height runs from the top of the capitals on line one to the baseline of line two, 25 px on the boards.
+- Bullets in place of strokes, centred on the two lines.
+- Slashes in place of strokes, as tall as the text.
+
+Two things to check on the tablet before choosing grey or a half stroke. A half stroke is 1 px, under the 2 px minimum of `size.rule` in `config.yaml`. The panel draws #808080 as a mid tone, which may look uneven in the fast refresh modes.
 
 ### Fonts: variable families by type
 

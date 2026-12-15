@@ -2464,20 +2464,38 @@ HEAD_CLOCK = ('<div style="display: flex; align-items: baseline; ' + PAIR + '; w
               '<time class="ty-clock" datetime="%s" style="font-size: calc(31px * var(--t)); line-height: 1.1; font-variant-numeric: tabular-nums">%s</time></div>')
 
 
-def head_item(c, r, key, rule=True):
+# What stands in front of an item. kind 'rule' is a stroke: its colour, its width, and whether it is as tall as
+# the logo (the 3 cells of the band) or as tall as the text (cap top of line one to the baseline of line two,
+# 25 px). kind 'glyph' is a character centred on the cell edge where the stroke would stand.
+SEP_BLACK = {'kind': 'rule', 'colour': '#000', 'width': 'var(--rule)', 'tall': 'logo'}
+TEXT_TALL = 'calc(25px * var(--t))'
+
+
+def head_item(c, r, key, rule=True, sep=SEP_BLACK):
     name, cells, top, bottom = HEAD_ITEM[key][1:5]
     inner = HEAD_CLOCK % (top, top) if key == 'clock' else HEAD_LINES % (top, bottom)
-    edge = 'border-left: var(--rule) solid #000; ' if rule else ''
-    return ('<div data-item="%s" style="%s; display: flex; align-items: flex-end; %spadding-left: 8px">%s</div>'
-            % (key, at(c, r, cells, 3), edge, inner))
+    edge, lead, pad = '', '', 'padding-left: 8px'
+    if rule and sep['kind'] == 'glyph':
+        pad = ''
+        lead = ('<span aria-hidden="true" style="flex: none; width: 12px; height: %s; margin: 0 2px 0 -6px; display: flex; align-items: center; '
+                'justify-content: center; --wght: %d; font-size: calc(%dpx * var(--t)); line-height: 1">%s</span>'
+                % (TEXT_TALL, sep['weight'], sep['size'], sep['glyph']))
+    elif rule and sep['tall'] == 'text':
+        pad = ''
+        lead = ('<span aria-hidden="true" style="flex: none; width: %s; height: %s; margin-right: 8px; background: %s"></span>'
+                % (sep['width'], TEXT_TALL, sep['colour']))
+    elif rule:
+        edge = 'border-left: %s solid %s; ' % (sep['width'], sep['colour'])
+    return ('<div data-item="%s" style="%s; display: flex; align-items: flex-end; %s%s">%s%s</div>'
+            % (key, at(c, r, cells, 3), edge, pad, lead, inner))
 
 
-def head_run(r, keys, start=None, end=None, first_rule=True):
+def head_run(r, keys, start=None, end=None, first_rule=True, sep=SEP_BLACK):
     """Items side by side: from column `start` rightwards, or packed so the last one ends on column `end`."""
     c = start if start is not None else end + 1 - sum(HEAD_ITEM[k][2] for k in keys)
     out = []
     for i, key in enumerate(keys):
-        out.append(head_item(c, r, key, first_rule or i > 0))
+        out.append(head_item(c, r, key, first_rule or i > 0, sep))
         c += HEAD_ITEM[key][2]
     return out
 
@@ -2554,3 +2572,50 @@ parts = [
     cap(2, 43, 75, 'In option 2 the logo sits in a box of 5 cells on the middle column of the band, so both sides have the same width.'),
 ]
 board3('C3-header-landscape.dc.html', 'c3-header-landscape', 'C3 Header options, landscape', True, parts)
+
+
+# ---------------------------------------------------------------- Header dividers
+# The owner copied the two Header options boards to the Screenshots page of the canvas and asked for work on the
+# copies: the black rules between items read as too strong. These two boards replace the copies, under the file
+# names the canvas gave them. Every header is layout 3 (logo and date on the left, the rest packed to the right),
+# and only what stands between the items changes.
+GREY = '#808080'
+HALF = 'calc(var(--rule) / 2)'
+SEPS = [
+    ('As drawn before: black, full stroke, as tall as the logo.', SEP_BLACK),
+    ('1. Grey #808080, full stroke, as tall as the logo.', {'kind': 'rule', 'colour': GREY, 'width': 'var(--rule)', 'tall': 'logo'}),
+    ('2. Grey #808080, half stroke, as tall as the logo.', {'kind': 'rule', 'colour': GREY, 'width': HALF, 'tall': 'logo'}),
+    ('3. Black, full stroke, as tall as the text.', {'kind': 'rule', 'colour': '#000', 'width': 'var(--rule)', 'tall': 'text'}),
+    ('4. Grey #808080, full stroke, as tall as the text.', {'kind': 'rule', 'colour': GREY, 'width': 'var(--rule)', 'tall': 'text'}),
+    ('5. Grey #808080, half stroke, as tall as the text.', {'kind': 'rule', 'colour': GREY, 'width': HALF, 'tall': 'text'}),
+    ('6. Bullets in place of strokes, centred on the two lines of text.', {'kind': 'glyph', 'glyph': '&bull;', 'size': 16, 'weight': 700}),
+    ('7. Slashes in place of strokes, as tall as the text.', {'kind': 'glyph', 'glyph': '/', 'size': 27, 'weight': 300}),
+]
+
+
+def head_study(first, step, last, keys, ctl):
+    """The same header once per divider. ctl: the controls' columns, or None to leave the controls out."""
+    out = []
+    for i, (text, sep) in enumerate(SEPS):
+        r = first + i * step
+        band = [head_logo(2, r + 1, 4)] + head_run(r + 1, ['date'], start=6, first_rule=False) + head_run(r + 1, keys, end=last, sep=sep)
+        if ctl:
+            out += head_option(r, last, text, band, ctl)
+        else:
+            out += [cap(2, r, last - 1, text)] + band + [head_rule(r + 4, last - 1)]
+    return out
+
+
+parts = [
+    head_title('C3 header dividers, portrait', 50),
+    cap(2, 5, 56, 'Eight ways to separate the items, all on layout 3 of the Header options board. Only what stands between the items changes.'),
+    cap(2, 6, 56, 'On this board a full stroke is 2 px and a half stroke is 1 px. Text height runs from the top of the capitals on line one to the baseline of line two.'),
+] + head_study(8, 9, 56, ['next', 'tasks', 'wifi', 'light', 'battery', 'clock'], P_CTL)
+board3('C3-header-portrait-dzl0.dc.html', 'c3-header-dividers-portrait', 'C3 Header dividers, portrait', False, parts)
+
+parts = [
+    head_title('C3 header dividers, landscape', 60),
+    cap(2, 5, 75, 'Eight ways to separate the items, all on layout 3 of the Header options board. Only what stands between the items changes. The controls are left out to fit all eight.'),
+    cap(2, 6, 75, 'On this board a full stroke is 2 px and a half stroke is 1 px. Text height runs from the top of the capitals on line one to the baseline of line two.'),
+] + head_study(8, 6, 76, ['notebook', 'sync', 'storage', 'next', 'tasks', 'wifi', 'light', 'battery', 'clock'], None)
+board3('C3-header-landscape-5gzl.dc.html', 'c3-header-dividers-landscape', 'C3 Header dividers, landscape', True, parts)

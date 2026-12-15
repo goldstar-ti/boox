@@ -86,3 +86,4 @@ Treat this order as a starting point. The owner decides.
 - The real list of pinned apps.
 - Whether Mux can expose a small read-only summary for the launcher's widgets.
 - Which header layout and which items to use. Three layouts and 13 items are on the C3 Header options boards and under "Header options" in the design README.
+- Which divider stands between header items. Eight versions are on the two Header dividers boards on the Screenshots page and under "Header dividers" in the design README.
