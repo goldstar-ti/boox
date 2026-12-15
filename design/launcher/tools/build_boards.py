@@ -2433,3 +2433,124 @@ parts = frame3(False, 'Fonts', 'Tune', 17) + [
                        w3('About', '', 'fontinfo', 6), w3('Use for', '', 'fontuse', 6)])[0],
 ]
 board3('C3-fonts.dc.html', 'c3-fonts', 'C3 Fonts, variable families by type', False, parts, more=fonts_sources(), fonts=fonts_link(shown))
+
+
+# ---------------------------------------------------------------- Header options
+# The owner's first screenshot from the tablet showed the header band mostly empty, and asked for more items in
+# it, with the logo either on the left and the items packed to the right, or in the centre with items on both
+# sides. These two boards draw the choices. An item takes whole cells, is 3 cells tall, and stands behind a rule.
+# Each entry: key, name, cells wide, first line, second line, where the value comes from.
+BATT_SMALL = ic('battery').replace('aria-hidden="true"', 'aria-hidden="true" style="display: inline-block; vertical-align: calc(-2px * var(--t)); '
+                                   'width: calc(13px * var(--t)); height: calc(13px * var(--t)); margin-right: 3px"')
+HEAD_ITEMS = [
+    ('date', 'Date', 8, 'Sun 13 Dec', 'week 50 &bull; day 347', 'Device clock'),
+    ('clock', 'Clock', 6, '08:14', '', 'Device clock'),
+    ('battery', 'Battery', 4, BATT_SMALL + '82%', 'battery', 'Android battery state'),
+    ('wifi', 'Wi-Fi', 6, 'Wi-Fi on', 'connected', 'Android network state'),
+    ('light', 'Front light', 6, 'Light 40%', 'warm 25%', 'Boox setting, not tested'),
+    ('refresh', 'Refresh mode', 5, 'Regal', 'refresh', 'Boox setting, not tested'),
+    ('storage', 'Storage', 6, '41 GB free', 'storage', 'Android storage'),
+    ('next', 'Next event', 7, 'Next 09:30', 'Planning call', 'Android calendar, with permission'),
+    ('notebook', 'Last notebook', 9, 'Launcher sketches', '14 pages, 08:10', 'Boox Notes list'),
+    ('tasks', 'Tasks due', 6, '6 due today', 'of 16 tasks', 'Mux summary, not built'),
+    ('inbox', 'Inbox', 5, '6 in inbox', 'last 07:52', 'Mux summary, not built'),
+    ('timer', 'Timer', 5, '00:42', 'timer', 'Mux summary, not built'),
+    ('sync', 'Mux sync', 6, 'Mux 08:02', 'last sync', 'Mux summary, not built'),
+]
+HEAD_ITEM = dict((item[0], item) for item in HEAD_ITEMS)
+HEAD_LINES = ('<p class="ty-title" style="margin: 0; ' + PAIR + '; white-space: nowrap; font-size: calc(13px * var(--t)); '
+              'line-height: calc(16px * var(--t))"><b>%s</b><br>%s</p>')
+HEAD_CLOCK = ('<div style="display: flex; align-items: baseline; ' + PAIR + '; white-space: nowrap">'
+              '<time class="ty-clock" datetime="%s" style="font-size: calc(31px * var(--t)); line-height: 1.1; font-variant-numeric: tabular-nums">%s</time></div>')
+
+
+def head_item(c, r, key, rule=True):
+    name, cells, top, bottom = HEAD_ITEM[key][1:5]
+    inner = HEAD_CLOCK % (top, top) if key == 'clock' else HEAD_LINES % (top, bottom)
+    edge = 'border-left: var(--rule) solid #000; ' if rule else ''
+    return ('<div data-item="%s" style="%s; display: flex; align-items: flex-end; %spadding-left: 8px">%s</div>'
+            % (key, at(c, r, cells, 3), edge, inner))
+
+
+def head_run(r, keys, start=None, end=None, first_rule=True):
+    """Items side by side: from column `start` rightwards, or packed so the last one ends on column `end`."""
+    c = start if start is not None else end + 1 - sum(HEAD_ITEM[k][2] for k in keys)
+    out = []
+    for i, key in enumerate(keys):
+        out.append(head_item(c, r, key, first_rule or i > 0))
+        c += HEAD_ITEM[key][2]
+    return out
+
+
+def head_logo(c, r, cells, centred=False):
+    return ('<div style="%s; display: flex; align-items: flex-end; justify-content: %s">%s</div>'
+            % (at(c, r, cells, 3), 'center' if centred else 'flex-start', mux_logo()))
+
+
+def head_option(r, last, text, band, ctl):
+    """One header: a caption, the band of 3 rows, the controls 2 rows under it and the header rule."""
+    return [cap(2, r, last - 1, text)] + band + [controls(r + 5, *ctl), head_rule(r + 7, last - 1)]
+
+
+def head_table(c, r, w):
+    rows_ = ['<div class="r3"><strong class="cut" style="flex: none; width: calc(var(--u) * 8)">%s</strong>'
+             '<span class="cut" style="flex: 1">%s</span><span class="n3">%d cells &bull; %s</span></div>'
+             % (name, ', '.join(x for x in (re.sub(r'<svg.*?</svg>', '', top), bottom) if x), cells, source)
+             for key, name, cells, top, bottom, source in HEAD_ITEMS]
+    return ('<section class="w3" style="%s">\n<h3 class="h3">Items the header can hold <span>Width, source</span></h3>\n%s\n</section>'
+            % (at(c, r, w, 2 + 2 * len(rows_)), '\n'.join(rows_)))
+
+
+def head_title(text, w):
+    return '<h1 style="%s; margin: 0; display: flex; align-items: center; font: 700 calc(28px * var(--t))/1 var(--display)">%s</h1>' % (at(2, 3, w, 2), text)
+
+
+# Portrait: the band is columns 2 to 56, 55 cells. The rail takes 58 to 60.
+P_CTL = ((2, 20), (23, 14), (38, 19))
+DAY_ITEMS, DEVICE_ITEMS = ['date', 'next', 'tasks'], ['wifi', 'light', 'battery', 'clock']
+parts = [
+    head_title('C3 header options, portrait', 50),
+    cap(2, 5, 56, 'The header band is 55 x 3 cells. An item takes whole cells and stands behind a rule. Each header below shows the band, the controls and the header rule.'),
+    cap(2, 6, 56, 'The items would be a list in config.yaml, so any of them can be added, removed or put in another order.'),
+] + head_option(8, 56, 'Now, as built on the tablet: logo, date, clock and battery. 33 of the 55 cells are empty.',
+                [head_logo(2, 9, 4)] + head_run(9, ['date'], start=6, first_rule=False) + head_run(9, ['clock', 'battery'], start=23), P_CTL
+) + head_option(17, 56, '1. Logo on the left, every item packed to the right. 7 items, 43 cells.',
+                [head_logo(2, 18, 4)] + head_run(18, ['next', 'tasks', 'wifi', 'light', 'battery', 'date', 'clock'], end=56), P_CTL
+) + head_option(26, 56, '2. Logo in the centre. Items about the day on the left, items about the device on the right. 7 items, 43 cells.',
+                head_run(27, DAY_ITEMS, start=2, first_rule=False) + [head_logo(27, 27, 5, True)] + head_run(27, DEVICE_ITEMS, end=56), P_CTL
+) + head_option(35, 56, '3. Logo and date on the left as now, the other items packed to the right. 7 items, 43 cells.',
+                [head_logo(2, 36, 4)] + head_run(36, ['date'], start=6, first_rule=False)
+                + head_run(36, ['next', 'tasks', 'wifi', 'light', 'battery', 'clock'], end=56), P_CTL
+) + [
+    head_table(2, 45, 55),
+    cap(2, 74, 56, 'Light and refresh mode read Boox settings, which have not been tested on the tablet. Tasks, inbox, timer and sync wait on a Mux summary.'),
+    cap(2, 75, 56, 'Wi-Fi shows the state only. The network name needs the location permission, so it is left out.'),
+    cap(2, 76, 56, 'The clock redraws each minute. Every other item should redraw only when its value changes, to keep refreshes few.'),
+]
+board3('C3-header-portrait.dc.html', 'c3-header-portrait', 'C3 Header options, portrait', False, parts)
+
+# Landscape: the band is columns 2 to 76, 75 cells. The rail takes 78 to 80. Today the controls share the band
+# (rows 4 and 5 from column 32), which leaves 26 cells beside the logo. A header with more items needs the
+# controls on their own rows, as in portrait, and that costs one widget row of the 25.
+L_CTL = ((2, 28), (31, 26), (58, 19))
+parts = [
+    head_title('C3 header options, landscape', 60),
+    cap(2, 5, 75, 'The header band is 75 x 3 cells. Now the controls share it, which leaves 26 cells for items. Options 1 to 3 move the controls under the band, as in portrait.'),
+    cap(2, 6, 75, 'That move costs 2 cells of height: the widgets under the header get 24 rows in place of 25.'),
+    cap(2, 8, 75, 'Now, with the controls in the band: logo, date, clock and battery. One more item of up to 8 cells fits.'),
+    head_logo(2, 9, 4)] + head_run(9, ['date'], start=6, first_rule=False) + head_run(9, ['clock', 'battery'], start=14) + [
+    controls(10, (32, 13), (46, 17), (64, 13)),
+    head_rule(12, 75),
+] + head_option(14, 76, '1. Logo on the left, every item packed to the right. 10 items, 64 cells.',
+                [head_logo(2, 15, 4)] + head_run(15, ['notebook', 'sync', 'storage', 'next', 'tasks', 'wifi', 'light', 'battery', 'date', 'clock'], end=76), L_CTL
+) + head_option(23, 76, '2. Logo in the centre. Items about the day on the left, items about the device on the right. 10 items, 64 cells.',
+                head_run(24, ['date', 'next', 'tasks', 'notebook'], start=2, first_rule=False) + [head_logo(37, 24, 5, True)]
+                + head_run(24, ['sync', 'storage', 'wifi', 'light', 'battery', 'clock'], end=76), L_CTL
+) + head_option(32, 76, '3. Logo and date on the left as now, the other items packed to the right. 10 items, 64 cells.',
+                [head_logo(2, 33, 4)] + head_run(33, ['date'], start=6, first_rule=False)
+                + head_run(33, ['notebook', 'sync', 'storage', 'next', 'tasks', 'wifi', 'light', 'battery', 'clock'], end=76), L_CTL
+) + [
+    cap(2, 42, 75, 'The same list in config.yaml can hold a shorter set for portrait and a longer one for landscape, since landscape has 20 more cells of width.'),
+    cap(2, 43, 75, 'In option 2 the logo sits in a box of 5 cells on the middle column of the band, so both sides have the same width.'),
+]
+board3('C3-header-landscape.dc.html', 'c3-header-landscape', 'C3 Header options, landscape', True, parts)

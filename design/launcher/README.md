@@ -8,7 +8,7 @@ Working files for a replacement home screen on a Boox Note Air6 C. Nothing here 
 - Link: https://claude.ai/artifact/8DyU7pJ2viHbQ7BayDZVL7
 - Slug: `3a7fb1f9-ee13-406e-947d-f6e9011a9c44`
 
-The canvas is private, so the link opens only for its owner. It has three pages. "Concepts" holds the three concepts, the GLM look and the two sheets. "C2 Mux home" holds concept C taken forward, with its Today and plan and Diary and review screens (add `#page-c2` to the link). "C3 Cell grid" holds the same screens rebuilt on a fine cell grid, with a component sheet (`#page-c3`).
+The canvas is private, so the link opens only for its owner. It has four pages. "Screenshots" holds pictures the owner takes on the tablet, on boards made by hand on the canvas. "Concepts" holds the three concepts, the GLM look and the two sheets. "C2 Mux home" holds concept C taken forward, with its Today and plan and Diary and review screens (add `#page-c2` to the link). "C3 Cell grid" holds the same screens rebuilt on a fine cell grid, with a component sheet (`#page-c3`).
 
 | Board | File | Size |
 |---|---|---|
@@ -35,6 +35,9 @@ The canvas is private, so the link opens only for its owner. It has three pages.
 | C3 New notebook, name from the taxonomy | `project/C3-new-notebook.dc.html` | 992 x 1323 |
 | C3 Type, Roboto Flex roles and axes | `project/C3-type.dc.html` | 992 x 1323 |
 | C3 Fonts, variable families by type | `project/C3-fonts.dc.html` | 992 x 1323 |
+| C3 Header options, portrait | `project/C3-header-portrait.dc.html` | 992 x 1323 |
+| C3 Header options, landscape | `project/C3-header-landscape.dc.html` | 1323 x 992 |
+| Artboard 1, the first screenshot from the tablet | `project/Artboard-cfgd.dc.html` | 800 x 600 |
 
 Frames are 992 x 1323 because that is the measured viewport of the tablet at its default density, with 1 px equal to 1 dp.
 
@@ -400,6 +403,20 @@ Board tweaks under Type move groups of roles at once: Grade (all roles), Display
 ### Header
 
 The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The logo is the Mux wordmark from the owner's identity canvas: a light micro sign in front of the switch mark, which together read "mux". The owner chose the wordmark for the header over the mark alone (14 Dec 2026). It is drawn as vector paths, 3 cells high, in one ink. The `logoColour` tweak on each C3 board shows it in the identity's three colours. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's form, height and colours are in `yaml/type.yaml` under `logo`. At 3 cells the micro sign's stroke is a little under 2 device pixels, so check it on the panel and raise `height_cells` if it breaks up.
+
+### Header options (open)
+
+The first screenshot from the tablet (15 Dec 2026) showed the header band mostly empty: in portrait the logo, date, clock and battery take 22 of its 55 cells. The owner asked for more items in it, with the logo either on the left and the items packed to the right, or in the centre with items on both sides. The two Header options boards draw three layouts, each with the controls and the header rule under the band:
+
+1. Logo on the left, every item packed to the right.
+2. Logo in the centre, items about the day on the left and items about the device on the right.
+3. Logo and date on the left as built, the other items packed to the right.
+
+An item takes whole cells, is 3 cells tall and stands behind a rule. Portrait fits 7 items in 43 cells. Landscape fits 10 in 64 cells, but only if the controls move under the band as in portrait, which costs one widget row of the 25. With the controls left in the band, landscape has 26 cells for items.
+
+The portrait board lists the 13 items drawn or proposed. Date, clock, battery, Wi-Fi state and storage come from Android without a permission that asks the owner. The next event needs `READ_CALENDAR`. The last notebook comes from the Boox Notes list. Front light and refresh mode are Boox settings that have not been read on the tablet. Tasks due, inbox, timer and sync wait on a Mux summary. The Wi-Fi item shows the state only, because the network name needs the location permission.
+
+Nothing in `config.yaml` or `text.yaml` changes until the owner picks a layout and the items. The plan is one list of item keys per orientation, so items can be added, removed and put in another order without a code change.
 
 ### Fonts: variable families by type
 

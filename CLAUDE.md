@@ -85,3 +85,4 @@ Treat this order as a starting point. The owner decides.
 - The layout and order of the app groups (Boox, Apps, System).
 - The real list of pinned apps.
 - Whether Mux can expose a small read-only summary for the launcher's widgets.
+- Which header layout and which items to use. Three layouts and 13 items are on the C3 Header options boards and under "Header options" in the design README.
