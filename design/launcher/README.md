@@ -60,6 +60,8 @@ design/launcher/
     config.yaml      every setting, matching the tweaks on the canvas
     taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
     type.yaml        Roboto Flex: the nine type roles and every axis value of each, the logo, the font catalogue
+  prompts/
+    update-header.md   a prompt for Claude Code that builds the chosen header in the app
 ```
 
 `project/ds/` is in `.gitignore`. On the canvas it holds an installed copy of the GLM Android app design system (its tokens and stylesheet). That system describes a private app, so the copy stays on the canvas and out of this public repo. The two GLM boards link to it and render unstyled without it.
