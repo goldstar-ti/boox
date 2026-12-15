@@ -25,7 +25,7 @@ type:
   # switch mark. It is a vector drawing bundled with the app, so no role or axis
   # changes it. Only its height, form and colours are set here.
   logo:
-    form: "wordmark"           # wordmark (micro sign and mark) | mark (the mark alone)
+    form: "wordmark"           # wordmark (micro sign and mark, the owner's choice) | mark (the mark alone)
     height_cells: 3            # the header's identity block is 3 cells high
     colour: "ink"              # ink (one colour, sharpest on the panel) | full (the three colours below)
     ink: "#000000"
