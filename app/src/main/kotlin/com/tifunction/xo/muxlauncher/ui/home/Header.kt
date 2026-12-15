@@ -23,7 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.FirstBaseline
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -92,11 +92,16 @@ fun HeaderItem(key: String, first: Boolean, modifier: Modifier = Modifier) {
     val top = header.align == "top"
     val showDivider = header.divider.isNotEmpty() && (!first || header.dividerBeforeFirst)
 
+    // The clock places its own slash, so the slash can keep clear of the large digits.
+    if (key == "clock") {
+        ClockItem(showDivider, modifier)
+        return
+    }
     Box(modifier.fillMaxSize()) {
         if (showDivider) Divider(top)
         when (key) {
-            "clock" -> ClockItem()
             "date" -> TwoLineText(dateLines(), top, flushRight = true)
+            "wifi", "bluetooth" -> IconItem(key, top)
             else -> TwoLineText(itemLines(key), top, flushRight = false)
         }
     }
@@ -111,7 +116,14 @@ private fun androidx.compose.foundation.layout.BoxScope.Divider(top: Boolean) {
     } else {
         Modifier.align(Alignment.BottomStart).offset(x = -DIVIDER_WIDTH / 2, y = -DIVIDER_LIFT)
     }
-    Box(position.size(DIVIDER_WIDTH, DIVIDER_HEIGHT), contentAlignment = Alignment.Center) {
+    DividerGlyph(position)
+}
+
+// The slash itself, centred in a box 12 dp wide and as tall as the item text.
+@Composable
+private fun DividerGlyph(modifier: Modifier) {
+    val header = LocalLauncher.current.settings.launcher.header
+    Box(modifier.size(DIVIDER_WIDTH, DIVIDER_HEIGHT), contentAlignment = Alignment.Center) {
         LText(
             text = header.divider,
             role = "title",
@@ -155,6 +167,46 @@ private fun androidx.compose.foundation.layout.BoxScope.TwoLineText(lines: ItemL
     }
 }
 
+/**
+ * Wi-Fi and Bluetooth are drawn as an icon, not words. The icon stands where the item text
+ * would: 8 dp in from the item's edge, over the height of the text. The words in text.yaml
+ * are kept for a screen reader.
+ */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.IconItem(key: String, top: Boolean) {
+    val env = LocalLauncher.current
+    val text = env.settings.text
+    val (icon, description) = when (key) {
+        "wifi" -> {
+            val wifi = rememberWifiReading()
+            when {
+                !wifi.on -> "wifioff" to text.get("header", "wifi_off")
+                wifi.connected -> "wifi" to text.get("header", "wifi_on") + ", " + text.get("header", "wifi_connected")
+                else -> "wifinone" to text.get("header", "wifi_on") + ", " + text.get("header", "wifi_not_connected")
+            }
+        }
+        else -> {
+            // Null means the tablet has no Bluetooth: draw nothing.
+            val on = rememberBluetoothOn() ?: return
+            if (on) "bluetooth" to text.get("header", "bluetooth_on") else "bluetoothoff" to text.get("header", "bluetooth_off")
+        }
+    }
+    val sizeDp = env.settings.launcher.icons.size.dp
+    val sizePx = with(LocalDensity.current) { sizeDp.roundToPx() }
+    val position = if (top) {
+        Modifier.align(Alignment.TopStart).offset(y = CAP_GAP)
+    } else {
+        Modifier.align(Alignment.BottomStart).offset(y = -DIVIDER_LIFT)
+    }
+    Box(
+        position
+            .padding(start = TEXT_INSET)
+            .semantics { contentDescription = description },
+    ) {
+        ChromeIcon(icon, sizePx, env.settings.launcher.icons.tablerStroke, Color.Black)
+    }
+}
+
 @Composable
 private fun dateLines(): ItemLines {
     val text = LocalLauncher.current.settings.text
@@ -168,20 +220,6 @@ private fun itemLines(key: String): ItemLines {
     val env = LocalLauncher.current
     val text = env.settings.text
     return when (key) {
-        "wifi" -> {
-            val wifi = rememberWifiReading()
-            val second = when {
-                !wifi.on -> ""
-                wifi.connected -> text.get("header", "wifi_connected")
-                else -> text.get("header", "wifi_not_connected")
-            }
-            ItemLines(text.get("header", if (wifi.on) "wifi_on" else "wifi_off"), second)
-        }
-        "bluetooth" -> {
-            // Line two stays empty until the device count is built (header.bluetooth_devices).
-            val on = rememberBluetoothOn()
-            ItemLines(if (on == null) "" else text.get("header", if (on) "bluetooth_on" else "bluetooth_off"), "")
-        }
         "storage" -> {
             val storage = rememberStorage()
             ItemLines(
@@ -210,32 +248,53 @@ private fun itemLines(key: String): ItemLines {
     }
 }
 
-// The large clock: one line, flush right, with its baseline on the band's bottom edge.
-@Composable
-private fun ClockItem() {
-    val env = LocalLauncher.current
-    val header = env.settings.launcher.header
-    val now by rememberNow()
-    LText(
-        text = env.settings.text.get("header", "clock", clockValues(now, env.settings.launcher.status.clock24h)),
-        role = "clock",
-        modifier = Modifier.fillMaxSize().baselineOnBottomRight(),
-        sizeDp = header.clockSize,
-        weight = header.clockWeight.toDouble(),
-        trackingEm = header.clockTracking,
-        lineHeight = 1.0,
-    )
-}
+// The gap the clock's slash keeps from the clock's first digit.
+private val CLOCK_GAP = 4.dp
 
 /**
- * Places the text flush right, with its first baseline on the bottom edge of the space it is
- * given. The text may be taller than that space; it then reaches above it.
+ * The large clock: one line, flush right, with its baseline on the band's bottom edge.
+ * Its slash stands where every slash does, centred on the item's left edge, unless the
+ * digits reach that far. Then the slash moves left until it is CLOCK_GAP clear of them.
+ *
+ * A custom Layout is used because where the slash goes depends on how wide the clock's
+ * text turns out to be, which is only known once the text is measured.
  */
-private fun Modifier.baselineOnBottomRight(): Modifier = layout { measurable, constraints ->
-    val placeable = measurable.measure(Constraints(maxWidth = constraints.maxWidth))
-    val baseline = placeable[FirstBaseline]
-    layout(constraints.maxWidth, constraints.maxHeight) {
-        placeable.place(constraints.maxWidth - placeable.width, constraints.maxHeight - baseline)
+@Composable
+private fun ClockItem(showDivider: Boolean, modifier: Modifier) {
+    val env = LocalLauncher.current
+    val header = env.settings.launcher.header
+    val top = header.align == "top"
+    val now by rememberNow()
+
+    Layout(
+        modifier = modifier.fillMaxSize(),
+        content = {
+            LText(
+                text = env.settings.text.get("header", "clock", clockValues(now, env.settings.launcher.status.clock24h)),
+                role = "clock",
+                sizeDp = header.clockSize,
+                weight = header.clockWeight.toDouble(),
+                trackingEm = header.clockTracking,
+                lineHeight = 1.0,
+            )
+            if (showDivider) DividerGlyph(Modifier)
+        },
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val clock = measurables[0].measure(Constraints(maxWidth = width))
+        val slash = measurables.getOrNull(1)?.measure(Constraints())
+        val clockX = width - clock.width
+
+        layout(width, height) {
+            clock.place(clockX, height - clock[FirstBaseline])
+            if (slash != null) {
+                val usualX = -slash.width / 2
+                val clearX = clockX - CLOCK_GAP.roundToPx() - slash.width
+                val y = if (top) CAP_GAP.roundToPx() else height - DIVIDER_LIFT.roundToPx() - slash.height
+                slash.place(minOf(usualX, clearX), y)
+            }
+        }
     }
 }
 

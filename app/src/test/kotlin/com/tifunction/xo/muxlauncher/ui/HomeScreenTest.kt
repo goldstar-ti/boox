@@ -43,22 +43,22 @@ class HomeScreenTest {
         assertEquals(28, layout.searchWidth)
     }
 
-    // The two "C3 Header as chosen" boards place every item at these columns.
+    // The "C3 Header as chosen" boards, with Wi-Fi and Bluetooth narrowed to 3-cell icons.
     @Test
-    fun fullRunMatchesThePortraitBoard() {
+    fun fullRunPacksToTheRightInPortrait() {
         val header = settings.launcher.header
         val run = packHeaderRun(header.itemsPortrait, header.widths, lastColumn = 56, firstColumn = 8)
         assertEquals(
-            listOf("date" to 10, "next" to 18, "tasks" to 25, "wifi" to 31, "bluetooth" to 37, "battery" to 43, "clock" to 48),
+            listOf("date" to 16, "next" to 24, "tasks" to 31, "wifi" to 37, "bluetooth" to 40, "battery" to 43, "clock" to 48),
             run,
         )
     }
 
     @Test
-    fun fullRunMatchesTheLandscapeBoard() {
+    fun fullRunPacksToTheRightInLandscape() {
         val header = settings.launcher.header
         val run = packHeaderRun(header.itemsLandscape, header.widths, lastColumn = 76, firstColumn = 8)
-        assertEquals(9, run.first().second)
+        assertEquals(15, run.first().second)
         assertEquals("clock" to 68, run.last())
     }
 
@@ -66,7 +66,7 @@ class HomeScreenTest {
     fun aShortRunStaysPackedToTheRight() {
         val header = settings.launcher.header
         val run = packHeaderRun(listOf("date", "wifi", "battery", "clock"), header.widths, lastColumn = 56, firstColumn = 8)
-        assertEquals(listOf("date" to 29, "wifi" to 37, "battery" to 43, "clock" to 48), run)
+        assertEquals(listOf("date" to 32, "wifi" to 40, "battery" to 43, "clock" to 48), run)
     }
 
     @Test
@@ -121,7 +121,10 @@ class HomeScreenTest {
 
     @Test
     fun everyIconTheScreenUsesExists() {
-        val used = listOf("tune", "light", "regal", "clean", "home", "today", "diary", "back", "next", "new", "search", "battery")
+        val used = listOf(
+            "tune", "light", "regal", "clean", "home", "today", "diary", "back", "next", "new", "search", "battery",
+            "wifi", "wifinone", "wifioff", "bluetooth", "bluetoothoff",
+        )
         assertTrue(ChromeIcons.tabler.keys.containsAll(used))
     }
 

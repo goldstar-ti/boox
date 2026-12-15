@@ -81,7 +81,8 @@ launcher:
     items_portrait: ["date", "next", "tasks", "wifi", "bluetooth", "battery", "clock"]
     items_landscape: ["date", "notebook", "storage", "next", "tasks", "wifi", "bluetooth", "light", "battery", "clock"]
     # Width of each item in cells. Items take whole cells, so a longer value needs a wider item.
-    widths: { date: 8, clock: 9, battery: 5, wifi: 6, bluetooth: 6, light: 6, refresh: 5, storage: 6, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
+    # Wi-Fi and Bluetooth are drawn as an icon, not words, so 3 cells is enough.
+    widths: { date: 8, clock: 9, battery: 5, wifi: 3, bluetooth: 3, light: 6, refresh: 5, storage: 6, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
     align: "bottom"            # bottom stands both lines on the band's bottom edge | top hangs them from its top edge
     divider: "/"               # the character between two items. "" draws none
     divider_colour: "#808080"  # a mid grey. Check it on the panel in the fast refresh modes

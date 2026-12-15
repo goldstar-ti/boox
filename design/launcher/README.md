@@ -478,7 +478,8 @@ The clock:
 
 - One line at 56 dp, weight 900, width 100, tracking -0.03 em, with tabular figures. These are `clock_size`, `clock_weight` and `clock_tracking` under `launcher.header`. The `clock` role in `type.yaml` keeps the earlier 31 dp values for the screens not yet redrawn.
 - It is 9 cells wide, set flush right, with its baseline on the bottom edge of the band.
-- The slash in front of it is the same as the others and sits at the height of the items' text.
+- The slash in front of it is the same as the others and sits at the height of the items' text. Because the clock is set flush right and its width changes with the time, the slash is placed at least 4 dp clear of the first digit, so it never touches it (owner's request, 15 Dec 2026).
+- Wi-Fi and Bluetooth are drawn as icons, not words, so each takes 3 cells (owner's choice, 15 Dec 2026). Wi-Fi shows connected, on but not connected, or off. Bluetooth shows on or off.
 
 The rule:
 
