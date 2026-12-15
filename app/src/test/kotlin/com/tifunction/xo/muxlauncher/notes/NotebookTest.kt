@@ -61,4 +61,26 @@ class NotebookTest {
         assertNull(dateFromName("Diary notes", "Diary {stamp_date}", stamps))
         assertNull(dateFromName("Meeting 2026-12-16", "Diary {stamp_date}", stamps))
     }
+
+    @Test
+    fun diaryPagesAreFoundByName() {
+        val rows = listOf(
+            Notebook("a", null, "Diary 2026-12-16", NOTEBOOK_TYPE, 3, 0, 20, STATUS_IN_USE, 0),
+            Notebook("b", null, "Diary 2026-12-14", NOTEBOOK_TYPE, 1, 0, 30, STATUS_IN_USE, 0),
+            Notebook("c", null, "Diary 2026-12-16", NOTEBOOK_TYPE, 1, 0, 10, STATUS_IN_USE, 0),
+            Notebook("d", null, "Meeting notes", NOTEBOOK_TYPE, 1, 0, 40, STATUS_IN_USE, 0),
+            Notebook("e", null, "Diary 2026-12-15", NOTEBOOK_TYPE, 1, 0, 50, 0, 0),
+        )
+        val pages = diaryPages(rows, "Diary {stamp_date}", stamps)
+        assertEquals(listOf("a", "b"), pages.map { it.notebook.id })
+        assertEquals(LocalDate.of(2026, 12, 16), pages.first().date)
+    }
+
+    @Test
+    fun aFolderIsFoundByName() {
+        val rows = listOf(book("f1", 1, type = FOLDER_TYPE).copy(title = "Diary"), book("n", 2))
+        assertEquals("f1", folderNamed(rows, "Diary"))
+        assertNull(folderNamed(rows, ""))
+        assertNull(folderNamed(rows, "Missing"))
+    }
 }

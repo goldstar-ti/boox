@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -78,8 +79,10 @@ fun Widget(
     val rowHeight = cellsDp(2)
 
     Column(
-        modifier.drawBehind {
-            // Down each side and along the bottom, inside the widget's own cells.
+        modifier.drawWithContent {
+            drawContent()
+            // Down each side and along the bottom, inside the widget's own cells. Drawn over
+            // the rows, so a row's own background does not hide them.
             drawRect(Color.Black, Offset.Zero, Size(rule, size.height))
             drawRect(Color.Black, Offset(size.width - rule, 0f), Size(rule, size.height))
             drawRect(Color.Black, Offset(0f, size.height - rule), Size(size.width, rule))

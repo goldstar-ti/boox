@@ -64,6 +64,7 @@ launcher:
     unavailable: "Boox Notes could not be read."
     no_pinned: "No favourites. Mark a notebook as a favourite in Notes to list it here."
     folder: "Folder"                                # the meta line of a folder tile
+    pages_count: "{count} pages"
     # C3: the New group under the notebook tiles. One tap per kind.
     new_group: "New"
     new_pen: "Pen"
@@ -228,6 +229,7 @@ launcher:
     not_set_up_hint: "Run scripts/push-mux-local.sh with the filled file."
     list_not_set_up: "This list is not set up."
     list_empty: "Nothing here."
+    sign_in_needed: "Sign in on the Tasks screen."
     sign_in_title: "Sign in to Mux"
     sign_in_hint: "Once in 90 days. Only the session is kept, not the password."
     user_name: "User name"
@@ -239,6 +241,9 @@ launcher:
     page_short: "{page} / {pages}"                  # on a widget strip with more than one page
     calendar_off: "Calendar access is off. Allow it in Settings, Apps."
     no_events: "No events"
+    all_day: "All day"
+    not_written: "Not written yet"
+    no_entries: "No pages this month."
     picked: "Picked for today"
     due_today: "Due today"
     # C3 samples.

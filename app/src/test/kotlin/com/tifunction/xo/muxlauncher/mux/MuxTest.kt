@@ -58,4 +58,29 @@ class MuxTest {
             assertEquals(area.lastColumn, columns.last().column + columns.last().width - 1)
         }
     }
+
+    private val areas = listOf(ScreenArea(false, 2, 56, 8, 75), ScreenArea(true, 2, 76, 8, 55))
+
+    @Test
+    fun todayFitsItsArea() {
+        for (area in areas) {
+            val layout = com.tifunction.xo.muxlauncher.ui.today.TodayLayout(area)
+            for (slot in layout.columns.flatten()) {
+                assertTrue(slot.key, slot.column >= area.firstColumn && slot.column + slot.width - 1 <= area.lastColumn)
+                assertTrue(slot.key, slot.column + slot.width - 1 != layout.ruleColumn && slot.column != layout.ruleColumn)
+            }
+        }
+    }
+
+    @Test
+    fun diaryFitsItsArea() {
+        for (area in areas) {
+            val layout = com.tifunction.xo.muxlauncher.ui.diary.DiaryLayout(area)
+            assertTrue(layout.pageColumn + layout.pageWidth - 1 < layout.ruleColumn)
+            assertTrue(layout.entriesColumn + layout.entriesWidth - 1 < layout.ruleColumn)
+            assertTrue(layout.entriesRow + layout.entriesCells - 1 <= area.lastRow)
+            assertTrue(layout.pageCells >= 20)
+            assertEquals(7, layout.daysPerColumn.sum())
+        }
+    }
 }

@@ -27,7 +27,11 @@ fun MuxListWidget(title: String, key: String, rows: Int, modifier: Modifier) {
         items = items.orEmpty(),
         rows = rows,
         modifier = modifier,
-        empty = if (items == null) text.get("mux", "list_not_set_up") else text.get("mux", "list_empty"),
+        empty = when {
+            items == null -> text.get("mux", "list_not_set_up")
+            LocalMux.current.status == MuxStatus.SignedOut -> text.get("mux", "sign_in_needed")
+            else -> text.get("mux", "list_empty")
+        },
     )
 }
 

@@ -216,6 +216,16 @@ Sources
 
 Mux is a separate web app kept in its own repository. This folder names its modules only in general terms and holds no address for it. `mux.url` in `config.yaml` is a placeholder.
 
+As built (16 Dec 2026). The launcher reads the task lists Mux already serves as JSON, and changes nothing in Mux. Mux's own Today, Diary, Notes and Reviews modules were not built yet; the screens switch to them when they are. Mux has no API tokens: the launcher signs in once with Mux's own form (one attempt per tap, since three wrong passwords lock the account) and keeps only the session cookie, which lasts 90 days and renews with use. The address, the routes, the form's field names, the cookie name and any access token live in `mux.local.yaml` in the app's private folder on the tablet, never in this repo. `scripts/mux.local.example.yaml` shows its shape and `scripts/push-mux-local.sh` puts it on the tablet. The last copy of every list is saved, so the widgets work offline and show when they last synced.
+
+Screens as built, decided by the owner on 16 Dec 2026:
+
+- The rail has four places: Home, Today, Tasks and Diary.
+- Tasks: the Mux lists Tasks, Waiting, Someday, Projects and Duties, each paged by tapping its strip.
+- Today: Day (the tablet's calendar for today with the tasks picked or due today), Duties, Tasks and Overdue, then a Plan view of Tomorrow, This week and Unscheduled (and Someday in landscape). Inbox, Habits and Focus from the C3 board have no source yet and are left off.
+- Diary: the handwritten diary on the left and the week's calendar events on the right, in place of the Review view. A diary page is one Boox notebook per day, found by its name, which `diary.notebook_pattern` in `config.yaml` sets ("Diary 2026-12-16" by default). Today's page shows that notebook's thumbnail, and Write opens it or makes it. The month marks the days that have a page, and Entries lists this month's pages.
+- Calendar events come from the Android calendar provider (`READ_CALENDAR`, asked once).
+
 - Panels (concept A). Mux exposes one small read-only summary: today's events, tasks due, inbox count, and a capture endpoint. The launcher caches the last copy and shows when it synced.
 - Live pane (concept B). The launcher hosts the Mux web app in a web view beside the native pane.
 - Mux as home (concept C). The launcher is a thin shell around the Mux Home canvas and injects device widgets.

@@ -29,6 +29,7 @@ data class LauncherConfig(
     val eink: EinkConfig,
     val pen: PenConfig,
     val notebooks: NotebooksConfig,
+    val diary: DiaryConfig,
     val apps: AppsConfig,
     val mux: MuxConfig,
 )
@@ -192,6 +193,12 @@ data class NotebooksConfig(
     val newNoteTemplate: String,
     val newGroup: List<String>,
     val nameBuilder: Boolean,
+)
+
+@Serializable
+data class DiaryConfig(
+    val notebookPattern: String,
+    val folder: String,
 )
 
 @Serializable

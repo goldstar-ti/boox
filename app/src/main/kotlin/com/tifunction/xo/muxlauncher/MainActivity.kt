@@ -19,7 +19,9 @@ import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.mux.MuxStatus
 import com.tifunction.xo.muxlauncher.mux.MuxStore
 import com.tifunction.xo.muxlauncher.settings.loadSettings
+import com.tifunction.xo.muxlauncher.ui.diary.DiaryScreen
 import com.tifunction.xo.muxlauncher.ui.tasks.TasksScreen
+import com.tifunction.xo.muxlauncher.ui.today.TodayScreen
 import kotlinx.coroutines.delay
 import com.tifunction.xo.muxlauncher.ui.LauncherTheme
 import com.tifunction.xo.muxlauncher.ui.home.HomeScreen
@@ -75,7 +77,8 @@ class MainActivity : ComponentActivity() {
                             when (screen.value) {
                                 RailScreen.Home -> HomeScreen(area)
                                 RailScreen.Tasks -> TasksScreen(area)
-                                RailScreen.Today, RailScreen.Diary -> {}
+                                RailScreen.Today -> TodayScreen(area)
+                                RailScreen.Diary -> DiaryScreen(area)
                             }
                         }
                     }

@@ -213,6 +213,15 @@ launcher:
     new_group: ["pen", "text", "infinite", "quick"]
     name_builder: true         # false makes every kind behave like Quick
 
+  # ------------------------------------------------------------------ diary
+  # The Diary screen (16 Dec 2026): one Boox notebook per day on the left, the week's events
+  # on the right. A day's notebook is found by its name, so keep notebooks of other kinds
+  # from matching the pattern.
+  diary:
+    # {stamp_<id>} is written with the format of that stamp in taxonomy.yaml.
+    notebook_pattern: "Diary {stamp_date}"
+    folder: ""                 # the name of a Notes folder to make new pages in. "" is the root folder
+
   # ------------------------------------------------------------------ apps
   apps:
     pinned: []                 # package names, in order. Empty shows the most used.
