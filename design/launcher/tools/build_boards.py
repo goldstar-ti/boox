@@ -1529,7 +1529,7 @@ glm('GLM-landscape.dc.html', 'A in GLM look, landscape', 1323, 992, '\n'.join([
 
 
 # ================================================================ C3: every component on one cell grid
-# The screen is a grid of square cells of U dp. 1860 x 2480 device pixels divide into 62 px cells with
+# The screen is a grid of square cells of U dp. 1860 x 2480 device pixels divide into 31 px cells with
 # nothing left over, which is 16.53 dp, so the grid is 60 x 80 cells in portrait and 80 x 60 in landscape,
 # and a component keeps its size in cells when the tablet turns. The artboards draw the cell at 16.5 px
 # (990 x 1320) and leave the spare 2 x 3 px as padding.
@@ -2210,7 +2210,7 @@ def rail_piece(c, r, h, inner):
 
 parts = [
     '<h1 style="%s; margin: 0; display: flex; align-items: center; font: 700 calc(28px * var(--t))/1 var(--display)">C3 components on the cell grid</h1>' % at(2, 3, 40, 2),
-    cap(2, 5, 56, 'One cell is 16.5 dp, 62 device pixels. The screen is 60 x 80 cells in portrait and 80 x 60 in landscape. Sizes below are width x height in cells.'),
+    cap(2, 5, 56, 'One cell is 16.5 dp, 31 device pixels. The screen is 60 x 80 cells in portrait and 80 x 60 in landscape. Sizes below are width x height in cells.'),
     cap(2, 6, 56, 'Strokes are drawn inside the cells a component takes. A row and a widget strip are 2 cells tall. Heavy lines mark every tenth cell.'),
     # Rail
     cap(2, 8, 12, 'Rail button, 3 x 3'),

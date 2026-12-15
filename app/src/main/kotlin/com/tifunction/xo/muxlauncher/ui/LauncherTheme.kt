@@ -1,0 +1,85 @@
+package com.tifunction.xo.muxlauncher.ui
+
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.tifunction.xo.muxlauncher.settings.Settings
+import com.tifunction.xo.muxlauncher.ui.type.LauncherType
+
+/**
+ * What every screen needs to draw: the settings, the text styles, and the sizes in device pixels.
+ * It is passed down with a CompositionLocal, so a component does not need these as parameters.
+ */
+class LauncherEnv(
+    val settings: Settings,
+    val type: LauncherType,
+    // Device pixels in one grid cell.
+    val cellPx: Int,
+    // Device pixels in one rule (line). size.rule in config.yaml is in dp, as on the boards.
+    val rulePx: Int,
+    val accent: Color,
+)
+
+val LocalLauncher = staticCompositionLocalOf<LauncherEnv> {
+    error("LauncherTheme is missing above this component")
+}
+
+@Composable
+fun LauncherTheme(settings: Settings, content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val env = remember(settings, density) {
+        LauncherEnv(
+            settings = settings,
+            type = LauncherType(
+                config = settings.type,
+                assets = context.assets,
+                density = density,
+                extraTextScale = settings.launcher.size.textScale,
+            ),
+            cellPx = settings.grid.cellPx,
+            rulePx = with(density) { settings.launcher.size.rule.dp.roundToPx() },
+            accent = parseColour(settings.launcher.look.accent),
+        )
+    }
+    CompositionLocalProvider(LocalLauncher provides env, content = content)
+}
+
+// "#RRGGBB" to a Color.
+fun parseColour(hex: String): Color {
+    val rgb = hex.removePrefix("#").toLong(16)
+    return Color((0xFF000000L or rgb))
+}
+
+/**
+ * One line of text in one of the nine roles. Capitals come from the role. [sizeDp] and
+ * [weight] change the role's size or wght for this use only, as the design does for the
+ * bold date and the page count.
+ */
+@Composable
+fun LText(
+    text: String,
+    role: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Black,
+    sizeDp: Double? = null,
+    weight: Double? = null,
+) {
+    val env = LocalLauncher.current
+    BasicText(
+        text = if (env.type.caps(role)) text.uppercase() else text,
+        modifier = modifier,
+        style = env.type.style(role, sizeDp, weight).copy(color = color),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+    )
+}

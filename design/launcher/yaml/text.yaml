@@ -264,14 +264,6 @@ launcher:
     this_week: "This week"
     next_week: "Next week"
     carried_over: "Carried over"
-    mark_done: "Mark done"
-    # C3 samples.
-    view_notebooks: "Notebooks"
-    view_canvas: "Canvas"
-    widgets_count: "{count} widgets"
-    focus: "Focus"
-    goals: "Goals for week {week}"
-    device: "Device"
     # Mux navigation, drawn by the launcher in concepts B and C.
     nav_home: "Home"
     nav_today: "Today"                              # C2 rail: Home, Today (with Plan), Diary (with Review)

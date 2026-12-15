@@ -1,0 +1,115 @@
+package com.tifunction.xo.muxlauncher.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.tifunction.xo.muxlauncher.ui.LText
+import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
+import com.tifunction.xo.muxlauncher.ui.ruleBottom
+import com.tifunction.xo.muxlauncher.ui.ruleStart
+
+/**
+ * The rail: a column of square buttons, 3 cells wide, with the screen buttons at the top,
+ * the screens in the middle, paging below them and the New note button at the bottom.
+ * It stands on the right for a right-handed stylus (look.hand).
+ * The buttons do nothing yet. Their actions arrive with the screens they open.
+ */
+@Composable
+fun Rail(selected: RailScreen, modifier: Modifier = Modifier) {
+    val env = LocalLauncher.current
+    val text = env.settings.text
+    val eink = env.settings.launcher.eink
+    // The rule stands on the edge that faces the content: the left edge for a right-hand rail.
+    val rightHanded = env.settings.launcher.look.hand == "right"
+
+    Column(modifier.fillMaxSize().then(if (rightHanded) Modifier.ruleStart(env.rulePx) else Modifier)) {
+        RailButton("tune", text.get("rail", "tune"))
+        RailButton("light", text.get("rail", "light"))
+        // This button names the current refresh mode, in the mode's own name.
+        RailButton("regal", text.get("refresh_modes", eink.homeRefresh))
+        RailButton("clean", text.get("rail", "clean"))
+
+        // The spare space between the groups, closed by a rule like every button.
+        Box(Modifier.weight(1f).fillMaxWidth().ruleBottom(env.rulePx))
+
+        RailButton("home", text.get("mux", "nav_home"), selected = selected == RailScreen.Home)
+        RailButton("today", text.get("mux", "nav_today"), selected = selected == RailScreen.Today)
+        RailButton("diary", text.get("mux", "nav_diary"), selected = selected == RailScreen.Diary)
+        RailButton("back", text.get("rail", "back"), description = text.get("rail", "previous_page"))
+        PageCount(text.get("rail", "page", mapOf("page" to "1", "pages" to "1")))
+        RailButton("next", text.get("rail", "next"), description = text.get("rail", "next_page"))
+        // The accent button is 5 cells tall and has no rule under it.
+        RailButton(
+            icon = "new",
+            label = text.get("rail", "new_note_short"),
+            description = text.get("rail", "new_note"),
+            heightCells = env.settings.grid.rail.newNote[1],
+            background = env.accent,
+            foreground = Color.White,
+            ruleUnder = false,
+        )
+    }
+}
+
+enum class RailScreen { Home, Today, Diary }
+
+@Composable
+private fun RailButton(
+    icon: String,
+    label: String,
+    selected: Boolean = false,
+    description: String = label,
+    heightCells: Int = LocalLauncher.current.settings.grid.rail.button[1],
+    background: Color = if (selected) Color.Black else Color.White,
+    foreground: Color = if (selected) Color.White else Color.Black,
+    ruleUnder: Boolean = true,
+) {
+    val env = LocalLauncher.current
+    val iconPx = env.cellPx * 3 / 2
+    val gap: Dp = 3.dp
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(with(LocalDensity.current) { (heightCells * env.cellPx).toDp() })
+            .background(background)
+            .then(if (ruleUnder) Modifier.ruleBottom(env.rulePx, Color.Black) else Modifier)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(gap)) {
+            ChromeIcon(icon, iconPx, env.settings.launcher.icons.tablerStroke, foreground)
+            LText(label, role = "label", color = foreground)
+        }
+    }
+}
+
+// "1 / 1": the page of the list beside the rail. It is 2 cells tall.
+@Composable
+private fun PageCount(label: String) {
+    val env = LocalLauncher.current
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(with(LocalDensity.current) { (env.settings.grid.rail.pageCount[1] * env.cellPx).toDp() })
+            .ruleBottom(env.rulePx)
+            .padding(horizontal = 0.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        LText(label, role = "label", sizeDp = 13.0)
+    }
+}

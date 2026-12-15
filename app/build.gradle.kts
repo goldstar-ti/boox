@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -21,6 +22,21 @@ android {
         versionName = "0.1.0"
     }
 
+    // The YAML files the app reads are packaged from the design folder, not copied.
+    sourceSets {
+        getByName("main") {
+            assets.directories.add("../design/launcher/yaml")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Compose ships this library with its debug symbols already removed, so Gradle
+            // cannot strip it again. Saying so here removes the warning.
+            keepDebugSymbols += "**/libandroidx.graphics.path.so"
+        }
+    }
+
     buildFeatures {
         compose = true
     }
@@ -31,4 +47,10 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.activity.compose)
+
+    // kaml reads YAML into classes marked @Serializable.
+    implementation(libs.kaml)
+    implementation(libs.kotlinx.serialization.core)
+
+    testImplementation(libs.junit)
 }

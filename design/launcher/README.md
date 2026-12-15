@@ -316,12 +316,13 @@ Quick note. The action `com.onyx.intent.action.QUICK_NOTE` starts `CreateQuickNo
 
 C2 cut the screen into three or five column units, which left little room to give a widget with long titles more width. C3 replaces the units with one grid of square cells.
 
-- One cell is 62 device pixels, 16.53 dp. The panel is 1860 x 2480 pixels, so the grid is exactly 60 x 80 cells in portrait and 80 x 60 in landscape, and a component keeps its size in cells when the tablet turns. The artboards draw the cell at 16.5 px and leave the spare 2 x 3 px as padding.
+- One cell is 31 device pixels, 16.53 dp (the panel is density 300, so 1 dp is 1.875 pixels). The panel is 1860 x 2480 pixels, so the grid is exactly 60 x 80 cells in portrait and 80 x 60 in landscape, and a component keeps its size in cells when the tablet turns. The artboards draw the cell at 16.5 px and leave the spare 2 x 3 px as padding.
 - Every component is placed by column, row, width and height in cells. In the generator that is `at(column, row, width, height)`.
 - Strokes are drawn inside the cells a component takes. A widget has no stroke of its own on top, each row carries its top stroke inside its two cells, and the bottom stroke sits over the last row. A widget of a strip and n rows is exactly 2 + 2n cells tall.
 - A list row and a widget strip are 2 cells tall (33 dp), and widgets stack with no cells between them, so rows meet the same lines in every widget on the screen. A tall widget can stand beside two short ones and still line up.
 - Column gutters are 1 cell. The rule between two views stands in a gutter cell.
 - Each board has a Grid tweak that draws the cells over the screen. The component sheet has it on.
+- The Boox taskbar covers the bottom 126 px of the screen, which is 4 rows. The app puts the grid above it, so on the tablet the grid is 75 rows tall in portrait and 55 in landscape, not 80 and 60. The header and rail fit. The widget rows on the boards (rows 12 to 79 in portrait, 10 to 59 in landscape) do not, and are still to be fitted to the shorter grid.
 
 Fixed rows:
 

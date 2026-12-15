@@ -1,0 +1,232 @@
+package com.tifunction.xo.muxlauncher.settings
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+// These classes mirror config.yaml one for one. A property named like the YAML key
+// (camelCase here, snake_case there) is filled from that key. There are no default
+// values on purpose: if a key is missing from the file, loading fails and says which.
+//
+// A few settings are either a word or a number in the YAML, such as notebooks_per_page
+// ("fit" or 12). Those are Strings here, and the code that uses them decides what to do.
+
+@Serializable
+data class ConfigFile(
+    val launcher: LauncherConfig,
+    val grid: GridConfig,
+)
+
+@Serializable
+data class LauncherConfig(
+    val home: HomeConfig,
+    val look: LookConfig,
+    val type: TypeChoiceConfig,
+    val size: SizeConfig,
+    val status: StatusConfig,
+    val icons: IconsConfig,
+    val paging: PagingConfig,
+    val eink: EinkConfig,
+    val pen: PenConfig,
+    val notebooks: NotebooksConfig,
+    val apps: AppsConfig,
+    val mux: MuxConfig,
+)
+
+@Serializable
+data class HomeConfig(
+    val concept: String,
+    val orientation: String,
+    val blocks: List<String>,
+)
+
+@Serializable
+data class LookConfig(
+    val theme: String,
+    val accent: String,
+    val hand: String,
+    val railWidthDp: Int,
+    val unitsPortrait: Int,
+    val unitsLandscape: Int,
+    val invertSelected: Boolean,
+)
+
+// The `type` section of config.yaml: the families used by the earlier boards.
+// The roles that the cell-grid design uses are in type.yaml.
+@Serializable
+data class TypeChoiceConfig(
+    val rolesFile: String,
+    val display: String,
+    val text: String,
+    val displayWeight: Int,
+    val displayCaps: Boolean,
+    // Family name, then axis tag, then value.
+    val axes: Map<String, Map<String, Int>>,
+)
+
+@Serializable
+data class SizeConfig(
+    val textScale: Double,
+    val chromeScale: Double,
+    val rule: Int,
+    val touchMin: Int,
+)
+
+@Serializable
+data class StatusConfig(
+    val show: Boolean,
+    val layout: String,
+    val dateRows: List<String>,
+    val clock: Boolean,
+    // The naming strategy would read this as clock24h, so the YAML key is spelled out.
+    @SerialName("clock_24h") val clock24h: Boolean,
+    val clockUpdate: String,
+    val clockRefresh: String,
+    val battery: Boolean,
+    val batteryForm: String,
+)
+
+@Serializable
+data class IconsConfig(
+    val show: String,
+    val set: String,
+    val tablerStroke: Double,
+    val phosphorWeight: String,
+    val size: Int,
+    val matchOrder: List<String>,
+    val fallback: String,
+    // Package name to the icon chosen for that app.
+    val overrides: Map<String, IconChoice>,
+    // Role name to its icon in each set.
+    val roles: Map<String, IconChoice>,
+    // Package name to role name.
+    val roleOf: Map<String, String>,
+    val brands: Boolean,
+    // Launcher chrome: button name to its icon in each set.
+    val chrome: Map<String, IconChoice>,
+)
+
+// One icon, named in one or both sets. An override may use a label or a file instead.
+@Serializable
+data class IconChoice(
+    val tabler: String? = null,
+    val phosphor: String? = null,
+    val label: String? = null,
+    val file: String? = null,
+)
+
+@Serializable
+data class PagingConfig(
+    // "fit", or a number as text.
+    val notebooksPerPage: String,
+    val tasksPerPage: String,
+    val wrap: Boolean,
+    val volumeKeys: Boolean,
+    val swipe: Boolean,
+)
+
+@Serializable
+data class EinkConfig(
+    val homeRefresh: String,
+    val typingRefresh: String,
+    val fullRefreshEvery: Int,
+    val fullRefreshOnReturn: Boolean,
+    val animations: Boolean,
+    val colour: String,
+    val frontLight: FrontLightConfig,
+)
+
+@Serializable
+data class FrontLightConfig(
+    val showInRail: Boolean,
+    val remember: Boolean,
+)
+
+@Serializable
+data class PenConfig(
+    val holdMs: Int,
+    val holdAction: String,
+    val sideButton: String,
+    val hoverPreview: Boolean,
+)
+
+@Serializable
+data class NotebooksConfig(
+    val source: String,
+    val exportFolder: String,
+    val defaultTab: String,
+    val thumbnails: Boolean,
+    val newNoteTemplate: String,
+    val newGroup: List<String>,
+    val nameBuilder: Boolean,
+)
+
+@Serializable
+data class AppsConfig(
+    val pinned: List<String>,
+    val hidden: List<String>,
+    // Package name to the label the owner prefers.
+    val labels: Map<String, String>,
+    val sortAll: String,
+    val groups: List<AppGroupConfig>,
+    val groupLayout: String,
+    val groupOrderWhenCut: String,
+)
+
+@Serializable
+data class AppGroupConfig(
+    val id: String,
+    val label: String,
+    val match: AppGroupMatch,
+    val members: List<String>,
+    val rowsPortrait: Int,
+    val rowsLandscape: Int,
+)
+
+// A group uses whichever of these rules it names. The others stay empty.
+@Serializable
+data class AppGroupMatch(
+    val packagePrefix: List<String> = emptyList(),
+    val rest: Boolean = false,
+    val roles: List<String> = emptyList(),
+)
+
+@Serializable
+data class MuxConfig(
+    val enabled: Boolean,
+    val url: String,
+    val mode: String,
+    val syncMinutes: Int,
+    val syncOnWake: Boolean,
+    val offline: String,
+    val panels: List<String>,
+    val capture: Boolean,
+    val webContrast: Boolean,
+)
+
+// The cell grid. One cell is cellPx device pixels.
+@Serializable
+data class GridConfig(
+    val cellPx: Int,
+    val portrait: GridSize,
+    val landscape: GridSize,
+    val rowCells: Int,
+    val gutterCells: Int,
+    val systemBarRows: Int,
+    val rail: RailConfig,
+    val showOverlay: Boolean,
+)
+
+@Serializable
+data class GridSize(
+    val columns: Int,
+    val rows: Int,
+)
+
+// Each pair is [width, height] in cells.
+@Serializable
+data class RailConfig(
+    val width: Int,
+    val button: List<Int>,
+    val newNote: List<Int>,
+    val pageCount: List<Int>,
+)
