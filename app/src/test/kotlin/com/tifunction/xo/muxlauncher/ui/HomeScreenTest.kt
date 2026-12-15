@@ -30,7 +30,7 @@ class HomeScreenTest {
         assertEquals(8, layout.runFirstColumn)
         assertEquals(6, layout.clearRow)
         assertEquals(7, layout.searchRow)
-        assertEquals(15, layout.searchWidth)
+        assertEquals(13, layout.searchWidth)
     }
 
     @Test
@@ -40,7 +40,7 @@ class HomeScreenTest {
         assertEquals(76, layout.bandLastColumn)
         assertEquals(78, layout.railColumn)
         assertEquals(7, layout.searchRow)
-        assertEquals(20, layout.searchWidth)
+        assertEquals(18, layout.searchWidth)
     }
 
     // The "C3 Header as chosen" boards, with Wi-Fi and Bluetooth narrowed to 3-cell icons.

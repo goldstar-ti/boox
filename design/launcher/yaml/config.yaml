@@ -101,7 +101,7 @@ launcher:
     battery_second: "charge_mah"   # second line of the battery item: charge_mah | current_ma | none
     # The search field under the logo: its width as a share of the screen, rounded to whole cells.
     # It has no box, only a stroke under it in rule_colour, the same as the rule under the run.
-    search_width: 0.25
+    search_width: 0.22
     bluetooth_devices: false   # true shows how many devices are connected, and asks for the Nearby devices permission
 
   # ------------------------------------------------------------------ icons

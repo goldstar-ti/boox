@@ -485,7 +485,7 @@ The clock:
   - The date's second line is shortened to "w51 • d350".
   - The slashes are drawn at half opacity (`divider_opacity: 0.5`).
   - The light rule under the run now carries on under the clock, to the end of the band.
-  - The search field has no box. It has one stroke under it, the same colour and thickness as the rule under the run, and is a quarter of the screen wide (`search_width: 0.25`): 20 cells in landscape and 15 in portrait.
+  - The search field has no box. It has one stroke under it, the same colour and thickness as the rule under the run, and is 22% of the screen wide (`search_width: 0.22`): 18 cells in landscape and 13 in portrait. That is the narrowest the placeholder fits in portrait.
 
 The rule:
 
