@@ -88,7 +88,7 @@ Done: the C3 design (Home, Today and plan, Diary and review, New notebook, Type,
 
 Step 4 is done for the header and rail: `ui/grid/CellGrid.kt` places components by column, row, width and height in cells, and `ui/home` draws the header (logo, date, clock, battery, search, rule) and the rail in both orientations, on the tablet. The nine type roles are mapped to Roboto Flex variation settings (`ui/type/LauncherType.kt`, font in `app/src/main/assets/fonts/`), which covers step 5. The rail buttons and the search field do nothing yet.
 
-The header band the owner drew on 15 Dec 2026 (`header:` in `config.yaml`, the logo at 3.5 cells) loads into `HeaderConfig`, but the app still draws the earlier C3 header. Drawing the chosen header is the next UI task.
+The header is the band the owner drew on 15 Dec 2026 ("Header, as chosen" in the design README), in both orientations, checked on the tablet. `ui/home/HeaderRun.kt` packs the run to the right with a pure, tested function. The date, storage, Wi-Fi, Bluetooth, battery (with mAh) and clock items are live. The next event, last notebook, tasks, front light, refresh mode, inbox, timer and sync items have no source yet and are skipped. Wi-Fi uses `ACCESS_WIFI_STATE` and `ACCESS_NETWORK_STATE`, which do not ask the owner. The Bluetooth device count (`header.bluetooth_devices`) is not built.
 
 Not done: the notebooks, apps and Mux widgets on Home, and the app list and notebook routes (step 6). Icons use the Tabler set only; `icons.set: phosphor` is not drawn.
 

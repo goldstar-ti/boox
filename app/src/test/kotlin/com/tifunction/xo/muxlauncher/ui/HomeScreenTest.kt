@@ -3,6 +3,7 @@ package com.tifunction.xo.muxlauncher.ui
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.SettingsParser
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
+import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcons
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -23,20 +24,71 @@ class HomeScreenTest {
     @Test
     fun portraitCellsMatchTheDesign() {
         val layout = HomeLayout(landscape = false, grid = settings.grid)
-        assertEquals(3, layout.firstRow)
+        assertEquals(3, layout.bandRow)
+        assertEquals(56, layout.bandLastColumn)
         assertEquals(58, layout.railColumn)
-        assertEquals(9, layout.ruleRow)
-        assertEquals(55, layout.ruleWidth)
+        assertEquals(8, layout.runFirstColumn)
+        assertEquals(6, layout.clearRow)
         assertEquals(7, layout.searchRow)
+        assertEquals(20, layout.searchWidth)
     }
 
     @Test
     fun landscapeCellsMatchTheDesign() {
         val layout = HomeLayout(landscape = true, grid = settings.grid)
+        assertEquals(3, layout.bandRow)
+        assertEquals(76, layout.bandLastColumn)
         assertEquals(78, layout.railColumn)
-        assertEquals(6, layout.ruleRow)
-        assertEquals(75, layout.ruleWidth)
-        assertEquals(4, layout.searchRow)
+        assertEquals(7, layout.searchRow)
+        assertEquals(28, layout.searchWidth)
+    }
+
+    // The two "C3 Header as chosen" boards place every item at these columns.
+    @Test
+    fun fullRunMatchesThePortraitBoard() {
+        val header = settings.launcher.header
+        val run = packHeaderRun(header.itemsPortrait, header.widths, lastColumn = 56, firstColumn = 8)
+        assertEquals(
+            listOf("date" to 10, "next" to 18, "tasks" to 25, "wifi" to 31, "bluetooth" to 37, "battery" to 43, "clock" to 48),
+            run,
+        )
+    }
+
+    @Test
+    fun fullRunMatchesTheLandscapeBoard() {
+        val header = settings.launcher.header
+        val run = packHeaderRun(header.itemsLandscape, header.widths, lastColumn = 76, firstColumn = 8)
+        assertEquals(9, run.first().second)
+        assertEquals("clock" to 68, run.last())
+    }
+
+    @Test
+    fun aShortRunStaysPackedToTheRight() {
+        val header = settings.launcher.header
+        val run = packHeaderRun(listOf("date", "wifi", "battery", "clock"), header.widths, lastColumn = 56, firstColumn = 8)
+        assertEquals(listOf("date" to 29, "wifi" to 37, "battery" to 43, "clock" to 48), run)
+    }
+
+    @Test
+    fun aRunTooWideDropsItemsFromTheLeftButKeepsDateAndClock() {
+        val widths = mapOf("date" to 8, "a" to 10, "b" to 10, "c" to 10, "clock" to 9)
+        // The run is 47 cells and there are 43 (columns 8 to 50), so "a" goes, the first after the date.
+        val run = packHeaderRun(listOf("date", "a", "b", "c", "clock"), widths, lastColumn = 50, firstColumn = 8)
+        assertEquals(listOf("date", "b", "c", "clock"), run.map { it.first })
+        assertEquals(50, run.last().second + 9 - 1)
+        assertTrue(run.first().second >= 8)
+    }
+
+    @Test
+    fun headerItemListsHoldOnlyKnownKeys() {
+        val known = setOf(
+            "date", "next", "notebook", "storage", "wifi", "bluetooth", "light", "refresh",
+            "battery", "tasks", "inbox", "timer", "sync", "clock",
+        )
+        val header = settings.launcher.header
+        assertTrue(known.containsAll(header.itemsPortrait))
+        assertTrue(known.containsAll(header.itemsLandscape))
+        assertTrue(header.widths.keys.containsAll(header.itemsPortrait + header.itemsLandscape))
     }
 
     @Test
@@ -51,6 +103,13 @@ class HomeScreenTest {
         text.get("header", "battery_label")
         text.get("header", "search_label")
         text.get("header", "search_placeholder_local")
+        for (key in listOf("wifi_on", "wifi_off", "wifi_connected", "wifi_not_connected", "bluetooth_on", "bluetooth_off")) {
+            text.get("header", key)
+        }
+        text.get("header", "battery_charge", mapOf("mah" to "3,030"))
+        text.get("header", "battery_current", mapOf("ma" to "-212"))
+        text.get("header", "storage_free", mapOf("free" to "41"))
+        text.get("header", "storage_total", mapOf("total" to "64"))
         for (key in listOf("tune", "light", "clean", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
             text.get("rail", key)
         }
