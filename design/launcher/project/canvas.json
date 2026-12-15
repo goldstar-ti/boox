@@ -249,6 +249,22 @@
       "w": 1690,
       "x": 3569,
       "y": -124
+    },
+    "C3-header-chosen-portrait.dc.html": {
+      "h": 1323,
+      "page": "page-46pdzr",
+      "title": "C3 Header as chosen, portrait",
+      "w": 992,
+      "x": 3569,
+      "y": 460
+    },
+    "C3-header-chosen-landscape.dc.html": {
+      "h": 992,
+      "page": "page-46pdzr",
+      "title": "C3 Header as chosen, landscape",
+      "w": 1323,
+      "x": 4641,
+      "y": 460
     }
   },
   "createdOnFiles": {
@@ -359,7 +375,9 @@
     "Artboard-cfgd.dc.html",
     "C3-header-portrait-dzl0.dc.html",
     "C3-header-landscape-5gzl.dc.html",
-    "Artboard-c66n.dc.html"
+    "Artboard-c66n.dc.html",
+    "C3-header-chosen-portrait.dc.html",
+    "C3-header-chosen-landscape.dc.html"
   ],
   "pages": [
     {
