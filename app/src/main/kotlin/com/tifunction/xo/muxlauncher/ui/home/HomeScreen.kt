@@ -22,7 +22,7 @@ fun HomeScreen() {
     BoxWithConstraints(Modifier.fillMaxSize().background(Color.White)) {
         // Wider than tall means landscape: 80 x 60 cells instead of 60 x 80.
         val landscape = constraints.maxWidth > constraints.maxHeight
-        val layout = HomeLayout(landscape, settings.grid)
+        val layout = HomeLayout(landscape, settings.grid, settings.launcher.header.searchWidth)
         // Rows the screen really has. The Boox taskbar takes a few rows off the bottom.
         val rows = constraints.maxHeight / env.cellPx
 
@@ -52,9 +52,9 @@ fun HomeScreen() {
 
             when (settings.launcher.header.rule) {
                 "items" -> {
-                    // From the first item to the left edge of the clock, or to the band's end with no clock.
+                    // From the first item to the end of the band, so the rule runs under the clock too.
                     val start = run.firstOrNull()?.second
-                    val end = run.firstOrNull { it.first == "clock" }?.second ?: (layout.bandLastColumn + 1)
+                    val end = layout.bandLastColumn + 1
                     if (start != null && end > start) {
                         ItemsRule(Modifier.cell(start, layout.clearRow, end - start, 1))
                     }

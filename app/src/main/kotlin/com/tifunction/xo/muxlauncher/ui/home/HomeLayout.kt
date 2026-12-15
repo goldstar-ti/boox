@@ -10,6 +10,8 @@ import com.tifunction.xo.muxlauncher.settings.GridConfig
 class HomeLayout(
     val landscape: Boolean,
     grid: GridConfig,
+    // The search field's width as a share of the screen's width, from config.yaml.
+    searchShare: Double,
 ) {
     private val columns = if (landscape) grid.landscape.columns else grid.portrait.columns
 
@@ -39,5 +41,5 @@ class HomeLayout(
     // The search field, then one clear row.
     val searchRow = clearRow + 1
     val searchColumn = 2
-    val searchWidth = if (landscape) 28 else 20
+    val searchWidth = Math.round(columns * searchShare).toInt().coerceIn(1, bandLastColumn - searchColumn + 1)
 }

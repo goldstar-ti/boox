@@ -98,6 +98,8 @@ data class HeaderConfig(
     val align: String,
     val divider: String,
     val dividerColour: String,
+    // 0 to 1, applied to dividerColour.
+    val dividerOpacity: Double,
     val dividerSize: Double,
     val dividerWeight: Int,
     val dividerBeforeFirst: Boolean,
@@ -107,6 +109,8 @@ data class HeaderConfig(
     val rule: String,
     val ruleColour: String,
     val batterySecond: String,
+    // The search field's width as a share of the screen's width.
+    val searchWidth: Double,
     val bluetoothDevices: Boolean,
 )
 

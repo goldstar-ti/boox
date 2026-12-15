@@ -82,10 +82,11 @@ launcher:
     items_landscape: ["date", "notebook", "storage", "next", "tasks", "wifi", "bluetooth", "light", "battery", "clock"]
     # Width of each item in cells. Items take whole cells, so a longer value needs a wider item.
     # Wi-Fi and Bluetooth are drawn as an icon, not words, so 3 cells is enough.
-    widths: { date: 8, clock: 9, battery: 5, wifi: 3, bluetooth: 3, light: 6, refresh: 5, storage: 6, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
+    widths: { date: 8, clock: 9, battery: 5, wifi: 3, bluetooth: 3, light: 6, refresh: 5, storage: 5, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
     align: "bottom"            # bottom stands both lines on the band's bottom edge | top hangs them from its top edge
     divider: "/"               # the character between two items. "" draws none
     divider_colour: "#808080"  # a mid grey. Check it on the panel in the fast refresh modes
+    divider_opacity: 0.5       # 0 to 1, applied to divider_colour. 0.5 on #808080 shows as a light grey
     divider_size: 27           # dp at text scale 1
     divider_weight: 300        # Roboto Flex wght
     divider_before_first: false    # false draws no divider in front of the first item of the run
@@ -93,11 +94,14 @@ launcher:
     clock_size: 56             # dp at text scale 1
     clock_weight: 900          # Roboto Flex wght
     clock_tracking: -0.03      # em
-    # The rule under the band. items: one light stroke under the run, from its first item to the divider
-    # in front of the clock. band: the black header rule under the whole band. none: no rule.
+    # The rule under the band. items: one light stroke under the run, from its first item to the end of
+    # the clock. band: the black header rule under the whole band. none: no rule.
     rule: "items"
     rule_colour: "#BFBFBF"     # a quarter of black. Check on the panel that it does not break up
     battery_second: "charge_mah"   # second line of the battery item: charge_mah | current_ma | none
+    # The search field under the logo: its width as a share of the screen, rounded to whole cells.
+    # It has no box, only a stroke under it in rule_colour, the same as the rule under the run.
+    search_width: 0.25
     bluetooth_devices: false   # true shows how many devices are connected, and asks for the Nearby devices permission
 
   # ------------------------------------------------------------------ icons

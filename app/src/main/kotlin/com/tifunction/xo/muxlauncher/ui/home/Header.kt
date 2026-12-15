@@ -35,7 +35,7 @@ import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
 import com.tifunction.xo.muxlauncher.ui.parseColour
-import com.tifunction.xo.muxlauncher.ui.ruleBox
+import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.status.rememberBatteryReading
 import com.tifunction.xo.muxlauncher.ui.status.rememberBluetoothOn
 import com.tifunction.xo.muxlauncher.ui.status.rememberNow
@@ -129,7 +129,7 @@ private fun DividerGlyph(modifier: Modifier) {
             role = "title",
             // The slash is taller than its box. Unbounded lets it centre on the box instead of being cut.
             modifier = Modifier.wrapContentSize(unbounded = true),
-            color = parseColour(header.dividerColour),
+            color = parseColour(header.dividerColour).copy(alpha = header.dividerOpacity.toFloat()),
             sizeDp = header.dividerSize,
             weight = header.dividerWeight.toDouble(),
             lineHeight = 1.0,
@@ -300,7 +300,7 @@ private fun ClockItem(showDivider: Boolean, modifier: Modifier) {
 
 /**
  * The rule under the band, on the top edge of the clear row. With rule "items" it is a light
- * stroke under the run, from the first item to the clock. It starts 7 dp in, as on the boards.
+ * stroke under the run, from the first item to the end of the clock. It starts 7 dp in, as on the boards.
  */
 @Composable
 fun ItemsRule(modifier: Modifier = Modifier) {
@@ -327,7 +327,10 @@ fun BandRule(modifier: Modifier = Modifier) {
     }
 }
 
-/** The search field: an icon, then a field. Searching is wired up in a later step. */
+/**
+ * The search field: an icon, then a field, with one light stroke under them in the header's
+ * rule colour, the same as the rule under the run. Searching is wired up in a later step.
+ */
 @Composable
 fun SearchField(modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
@@ -337,7 +340,9 @@ fun SearchField(modifier: Modifier = Modifier) {
     val placeholder = text.get("header", "search_placeholder_local")
 
     Row(
-        modifier = modifier.ruleBox(env.rulePx).padding(horizontal = 8.dp),
+        modifier = modifier
+            .ruleBottom(env.rulePx, parseColour(env.settings.launcher.header.ruleColour))
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

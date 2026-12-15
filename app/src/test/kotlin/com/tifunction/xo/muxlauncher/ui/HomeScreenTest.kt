@@ -23,24 +23,24 @@ class HomeScreenTest {
 
     @Test
     fun portraitCellsMatchTheDesign() {
-        val layout = HomeLayout(landscape = false, grid = settings.grid)
+        val layout = HomeLayout(landscape = false, grid = settings.grid, searchShare = settings.launcher.header.searchWidth)
         assertEquals(3, layout.bandRow)
         assertEquals(56, layout.bandLastColumn)
         assertEquals(58, layout.railColumn)
         assertEquals(8, layout.runFirstColumn)
         assertEquals(6, layout.clearRow)
         assertEquals(7, layout.searchRow)
-        assertEquals(20, layout.searchWidth)
+        assertEquals(15, layout.searchWidth)
     }
 
     @Test
     fun landscapeCellsMatchTheDesign() {
-        val layout = HomeLayout(landscape = true, grid = settings.grid)
+        val layout = HomeLayout(landscape = true, grid = settings.grid, searchShare = settings.launcher.header.searchWidth)
         assertEquals(3, layout.bandRow)
         assertEquals(76, layout.bandLastColumn)
         assertEquals(78, layout.railColumn)
         assertEquals(7, layout.searchRow)
-        assertEquals(28, layout.searchWidth)
+        assertEquals(20, layout.searchWidth)
     }
 
     // The "C3 Header as chosen" boards, with Wi-Fi and Bluetooth narrowed to 3-cell icons.
@@ -58,7 +58,7 @@ class HomeScreenTest {
     fun fullRunPacksToTheRightInLandscape() {
         val header = settings.launcher.header
         val run = packHeaderRun(header.itemsLandscape, header.widths, lastColumn = 76, firstColumn = 8)
-        assertEquals(15, run.first().second)
+        assertEquals(16, run.first().second)
         assertEquals("clock" to 68, run.last())
     }
 

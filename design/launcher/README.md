@@ -480,6 +480,12 @@ The clock:
 - It is 9 cells wide, set flush right, with its baseline on the bottom edge of the band.
 - The slash in front of it is the same as the others and sits at the height of the items' text. Because the clock is set flush right and its width changes with the time, the slash is placed at least 4 dp clear of the first digit, so it never touches it (owner's request, 15 Dec 2026).
 - Wi-Fi and Bluetooth are drawn as icons, not words, so each takes 3 cells (owner's choice, 15 Dec 2026). Wi-Fi shows connected, on but not connected, or off. Bluetooth shows on or off.
+- Changes on 16 Dec 2026, from the owner's review on the tablet:
+  - Storage is 5 cells wide, which closes the gap after its text.
+  - The date's second line is shortened to "w51 • d350".
+  - The slashes are drawn at half opacity (`divider_opacity: 0.5`).
+  - The light rule under the run now carries on under the clock, to the end of the band.
+  - The search field has no box. It has one stroke under it, the same colour and thickness as the rule under the run, and is a quarter of the screen wide (`search_width: 0.25`): 20 cells in landscape and 15 in portrait.
 
 The rule:
 
