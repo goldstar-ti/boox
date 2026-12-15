@@ -61,6 +61,8 @@ launcher:
     meta_dated: "{count} pages, {day} {month}"      # 7 pages, 8 Dec
     new_note: "New note"
     empty: "No notebooks yet. New note starts one."
+    unavailable: "Boox Notes could not be read."
+    not_built: "Not listed yet."                    # Pinned and Folders, until their rules are read from the Notes app
     # C3: the New group under the notebook tiles. One tap per kind.
     new_group: "New"
     new_pen: "Pen"
@@ -267,6 +269,7 @@ launcher:
     # Mux navigation, drawn by the launcher in concepts B and C.
     nav_home: "Home"
     nav_today: "Today"                              # C2 rail: Home, Today (with Plan), Diary (with Review)
+    nav_tasks: "Tasks"                              # the rail: Home, Today, Tasks, Diary (16 Dec 2026)
     nav_inbox: "Inbox"
     nav_plan: "Plan"
     nav_diary: "Diary"

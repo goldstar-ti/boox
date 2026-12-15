@@ -3,7 +3,11 @@ package com.tifunction.xo.muxlauncher.ui
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.SettingsParser
 import com.tifunction.xo.muxlauncher.ui.home.FramedHeaderLayout
+import com.tifunction.xo.muxlauncher.ui.home.HomeBody
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
+import com.tifunction.xo.muxlauncher.ui.home.RailScreen
+import com.tifunction.xo.muxlauncher.ui.home.TileGrid
+import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
 import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcons
 import java.io.File
@@ -42,6 +46,42 @@ class HomeScreenTest {
         assertEquals(78, layout.railColumn)
         assertEquals(7, layout.searchRow)
         assertEquals(18, layout.searchWidth)
+    }
+
+    // The tablet has 75 rows in portrait and 55 in landscape: the Boox taskbar takes the rest.
+    private fun area(landscape: Boolean): ScreenArea {
+        val layout = HomeLayout(landscape, settings.grid, settings.launcher.header.searchWidth)
+        val framed = settings.launcher.header.style == "framed"
+        return ScreenArea(landscape, layout.bandFirstColumn, layout.bandLastColumn, layout.contentRow(framed, settings.launcher.header.frameRows), if (landscape) 55 else 75)
+    }
+
+    @Test
+    fun contentStartsUnderTheFramedHeader() {
+        assertEquals(8, area(false).firstRow)
+        assertEquals(8, area(true).firstRow)
+    }
+
+    @Test
+    fun notebooksFitInPortrait() {
+        val body = HomeBody(area(false))
+        assertEquals(TileGrid(4, 11), body.tiles)
+        assertTrue(body.newRow + 1 <= 75)
+        assertEquals(56, body.canvasColumn + body.canvasWidth - 1)
+    }
+
+    @Test
+    fun notebooksFitInLandscape() {
+        val body = HomeBody(area(true))
+        assertEquals(TileGrid(4, 10), body.tiles)
+        assertTrue(body.newRow + 1 <= 55)
+    }
+
+    @Test
+    fun railFitsInLandscape() {
+        val rail = settings.grid.rail
+        // Four screen buttons, four top buttons, back, the page count, next and New note.
+        val cells = (4 + RailScreen.entries.size + 2) * rail.button[1] + rail.pageCount[1] + rail.newNote[1]
+        assertTrue(cells <= 55 - settings.grid.systemBarRows)
     }
 
     // The "C3 Header as chosen" boards, with Wi-Fi and Bluetooth narrowed to 3-cell icons.

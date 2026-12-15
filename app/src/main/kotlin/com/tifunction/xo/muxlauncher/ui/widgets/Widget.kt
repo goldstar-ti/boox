@@ -1,0 +1,169 @@
+package com.tifunction.xo.muxlauncher.ui.widgets
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.tifunction.xo.muxlauncher.ui.LText
+import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.ruleBox
+
+// A widget, as the C3 boards draw it (widget() and ROW in tools/build_boards.py): a black
+// strip 2 cells tall with the title in white, then rows of 2 cells, each with a rule along
+// its top. The widget has a rule down each side and along the bottom, and no rule of its
+// own on top, so widgets stacked with no cells between them share their lines.
+
+/** How a row is laid out. The names follow the row kinds on the boards. */
+enum class RowKind {
+    /** Title, with a note on the right. */
+    Pair,
+
+    /** A tick box, the title, and a note on the right. */
+    Tick,
+
+    /** A time, the title, and a note on the right. Used by the Day widget. */
+    Day,
+}
+
+/** One row of a widget. Fields a row kind does not use are left empty. */
+data class WidgetRow(
+    val title: String,
+    val note: String = "",
+    val time: String = "",
+    // Tick rows: the box is filled.
+    val done: Boolean = false,
+    // Day rows: black with white text, for the row that is happening now.
+    val inverted: Boolean = false,
+    val onClick: (() -> Unit)? = null,
+)
+
+/**
+ * A widget that fills the cells [modifier] gives it. [rowCount] rows are drawn whatever the
+ * number of [rows], so the lines meet those of the widgets beside it. With no rows, [empty]
+ * is written in the first one. Tapping the strip calls [onStrip], which a widget with more
+ * than one page uses to turn the page.
+ */
+@Composable
+fun Widget(
+    title: String,
+    right: String,
+    rows: List<WidgetRow>,
+    rowCount: Int,
+    kind: RowKind,
+    modifier: Modifier = Modifier,
+    empty: String? = null,
+    onStrip: (() -> Unit)? = null,
+) {
+    val env = LocalLauncher.current
+    val rule = env.rulePx.toFloat()
+    val rowHeight = cellsDp(2)
+
+    Column(
+        modifier.drawBehind {
+            // Down each side and along the bottom, inside the widget's own cells.
+            drawRect(Color.Black, Offset.Zero, Size(rule, size.height))
+            drawRect(Color.Black, Offset(size.width - rule, 0f), Size(rule, size.height))
+            drawRect(Color.Black, Offset(0f, size.height - rule), Size(size.width, rule))
+        },
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(rowHeight)
+                .background(Color.Black)
+                .tap(onStrip)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            LText(title, role = "subheading", color = Color.White, modifier = Modifier.weight(1f))
+            if (right.isNotEmpty()) LText(right, role = "subheading", color = Color.White)
+        }
+
+        for (index in 0 until rowCount) {
+            val row = rows.getOrNull(index)
+            when {
+                row != null -> WidgetRowView(row, kind, Modifier.fillMaxWidth().height(rowHeight))
+                index == 0 && empty != null -> WidgetRowView(WidgetRow(empty), RowKind.Pair, Modifier.fillMaxWidth().height(rowHeight))
+                else -> BlankRow(Modifier.fillMaxWidth().height(rowHeight))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetRowView(row: WidgetRow, kind: RowKind, modifier: Modifier) {
+    val env = LocalLauncher.current
+    val ink = if (row.inverted) Color.White else Color.Black
+    val paper = if (row.inverted) Color.Black else Color.White
+    Row(
+        modifier
+            .background(paper)
+            .ruleTop(env.rulePx)
+            .tap(row.onClick)
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        when (kind) {
+            RowKind.Tick -> TickBox(row.done)
+            RowKind.Day -> LText(row.time, role = "numeral", color = ink, modifier = Modifier.width(cellsDp(2.5)))
+            RowKind.Pair -> {}
+        }
+        LText(row.title, role = "title", color = ink, modifier = Modifier.weight(1f))
+        if (row.note.isNotEmpty()) LText(row.note, role = "meta", color = ink)
+    }
+}
+
+@Composable
+private fun BlankRow(modifier: Modifier) {
+    Box(modifier.ruleTop(LocalLauncher.current.rulePx))
+}
+
+// A box of one cell with a rule round it, filled when the task is done.
+@Composable
+private fun TickBox(done: Boolean) {
+    val env = LocalLauncher.current
+    Box(
+        Modifier
+            .size(cellsDp(1))
+            .background(if (done) Color.Black else Color.White)
+            .ruleBox(env.rulePx),
+    )
+}
+
+/** A rule along the top edge, inside the component's cells. */
+fun Modifier.ruleTop(rulePx: Int, color: Color = Color.Black): Modifier = drawBehind {
+    drawRect(color, Offset.Zero, Size(size.width, rulePx.toFloat()))
+}
+
+/** A tap with no ripple: e-ink shows no animation, and a ripple would only leave a ghost. */
+@Composable
+fun Modifier.tap(onClick: (() -> Unit)?): Modifier {
+    if (onClick == null) return this
+    val source = remember { MutableInteractionSource() }
+    return clickable(interactionSource = source, indication = null, onClick = onClick)
+}
+
+/** [cells] grid cells as dp, for sizes inside a component. */
+@Composable
+fun cellsDp(cells: Number): Dp = with(LocalDensity.current) { (LocalLauncher.current.cellPx * cells.toFloat()).toDp() }

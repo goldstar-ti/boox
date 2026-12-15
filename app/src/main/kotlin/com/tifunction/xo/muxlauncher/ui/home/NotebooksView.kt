@@ -1,0 +1,249 @@
+package com.tifunction.xo.muxlauncher.ui.home
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.tifunction.xo.muxlauncher.notes.BooxNotes
+import com.tifunction.xo.muxlauncher.notes.Notebook
+import com.tifunction.xo.muxlauncher.notes.fillStamps
+import com.tifunction.xo.muxlauncher.notes.metaKey
+import com.tifunction.xo.muxlauncher.notes.recentFirst
+import com.tifunction.xo.muxlauncher.ui.LText
+import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.grid.cell
+import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
+import com.tifunction.xo.muxlauncher.ui.ruleBox
+import com.tifunction.xo.muxlauncher.ui.ruleStart
+import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
+import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
+import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
+import com.tifunction.xo.muxlauncher.ui.widgets.pageOf
+import com.tifunction.xo.muxlauncher.ui.widgets.perPage
+import com.tifunction.xo.muxlauncher.ui.widgets.tap
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** What reading the Notes table gave: still reading, could not read it, or the rows. */
+sealed interface NotebookLoad {
+    data object Reading : NotebookLoad
+    data object Failed : NotebookLoad
+    data class Read(val rows: List<Notebook>) : NotebookLoad
+}
+
+/**
+ * The notebook table, read again each time the launcher comes back to the front, so a
+ * notebook written in Notes moves to the top when the owner returns.
+ */
+@Composable
+fun rememberNotebooks(): NotebookLoad {
+    val context = LocalContext.current
+    val wake = LocalWake.current
+    val load by produceState<NotebookLoad>(NotebookLoad.Reading, wake) {
+        // A content provider query is disk work, so it runs off the main thread.
+        val rows = withContext(Dispatchers.IO) { BooxNotes.list(context.contentResolver) }
+        value = if (rows == null) NotebookLoad.Failed else NotebookLoad.Read(rows)
+    }
+    return load
+}
+
+/**
+ * The Notebooks view on Home, from the C3 Home boards: a title with a pager, the tabs,
+ * tiles 3 across, and the New group under them. Only Recent lists notebooks so far.
+ */
+@Composable
+fun NotebooksView(body: HomeBody) {
+    val env = LocalLauncher.current
+    val text = env.settings.text
+    val context = LocalContext.current
+    val load = rememberNotebooks()
+
+    var tab by rememberSaveable { mutableStateOf("recent") }
+    var page by rememberSaveable { mutableIntStateOf(1) }
+
+    val all = (load as? NotebookLoad.Read)?.rows.orEmpty()
+    val listed = if (tab == "recent") recentFirst(all) else emptyList()
+    val shown = pageOf(listed, page, perPage(env.settings.launcher.paging.notebooksPerPage, body.tiles.rows * 3))
+
+    ViewTitle(
+        title = text.get("notebooks", "title"),
+        right = text.get("notebooks", "page", mapOf("page" to "${shown.page}", "pages" to "${shown.pages}")),
+        previousLabel = text.get("notebooks", "previous"),
+        nextLabel = text.get("notebooks", "next"),
+        onPrevious = { page = maxOf(1, shown.page - 1) },
+        onNext = { page = minOf(shown.pages, shown.page + 1) },
+        modifier = Modifier.cell(body.notebooksColumn, body.titleRow, body.notebooksWidth, 2),
+    )
+
+    listOf("recent", "pinned", "folders").forEachIndexed { index, key ->
+        TabButton(
+            label = text.get("notebooks", "tab_$key"),
+            selected = tab == key,
+            onClick = { tab = key; page = 1 },
+            modifier = Modifier.cell(body.notebooksColumn + 7 * index, body.tabsRow, 6, 2),
+        )
+    }
+
+    // A line in place of the tiles when there is nothing to show.
+    val message = when {
+        load is NotebookLoad.Failed -> text.get("notebooks", "unavailable")
+        load is NotebookLoad.Read && tab != "recent" -> text.get("notebooks", "not_built")
+        load is NotebookLoad.Read && listed.isEmpty() -> text.get("notebooks", "empty")
+        else -> null
+    }
+    if (message != null) {
+        Box(Modifier.cell(body.notebooksColumn, body.tilesRow, body.notebooksWidth, 2), contentAlignment = Alignment.CenterStart) {
+            LText(message, role = "body")
+        }
+    }
+
+    val zone = ZoneId.systemDefault()
+    val today = LocalDate.now(zone)
+    shown.items.forEachIndexed { index, notebook ->
+        NotebookTile(
+            notebook = notebook,
+            meta = tileMeta(notebook, today, zone),
+            gapCells = body.tiles.pitch - 10,
+            onClick = { context.startSafely(BooxNotes.openIntent(notebook)) },
+            modifier = Modifier.cell(
+                body.notebooksColumn + 7 * (index % 3),
+                body.tilesRow + body.tiles.pitch * (index / 3),
+                6,
+                body.tiles.pitch,
+            ),
+        )
+    }
+
+    NewGroup(
+        onQuick = {
+            val name = fillStamps(env.settings.taxonomy.quickPattern, LocalDateTime.now(zone), env.settings.taxonomy.levels.stamp.entries)
+            context.startSafely(BooxNotes.createIntent(name))
+        },
+        modifier = Modifier.cell(body.notebooksColumn, body.newRow, body.notebooksWidth, 2),
+    )
+}
+
+/** "14 pages, 08:10", "31 pages, Sat" or "7 pages, 8 Dec", from text.yaml. */
+@Composable
+private fun tileMeta(notebook: Notebook, today: LocalDate, zone: ZoneId): String {
+    val text = LocalLauncher.current.settings.text
+    val updated = notebook.updated(zone)
+    val key = metaKey(updated.toLocalDate(), today)
+    return text.get(
+        "notebooks",
+        key,
+        when (key) {
+            "meta_today" -> mapOf("count" to "${notebook.pageCount}", "time" to updated.format(DateTimeFormatter.ofPattern("HH:mm")))
+            "meta_this_week" -> mapOf("count" to "${notebook.pageCount}", "weekday" to updated.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH))
+            else -> mapOf(
+                "count" to "${notebook.pageCount}",
+                "day" to "${updated.dayOfMonth}",
+                "month" to updated.month.getDisplayName(TextStyle.SHORT, Locale.ENGLISH),
+            )
+        },
+    )
+}
+
+/**
+ * A notebook tile: a clear cell (when the pitch allows), a page frame of 6 x 8 cells, then
+ * the title and the meta line, one cell each. Thumbnails wait until it is known where Notes
+ * keeps them, so the frame is empty.
+ */
+@Composable
+private fun NotebookTile(notebook: Notebook, meta: String, gapCells: Int, onClick: () -> Unit, modifier: Modifier) {
+    val env = LocalLauncher.current
+    Column(modifier.tap(onClick).padding(top = cellsDp(gapCells))) {
+        Box(Modifier.fillMaxWidth().height(cellsDp(8)).ruleBox(env.rulePx))
+        Box(Modifier.fillMaxWidth().height(cellsDp(1)), contentAlignment = Alignment.CenterStart) {
+            LText(notebook.title, role = "title", sizeDp = 12.0)
+        }
+        Box(Modifier.fillMaxWidth().height(cellsDp(1)), contentAlignment = Alignment.CenterStart) {
+            LText(meta, role = "meta")
+        }
+    }
+}
+
+/** A button of any width and 2 cells, boxed. Black with white text when selected. */
+@Composable
+fun TabButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val env = LocalLauncher.current
+    Box(
+        modifier
+            .background(if (selected) Color.Black else Color.White)
+            .ruleBox(env.rulePx)
+            .tap(onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        LText(label, role = "button", color = if (selected) Color.White else Color.Black)
+    }
+}
+
+/**
+ * The New group: a black "New" segment, then Pen, Text, Infinite and Quick, sharing their
+ * strokes. Quick makes a notebook named by taxonomy.yaml's quick_pattern. The other three
+ * wait for the New notebook screen.
+ */
+@Composable
+private fun NewGroup(onQuick: () -> Unit, modifier: Modifier) {
+    val env = LocalLauncher.current
+    val text = env.settings.text
+    Row(modifier.ruleBox(env.rulePx)) {
+        Row(
+            Modifier.weight(1f).fillMaxSize().background(Color.Black),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        ) {
+            ChromeIcon("new", env.cellPx, env.settings.launcher.icons.tablerStroke, Color.White)
+            LText(text.get("notebooks", "new_group"), role = "button", color = Color.White)
+        }
+        for (kind in env.settings.launcher.notebooks.newGroup) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxSize()
+                    .ruleStart(env.rulePx)
+                    .tap(if (kind == "quick") onQuick else null),
+                contentAlignment = Alignment.Center,
+            ) {
+                LText(text.get("notebooks", "new_$kind"), role = "button")
+            }
+        }
+    }
+}
+
+/** Starts another app's screen. A missing or changed app does nothing rather than crash the launcher. */
+fun Context.startSafely(intent: Intent) {
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        // Notes is missing or its screen moved. Nothing to open.
+    } catch (e: SecurityException) {
+        // The screen is not exported any more.
+    }
+}

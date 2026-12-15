@@ -42,6 +42,13 @@ class HomeLayout(
     val searchRow = clearRow + 1
     val searchColumn = 2
     val searchWidth = Math.round(columns * searchShare).toInt().coerceIn(1, bandLastColumn - searchColumn + 1)
+
+    /**
+     * The first row a screen's own content may use: one clear row under the header. The
+     * framed header is [frameRows] tall; the light header ends with the search field.
+     */
+    fun contentRow(framed: Boolean, frameRows: Int): Int =
+        if (framed) bandRow + frameRows + 1 else searchRow + 2 + 1
 }
 
 /**

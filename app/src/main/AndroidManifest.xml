@@ -6,6 +6,12 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Boox Notes holds the notebooks. Android 11 and later hide other apps unless the
+         manifest names them, and its notebook list is read from its content provider. -->
+    <queries>
+        <package android:name="com.onyx.android.note" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:label="@string/app_name"

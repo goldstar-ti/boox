@@ -22,15 +22,16 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.ruleStart
+import com.tifunction.xo.muxlauncher.ui.widgets.tap
 
 /**
  * The rail: a column of square buttons, 3 cells wide, with the screen buttons at the top,
  * the screens in the middle, paging below them and the New note button at the bottom.
  * It stands on the right for a right-handed stylus (look.hand).
- * The buttons do nothing yet. Their actions arrive with the screens they open.
+ * The screen buttons switch screens through [onSelect]. The others do nothing yet.
  */
 @Composable
-fun Rail(selected: RailScreen, modifier: Modifier = Modifier) {
+fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
     val text = env.settings.text
     val eink = env.settings.launcher.eink
@@ -47,9 +48,14 @@ fun Rail(selected: RailScreen, modifier: Modifier = Modifier) {
         // The spare space between the groups, closed by a rule like every button.
         Box(Modifier.weight(1f).fillMaxWidth().ruleBottom(env.rulePx))
 
-        RailButton("home", text.get("mux", "nav_home"), selected = selected == RailScreen.Home)
-        RailButton("today", text.get("mux", "nav_today"), selected = selected == RailScreen.Today)
-        RailButton("diary", text.get("mux", "nav_diary"), selected = selected == RailScreen.Diary)
+        for (screen in RailScreen.entries) {
+            RailButton(
+                icon = screen.icon,
+                label = text.get("mux", screen.textKey),
+                selected = selected == screen,
+                onClick = { onSelect(screen) },
+            )
+        }
         RailButton("back", text.get("rail", "back"), description = text.get("rail", "previous_page"))
         PageCount(text.get("rail", "page", mapOf("page" to "1", "pages" to "1")))
         RailButton("next", text.get("rail", "next"), description = text.get("rail", "next_page"))
@@ -66,7 +72,13 @@ fun Rail(selected: RailScreen, modifier: Modifier = Modifier) {
     }
 }
 
-enum class RailScreen { Home, Today, Diary }
+/** The screens the rail switches between, in rail order, with their icon and text.yaml key. */
+enum class RailScreen(val icon: String, val textKey: String) {
+    Home("home", "nav_home"),
+    Today("today", "nav_today"),
+    Tasks("tasks", "nav_tasks"),
+    Diary("diary", "nav_diary"),
+}
 
 @Composable
 private fun RailButton(
@@ -78,6 +90,7 @@ private fun RailButton(
     background: Color = if (selected) Color.Black else Color.White,
     foreground: Color = if (selected) Color.White else Color.Black,
     ruleUnder: Boolean = true,
+    onClick: (() -> Unit)? = null,
 ) {
     val env = LocalLauncher.current
     val iconPx = env.cellPx * 3 / 2
@@ -88,6 +101,7 @@ private fun RailButton(
             .height(with(LocalDensity.current) { (heightCells * env.cellPx).toDp() })
             .background(background)
             .then(if (ruleUnder) Modifier.ruleBottom(env.rulePx, Color.Black) else Modifier)
+            .tap(onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
