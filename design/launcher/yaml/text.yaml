@@ -10,7 +10,7 @@
 #
 # These are the strings on the design canvas as of 13 Dec 2026. Sample content
 # (notebook titles, events, tasks) is not here because it comes from the device
-# and from Mux at run time.
+# and from μx at run time.
 
 launcher:
 
@@ -44,8 +44,8 @@ launcher:
     next_none: "No events"
     next_none_line: "today"
     search_label: "Search"
-    search_placeholder: "Search notebooks, apps and Mux"
-    search_placeholder_local: "Search notebooks and apps"   # used in B and C, where Mux has its own pane or its own add field
+    search_placeholder: "Search notebooks, apps and μx"
+    search_placeholder_local: "Search notebooks and apps"   # used in B and C, where μx has its own pane or its own add field
 
   notebooks:
     title: "Notebooks"
@@ -208,14 +208,14 @@ launcher:
   mux:
     name: "μx"
     today: "Today"
-    title_today: "Mux today"
-    open: "Open Mux"
+    title_today: "μx today"
+    open: "Open μx"
     synced: "Synced {time}. Showing the saved copy."
     synced_short: "Synced {time}. Saved copy."
-    never_synced: "Not synced yet. Open Mux once on this network."
+    never_synced: "Not synced yet. Open μx once on this network."
     live: "Live"
-    live_pane_label: "Mux, live"
-    reload: "Reload Mux"
+    live_pane_label: "μx live"
+    reload: "Reload μx"
     timer: "Timer {elapsed}"                        # Timer 00:42
     day: "Day"
     next_event: "Next"
@@ -225,20 +225,20 @@ launcher:
     mark_done: "Mark done"
     # Signing in and syncing (16 Dec 2026).
     synced_at: "Synced {time}"
-    not_set_up: "Mux is not set up on this tablet."
-    not_set_up_hint: "Run scripts/push-mux-local.sh with the filled file."
+    not_set_up: "μx is not set up on this tablet."
+    not_set_up_hint: "Run make push with the filled file."
     list_not_set_up: "This list is not set up."
-    list_empty: "Nothing here."
+    list_empty: "Empty."
     sign_in_needed: "Sign in on the Tasks screen."
-    sign_in_title: "Sign in to Mux"
+    sign_in_title: "Sign in to μx"
     sign_in_hint: "Once in 90 days. Only session is kept."
     user_name: "User name"
     password: "Password"
     sign_in: "Sign in"
     signing_in: "Signing in"
-    sign_in_failed: "Mux did not accept that user name and password. Three wrong passwords in a row lock the account."
-    sign_in_gateway: "The access gateway in front of Mux stopped the request, so the password was not checked. Add the access token to mux.local.yaml."
-    sign_in_unreachable: "Mux could not be reached, so the password was not checked."
+    sign_in_failed: "μx did not accept that user name and password. Three wrong passwords in a row lock the account."
+    sign_in_gateway: "The access gateway in front of μx stopped the request, so the password was not checked. Add the access token to μx.local.yaml."
+    sign_in_unreachable: "μx could not be reached, so the password was not checked."
     due_short: "{day} {month}"                      # 16 Dec, the note on a task with a due date
     page_short: "{page} / {pages}"                  # on a widget strip with more than one page
     calendar_off: "Calendar access is off. Allow it in Settings, Apps."
@@ -293,7 +293,7 @@ launcher:
     this_week: "This week"
     next_week: "Next week"
     carried_over: "Carried over"
-    # Mux navigation, drawn by the launcher in concepts B and C.
+    # μx navigation, drawn by the launcher in concepts B and C.
     nav_home: "Home"
     nav_today: "Today"                              # C2 rail: Home, Today (with Plan), Diary (with Review)
     nav_tasks: "Tasks"                              # the rail: Home, Today, Tasks, Diary (16 Dec 2026)
@@ -301,7 +301,7 @@ launcher:
     nav_plan: "Plan"
     nav_diary: "Diary"
     nav_review: "Review"
-    # Concept C, where the Mux Home canvas is the home screen.
+    # Concept C, where the μx Home canvas is the home screen.
     canvas_title: "Home canvas"
     quick_add_label: "Quick add"
     quick_add_placeholder: "Add a task, note or event"
@@ -315,7 +315,7 @@ launcher:
     regal: "Regal"                                  # current refresh mode. Shows the mode's own name.
     clean: "Clean"                                  # full refresh to clear ghosting
     files: "Files"
-    mux: "Mux"
+    μx: "μx"
     apps: "Apps"
     desk: "Desk"                                    # concept B, show the notebook pane only
     split: "Split"                                  # concept B, show both panes

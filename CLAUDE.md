@@ -61,7 +61,7 @@ It uses the Windows `adb.exe` (serial `653f09af`), because the Linux `adb` fight
 - The artboards are generated. Edit `tools/build_boards.py`, never a `.dc.html` file. A rebuild overwrites them.
 - The owner edits boards by hand on the canvas. Before publishing a board, read the live file and carry any hand edit into the generator. `C2-today-portrait.dc.html` on the canvas has hand edits that the repo copy lacks, so do not publish that file.
 - Publish to the canvas as a patch of the changed files only. `project/ds/` lives on the canvas and is in `.gitignore`. Do not commit it.
-- This repo is public. Mux is a separate web app kept in its own repository. Name it only as "Mux" with general module names. Never write its address, and keep `mux.url` a placeholder. Sample content on boards and in YAML stays generic.
+- This repo is public. Mux is a separate web app kept in its own repository. Name it only as "Mux" with general module names. Every string the app shows writes it "μx", never "Mux" or "mux" (owner's choice of 16 Dec 2026); keys, file names and code keep `mux`. Never write its address, and keep `mux.url` a placeholder. Sample content on boards and in YAML stays generic.
 - No secrets in any file.
 - Every string the app shows comes from `text.yaml`, and every setting from `config.yaml` or `type.yaml`. Do not hard-code either in Kotlin.
 

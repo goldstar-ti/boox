@@ -10,7 +10,7 @@
          Android asks the owner the first time. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
-    <!-- The Tasks, Today and Diary screens read Mux over the network. Android grants this at
+    <!-- The Tasks, Today and Diary screens read μx over the network. Android grants this at
          install without asking. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
