@@ -183,7 +183,7 @@ fun NotebooksView(body: HomeBody) {
 
 /** "14 pages, 08:10", "31 pages, Sat" or "7 pages, 8 Dec", from text.yaml. */
 @Composable
-private fun tileMeta(notebook: Notebook, today: LocalDate, zone: ZoneId): String {
+internal fun tileMeta(notebook: Notebook, today: LocalDate, zone: ZoneId): String {
     val text = LocalLauncher.current.settings.text
     val updated = notebook.updated(zone)
     val key = metaKey(updated.toLocalDate(), today)

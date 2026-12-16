@@ -41,7 +41,18 @@ import com.tifunction.xo.muxlauncher.ui.status.rememberBluetoothOn
 import com.tifunction.xo.muxlauncher.ui.status.rememberNow
 import com.tifunction.xo.muxlauncher.ui.status.rememberStorage
 import com.tifunction.xo.muxlauncher.ui.status.rememberWifiReading
+import androidx.compose.ui.platform.LocalContext
+import com.tifunction.xo.muxlauncher.calendar.CalendarLoad
+import com.tifunction.xo.muxlauncher.calendar.rememberEvents
+import com.tifunction.xo.muxlauncher.mux.LocalMux
+import com.tifunction.xo.muxlauncher.mux.MuxStatus
+import com.tifunction.xo.muxlauncher.notes.BooxNotes
+import com.tifunction.xo.muxlauncher.notes.Notebook
+import com.tifunction.xo.muxlauncher.notes.recentFirst
+import com.tifunction.xo.muxlauncher.ui.widgets.tap
 import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
 import java.time.LocalDateTime
 import java.time.Month
 import java.time.format.TextStyle
@@ -60,17 +71,23 @@ private val DIVIDER_LIFT = 4.dp        // from the band's bottom edge to the bot
 private val CAP_GAP = 3.dp             // from the top of a 16 dp line to the top of its capitals
 private const val LINE = 16.0 / 13.0   // a 16 dp line for 13 dp text
 
-// Items the app can fill now. The others (next, notebook, tasks, light, refresh, inbox,
-// timer, sync) wait for their sources and are left out before the run is packed.
-private val BUILT_ITEMS = setOf("date", "storage", "wifi", "bluetooth", "battery", "clock")
+// Items the app can fill now. The others (light, refresh, inbox, timer) wait for their
+// sources and are left out before the run is packed.
+private val BUILT_ITEMS = setOf("date", "next", "notebook", "storage", "wifi", "bluetooth", "battery", "tasks", "sync", "clock")
+
+// Items that come from Mux, left out when Mux is off or not set up on this tablet.
+private val MUX_ITEMS = setOf("tasks", "sync")
 
 /** The keys of the run for this orientation, without items that have no source or are switched off. */
 @Composable
 fun headerRunKeys(landscape: Boolean): List<String> {
     val launcher = LocalLauncher.current.settings.launcher
+    val mux = LocalMux.current
+    val muxOn = launcher.mux.enabled && mux.status != MuxStatus.NotSetUp
     val listed = if (landscape) launcher.header.itemsLandscape else launcher.header.itemsPortrait
     return listed.filter { key ->
         key in BUILT_ITEMS &&
+            !(key in MUX_ITEMS && !muxOn) &&
             !(key == "clock" && !launcher.status.clock) &&
             !(key == "battery" && !launcher.status.battery)
     }
@@ -102,11 +119,15 @@ fun HeaderItem(key: String, first: Boolean, modifier: Modifier = Modifier) {
         ClockItem(showDivider, modifier)
         return
     }
-    Box(modifier.fillMaxSize()) {
+    // The notebook item opens the notebook it names.
+    val context = LocalContext.current
+    val last = if (key == "notebook") lastNotebook() else null
+    Box(modifier.fillMaxSize().then(if (last != null) Modifier.tap { context.startSafely(BooxNotes.openIntent(last)) } else Modifier)) {
         if (showDivider) Divider(top)
         when (key) {
             "date" -> TwoLineText(dateLines(), top, flushRight = true)
             "wifi", "bluetooth" -> IconItem(key, top)
+            "notebook" -> TwoLineText(notebookLines(last), top, flushRight = false)
             else -> TwoLineText(itemLines(key), top, flushRight = false)
         }
     }
@@ -249,9 +270,66 @@ private fun itemLines(key: String): ItemLines {
                 icon = "battery",
             )
         }
+        "next" -> {
+            val now = rememberNow().value
+            val today = now.toLocalDate()
+            val calendar = rememberEvents(today, today)
+            val events = (calendar as? CalendarLoad.Read)?.events.orEmpty()
+            val next = nextUp(events, LocalMux.current.day?.takeIf { it.date == today }?.entries.orEmpty(), now)
+            if (next == null) {
+                ItemLines(text.get("header", "next_none"), text.get("header", "next_none_line"))
+            } else {
+                ItemLines(text.get("header", "next_time", mapOf("time" to hhmm(next.start))), next.title)
+            }
+        }
+        "tasks" -> {
+            val mux = LocalMux.current
+            val today = rememberNow().value.toLocalDate()
+            val day = mux.day?.takeIf { it.date == today }
+            val counts = if (day != null) {
+                taskCounts(day.entries)
+            } else {
+                taskCounts(mux.list("picked").orEmpty(), mux.list("due_today").orEmpty())
+            }
+            ItemLines(
+                text.get("header", "tasks_open", mapOf("count" to "${counts.open}")),
+                text.get("header", "tasks_done", mapOf("count" to "${counts.done}")),
+            )
+        }
+        "sync" -> {
+            val mux = LocalMux.current
+            val today = rememberNow().value.toLocalDate()
+            val first = when (mux.status) {
+                MuxStatus.Synced -> text.get("header", "sync_synced")
+                MuxStatus.SignedOut -> text.get("header", "sync_signed_out")
+                else -> text.get("header", "sync_saved")
+            }
+            val at = mux.syncedAt
+            val second = when {
+                at == null -> text.get("header", "sync_never")
+                at.toLocalDate() == today -> text.get("header", "sync_at_time", mapOf("time" to hhmm(at)))
+                else -> text.get("header", "sync_at_day", mapOf("day" to "${at.dayOfMonth}", "month" to at.month.shortName()))
+            }
+            ItemLines(first, second)
+        }
         else -> error("The header has no item called $key")
     }
 }
+
+/** The notebook changed last in Notes, or null while the list is read or when it cannot be. */
+@Composable
+private fun lastNotebook(): Notebook? = (rememberNotebooks() as? NotebookLoad.Read)?.rows?.let { recentFirst(it).firstOrNull() }
+
+// The last notebook's title in bold, over its pages and when it was changed, as on a tile.
+@Composable
+private fun notebookLines(last: Notebook?): ItemLines {
+    val text = LocalLauncher.current.settings.text
+    if (last == null) return ItemLines(text.get("header", "notebook_none"), "")
+    val zone = ZoneId.systemDefault()
+    return ItemLines(last.title, tileMeta(last, LocalDate.now(zone), zone))
+}
+
+private fun hhmm(at: LocalDateTime) = "%02d:%02d".format(at.hour, at.minute)
 
 // The gap the clock's slash keeps from the clock's first digit.
 private val CLOCK_GAP = 4.dp

@@ -533,10 +533,12 @@ Sources and what each needs:
 | Bluetooth, line one | `BluetoothAdapter` state and its `ACTION_STATE_CHANGED` broadcast | Nothing from Android 12 on, to be confirmed against the Android reference |
 | Bluetooth, line two | A count of connected devices | `BLUETOOTH_CONNECT`, which Android shows the owner as Nearby devices. Off by default (`header.bluetooth_devices`) |
 | Storage | `StatFs` on the data directory | Nothing |
-| Next event | `CalendarContract` | `READ_CALENDAR`, asked at run time |
-| Last notebook | The Boox Notes list | The route under "Boox Notes app" |
+| Next event | `CalendarContract`, and the timed entries of Mux's day. The first one today that starts from now on | `READ_CALENDAR`, asked at run time. Built 16 Dec 2026 |
+| Last notebook | The Boox Notes list: its title over its pages and when it changed. A tap opens it | The route under "Boox Notes app". Built 16 Dec 2026 |
 | Front light, refresh mode | Boox settings | Not read on the tablet yet |
-| Tasks, inbox, timer, sync | A Mux summary | Not built |
+| Tasks | Mux's Today module: the day's entries from the task list, open and done. Without it, the picked and due today lists | The Mux sign-in. Built 16 Dec 2026 |
+| Sync | When the Mux lists last synced, and whether the saved copy is showing | The Mux sign-in. Built 16 Dec 2026 |
+| Inbox, timer | A Mux summary | Not built |
 
 Notes on the battery's second line. A device that does not report a property returns `Integer.MIN_VALUE`, and the line is then left empty. The sign and the unit of the current differ between devices, so check the number against `adb shell dumpsys battery` before trusting it. The charge counter can be checked the same way: `dumpsys battery` prints it as "Charge counter". Read both values on the clock's minute tick, so the item adds no redraws of its own.
 

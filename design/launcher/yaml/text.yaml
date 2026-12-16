@@ -43,6 +43,15 @@ launcher:
     next_time: "Next {time}"                        # Next 09:30, over the event's title
     next_none: "No events"
     next_none_line: "today"
+    notebook_none: "No notebooks"                  # the notebook item when Notes lists none
+    tasks_open: "{count} to do"                     # 3 to do, today's tasks in μx still open
+    tasks_done: "{count} done"                      # 2 done
+    sync_synced: "Synced"                           # the sync item, when the last sync with μx worked
+    sync_saved: "Saved copy"                        # when the last sync failed and the saved lists show
+    sync_signed_out: "Signed out"                   # when μx wants the owner to sign in again
+    sync_at_time: "{time}"                          # 08:14, the last sync today
+    sync_at_day: "{day} {month}"                    # 15 Dec, the last sync before today
+    sync_never: "not yet"                           # no sync has worked on this tablet
     search_label: "Search"
     search_placeholder: "Search notebooks, apps and μx"
     search_placeholder_local: "Search notebooks and apps"   # used in B and C, where μx has its own pane or its own add field
