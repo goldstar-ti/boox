@@ -22,7 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -220,7 +219,7 @@ private fun NotebookTile(notebook: Notebook, meta: String, gapCells: Int, onClic
         }
     }
     Column(modifier.tap(onClick).padding(top = cellsDp(gapCells))) {
-        Box(Modifier.fillMaxWidth().height(cellsDp(8)).ruleBox(env.rulePx), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(cellsDp(8)).ruleBox(env.rulePx, env.colours.ink), contentAlignment = Alignment.Center) {
             val image = thumbnail
             when {
                 image != null -> Image(
@@ -229,7 +228,7 @@ private fun NotebookTile(notebook: Notebook, meta: String, gapCells: Int, onClic
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize().padding(with(LocalDensity.current) { env.rulePx.toDp() }),
                 )
-                notebook.type == FOLDER_TYPE -> ChromeIcon("files", env.cellPx * 2, env.settings.launcher.icons.tablerStroke, Color.Black)
+                notebook.type == FOLDER_TYPE -> ChromeIcon("files", env.cellPx * 2, env.settings.launcher.icons.tablerStroke, env.colours.ink)
             }
         }
         Box(Modifier.fillMaxWidth().height(cellsDp(1)), contentAlignment = Alignment.CenterStart) {
@@ -251,21 +250,21 @@ private fun NewGroup(onQuick: () -> Unit, modifier: Modifier) {
     val env = LocalLauncher.current
     val navigator = LocalNavigator.current
     val text = env.settings.text
-    Row(modifier.ruleBox(env.rulePx)) {
+    Row(modifier.ruleBox(env.rulePx, env.colours.ink)) {
         Row(
-            Modifier.weight(1f).fillMaxSize().background(Color.Black),
+            Modifier.weight(1f).fillMaxSize().background(env.colours.ink),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         ) {
-            ChromeIcon("new", env.cellPx, env.settings.launcher.icons.tablerStroke, Color.White)
-            LText(text.get("notebooks", "new_group"), role = "button", color = Color.White)
+            ChromeIcon("new", env.cellPx, env.settings.launcher.icons.tablerStroke, env.colours.paper)
+            LText(text.get("notebooks", "new_group"), role = "button", color = env.colours.paper)
         }
         for (kind in env.settings.launcher.notebooks.newGroup) {
             Box(
                 Modifier
                     .weight(1f)
                     .fillMaxSize()
-                    .ruleStart(env.rulePx)
+                    .ruleStart(env.rulePx, env.colours.ink)
                     // Quick makes a notebook at once. The others open the name builder, unless
                     // config.yaml turns it off (name_builder: false), when they act like Quick.
                     .tap(

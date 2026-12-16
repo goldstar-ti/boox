@@ -53,7 +53,7 @@ data class WidgetRow(
     val time: String = "",
     // Tick rows: the box is filled.
     val done: Boolean = false,
-    // Day rows: black with white text, for the row that is happening now.
+    // Day rows: drawn in reverse, paper on ink, for the row that is happening now.
     val inverted: Boolean = false,
     val onClick: (() -> Unit)? = null,
     // Tick rows: a tap on the box. Kept apart from onClick so the row can open something else.
@@ -79,6 +79,7 @@ fun Widget(
 ) {
     val env = LocalLauncher.current
     val rule = env.rulePx.toFloat()
+    val ink = env.colours.ink
     val rowHeight = cellsDp(2)
 
     Column(
@@ -86,23 +87,23 @@ fun Widget(
             drawContent()
             // Down each side and along the bottom, inside the widget's own cells. Drawn over
             // the rows, so a row's own background does not hide them.
-            drawRect(Color.Black, Offset.Zero, Size(rule, size.height))
-            drawRect(Color.Black, Offset(size.width - rule, 0f), Size(rule, size.height))
-            drawRect(Color.Black, Offset(0f, size.height - rule), Size(size.width, rule))
+            drawRect(ink, Offset.Zero, Size(rule, size.height))
+            drawRect(ink, Offset(size.width - rule, 0f), Size(rule, size.height))
+            drawRect(ink, Offset(0f, size.height - rule), Size(size.width, rule))
         },
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .height(rowHeight)
-                .background(Color.Black)
+                .background(env.colours.ink)
                 .tap(onStrip)
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            LText(title, role = "subheading", color = Color.White, modifier = Modifier.weight(1f))
-            if (right.isNotEmpty()) LText(right, role = "subheading", color = Color.White)
+            LText(title, role = "subheading", color = env.colours.paper, modifier = Modifier.weight(1f))
+            if (right.isNotEmpty()) LText(right, role = "subheading", color = env.colours.paper)
         }
 
         for (index in 0 until rowCount) {
@@ -119,12 +120,12 @@ fun Widget(
 @Composable
 private fun WidgetRowView(row: WidgetRow, kind: RowKind, modifier: Modifier) {
     val env = LocalLauncher.current
-    val ink = if (row.inverted) Color.White else Color.Black
-    val paper = if (row.inverted) Color.Black else Color.White
+    val ink = if (row.inverted) env.colours.paper else env.colours.ink
+    val paper = if (row.inverted) env.colours.ink else env.colours.paper
     Row(
         modifier
             .background(paper)
-            .ruleTop(env.rulePx)
+            .ruleTop(env.rulePx, env.colours.ink)
             .tap(row.onClick)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -146,7 +147,8 @@ private fun WidgetRowView(row: WidgetRow, kind: RowKind, modifier: Modifier) {
 
 @Composable
 private fun BlankRow(modifier: Modifier) {
-    Box(modifier.ruleTop(LocalLauncher.current.rulePx))
+    val env = LocalLauncher.current
+    Box(modifier.ruleTop(env.rulePx, env.colours.ink))
 }
 
 // A box of one cell with a rule round it, filled when the task is done.
@@ -156,13 +158,13 @@ private fun TickBox(done: Boolean) {
     Box(
         Modifier
             .size(cellsDp(1))
-            .background(if (done) Color.Black else Color.White)
-            .ruleBox(env.rulePx),
+            .background(if (done) env.colours.ink else env.colours.paper)
+            .ruleBox(env.rulePx, env.colours.ink),
     )
 }
 
 /** A rule along the top edge, inside the component's cells. */
-fun Modifier.ruleTop(rulePx: Int, color: Color = Color.Black): Modifier = drawBehind {
+fun Modifier.ruleTop(rulePx: Int, color: Color): Modifier = drawBehind {
     drawRect(color, Offset.Zero, Size(size.width, rulePx.toFloat()))
 }
 

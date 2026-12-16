@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.CellGrid
 import com.tifunction.xo.muxlauncher.ui.grid.cell
@@ -56,7 +55,7 @@ fun LauncherFrame(
     val env = LocalLauncher.current
     val settings = env.settings
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color.White)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(env.colours.paper)) {
         // Wider than tall means landscape: 80 x 60 cells instead of 60 x 80.
         val landscape = constraints.maxWidth > constraints.maxHeight
         val layout = HomeLayout(landscape, settings.grid, settings.launcher.header.searchWidth)
@@ -107,7 +106,7 @@ fun LauncherFrame(
             cellPx = env.cellPx,
             modifier = Modifier.fillMaxSize().then(swipeModifier),
             mirrored = settings.launcher.look.hand == "left",
-            overlay = settings.grid.showOverlay,
+            overlay = if (settings.grid.showOverlay) env.colours.overlay else null,
         ) {
             if (framed) {
                 FramedHeader(frame, run, showClock = "clock" in keys)

@@ -17,7 +17,7 @@ import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.ui.type.LauncherType
 
 /**
- * What every screen needs to draw: the settings, the text styles, and the sizes in device pixels.
+ * What every screen needs to draw: the settings, the text styles, the colours, and the sizes in device pixels.
  * It is passed down with a CompositionLocal, so a component does not need these as parameters.
  */
 class LauncherEnv(
@@ -27,7 +27,8 @@ class LauncherEnv(
     val cellPx: Int,
     // Device pixels in one rule (line). size.rule in config.yaml is in dp, as on the boards.
     val rulePx: Int,
-    val accent: Color,
+    // Every colour the launcher draws, each a swatch from config.yaml.
+    val colours: LauncherColours,
 )
 
 val LocalLauncher = staticCompositionLocalOf<LauncherEnv> {
@@ -49,7 +50,7 @@ fun LauncherTheme(settings: Settings, content: @Composable () -> Unit) {
             ),
             cellPx = settings.grid.cellPx,
             rulePx = with(density) { settings.launcher.size.rule.dp.roundToPx() },
-            accent = parseColour(settings.launcher.look.accent),
+            colours = LauncherColours(settings),
         )
     }
     // config.yaml pen.hold_ms: how long a press must last to count as press and hold.
@@ -63,7 +64,7 @@ fun LauncherTheme(settings: Settings, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalLauncher provides env, LocalViewConfiguration provides viewConfiguration, content = content)
 }
 
-// "#RRGGBB" to a Color.
+// "#RRGGBB" to a Color. The colours to draw come from LauncherColours, which uses this.
 fun parseColour(hex: String): Color {
     val rgb = hex.removePrefix("#").toLong(16)
     return Color((0xFF000000L or rgb))
@@ -72,14 +73,15 @@ fun parseColour(hex: String): Color {
 /**
  * One line of text in one of the nine roles. Capitals come from the role. [sizeDp], [weight],
  * [trackingEm] and [lineHeight] change the role's values for this use only, as the design
- * does for the bold date, the page count and the header clock.
+ * does for the bold date, the page count and the header clock. The text is in the ink
+ * unless [color] says otherwise.
  */
 @Composable
 fun LText(
     text: String,
     role: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Black,
+    color: Color = LocalLauncher.current.colours.ink,
     sizeDp: Double? = null,
     weight: Double? = null,
     trackingEm: Double? = null,

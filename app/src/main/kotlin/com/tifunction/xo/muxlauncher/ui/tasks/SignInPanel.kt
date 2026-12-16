@@ -17,7 +17,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -57,7 +56,7 @@ fun SignInPanel(modifier: Modifier) {
             Modifier
                 .fillMaxWidth()
                 .height(cellsDp(2))
-                .background(Color.Black)
+                .background(env.colours.ink)
                 .tap(
                     if (busy || user.isBlank() || password.isEmpty()) null else ({
                         scope.launch {
@@ -68,7 +67,7 @@ fun SignInPanel(modifier: Modifier) {
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            LText(text.get("mux", if (busy) "signing_in" else "sign_in"), role = "button", color = Color.White)
+            LText(text.get("mux", if (busy) "signing_in" else "sign_in"), role = "button", color = env.colours.paper)
         }
         val why = when (result) {
             SignInResult.Refused -> "sign_in_failed"
@@ -90,11 +89,11 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, secr
             value = value,
             onValueChange = onChange,
             singleLine = true,
-            textStyle = env.type.style("body"),
-            cursorBrush = SolidColor(Color.Black),
+            textStyle = env.type.style("body").copy(color = env.colours.ink),
+            cursorBrush = SolidColor(env.colours.ink),
             visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text),
-            modifier = Modifier.fillMaxWidth().height(cellsDp(2)).ruleBox(env.rulePx).padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().height(cellsDp(2)).ruleBox(env.rulePx, env.colours.ink).padding(horizontal = 8.dp),
             decorationBox = { field -> Box(contentAlignment = Alignment.CenterStart) { field() } },
         )
     }

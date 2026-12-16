@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.notes.BooxNotes
@@ -162,7 +161,7 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
         )
     } else {
         Row(
-            nameRow.ruleBox(env.rulePx).padding(horizontal = 8.dp),
+            nameRow.ruleBox(env.rulePx, env.colours.ink).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -181,8 +180,8 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
     Box(
         Modifier
             .cell(layout.createColumn, layout.nameRow, layout.createWidth, 2)
-            .background(if (ready) env.accent else Color.White)
-            .ruleBox(env.rulePx, if (ready) env.accent else Color.Black)
+            .background(if (ready) env.colours.accent else env.colours.paper)
+            .ruleBox(env.rulePx, if (ready) env.colours.accent else env.colours.ink)
             .tap(
                 when {
                     !ready -> null
@@ -210,7 +209,7 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
         LText(
             text.get("new_notebook", if (adding != null) "add_entry" else "create"),
             role = "button",
-            color = if (ready) Color.White else Color.Black,
+            color = if (ready) env.colours.onAccent else env.colours.ink,
         )
     }
 
@@ -401,7 +400,7 @@ private fun EntryField(label: String, value: String, onValueChange: (String) -> 
     val env = LocalLauncher.current
     val focus = remember { FocusRequester() }
     Row(
-        modifier.ruleBox(env.rulePx).padding(horizontal = 8.dp),
+        modifier.ruleBox(env.rulePx, env.colours.ink).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -410,8 +409,8 @@ private fun EntryField(label: String, value: String, onValueChange: (String) -> 
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
-            textStyle = env.type.style("title"),
-            cursorBrush = SolidColor(Color.Black),
+            textStyle = env.type.style("title").copy(color = env.colours.ink),
+            cursorBrush = SolidColor(env.colours.ink),
             modifier = Modifier.weight(1f).focusRequester(focus),
         )
     }

@@ -48,7 +48,7 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
     // The rule stands on the edge that faces the content: the left edge for a right-hand rail.
     val rightHanded = env.settings.launcher.look.hand == "right"
 
-    Column(modifier.fillMaxSize().then(if (rightHanded) Modifier.ruleStart(env.rulePx) else Modifier)) {
+    Column(modifier.fillMaxSize().then(if (rightHanded) Modifier.ruleStart(env.rulePx, env.colours.ink) else Modifier)) {
         RailButton("tune", text.get("rail", "tune"))
         RailButton("light", text.get("rail", "light"))
         // This button names the current refresh mode, in the mode's own name.
@@ -56,7 +56,7 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
         RailButton("clean", text.get("rail", "clean"))
 
         // The spare space between the groups, closed by a rule like every button.
-        Box(Modifier.weight(1f).fillMaxWidth().ruleBottom(env.rulePx))
+        Box(Modifier.weight(1f).fillMaxWidth().ruleBottom(env.rulePx, env.colours.ink))
 
         for (screen in RailScreen.entries) {
             RailButton(
@@ -87,8 +87,8 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
             label = text.get("rail", "new_note_short"),
             description = text.get("rail", "new_note"),
             heightCells = env.settings.grid.rail.newNote[1],
-            background = env.accent,
-            foreground = Color.White,
+            background = env.colours.accent,
+            foreground = env.colours.onAccent,
             ruleUnder = false,
             onClick = {
                 if (env.settings.launcher.notebooks.nameBuilder) {
@@ -116,8 +116,8 @@ private fun RailButton(
     selected: Boolean = false,
     description: String = label,
     heightCells: Int = LocalLauncher.current.settings.grid.rail.button[1],
-    background: Color = if (selected) Color.Black else Color.White,
-    foreground: Color = if (selected) Color.White else Color.Black,
+    background: Color = if (selected) LocalLauncher.current.colours.ink else LocalLauncher.current.colours.paper,
+    foreground: Color = if (selected) LocalLauncher.current.colours.paper else LocalLauncher.current.colours.ink,
     ruleUnder: Boolean = true,
     onClick: (() -> Unit)? = null,
 ) {
@@ -129,7 +129,7 @@ private fun RailButton(
             .fillMaxWidth()
             .height(with(LocalDensity.current) { (heightCells * env.cellPx).toDp() })
             .background(background)
-            .then(if (ruleUnder) Modifier.ruleBottom(env.rulePx, Color.Black) else Modifier)
+            .then(if (ruleUnder) Modifier.ruleBottom(env.rulePx, env.colours.ink) else Modifier)
             .tap(onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
@@ -149,7 +149,7 @@ private fun PageCount(label: String) {
         Modifier
             .fillMaxWidth()
             .height(with(LocalDensity.current) { (env.settings.grid.rail.pageCount[1] * env.cellPx).toDp() })
-            .ruleBottom(env.rulePx)
+            .ruleBottom(env.rulePx, env.colours.ink)
             .padding(horizontal = 0.dp),
         contentAlignment = Alignment.Center,
     ) {

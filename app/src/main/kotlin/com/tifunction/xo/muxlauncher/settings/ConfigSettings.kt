@@ -20,6 +20,7 @@ data class ConfigFile(
 data class LauncherConfig(
     val home: HomeConfig,
     val look: LookConfig,
+    val colours: ColoursConfig,
     val type: TypeChoiceConfig,
     val size: SizeConfig,
     val status: StatusConfig,
@@ -44,12 +45,28 @@ data class HomeConfig(
 @Serializable
 data class LookConfig(
     val theme: String,
+    // A swatch name from colours.
     val accent: String,
     val hand: String,
     val railWidthDp: Int,
     val unitsPortrait: Int,
     val unitsLandscape: Int,
     val invertSelected: Boolean,
+)
+
+// The colour system: twelve greys and eight muted accents, each a swatch with a name.
+// Every colour setting names one of them. Palette (Palette.kt) turns a name into the colour
+// to draw, and SettingsParser checks the names as the files load.
+@Serializable
+data class ColoursConfig(
+    // False draws each grey as the neutral grey of the same lightness.
+    val tintGreys: Boolean,
+    // Swatch names for the two colours most of the launcher is drawn in.
+    val ink: String,
+    val paper: String,
+    // Swatch name to its colour, written "#RRGGBB".
+    val greys: Map<String, String>,
+    val accents: Map<String, String>,
 )
 
 // The `type` section of config.yaml: the families used by the earlier boards.
@@ -103,6 +120,7 @@ data class HeaderConfig(
     val widths: Map<String, Int>,
     val align: String,
     val divider: String,
+    // A swatch name from colours.
     val dividerColour: String,
     // 0 to 1, applied to dividerColour.
     val dividerOpacity: Double,
@@ -113,6 +131,7 @@ data class HeaderConfig(
     val clockWeight: Int,
     val clockTracking: Double,
     val rule: String,
+    // A swatch name from colours, for the rule under the run and the search field's stroke.
     val ruleColour: String,
     val batterySecond: String,
     // The search field's width as a share of the screen's width.
@@ -256,6 +275,8 @@ data class GridConfig(
     val systemBarRows: Int,
     val rail: RailConfig,
     val showOverlay: Boolean,
+    // A swatch name from launcher.colours, for the overlay's lines.
+    val overlayColour: String,
 )
 
 @Serializable

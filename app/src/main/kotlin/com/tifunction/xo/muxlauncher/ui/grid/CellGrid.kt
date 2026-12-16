@@ -30,24 +30,25 @@ class CellPlacement(
  *
  * [mirrored] flips the grid so column 1 is on the right. That is how the rail moves to
  * the left for a left-handed stylus.
+ *
+ * [overlay] is the colour of the cell lines drawn over everything (grid.show_overlay). Null draws none.
  */
 @Composable
 fun CellGrid(
     cellPx: Int,
     modifier: Modifier = Modifier,
     mirrored: Boolean = false,
-    overlay: Boolean = false,
+    overlay: Color? = null,
     content: @Composable () -> Unit,
 ) {
     // grid.show_overlay in config.yaml: the cells drawn over the screen, as the boards' Grid tweak does.
-    val lines = if (overlay) {
+    val lines = if (overlay != null) {
         Modifier.drawWithContent {
             drawContent()
-            val grey = Color(0xFFBFBFBF)
             var x = 0f
-            while (x <= size.width) { drawLine(grey, Offset(x, 0f), Offset(x, size.height)); x += cellPx }
+            while (x <= size.width) { drawLine(overlay, Offset(x, 0f), Offset(x, size.height)); x += cellPx }
             var y = 0f
-            while (y <= size.height) { drawLine(grey, Offset(0f, y), Offset(size.width, y)); y += cellPx }
+            while (y <= size.height) { drawLine(overlay, Offset(0f, y), Offset(size.width, y)); y += cellPx }
         }
     } else {
         Modifier

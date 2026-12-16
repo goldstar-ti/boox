@@ -40,3 +40,6 @@ local.properties
 
 # Files kept on this machine only: the filled mux.local.yaml (see scripts/mux.local.example.yaml).
 local/
+
+# Temporary files dropped in for one chat. Never committed.
+.scratch/

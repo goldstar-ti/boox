@@ -6,6 +6,7 @@ import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,7 @@ import com.tifunction.xo.muxlauncher.ui.tasks.TasksScreen
 import com.tifunction.xo.muxlauncher.ui.today.TodayScreen
 import kotlinx.coroutines.delay
 import com.tifunction.xo.muxlauncher.ui.LauncherTheme
+import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.home.HomeScreen
 import com.tifunction.xo.muxlauncher.ui.home.RailScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LauncherFrame
@@ -93,7 +95,8 @@ class MainActivity : ComponentActivity() {
                     BackHandler(enabled = navigator.canGoBack) { navigator.back() }
 
                     // The Boox taskbar along the bottom is a system bar. The grid starts above it.
-                    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
+                    // The paper goes under the taskbar's strip too, before the padding keeps the grid above it.
+                    Box(Modifier.fillMaxSize().background(LocalLauncher.current.colours.paper).windowInsetsPadding(WindowInsets.navigationBars)) {
                         LauncherFrame(selected = navigator.screen, onSelect = { navigator.go(it) }) { area ->
                             // A search in the header shows its results in place of the screen.
                             if (navigator.query.isNotBlank()) {

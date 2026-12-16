@@ -102,7 +102,7 @@ Ask Claude Code to publish the files in `design/launcher/project/` to the canvas
 
 - Notebook first. Recent notebooks take the most room on every concept.
 - High density. Lists page; nothing scrolls. Row counts drop when chrome grows so a page always fits.
-- Black and white first. Colour appears only as an accent swatch, and the default accent is black.
+- Black and white first. Colour appears only as an accent swatch, and the default accent is black. Every colour on screen is a swatch of the colour system in `yaml/config.yaml`, apart from the logo's identity colours (see "Colour" under C3).
 - Rules are 2 px at the least. 1 px reads too light on the panel.
 - Right-handed by default, with the rail on the right. A setting moves it left.
 - Text size and chrome size scale separately.
@@ -157,7 +157,7 @@ Each artboard exposes tweaks in the canvas editor. `yaml/config.yaml` carries th
 | Icons | `icons.show` | icon and word, icon, word, monogram and word |
 | Icon set | `icons.set`, `icons.phosphor_weight` | Tabler, Phosphor regular, bold, fill |
 | Icon stroke | `icons.tabler_stroke` | 1 to 2.5 |
-| Accent | `look.accent` | black, red, blue |
+| Accent | `look.accent` | black, red, blue on the boards. In `config.yaml` a swatch name, such as carbon_ink, terracotta_clay or fjord_blue |
 | Hand | `look.hand` | right, left |
 | Status | `status.show` | on, off |
 
@@ -187,7 +187,7 @@ Both sit in the header beside the date. On A and B the time sits on one row with
 
 ## Device notes: Boox Note Air6 C
 
-Specifications from the maker's listing: 10.3 inch Kaleido 3 panel, 1860 x 2480 at 300 ppi in black and white, 150 ppi in colour, Android 16.
+Specifications from the maker's listing: 10.3 inch Kaleido 3 panel, 1860 x 2480 at 300 ppi in black and white, 150 ppi in colour, Android 16. The colour system the owner supplied on 16 Dec 2026 gives the panel as E Ink Kaleido 3 on Carta 1200, with 4,096 colours.
 
 From the Onyx SDK documentation. None of this has been run on the device yet. What has been measured on the device is under "Measured on the device" below.
 
@@ -326,6 +326,7 @@ Quick note. The action `com.onyx.intent.action.QUICK_NOTE` starts `CreateQuickNo
 3. Which refresh modes the SDK accepts on this model, and how Regal behaves on a page with thumbnails.
 4. Whether a minute clock drawn with a partial update leaves visible ghosting between full refreshes.
 5. How the muted Kaleido colour renders the red and blue accents at rule weight.
+6. Whether text in carbon ink (#191919) reads as black on the panel, and how a grey looks with its tint kept (`tint_greys: true`).
 
 ## C3: the cell grid
 
@@ -425,6 +426,56 @@ The Type screen (`C3-type.dc.html`, reached from Tune) lists the roles, shows ev
 
 Board tweaks under Type move groups of roles at once: Grade (all roles), Display weight and Display width (Clock, Heading, Subheading, Label, Numeral), Text weight and Text width (Title, Body, Meta, Button), and X height (YTLC for the text roles).
 
+### Colour
+
+The owner supplied a colour system for the Note Air6 C on 16 Dec 2026: twelve greys and eight muted accents, each with a name and a use. It is in `yaml/config.yaml` under `launcher.colours`. Every colour the app draws is one of these swatches, picked by name in a setting. The one exception is the logo drawn in the identity's three colours (`logo.colour: full`).
+
+| Grey | Colour | L* | Drawn as | Use in the colour system |
+|---|---|---|---|---|
+| canvas_white | #FFFFFF | 100 | #FFFFFF | Page background and open negative space |
+| paper_tint | #EAEFF4 | 94 | #EEEEEE | Subtle card backgrounds and alternating table rows |
+| frost_slate | #DCE2EA | 90 | #E1E1E1 | Hover states, grouped headers and soft panel fills |
+| mist_slate | #CDD5DF | 85 | #D4D4D4 | Dot grids, subtle fills and inactive containers |
+| cloud_steel | #BCC6D3 | 79 | #C5C5C5 | Secondary grid lines, checkboxes and light borders |
+| silver_steel | #AAB5C4 | 73 | #B4B4B4 | Ruled notebook lines and structural dividers |
+| fog_pewter | #96A2B3 | 66 | #A1A1A1 | Disabled labels, muted icons and chart grid lines |
+| pewter_grey | #828FA1 | 59 | #8E8E8E | Captions, axis markers and midtone shading |
+| storm_ash | #6E7B8D | 51 | #7A7A7A | Metadata text, timestamps and medium callout borders |
+| graphite_slate | #5A6778 | 43 | #666666 | Secondary body text, subheadings and medium strokes |
+| obsidian_slate | #343E4B | 26 | #3D3D3D | Primary UI icons, heavy borders and dark accents |
+| carbon_ink | #14191F | 9 | #191919 | Primary body text, fine handwriting and crisp linework |
+
+| Accent | Colour | L* | Without colour | Use in the colour system |
+|---|---|---|---|---|
+| fjord_blue | #4E7A9E | 50 | #767676 | Primary links, active tabs and primary stylus ink |
+| eucalyptus_sage | #5B8773 | 53 | #7E7E7E | Completed tasks, positive status and secondary tags |
+| deep_teal | #47828A | 51 | #797979 | Informational callouts, charts and reference markers |
+| warm_ochre | #C49A45 | 66 | #A0A0A0 | Text highlighter strokes and priority badges |
+| terracotta_clay | #B56555 | 52 | #7B7B7B | Deadlines, alerts and high contrast callout borders |
+| dusty_plum | #856382 | 46 | #6E6E6E | Margin annotations and cross reference tags |
+| sandstone_taupe | #9C846C | 57 | #888888 | Warm neutral dividers, timeline tracks and card accents |
+| sunlit_wash | #EFE4C8 | 91 | #E5E5E5 | Marker background fills and soft highlight shading |
+
+L* is CIE lightness, from 0 for black to 100 for white. It matches the lightness the colour system gives each grey.
+
+How the app draws them:
+
+- Black and white first. The greys carry a slight slate tint, and the panel can show a tint only through its colour layer, at 150 ppi. With `tint_greys: false`, the default, each grey is drawn as the neutral grey of the same lightness (the "Drawn as" column), which the panel shows at its full 300 ppi. `tint_greys: true` keeps the tint; check text on the panel before relying on it.
+- An accent keeps its colour unless `eink.colour` is `none`, which draws every swatch as its neutral grey (the "Without colour" column for the accents).
+- What each setting colours, and the swatch it names:
+  - `colours.ink`, carbon_ink: text, icons, rules, and the black blocks (the ends of the framed header, a selected button, a widget's strip, today on the month).
+  - `colours.paper`, canvas_white: the screen, and text and icons on a black block.
+  - `look.accent`, carbon_ink: the fill of New note on the rail, Write on Diary and Create on New notebook. Text on it is the ink or the paper, whichever stands out more against it, so a light accent such as sunlit_wash stays readable. terracotta_clay and fjord_blue are the nearest to the red and blue on the boards.
+  - `header.divider_colour`, storm_ash at `divider_opacity` 0.5: the slashes between the header's items. The boards draw #808080, and storm_ash is the nearest swatch.
+  - `header.rule_colour`, cloud_steel: the light rule under the run, and the stroke under the search field. The boards draw #BFBFBF, and cloud_steel is the nearest swatch.
+  - `grid.overlay_colour`, cloud_steel: the cell lines that `grid.show_overlay` draws.
+  - `logo.ink` in `yaml/type.yaml`, carbon_ink: the logo in one colour on paper. On the framed header's black block it is drawn in paper. The identity's three colours under `logo.full` are kept as they are: they are not swatches. `eink.colour: none` still draws them as neutral greys.
+- The other swatches are loaded and not used yet.
+- A name that is not a swatch stops the app as the files load, with the key in the message, and the unit tests catch it before the app reaches the tablet.
+- In Kotlin, `settings/Palette.kt` turns a name into the colour to draw, and `ui/LauncherColours.kt` holds the colours the components use. No component names a colour of its own.
+
+The boards still draw in black, white and the greys above. Carbon ink, drawn as #191919, is a step lighter than the black the app drew before, so check text on the panel.
+
 ### Header
 
 The C3 header follows a version the owner drew by hand on the C2 Today and plan board. The logo is the Mux wordmark from the owner's identity canvas: a light micro sign in front of the switch mark, which together read "mux". The owner chose the wordmark for the header over the mark alone (14 Dec 2026). It is drawn as vector paths, 3 cells high, in one ink. The `logoColour` tweak on each C3 board shows it in the identity's three colours. Beside it the date is bold, over a line with the week and the day of the year. The screen name is no longer in the header, since the rail marks the screen and the view titles name its parts. The clock is heavier, and in portrait the rule in front of it stands on the left edge of the field below (column 23 on Home, 17 on Today and Diary). The logo's form, height and colours are in `yaml/type.yaml` under `logo`. At 3 cells the micro sign's stroke is thin, so check it on the panel and raise `height_cells` if it breaks up. The chosen header draws the logo at 3.5 cells (see "Header, as chosen").
@@ -489,7 +540,7 @@ An item:
 
 - Two lines in the `title` role at 13 dp with a 16 dp line. Line one is weight 700. The lower edge of line two's line box is on the bottom edge of the band, which puts its baseline about 3 dp above that edge.
 - Text starts 8 dp to the right of the item's left cell edge. The date is the exception: its text is set flush right and ends 8 dp before its right cell edge.
-- The divider is a slash at 27 dp, weight 300, colour #808080, centred on the item's left cell edge and on the height of the text (25 dp, from the top of the capitals on line one to the baseline of line two). The first item of the run, the date, has none.
+- The divider is a slash at 27 dp, weight 300, colour #808080 (the app draws storm_ash, the nearest swatch: see "Colour"), centred on the item's left cell edge and on the height of the text (25 dp, from the top of the capitals on line one to the baseline of line two). The first item of the run, the date, has none.
 
 The clock:
 
@@ -516,7 +567,7 @@ The owner drew a second header on 16 Dec 2026, and it is now the default (`launc
 
 The rule:
 
-- One stroke of `size.rule`, in #BFBFBF, which is black at a quarter strength. It lies on the top edge of row 6, right under the text.
+- One stroke of `size.rule`, in #BFBFBF, which is black at a quarter strength (the app draws cloud_steel, the nearest swatch: see "Colour"). It lies on the top edge of row 6, right under the text.
 - It runs from the left edge of the date to the slash in front of the clock. Nothing is drawn under the logo or the clock.
 - `header.rule` can bring back the black rule under the whole band (`band`) or draw none (`none`).
 

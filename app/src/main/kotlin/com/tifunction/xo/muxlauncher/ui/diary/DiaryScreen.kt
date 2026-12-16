@@ -16,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -223,11 +222,11 @@ private fun TodaysPage(page: DiaryPage?, onWrite: () -> Unit, modifier: Modifier
                 .align(Alignment.BottomEnd)
                 .width(cellsDp(6))
                 .height(cellsDp(2))
-                .background(env.accent)
+                .background(env.colours.accent)
                 .tap(onWrite),
             contentAlignment = Alignment.Center,
         ) {
-            LText(text.get("mux", "write"), role = "button", color = Color.White)
+            LText(text.get("mux", "write"), role = "button", color = env.colours.onAccent)
         }
     }
 }
@@ -254,7 +253,7 @@ private fun MonthWidget(today: LocalDate, written: Map<LocalDate, DiaryPage>, mo
             kind = RowKind.Pair,
             modifier = Modifier.fillMaxWidth().height(cellsDp(2)),
         )
-        Column(Modifier.fillMaxSize().ruleBox(env.rulePx)) {
+        Column(Modifier.fillMaxSize().ruleBox(env.rulePx, env.colours.ink)) {
             Row(Modifier.fillMaxWidth().height(cellsDp(2))) {
                 for (d in DayOfWeek.entries) {
                     Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -263,7 +262,7 @@ private fun MonthWidget(today: LocalDate, written: Map<LocalDate, DiaryPage>, mo
                 }
             }
             for (week in 0 until 6) {
-                Row(Modifier.fillMaxWidth().height(cellsDp(2)).ruleTop(env.rulePx)) {
+                Row(Modifier.fillMaxWidth().height(cellsDp(2)).ruleTop(env.rulePx, env.colours.ink)) {
                     for (col in 0 until 7) {
                         val date = first.plusDays((week * 7 + col - lead).toLong())
                         val inMonth = date.month == today.month
@@ -274,15 +273,15 @@ private fun MonthWidget(today: LocalDate, written: Map<LocalDate, DiaryPage>, mo
                                 .weight(1f)
                                 .fillMaxSize()
                                 // Only today has a fill: a white fill would hide the week's rule.
-                                .then(if (isToday) Modifier.background(Color.Black) else Modifier)
+                                .then(if (isToday) Modifier.background(env.colours.ink) else Modifier)
                                 .tap(page?.let { { context.startSafely(BooxNotes.openIntent(it.notebook)) } }),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (inMonth) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    LText("${date.dayOfMonth}", role = "numeral", color = if (isToday) Color.White else Color.Black)
+                                    LText("${date.dayOfMonth}", role = "numeral", color = if (isToday) env.colours.paper else env.colours.ink)
                                     if (page != null) {
-                                        Box(Modifier.width(cellsDp(1)).height(rule).background(if (isToday) Color.White else Color.Black))
+                                        Box(Modifier.width(cellsDp(1)).height(rule).background(if (isToday) env.colours.paper else env.colours.ink))
                                     }
                                 }
                             }

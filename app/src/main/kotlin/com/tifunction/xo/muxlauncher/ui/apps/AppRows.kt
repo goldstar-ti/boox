@@ -16,7 +16,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
@@ -111,7 +110,7 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
     val source = remember { MutableInteractionSource() }
     Row(
         modifier
-            .ruleTop(env.rulePx)
+            .ruleTop(env.rulePx, env.colours.ink)
             .combinedClickable(
                 interactionSource = source,
                 indication = null,
@@ -127,7 +126,7 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
             if (bitmap != null) {
                 Image(bitmap.asImageBitmap(), contentDescription = null, colorFilter = grey, modifier = Modifier.size(cellsDp(1.5)))
             } else if (entry.action.isNotEmpty()) {
-                ChromeIcon("tune", (env.cellPx * 1.5f).toInt(), env.settings.launcher.icons.tablerStroke, Color.Black)
+                ChromeIcon("tune", (env.cellPx * 1.5f).toInt(), env.settings.launcher.icons.tablerStroke, env.colours.ink)
             }
         }
         LText(entry.label, role = "body", modifier = Modifier.weight(1f))
@@ -143,11 +142,11 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
 fun GroupTitle(group: AppGroup, onOpen: () -> Unit, modifier: Modifier) {
     val env = LocalLauncher.current
     Row(
-        modifier.ruleTop(env.rulePx).tap(onOpen).padding(horizontal = 4.dp),
+        modifier.ruleTop(env.rulePx, env.colours.ink).tap(onOpen).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LText(group.label, role = "label", modifier = Modifier.weight(1f))
         LText(env.settings.text.get("apps", "group_count", mapOf("count" to "${group.apps.size}")), role = "label")
-        ChromeIcon("fwd", env.cellPx, env.settings.launcher.icons.tablerStroke, Color.Black)
+        ChromeIcon("fwd", env.cellPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
     }
 }

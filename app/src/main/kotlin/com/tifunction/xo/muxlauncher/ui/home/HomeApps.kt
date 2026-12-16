@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.apps.AppEntry
 import com.tifunction.xo.muxlauncher.apps.AppGroup
@@ -60,7 +59,7 @@ fun HomeApps(body: HomeBody) {
             LText(text.get("apps", "heading"), role = "heading", modifier = Modifier.weight(1f))
             Row(Modifier.tap(openAll), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 LText(text.get("apps", "all"), role = "button")
-                ChromeIcon("fwd", env.cellPx, env.settings.launcher.icons.tablerStroke, Color.Black)
+                ChromeIcon("fwd", env.cellPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
             }
         }
     }

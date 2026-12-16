@@ -23,7 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
@@ -37,7 +36,6 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
-import com.tifunction.xo.muxlauncher.ui.parseColour
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.status.rememberBatteryReading
 import com.tifunction.xo.muxlauncher.ui.status.rememberBluetoothOn
@@ -153,14 +151,15 @@ private fun androidx.compose.foundation.layout.BoxScope.Divider(top: Boolean) {
 // The slash itself, centred in a box 12 dp wide and as tall as the item text.
 @Composable
 private fun DividerGlyph(modifier: Modifier) {
-    val header = LocalLauncher.current.settings.launcher.header
+    val env = LocalLauncher.current
+    val header = env.settings.launcher.header
     Box(modifier.size(DIVIDER_WIDTH, DIVIDER_HEIGHT), contentAlignment = Alignment.Center) {
         LText(
             text = header.divider,
             role = "title",
             // The slash is taller than its box. Unbounded lets it centre on the box instead of being cut.
             modifier = Modifier.wrapContentSize(unbounded = true),
-            color = parseColour(header.dividerColour).copy(alpha = header.dividerOpacity.toFloat()),
+            color = env.colours.divider,
             sizeDp = header.dividerSize,
             weight = header.dividerWeight.toDouble(),
             lineHeight = 1.0,
@@ -190,7 +189,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TwoLineText(lines: ItemL
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
             if (lines.icon != null && lines.first.isNotEmpty()) {
                 val iconPx = with(LocalDensity.current) { 13.dp.roundToPx() }
-                ChromeIcon(lines.icon, iconPx, env.settings.launcher.icons.tablerStroke, Color.Black)
+                ChromeIcon(lines.icon, iconPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
             }
             LText(lines.first, role = "title", weight = 700.0, lineHeight = LINE)
         }
@@ -234,7 +233,7 @@ private fun androidx.compose.foundation.layout.BoxScope.IconItem(key: String, to
             .padding(start = TEXT_INSET)
             .semantics { contentDescription = description },
     ) {
-        ChromeIcon(icon, sizePx, env.settings.launcher.icons.tablerStroke, Color.Black)
+        ChromeIcon(icon, sizePx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
     }
 }
 
@@ -402,7 +401,7 @@ fun ItemsRule(modifier: Modifier = Modifier) {
                 .padding(start = 7.dp)
                 .fillMaxWidth()
                 .height(thickness)
-                .background(parseColour(env.settings.launcher.header.ruleColour)),
+                .background(env.colours.lightRule),
         )
     }
 }
@@ -413,7 +412,7 @@ fun BandRule(modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
     val thickness = with(LocalDensity.current) { (env.rulePx * 2).toDp() }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Box(Modifier.fillMaxWidth().height(thickness).background(Color.Black))
+        Box(Modifier.fillMaxWidth().height(thickness).background(env.colours.ink))
     }
 }
 
@@ -438,13 +437,13 @@ fun SearchField(modifier: Modifier = Modifier) {
 
     Row(
         modifier = modifier
-            .ruleBottom(env.rulePx, parseColour(env.settings.launcher.header.ruleColour))
+            .ruleBottom(env.rulePx, env.colours.lightRule)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(Modifier.semantics { contentDescription = text.get("header", "search_label") }) {
-            ChromeIcon("search", env.cellPx, env.settings.launcher.icons.tablerStroke, Color.Black)
+            ChromeIcon("search", env.cellPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
         }
         BasicTextField(
             value = query,
@@ -452,8 +451,8 @@ fun SearchField(modifier: Modifier = Modifier) {
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-            textStyle = env.type.style("body"),
-            cursorBrush = SolidColor(Color.Black),
+            textStyle = env.type.style("body").copy(color = env.colours.ink),
+            cursorBrush = SolidColor(env.colours.ink),
             modifier = Modifier.weight(1f),
             decorationBox = { field ->
                 Box(contentAlignment = Alignment.CenterStart) {
@@ -467,11 +466,12 @@ fun SearchField(modifier: Modifier = Modifier) {
 
 @Composable
 private fun logoColours(): LogoColours {
-    val logo = LocalLauncher.current.settings.type.logo
+    val env = LocalLauncher.current
+    val logo = env.settings.type.logo
     return if (logo.colour == "full") {
-        LogoColours(parseColour(logo.full.mu), parseColour(logo.full.arms), parseColour(logo.full.bar))
+        env.colours.logoFull
     } else {
-        LogoColours.ink(parseColour(logo.ink))
+        LogoColours.ink(env.colours.logoInk)
     }
 }
 

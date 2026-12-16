@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -57,6 +56,6 @@ fun ArrowButton(icon: String, label: String, onClick: (() -> Unit)?) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        ChromeIcon(icon, env.cellPx, env.settings.launcher.icons.tablerStroke, Color.Black)
+        ChromeIcon(icon, env.cellPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
     }
 }
