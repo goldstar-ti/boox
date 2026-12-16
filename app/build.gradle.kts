@@ -54,6 +54,14 @@ dependencies {
     // Mux answers in JSON. The same @Serializable classes read it, so JSON costs one module.
     implementation(libs.kotlinx.serialization.json)
 
+    // The Onyx SDK's device module: full refresh, refresh mode and front light on a Boox
+    // tablet (see eink/Onyx.kt). The larger onyxsdk-base is left out: it brings many
+    // libraries and permissions the launcher has no use for.
+    implementation(libs.onyxsdk.device)
+    // The SDK reaches Boox's additions to Android by reflection. Android 9 and later block
+    // reflection on hidden classes; this library lifts the block (see LauncherApp.kt).
+    implementation(libs.hiddenapibypass)
+
     testImplementation(libs.junit)
 }
 

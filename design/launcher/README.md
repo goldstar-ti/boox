@@ -189,7 +189,15 @@ Both sit in the header beside the date. On A and B the time sits on one row with
 
 Specifications from the maker's listing: 10.3 inch Kaleido 3 panel, 1860 x 2480 at 300 ppi in black and white, 150 ppi in colour, Android 16. The colour system the owner supplied on 16 Dec 2026 gives the panel as E Ink Kaleido 3 on Carta 1200, with 4,096 colours.
 
-From the Onyx SDK documentation. None of this has been run on the device yet. What has been measured on the device is under "Measured on the device" below.
+In the app since 16 Dec 2026 (`eink/Onyx.kt`), each call copied from Onyx's demo app and not yet run on the tablet:
+
+- Clean: `EpdController.repaintEveryThing(UpdateMode.GC)`, from `EpdDemoActivity`.
+- Refresh mode: `Device.currentDevice().getAppScopeRefreshMode()` and `setAppScopeRefreshMode(UpdateOption)`, from `RefreshModeDemoActivity`. The options are `NORMAL`, `FAST_QUALITY`, `REGAL`, `FAST` and `FAST_X`, and they apply to this app only.
+- Light: `BrightnessController.getBrightnessType` and `getBrightnessProvider`, then `isLightOn` and `toggle` on each part of the light, from `FrontLightFactory` and its light models.
+- The SDK is `com.onyx.android.sdk:onyxsdk-device:1.3.7` (6 Nov 2026) from `http://repo.boox.com/repository/maven-public/`. It reflects on Boox's additions to Android, so the app calls `HiddenApiBypass.addHiddenApiExemptions("")` at start, as the demo does. The demo's README names older versions than its own build file; the build file and the server are the ones to trust.
+- `applyApplicationFastMode`, listed below from the docs, is not in `EpdController` 1.3.7.
+
+From the Onyx SDK documentation. Apart from the calls above, none of this is in the app. What has been measured on the device is under "Measured on the device" below.
 
 - Update modes per view: `DU`, `DU_QUALITY`, `GU`, `GC`, `ANIMATION`, `ANIMATION_QUALITY`, `REGAL`, `REGAL_D`. `GU_FAST` and `GC_4` are marked deprecated.
 - `EpdController.setViewDefaultUpdateMode(view, UpdateMode.GU)` sets a view's mode. `EpdController.invalidate(view, UpdateMode.GC)` forces one full refresh, which suits a Clean button.

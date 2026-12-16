@@ -8,6 +8,8 @@ activityCompose = "1.13.0"
 kaml = "0.104.0"
 serialization = "1.13.0"
 junit = "4.13.2"
+onyxDevice = "1.3.7"
+hiddenApiBypass = "4.3"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -16,6 +18,8 @@ androidx-compose-foundation = { module = "androidx.compose.foundation:foundation
 kaml = { module = "com.charleskorn.kaml:kaml", version.ref = "kaml" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+onyxsdk-device = { module = "com.onyx.android.sdk:onyxsdk-device", version.ref = "onyxDevice" }
+hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenApiBypass" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

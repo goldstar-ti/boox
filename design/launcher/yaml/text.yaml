@@ -358,6 +358,11 @@ launcher:
     light: "Light"                                  # front light
     regal: "Regal"                                  # current refresh mode. Shows the mode's own name.
     clean: "Clean"                                  # full refresh to clear ghosting
+    # What a screen reader says for the three e-ink buttons.
+    light_on: "Turn the front light on"
+    light_off: "Turn the front light off"
+    refresh_mode: "Refresh mode: {mode}. Tap for the next mode"
+    clean_long: "Refresh the whole screen"
     files: "Files"
     μx: "μx"
     apps: "Apps"
@@ -374,10 +379,18 @@ launcher:
 
   refresh_modes:
     # Names the launcher shows for each refresh mode. The left side is fixed.
-    regal: "Regal"
+    # The first five are the modes an app can set for itself, named as the Onyx SDK names them
+    # (NORMAL, FAST_QUALITY, REGAL, FAST, FAST_X). The rail button steps through them in this
+    # order. The Boox E-Ink Centre may use other words for the same modes; change the right
+    # side to match once they are compared on the tablet. Keep each short: the rail is 3 cells wide.
+    normal: "Normal"                                # good quality, for reading text
+    fast_quality: "Quality"                         # slight ghosting, for skimming
+    regal: "Regal"                                  # least ghosting on light backgrounds
+    fast: "Fast"                                    # heavier ghosting, for scrolling
+    fast_x: "Fast X"                                # loses detail, for web pages and video
+    # Names from Boox material for the system's own modes. Not used by the rail button.
     speed: "Speed"
     smooth: "Smooth"
     hd: "HD"
     balanced: "Balanced"
-    fast: "Fast"
     ultrafast: "Ultrafast"

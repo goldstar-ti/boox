@@ -194,13 +194,17 @@ class HomeScreenTest {
         text.get("header", "battery_current", mapOf("ma" to "-212"))
         text.get("header", "storage_free", mapOf("free" to "41"))
         text.get("header", "storage_total", mapOf("total" to "64"))
-        for (key in listOf("tune", "light", "clean", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
+        for (key in listOf("tune", "light", "light_on", "light_off", "clean", "clean_long", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
             text.get("rail", key)
         }
         text.get("rail", "page", mapOf("page" to "1", "pages" to "1"))
         for (key in listOf("nav_home", "nav_today", "nav_diary")) text.get("mux", key)
         // The Regal button shows the name of the refresh mode set in config.yaml.
         text.get("refresh_modes", settings.launcher.eink.homeRefresh)
+        // The refresh button steps through these, and reads each one's name out.
+        for (mode in com.tifunction.xo.muxlauncher.eink.refreshModes) {
+            text.get("rail", "refresh_mode", mapOf("mode" to text.get("refresh_modes", mode)))
+        }
     }
 
     @Test

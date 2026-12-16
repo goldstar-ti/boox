@@ -9,6 +9,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.tifunction.xo.muxlauncher.eink.Onyx
+import com.tifunction.xo.muxlauncher.eink.nextRefreshMode
+import com.tifunction.xo.muxlauncher.eink.refreshModes
+import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,7 +46,10 @@ import com.tifunction.xo.muxlauncher.ui.widgets.tap
  * The screen buttons switch screens through [onSelect]. Back and Next turn the page of the
  * screen's main list, and the count between them is that list's (see RailPaging). New note
  * opens the New notebook screen, or makes a Quick notebook when the name builder is off.
- * Tune, Light, the refresh mode and Clean need the Onyx SDK and do nothing yet.
+ * Light, the refresh mode and Clean call the Onyx SDK (eink/Onyx.kt): Light turns the front
+ * light on or off and is drawn selected while it is on, the refresh mode button steps this
+ * app through the modes and names the one in use, and Clean does one full refresh.
+ * Tune does nothing yet.
  */
 @Composable
 fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifier = Modifier) {
@@ -49,11 +63,51 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
     val rightHanded = env.settings.launcher.look.hand == "right"
 
     Column(modifier.fillMaxSize().then(if (rightHanded) Modifier.ruleStart(env.rulePx, env.colours.ink) else Modifier)) {
+        // What the tablet reports: this app's refresh mode and whether the front light is on.
+        // Both are read when the launcher comes back to the front (another app or the Boox
+        // control panel may have changed them) and again a moment after a tap here, since
+        // the tablet takes a moment to apply a change. Onyx's demo waits 100 ms the same way.
+        val wake = LocalWake.current
+        var mode by remember { mutableStateOf<String?>(null) }
+        var lightOn by remember { mutableStateOf(false) }
+        var taps by remember { mutableIntStateOf(0) }
+        LaunchedEffect(wake, taps) {
+            if (taps > 0) delay(150)
+            mode = Onyx.refreshMode()
+            lightOn = Onyx.lightOn(context) == true
+        }
+
         RailButton("tune", text.get("rail", "tune"))
-        RailButton("light", text.get("rail", "light"))
-        // This button names the current refresh mode, in the mode's own name.
-        RailButton("regal", text.get("refresh_modes", eink.homeRefresh))
-        RailButton("clean", text.get("rail", "clean"))
+        // config.yaml eink.front_light.show_in_rail: false leaves the button out.
+        if (eink.frontLight.showInRail) {
+            RailButton(
+                "light",
+                text.get("rail", "light"),
+                selected = lightOn,
+                description = text.get("rail", if (lightOn) "light_off" else "light_on"),
+                onClick = {
+                    Onyx.toggleLight(context)
+                    // Show the change at once; the read after the tap puts it right if the tablet said no.
+                    lightOn = !lightOn
+                    taps += 1
+                },
+            )
+        }
+        // This button names the refresh mode in use. Until the tablet reports one, or when the
+        // tablet reports a mode this launcher has no word for, it shows eink.home_refresh.
+        val shown = mode?.takeIf { it in refreshModes } ?: eink.homeRefresh
+        RailButton(
+            "regal",
+            text.get("refresh_modes", shown),
+            description = text.get("rail", "refresh_mode", mapOf("mode" to text.get("refresh_modes", shown))),
+            onClick = {
+                val next = nextRefreshMode(mode)
+                Onyx.setRefreshMode(next)
+                mode = next
+                taps += 1
+            },
+        )
+        RailButton("clean", text.get("rail", "clean"), description = text.get("rail", "clean_long"), onClick = { Onyx.clean() })
 
         // The spare space between the groups, closed by a rule like every button.
         Box(Modifier.weight(1f).fillMaxWidth().ruleBottom(env.rulePx, env.colours.ink))

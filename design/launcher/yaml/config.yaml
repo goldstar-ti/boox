@@ -225,7 +225,10 @@ launcher:
   # ------------------------------------------------------------------ e-ink
   # Mode names follow the Onyx SDK. Check each on the device before relying on it.
   eink:
-    home_refresh: "regal"      # regal | gu | du | gc. Regal is clean for text with little flashing.
+    # normal | fast_quality | regal | fast | fast_x. The name the rail's refresh button shows until the
+    # tablet reports the mode in use. The launcher does not set this mode at start: the button on the
+    # rail changes the mode, and the tablet remembers it.
+    home_refresh: "regal"
     typing_refresh: "du"       # used while a text field has focus
     full_refresh_every: 8      # page turns between full (gc) refreshes. 0 turns this off.
     full_refresh_on_return: true   # one gc when you come back from an app
