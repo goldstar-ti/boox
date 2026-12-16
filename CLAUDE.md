@@ -96,7 +96,9 @@ On 16 Dec 2026 Home gained the Notebooks view (`ui/home/NotebooksView.kt`): the 
 
 Home's canvas of μx widgets is built (16 Dec 2026, `ui/home/HomeCanvas.kt`, not yet seen on the tablet): Day, Waiting and Duties beside Tasks, Projects and This week in portrait, three columns in landscape, each widget's height in proportion to its row count on the C3 Home boards. Inbox, Plan and Diary from the boards have no source and are left off. In landscape the canvas starts right of the apps column (`HomeBody.apps`).
 
-Not done: the apps on Home, and the app list and notebook routes (step 6). Icons use the Tabler set only; `icons.set: phosphor` is not drawn.
+The apps are built (16 Dec 2026, not yet seen on the tablet): `apps/AppGroups.kt` sorts the installed apps into the groups in `config.yaml` (members first, then the rules in order, then the rest group), with tests. Home shows the groups under the notebooks in portrait (Boox on the left, Apps and System on the right) and in a column beside them in landscape, each cut to `rows_portrait` or `rows_landscape` and the cells left. A group's title and All apps open `ui/apps/AppsScreen.kt`, every app by name, paged, with a tab per group. The System group also holds Keyboard and Launcher, which open those settings. Icons are grey unless `eink.colour` is `icons`. Not built: `pinned`, `sort_all` other than name, `group_layout` other than stacked, and `group_order_when_cut`. Screens the rail has no button for open through `ui/screen/Navigator.kt`; Back closes them.
+
+Not done: the New notebook screen. Icons use the Tabler set only; `icons.set: phosphor` is not drawn.
 
 Found while building: a cell is 31 device pixels, not 62 (the docs said 62). The Boox taskbar takes the bottom 126 px, so the grid has 75 rows in portrait and 55 in landscape; the widget rows on the boards need fitting to that. Still untested on the tablet: Home after a reboot, refresh modes, clock ghosting and accent colours. The owner has chosen to leave the last three until later.
 
@@ -107,7 +109,7 @@ Found while building: a cell is 31 device pixels, not 62 (the docs said 62). The
 3. Done on 15 Dec 2026. Load `text.yaml`, `config.yaml`, `type.yaml` and `taxonomy.yaml` into typed Kotlin classes, with a test that the shipped files parse.
 4. Done for the header and rail on 15 Dec 2026. Build the cell grid as a layout that places components by column, row, width and height in cells, and draw the header and rail from the C3 Home board.
 5. Done on 15 Dec 2026, as part of step 4. Map the nine type roles to Roboto Flex variation settings.
-6. Add the app list and app groups. Notebooks are done (16 Dec 2026), and the New notebook screen is not.
+6. Done on 16 Dec 2026: the app list and app groups, and the notebooks. The New notebook screen is not.
 7. Started 16 Dec 2026: the Today, Tasks and Diary screens, and ticking a task done. Home's μx widgets are built too. Next: landscape checks on the tablet.
 
 Treat this order as a starting point. The owner decides.

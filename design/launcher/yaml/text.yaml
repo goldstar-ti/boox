@@ -203,6 +203,14 @@ launcher:
     group_count: "{count}"                          # 12
     group_open: "Open {group}"                      # read out for the title row
     empty: "Nothing pinned. Open All apps and press and hold an app to pin it."
+    # The app groups on Home and the All apps screen (16 Dec 2026).
+    heading: "Apps"
+    everything: "All"                               # the tab that shows every app
+    none: "No apps here."
+    previous: "Previous apps"
+    next: "Next apps"
+    keyboard_settings: "Keyboard"                   # opens the keyboard settings, in the System group
+    home_settings: "Launcher"                       # opens the default home app setting, in the System group
     # Per-app labels live in config.yaml under apps.labels, keyed by package name.
 
   mux:

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.mux.MuxStatus
@@ -28,14 +27,18 @@ import com.tifunction.xo.muxlauncher.ui.home.HomeScreen
 import com.tifunction.xo.muxlauncher.ui.home.RailScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LauncherFrame
 import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
+import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
+import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
+import com.tifunction.xo.muxlauncher.ui.screen.Navigator
+import com.tifunction.xo.muxlauncher.ui.apps.AppsScreen
+import com.tifunction.xo.muxlauncher.ui.newnotebook.NewNotebookScreen
 
 // ComponentActivity is the plain base class Compose needs. We avoid AppCompatActivity
 // because the launcher uses no AppCompat widgets, so it would only add weight.
 class MainActivity : ComponentActivity() {
 
-    // The screen the rail has selected. Four screens and no back stack need no navigation
-    // library: one value, which Back and the Home key set back to Home.
-    private val screen = mutableStateOf(RailScreen.Home)
+    // The screen the rail has selected, and any screen open over it (see Navigator).
+    private val navigator = Navigator()
 
     // The Mux lists and their saved copies, made once for the life of the activity.
     private val mux by lazy { MuxStore(filesDir) }
@@ -47,7 +50,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Turning the tablet makes a new activity. Keep the screen the owner was on.
         savedInstanceState?.getString(SCREEN_KEY)?.let { name ->
-            RailScreen.entries.firstOrNull { it.name == name }?.let { screen.value = it }
+            RailScreen.entries.firstOrNull { it.name == name }?.let { navigator.go(it) }
         }
 
         // Read the YAML files now. A file that does not parse stops the app here, with the
@@ -67,18 +70,22 @@ class MainActivity : ComponentActivity() {
                         delay(settings.launcher.mux.syncMinutes * 60_000L)
                     }
                 }
-                CompositionLocalProvider(LocalWake provides wake.intValue, LocalMux provides mux) {
-                    // Back on any other screen returns to Home. On Home it does nothing.
-                    BackHandler(enabled = screen.value != RailScreen.Home) { screen.value = RailScreen.Home }
+                CompositionLocalProvider(LocalWake provides wake.intValue, LocalMux provides mux, LocalNavigator provides navigator) {
+                    // Back closes an extra screen, then returns to Home. On Home it does nothing.
+                    BackHandler(enabled = navigator.canGoBack) { navigator.back() }
 
                     // The Boox taskbar along the bottom is a system bar. The grid starts above it.
                     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
-                        LauncherFrame(selected = screen.value, onSelect = { screen.value = it }) { area ->
-                            when (screen.value) {
-                                RailScreen.Home -> HomeScreen(area)
-                                RailScreen.Tasks -> TasksScreen(area)
-                                RailScreen.Today -> TodayScreen(area)
-                                RailScreen.Diary -> DiaryScreen(area)
+                        LauncherFrame(selected = navigator.screen, onSelect = { navigator.go(it) }) { area ->
+                            when (val extra = navigator.extra) {
+                                is ExtraScreen.Apps -> AppsScreen(area, extra.group)
+                                is ExtraScreen.NewNotebook -> NewNotebookScreen(area, extra.kind)
+                                null -> when (navigator.screen) {
+                                    RailScreen.Home -> HomeScreen(area)
+                                    RailScreen.Tasks -> TasksScreen(area)
+                                    RailScreen.Today -> TodayScreen(area)
+                                    RailScreen.Diary -> DiaryScreen(area)
+                                }
                             }
                         }
                     }
@@ -95,12 +102,12 @@ class MainActivity : ComponentActivity() {
     // The Home key, pressed while the launcher is already open, brings Home back.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.hasCategory(Intent.CATEGORY_HOME)) screen.value = RailScreen.Home
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) navigator.go(RailScreen.Home)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString(SCREEN_KEY, screen.value.name)
+        outState.putString(SCREEN_KEY, navigator.screen.name)
     }
 
     private companion object {

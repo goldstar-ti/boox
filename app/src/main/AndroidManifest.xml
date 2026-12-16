@@ -18,6 +18,22 @@
          manifest names them, and its notebook list is read from its content provider. -->
     <queries>
         <package android:name="com.onyx.android.note" />
+        <!-- The app list: every app with a launcher screen, and the launchers, keyboards and
+             settings app the System group matches on (config.yaml apps.groups). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
     </queries>
 
     <application

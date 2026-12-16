@@ -1,0 +1,70 @@
+package com.tifunction.xo.muxlauncher.ui.apps
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.tifunction.xo.muxlauncher.ui.LText
+import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.grid.cell
+import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
+import com.tifunction.xo.muxlauncher.ui.widgets.TabButton
+import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
+import com.tifunction.xo.muxlauncher.ui.widgets.pageOf
+
+/** Columns of app rows on the All apps screen: how many, how wide, and rows in each. Pure, for the tests. */
+data class AppGrid(val columns: Int, val width: Int, val rows: Int)
+
+// A column is about 13 cells wide with a cell between columns: 4 in portrait, 5 in landscape.
+fun appGrid(area: ScreenArea, top: Int): AppGrid {
+    val columns = (area.columns + 1) / 14
+    return AppGrid(columns = columns, width = (area.columns + 1) / columns - 1, rows = (area.lastRow - top + 1) / 2)
+}
+
+/**
+ * All apps, by name, paged: a tab for every app and one for each group, then columns of app
+ * rows. Nothing scrolls; the arrows by the title turn the page. Opened from Home with the
+ * whole list or with one group chosen.
+ */
+@Composable
+fun AppsScreen(area: ScreenArea, group: String?) {
+    val text = LocalLauncher.current.settings.text
+    val groups = rememberAppGroups()
+    var chosen by remember(group) { mutableStateOf(group) }
+    var page by remember(chosen) { mutableIntStateOf(1) }
+
+    val all = groups.orEmpty().flatMap { it.apps }.distinct().sortedBy { it.label.lowercase() }
+    val shownGroup = groups?.firstOrNull { it.id == chosen }
+    val apps = shownGroup?.apps ?: all
+    val top = area.firstRow + 4
+    val grid = appGrid(area, top)
+    val shown = pageOf(apps, page, grid.columns * grid.rows)
+
+    ViewTitle(
+        title = shownGroup?.label ?: text.get("apps", "all"),
+        right = if (shown.pages > 1) "${shown.page} / ${shown.pages}" else "${apps.size}",
+        modifier = Modifier.cell(area.firstColumn, area.firstRow, area.columns, 2),
+        previousLabel = text.get("apps", "previous"),
+        nextLabel = text.get("apps", "next"),
+        onPrevious = if (shown.page > 1) ({ page = shown.page - 1 }) else null,
+        onNext = if (shown.page < shown.pages) ({ page = shown.page + 1 }) else null,
+    )
+
+    // Tabs: every app, then each group. 8 cells each with a cell between.
+    val tabs = listOf<Pair<String?, String>>(null to text.get("apps", "everything")) + groups.orEmpty().map { it.id to it.label }
+    tabs.forEachIndexed { index, (id, label) ->
+        TabButton(label, selected = chosen == id, onClick = { chosen = id }, modifier = Modifier.cell(area.firstColumn + 9 * index, area.firstRow + 2, 8, 2))
+    }
+
+    if (groups != null && apps.isEmpty()) {
+        LText(text.get("apps", "none"), role = "body", modifier = Modifier.cell(area.firstColumn, top, area.columns, 2))
+    }
+    shown.items.forEachIndexed { index, app ->
+        val column = index / grid.rows
+        val row = index % grid.rows
+        AppRow(app, Modifier.cell(area.firstColumn + column * (grid.width + 1), top + 2 * row, grid.width, 2))
+    }
+}
