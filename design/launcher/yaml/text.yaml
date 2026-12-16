@@ -195,6 +195,12 @@ launcher:
     taxonomy: "Taxonomy"
     unfiled: "Unfiled notebooks"
     edit_taxonomy: "Edit taxonomy"
+    # The screen as built (16 Dec 2026).
+    name_empty: "Pick from the lists below."
+    type_in_notes: "picked in Notes"               # Pen, picked in Notes
+    folder_root: "Root folder"
+    folder_not_found: "{folder} is not in Notes: root folder"
+    lands_empty: "Nothing here yet."
 
   apps:
     title: "Pinned apps"

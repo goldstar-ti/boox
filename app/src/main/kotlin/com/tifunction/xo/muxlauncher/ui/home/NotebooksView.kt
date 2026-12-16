@@ -51,6 +51,8 @@ import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
 import com.tifunction.xo.muxlauncher.ui.widgets.pageOf
 import com.tifunction.xo.muxlauncher.ui.widgets.perPage
 import com.tifunction.xo.muxlauncher.ui.widgets.TabButton
+import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
+import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -242,6 +244,7 @@ private fun NotebookTile(notebook: Notebook, meta: String, gapCells: Int, onClic
 @Composable
 private fun NewGroup(onQuick: () -> Unit, modifier: Modifier) {
     val env = LocalLauncher.current
+    val navigator = LocalNavigator.current
     val text = env.settings.text
     Row(modifier.ruleBox(env.rulePx)) {
         Row(
@@ -258,7 +261,15 @@ private fun NewGroup(onQuick: () -> Unit, modifier: Modifier) {
                     .weight(1f)
                     .fillMaxSize()
                     .ruleStart(env.rulePx)
-                    .tap(if (kind == "quick") onQuick else null),
+                    // Quick makes a notebook at once. The others open the name builder, unless
+                    // config.yaml turns it off (name_builder: false), when they act like Quick.
+                    .tap(
+                        if (kind == "quick" || !env.settings.launcher.notebooks.nameBuilder) {
+                            onQuick
+                        } else {
+                            { navigator.open(ExtraScreen.NewNotebook(kind)) }
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 LText(text.get("notebooks", "new_$kind"), role = "button")
