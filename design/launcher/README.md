@@ -116,7 +116,7 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies 
 
 - The black Mux bar on B (the mux wordmark, section tabs, and the Desk, Split and Mux switch) is the preferred heading style for Mux areas.
 - The open Notebooks header on A and B (title in caps, outlined tabs, pager on the right, no black band) is the preferred section header. Carried to C for Notebooks and Pinned apps, so open headers mark device content and black bands mark Mux widgets. The "Device" tag C used to draw is gone.
-- Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field.
+- Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field. As built (16 Dec 2026), the search field in the header searches notebook titles and app names. While it holds anything, its results take the place of the screen: notebooks on the left (with their folder), apps on the right, each paged. Every word typed must appear in the name, and a name that starts with the query comes first. Opening a result or pressing Back clears it.
 - On A in landscape, the single Mux column with Capture to Inbox sitting between Day and Tasks due is a keeper. It handles long titles well.
 - A list that ends just above a bordered field drops its last separator, since the field's border closes the list.
 - On A in landscape, the header sits on the body's two columns, so the search field is exactly as wide as the Mux panel under it.

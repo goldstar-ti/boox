@@ -36,6 +36,7 @@ import com.tifunction.xo.muxlauncher.ui.screen.LocalRailPaging
 import com.tifunction.xo.muxlauncher.ui.screen.RailPaging
 import com.tifunction.xo.muxlauncher.ui.apps.AppsScreen
 import com.tifunction.xo.muxlauncher.ui.newnotebook.NewNotebookScreen
+import com.tifunction.xo.muxlauncher.ui.search.SearchScreen
 
 // ComponentActivity is the plain base class Compose needs. We avoid AppCompatActivity
 // because the launcher uses no AppCompat widgets, so it would only add weight.
@@ -88,6 +89,11 @@ class MainActivity : ComponentActivity() {
                     // The Boox taskbar along the bottom is a system bar. The grid starts above it.
                     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
                         LauncherFrame(selected = navigator.screen, onSelect = { navigator.go(it) }) { area ->
+                            // A search in the header shows its results in place of the screen.
+                            if (navigator.query.isNotBlank()) {
+                                SearchScreen(area, navigator.query)
+                                return@LauncherFrame
+                            }
                             when (val extra = navigator.extra) {
                                 is ExtraScreen.Apps -> AppsScreen(area, extra.group)
                                 is ExtraScreen.NewNotebook -> NewNotebookScreen(area, extra.kind)

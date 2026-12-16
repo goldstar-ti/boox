@@ -25,22 +25,34 @@ class Navigator {
     var extra by mutableStateOf<ExtraScreen?>(null)
         private set
 
+    /**
+     * What is typed in the header's search field. While it holds anything, the search
+     * results take the place of the screen; clearing it brings the screen back.
+     */
+    var query by mutableStateOf("")
+
     /** A rail button: go to that screen, closing any extra screen. */
     fun go(to: RailScreen) {
         screen = to
         extra = null
+        query = ""
     }
 
     fun open(to: ExtraScreen) {
         extra = to
+        query = ""
     }
 
-    /** Back closes an extra screen first, then returns to Home. */
+    /** Back clears a search first, then closes an extra screen, then returns to Home. */
     fun back() {
-        if (extra != null) extra = null else screen = RailScreen.Home
+        when {
+            query.isNotEmpty() -> query = ""
+            extra != null -> extra = null
+            else -> screen = RailScreen.Home
+        }
     }
 
-    val canGoBack: Boolean get() = extra != null || screen != RailScreen.Home
+    val canGoBack: Boolean get() = query.isNotEmpty() || extra != null || screen != RailScreen.Home
 }
 
 val LocalNavigator = staticCompositionLocalOf<Navigator> { error("Navigator is missing above this component") }

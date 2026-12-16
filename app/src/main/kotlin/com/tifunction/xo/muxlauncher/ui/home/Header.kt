@@ -13,11 +13,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -412,13 +415,20 @@ fun BandRule(modifier: Modifier = Modifier) {
 
 /**
  * The search field: an icon, then a field, with one light stroke under them in the header's
- * rule colour, the same as the rule under the run. Searching is wired up in a later step.
+ * rule colour, the same as the rule under the run. What is typed goes to the navigator, and
+ * the search results show in place of the screen while it holds anything. The keyboard's
+ * search key closes the keyboard and leaves the results.
  */
 @Composable
 fun SearchField(modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
     val text = env.settings.text
-    var query by rememberSaveable { mutableStateOf("") }
+    val navigator = LocalNavigator.current
+    val focus = LocalFocusManager.current
+    val query = navigator.query
+    // Back clears the search: the keyboard goes with it.
+    val cleared = query.isEmpty()
+    LaunchedEffect(cleared) { if (cleared) focus.clearFocus() }
     // The C3 boards use the shorter text, which fits the field.
     val placeholder = text.get("header", "search_placeholder_local")
 
@@ -434,8 +444,10 @@ fun SearchField(modifier: Modifier = Modifier) {
         }
         BasicTextField(
             value = query,
-            onValueChange = { query = it },
+            onValueChange = { navigator.query = it },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
             textStyle = env.type.style("body"),
             cursorBrush = SolidColor(Color.Black),
             modifier = Modifier.weight(1f),

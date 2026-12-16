@@ -61,9 +61,12 @@ fun rememberAppGroups(): List<AppGroup>? {
     return groups
 }
 
-/** One app as a row of 2 cells: its icon and its label, with a rule along the top. A tap opens it. */
+/**
+ * One app as a row of 2 cells: its icon and its label, with a rule along the top. A tap opens
+ * it, then calls [onOpened].
+ */
 @Composable
-fun AppRow(entry: AppEntry, modifier: Modifier) {
+fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
     val context = LocalContext.current
     val env = LocalLauncher.current
     val iconPx = (env.cellPx * 1.5f).toInt()
@@ -78,7 +81,10 @@ fun AppRow(entry: AppEntry, modifier: Modifier) {
     Row(
         modifier
             .ruleTop(env.rulePx)
-            .tap { context.startSafely(DeviceApps.intent(entry)) }
+            .tap {
+                context.startSafely(DeviceApps.intent(entry))
+                onOpened()
+            }
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),

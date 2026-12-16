@@ -56,6 +56,15 @@ launcher:
     search_placeholder: "Search notebooks, apps and μx"
     search_placeholder_local: "Search notebooks and apps"   # used in B and C, where μx has its own pane or its own add field
 
+  # The search results, shown in place of the screen while the header's search field holds anything.
+  search:
+    notebooks: "Notebooks"
+    apps: "Apps"
+    none: "Nothing matches {query}."
+    page: "{page} / {pages}"
+    previous: "Previous results"
+    next: "Next results"
+
   notebooks:
     title: "Notebooks"
     tab_recent: "Recent"
