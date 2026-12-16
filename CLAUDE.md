@@ -115,6 +115,8 @@ Found while building: a cell is 31 device pixels, not 62 (the docs said 62). The
 5. Done on 15 Dec 2026, as part of step 4. Map the nine type roles to Roboto Flex variation settings.
 6. Done on 16 Dec 2026: the app list and app groups, the notebooks and the New notebook screen.
 7. Started 16 Dec 2026: the Today, Tasks and Diary screens, and ticking a task done. Home's μx widgets are built too. Next: landscape checks on the tablet.
+8. Done on 16 Dec 2026, unattended and not yet installed (the tablet was not connected): the rail's paging and New note button, the volume keys, the header search, the next, notebook, tasks and sync header items, app order by use and pinning, the collapsed and tabs group layouts, Recent names and typed entries on New notebook, Phosphor chrome icons, and the settings that were loaded but not read. Next: install with `make push` and check each on the tablet, in both orientations.
+9. Waiting on the owner: the Onyx SDK (Tune, Light, refresh mode and Clean on the rail, `eink` refresh settings), which the owner left until later, and the app icon matcher, which needs the Tabler and Phosphor sets bundled in the app.
 
 Treat this order as a starting point. The owner decides.
 
