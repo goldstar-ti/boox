@@ -43,8 +43,10 @@ JAVA_HOME=$HOME/tools/jdk-17.0.21.1+2 ./gradlew :app:assembleDebug :app:testDebu
 Test, build, install on the tablet and open the app in one step. The unit tests run first, so a YAML change the app cannot read stops before it reaches the tablet (`--skip-tests` skips them). After opening, the script checks the app is still running and prints the crash if it is not:
 
 ```bash
-scripts/run-on-tablet.sh
+scripts/run-on-tablet.sh   # or: make push
 ```
+
+The `Makefile` at the repo root lists its targets with `make` or `make help`. Every target is declared `.PHONY` and has `## ` and a one-line description after it, which `help` reads.
 
 It uses the Windows `adb.exe` (serial `653f09af`), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults. Installing does not change the Home role.
 
