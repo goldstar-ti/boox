@@ -48,13 +48,13 @@ scripts/run-on-tablet.sh   # or: make push
 
 The `Makefile` at the repo root lists its targets with `make` or `make help`. Every target is declared `.PHONY` and has `## ` and a one-line description after it, which `help` reads.
 
-It uses the Windows `adb.exe` (serial `653f09af`), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults. Installing does not change the Home role.
+It uses the Windows `adb.exe` (serial `653f09af`; over wireless debugging adb lists it as `adb-653f09af-...._adb-tls-connect._tcp`, and `scripts/find-tablet.sh` accepts either), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults. Installing does not change the Home role.
 
 ## How to work
 
 - Update this file in the same commit as the change, so "Where the work stands" is never stale.
 - Push after every commit. Open a pull request against `main`.
-- Check once at the start of a chat whether the tablet is connected (`adb devices`). If it is, and a change touches the UI or UX, build the app and install it on the tablet. The owner checks the result on the tablet itself, not in screenshots.
+- Check once at the start of a chat whether the tablet is connected (`adb devices`). If it is not, ask the owner: "Cloudflare tunnel disabled?" The Cloudflare VPN app on the tablet stopped adb from seeing it on 16 Dec 2026. If it is, and a change touches the UI or UX, build the app and install it on the tablet. The owner checks the result on the tablet itself, not in screenshots.
 
 ## Rules that are easy to break
 

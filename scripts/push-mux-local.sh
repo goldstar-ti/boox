@@ -24,6 +24,9 @@ fail() { echo "Error: $*" >&2; exit 1; }
 [ -f "$FILE" ] || fail "no file at $FILE. Copy scripts/mux.local.example.yaml there and fill it in."
 grep -q '\[' "$FILE" && fail "$FILE still has a [placeholder] in it."
 python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" "$FILE" || fail "$FILE is not valid YAML."
+# shellcheck source=find-tablet.sh
+source "$ROOT/scripts/find-tablet.sh"
+find_tablet
 
 echo "Copying the file into the launcher's private folder"
 "$ADB" -s "$TABLET_SERIAL" shell "run-as $APP_ID sh -c 'mkdir -p files && cat > files/mux.local.yaml && chmod 600 files/mux.local.yaml'" < "$FILE"
