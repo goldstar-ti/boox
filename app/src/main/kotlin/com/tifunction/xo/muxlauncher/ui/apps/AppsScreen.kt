@@ -11,6 +11,8 @@ import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
+import com.tifunction.xo.muxlauncher.ui.screen.ShowOnRail
+import com.tifunction.xo.muxlauncher.ui.screen.turnPage
 import com.tifunction.xo.muxlauncher.ui.widgets.TabButton
 import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.pageOf
@@ -42,6 +44,9 @@ fun AppsScreen(area: ScreenArea, group: String?) {
     val top = area.firstRow + 4
     val grid = appGrid(area, top)
     val shown = pageOf(apps, page, grid.columns * grid.rows)
+    val wrap = LocalLauncher.current.settings.launcher.paging.wrap
+
+    ShowOnRail(shown.page, shown.pages) { page = it }
 
     ViewTitle(
         title = shownGroup?.label ?: text.get("apps", "all"),
@@ -49,8 +54,8 @@ fun AppsScreen(area: ScreenArea, group: String?) {
         modifier = Modifier.cell(area.firstColumn, area.firstRow, area.columns, 2),
         previousLabel = text.get("apps", "previous"),
         nextLabel = text.get("apps", "next"),
-        onPrevious = if (shown.page > 1) ({ page = shown.page - 1 }) else null,
-        onNext = if (shown.page < shown.pages) ({ page = shown.page + 1 }) else null,
+        onPrevious = if (shown.pages > 1) ({ page = turnPage(shown.page, shown.pages, -1, wrap) }) else null,
+        onNext = if (shown.pages > 1) ({ page = turnPage(shown.page, shown.pages, 1, wrap) }) else null,
     )
 
     // Tabs: every app, then each group. 8 cells each with a cell between.

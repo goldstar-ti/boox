@@ -2,6 +2,7 @@ package com.tifunction.xo.muxlauncher
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.mux.MuxStatus
 import com.tifunction.xo.muxlauncher.mux.MuxStore
+import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.loadSettings
 import com.tifunction.xo.muxlauncher.ui.diary.DiaryScreen
 import com.tifunction.xo.muxlauncher.ui.tasks.TasksScreen
@@ -30,6 +32,8 @@ import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
 import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
 import com.tifunction.xo.muxlauncher.ui.screen.Navigator
+import com.tifunction.xo.muxlauncher.ui.screen.LocalRailPaging
+import com.tifunction.xo.muxlauncher.ui.screen.RailPaging
 import com.tifunction.xo.muxlauncher.ui.apps.AppsScreen
 import com.tifunction.xo.muxlauncher.ui.newnotebook.NewNotebookScreen
 
@@ -40,8 +44,14 @@ class MainActivity : ComponentActivity() {
     // The screen the rail has selected, and any screen open over it (see Navigator).
     private val navigator = Navigator()
 
+    // Kept for the key handler, which runs outside Compose.
+    private var settings: Settings? = null
+
     // The Mux lists and their saved copies, made once for the life of the activity.
     private val mux by lazy { MuxStore(filesDir) }
+
+    // The page the rail's Back and Next turn, and the volume keys with them.
+    private val paging = RailPaging()
 
     // Goes up each time the launcher comes back to the front (see LocalWake).
     private val wake = mutableIntStateOf(0)
@@ -56,6 +66,7 @@ class MainActivity : ComponentActivity() {
         // Read the YAML files now. A file that does not parse stops the app here, with the
         // key named in the error, instead of failing later on some screen.
         val settings = loadSettings(applicationContext)
+        this.settings = settings
 
         setContent {
             LauncherTheme(settings) {
@@ -70,7 +81,7 @@ class MainActivity : ComponentActivity() {
                         delay(settings.launcher.mux.syncMinutes * 60_000L)
                     }
                 }
-                CompositionLocalProvider(LocalWake provides wake.intValue, LocalMux provides mux, LocalNavigator provides navigator) {
+                CompositionLocalProvider(LocalWake provides wake.intValue, LocalMux provides mux, LocalNavigator provides navigator, LocalRailPaging provides paging) {
                     // Back closes an extra screen, then returns to Home. On Home it does nothing.
                     BackHandler(enabled = navigator.canGoBack) { navigator.back() }
 
@@ -103,6 +114,24 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) navigator.go(RailScreen.Home)
+    }
+
+    /**
+     * The volume keys, and the page keys some covers send, turn the page of the screen's main
+     * list when config.yaml paging.volume_keys is on. Down is the next page. With no list
+     * showing, the key goes on to Android and changes the volume as usual.
+     */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val loaded = settings
+        if (loaded != null && loaded.launcher.paging.volumeKeys) {
+            val delta = when (keyCode) {
+                KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> 1
+                KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_PAGE_UP -> -1
+                else -> 0
+            }
+            if (delta != 0 && paging.turn(delta, loaded.launcher.paging.wrap)) return true
+        }
+        return super.onKeyDown(keyCode, event)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

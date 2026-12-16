@@ -39,6 +39,7 @@ import com.tifunction.xo.muxlauncher.notes.Thumbnails
 import com.tifunction.xo.muxlauncher.notes.favourites
 import com.tifunction.xo.muxlauncher.notes.folderContents
 import com.tifunction.xo.muxlauncher.notes.recentFirst
+import com.tifunction.xo.muxlauncher.settings.TaxonomyConfig
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
@@ -46,6 +47,8 @@ import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.ruleBox
 import com.tifunction.xo.muxlauncher.ui.ruleStart
 import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
+import com.tifunction.xo.muxlauncher.ui.screen.ShowOnRail
+import com.tifunction.xo.muxlauncher.ui.screen.turnPage
 import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
 import com.tifunction.xo.muxlauncher.ui.widgets.pageOf
@@ -112,13 +115,17 @@ fun NotebooksView(body: HomeBody) {
     val folderName = folderId?.let { id -> all.firstOrNull { it.id == id }?.title }
     val shown = pageOf(listed, page, perPage(env.settings.launcher.paging.notebooksPerPage, body.tiles.rows * 3))
 
+    val wrap = env.settings.launcher.paging.wrap
+    // The rail's Back and Next, and the volume keys, turn the notebooks on Home.
+    ShowOnRail(shown.page, shown.pages) { page = it }
+
     ViewTitle(
         title = if (tab == "folders" && folderName != null) folderName else text.get("notebooks", "title"),
         right = text.get("notebooks", "page", mapOf("page" to "${shown.page}", "pages" to "${shown.pages}")),
         previousLabel = text.get("notebooks", "previous"),
         nextLabel = text.get("notebooks", "next"),
-        onPrevious = { page = maxOf(1, shown.page - 1) },
-        onNext = { page = minOf(shown.pages, shown.page + 1) },
+        onPrevious = { page = turnPage(shown.page, shown.pages, -1, wrap) },
+        onNext = { page = turnPage(shown.page, shown.pages, 1, wrap) },
         modifier = Modifier.cell(body.notebooksColumn, body.titleRow, body.notebooksWidth, 2),
     )
 
@@ -169,10 +176,7 @@ fun NotebooksView(body: HomeBody) {
     }
 
     NewGroup(
-        onQuick = {
-            val name = fillStamps(env.settings.taxonomy.quickPattern, LocalDateTime.now(zone), env.settings.taxonomy.levels.stamp.entries)
-            context.startSafely(BooxNotes.createIntent(name))
-        },
+        onQuick = { context.startQuickNotebook(env.settings.taxonomy) },
         modifier = Modifier.cell(body.notebooksColumn, body.newRow, body.notebooksWidth, 2),
     )
 }
@@ -276,6 +280,12 @@ private fun NewGroup(onQuick: () -> Unit, modifier: Modifier) {
             }
         }
     }
+}
+
+/** Makes a notebook at once, named by taxonomy.yaml's quick_pattern, in the root folder. */
+fun Context.startQuickNotebook(taxonomy: TaxonomyConfig) {
+    val name = fillStamps(taxonomy.quickPattern, LocalDateTime.now(), taxonomy.levels.stamp.entries)
+    startSafely(BooxNotes.createIntent(name))
 }
 
 /** Starts another app's screen. A missing or changed app does nothing rather than crash the launcher. */

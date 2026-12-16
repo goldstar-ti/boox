@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -22,19 +23,28 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.ruleStart
+import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
+import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
+import com.tifunction.xo.muxlauncher.ui.screen.LocalRailPaging
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
 
 /**
  * The rail: a column of square buttons, 3 cells wide, with the screen buttons at the top,
  * the screens in the middle, paging below them and the New note button at the bottom.
  * It stands on the right for a right-handed stylus (look.hand).
- * The screen buttons switch screens through [onSelect]. The others do nothing yet.
+ * The screen buttons switch screens through [onSelect]. Back and Next turn the page of the
+ * screen's main list, and the count between them is that list's (see RailPaging). New note
+ * opens the New notebook screen, or makes a Quick notebook when the name builder is off.
+ * Tune, Light, the refresh mode and Clean need the Onyx SDK and do nothing yet.
  */
 @Composable
 fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
     val text = env.settings.text
     val eink = env.settings.launcher.eink
+    val paging = LocalRailPaging.current
+    val navigator = LocalNavigator.current
+    val context = LocalContext.current
     // The rule stands on the edge that faces the content: the left edge for a right-hand rail.
     val rightHanded = env.settings.launcher.look.hand == "right"
 
@@ -56,9 +66,21 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
                 onClick = { onSelect(screen) },
             )
         }
-        RailButton("back", text.get("rail", "back"), description = text.get("rail", "previous_page"))
-        PageCount(text.get("rail", "page", mapOf("page" to "1", "pages" to "1")))
-        RailButton("next", text.get("rail", "next"), description = text.get("rail", "next_page"))
+        val listPage = paging.current
+        val wrap = env.settings.launcher.paging.wrap
+        RailButton(
+            "back",
+            text.get("rail", "back"),
+            description = text.get("rail", "previous_page"),
+            onClick = listPage?.let { { paging.turn(-1, wrap) } },
+        )
+        PageCount(text.get("rail", "page", mapOf("page" to "${listPage?.page ?: 1}", "pages" to "${listPage?.pages ?: 1}")))
+        RailButton(
+            "next",
+            text.get("rail", "next"),
+            description = text.get("rail", "next_page"),
+            onClick = listPage?.let { { paging.turn(1, wrap) } },
+        )
         // The accent button is 5 cells tall and has no rule under it.
         RailButton(
             icon = "new",
@@ -68,6 +90,13 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
             background = env.accent,
             foreground = Color.White,
             ruleUnder = false,
+            onClick = {
+                if (env.settings.launcher.notebooks.nameBuilder) {
+                    navigator.open(ExtraScreen.NewNotebook("pen"))
+                } else {
+                    context.startQuickNotebook(env.settings.taxonomy)
+                }
+            },
         )
     }
 }
