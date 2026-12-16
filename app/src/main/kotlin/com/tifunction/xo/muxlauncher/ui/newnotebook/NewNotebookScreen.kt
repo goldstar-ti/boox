@@ -6,7 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import com.tifunction.xo.muxlauncher.notes.NameMemory
+import com.tifunction.xo.muxlauncher.notes.withAdded
+import com.tifunction.xo.muxlauncher.settings.KindEntry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -95,6 +103,9 @@ class NewNotebookLayout(val area: ScreenArea, pageSize: Int, presets: Int) {
     private val shortcutsRow = shortcutsTitleRow + 2
     private val shortcutRows = (area.lastRow - shortcutsRow + 1 - 2) / 2
     val presets = Place(first, shortcutsRow, 27, minOf(presets, shortcutRows))
+
+    // Recent names under the presets, in the rows left. Rows 0 when none are left.
+    val recent = Place(first, shortcutsRow + 2 + 2 * this.presets.rows, 27, maxOf(0, shortcutRows - this.presets.rows - 1))
     val contents = Place(first + 28, shortcutsRow, area.lastColumn - first - 27, shortcutRows)
 }
 
@@ -116,6 +127,13 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
     val rows = (rememberNotebooks() as? NotebookLoad.Read)?.rows.orEmpty()
 
     val last = remember { readLast(context) }
+    val memory = remember { NameMemory(context) }
+    var recent by remember { mutableStateOf(memory.recent()) }
+    // A level the owner is typing a new entry for ("area", "topic" or "kind"), and what is typed.
+    var adding by remember { mutableStateOf<String?>(null) }
+    var typed by remember { mutableStateOf("") }
+    // Goes up when an entry is added, so the lists read the added entries again.
+    var addedCount by remember { mutableIntStateOf(0) }
     var picks by remember { mutableStateOf(if (taxonomy.rememberLast) NamePicks(area = last.area, topic = last.topic) else NamePicks()) }
     var fromName by remember { mutableStateOf(taxonomy.foldersFollow.isNotEmpty()) }
 
@@ -127,31 +145,73 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
     val name = buildName(taxonomy, picks, now, number)
     val levelsPicked = picks.area != null || picks.topic != null || picks.kind != null
 
-    // The name, Cancel and Create.
-    Row(
-        Modifier.cell(area.firstColumn, layout.nameRow, layout.nameWidth, 2).ruleBox(env.rulePx).padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        LText(text.get("new_notebook", "name_field"), role = "label")
-        LText(if (levelsPicked) name else text.get("new_notebook", "name_empty"), role = "title", modifier = Modifier.weight(1f))
+    // The name, Cancel and Create. While a new entry is typed, the name row is its field, and
+    // Cancel and Add act on the entry.
+    val levelLabel = when (adding) {
+        "area" -> taxonomy.levels.area.label
+        "topic" -> taxonomy.levels.topic.label
+        else -> taxonomy.levels.kind.label
     }
-    TabButton(text.get("new_notebook", "cancel"), selected = false, onClick = { navigator.back() }, modifier = Modifier.cell(layout.cancelColumn, layout.nameRow, layout.cancelWidth, 2))
+    val nameRow = Modifier.cell(area.firstColumn, layout.nameRow, layout.nameWidth, 2)
+    if (adding != null) {
+        EntryField(
+            label = text.get("new_notebook", "new_entry", mapOf("level" to levelLabel.lowercase())),
+            value = typed,
+            onValueChange = { typed = it },
+            modifier = nameRow,
+        )
+    } else {
+        Row(
+            nameRow.ruleBox(env.rulePx).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            LText(text.get("new_notebook", "name_field"), role = "label")
+            LText(if (levelsPicked) name else text.get("new_notebook", "name_empty"), role = "title", modifier = Modifier.weight(1f))
+        }
+    }
+    TabButton(
+        text.get("new_notebook", "cancel"),
+        selected = false,
+        onClick = { if (adding != null) adding = null else navigator.back() },
+        modifier = Modifier.cell(layout.cancelColumn, layout.nameRow, layout.cancelWidth, 2),
+    )
+    val entry = typed.trim()
+    val ready = if (adding != null) entry.isNotEmpty() else levelsPicked
     Box(
         Modifier
             .cell(layout.createColumn, layout.nameRow, layout.createWidth, 2)
-            .background(if (levelsPicked) env.accent else Color.White)
-            .ruleBox(env.rulePx, if (levelsPicked) env.accent else Color.Black)
+            .background(if (ready) env.accent else Color.White)
+            .ruleBox(env.rulePx, if (ready) env.accent else Color.Black)
             .tap(
-                if (!levelsPicked) null else ({
-                    if (taxonomy.rememberLast) saveLast(context, picks)
-                    context.startSafely(BooxNotes.createIntent(name, folderId))
-                    navigator.back()
-                }),
+                when {
+                    !ready -> null
+                    adding != null -> ({
+                        when (adding) {
+                            "area" -> picks = picks.copy(area = entry, topic = null)
+                            "topic" -> picks = picks.copy(topic = entry)
+                            else -> picks = picks.copy(kind = entry)
+                        }
+                        memory.add(adding!!, entry, area = picks.area)
+                        addedCount += 1
+                        adding = null
+                    })
+                    else -> ({
+                        if (taxonomy.rememberLast) saveLast(context, picks)
+                        memory.saveRecent(picks, RECENT_KEEP)
+                        recent = memory.recent()
+                        context.startSafely(BooxNotes.createIntent(name, folderId))
+                        navigator.back()
+                    })
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
-        LText(text.get("new_notebook", "create"), role = "button", color = if (levelsPicked) Color.White else Color.Black)
+        LText(
+            text.get("new_notebook", if (adding != null) "add_entry" else "create"),
+            role = "button",
+            color = if (ready) Color.White else Color.Black,
+        )
     }
 
     // The four levels.
@@ -161,14 +221,29 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
         modifier = Modifier.cell(area.firstColumn, layout.levelsTitleRow, layout.levelsTitleWidth, 2),
     )
     val levels = taxonomy.levels
-    val topics = picks.area?.let { levels.topic.entries[it] } ?: levels.topic.entries.values.flatten().distinct()
+    // The entries taxonomy.yaml lists, then any typed on this screen.
+    val areas = remember(addedCount) { withAdded(levels.area.entries, memory.added("area")) }
+    val topics = remember(addedCount, picks.area) {
+        picks.area?.let { withAdded(levels.topic.entries[it].orEmpty(), memory.added("topic", it)) }
+            ?: levels.topic.entries.values.flatten().distinct()
+    }
+    val kinds = remember(addedCount) {
+        val listed = levels.kind.entries.map { it.name }
+        levels.kind.entries + (withAdded(listed, memory.added("kind")) - listed.toSet()).map { KindEntry(it) }
+    }
+    // The "New area" rows, when taxonomy.yaml allows them. A topic belongs to an area, so
+    // New topic waits until an area is picked.
+    fun startAdding(level: String): (() -> Unit)? =
+        if (!taxonomy.allowNewOnScreen || (level == "topic" && picks.area == null)) null else ({ adding = level; typed = "" })
     val stamp = stampOf(taxonomy, picks)
     PickList(
         title = text.get("new_notebook", "level_title", mapOf("number" to "1", "level" to levels.area.label)),
-        entries = levels.area.entries.map { it to "" },
+        entries = areas.map { it to "" },
         picked = picks.area,
         onPick = { picks = picks.copy(area = it, topic = if (it == picks.area) picks.topic else null) },
         place = layout.levels[0],
+        newLabel = text.get("new_notebook", "new_entry", mapOf("level" to levels.area.label.lowercase())),
+        onNew = startAdding("area"),
     )
     PickList(
         title = text.get("new_notebook", "level_title", mapOf("number" to "2", "level" to levels.topic.label)),
@@ -176,13 +251,17 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
         picked = picks.topic,
         onPick = { picks = picks.copy(topic = it) },
         place = layout.levels[1],
+        newLabel = text.get("new_notebook", "new_entry", mapOf("level" to levels.topic.label.lowercase())),
+        onNew = startAdding("topic"),
     )
     PickList(
         title = text.get("new_notebook", "level_title", mapOf("number" to "3", "level" to levels.kind.label)),
-        entries = levels.kind.entries.map { entry -> entry.name to (entry.type?.let { id -> taxonomy.types.firstOrNull { it.id == id }?.label } ?: "") },
+        entries = kinds.map { entry -> entry.name to (entry.type?.let { id -> taxonomy.types.firstOrNull { it.id == id }?.label } ?: "") },
         picked = picks.kind,
         onPick = { picks = picks.copy(kind = it) },
         place = layout.levels[2],
+        newLabel = text.get("new_notebook", "new_entry", mapOf("level" to levels.kind.label.lowercase())),
+        onNew = startAdding("kind"),
     )
     PickList(
         title = text.get("new_notebook", "level_title", mapOf("number" to "4", "level" to levels.stamp.label)),
@@ -201,7 +280,7 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
         right = text.get("new_notebook", "opens_hint"),
         modifier = Modifier.cell(layout.notebook.column, layout.notebookTitleRow, if (area.landscape) layout.notebook.width else area.columns, 2),
     )
-    val kindEntry = levels.kind.entries.firstOrNull { it.name == picks.kind }
+    val kindEntry = kinds.firstOrNull { it.name == picks.kind }
     val typeId = kindEntry?.type ?: kind
     val inNotes = text.get("new_notebook", "type_in_notes")
     Widget(
@@ -251,6 +330,20 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
         kind = RowKind.Pair,
         modifier = layout.presets.modifier(),
     )
+    if (layout.recent.rows > 0) {
+        var recentPage by remember { mutableIntStateOf(1) }
+        val shownRecent = pageOf(recent, recentPage, layout.recent.rows)
+        Widget(
+            title = text.get("new_notebook", "recent_names"),
+            right = if (shownRecent.pages > 1) "${shownRecent.page} / ${shownRecent.pages}" else "${recent.size}",
+            rows = shownRecent.items.map { made -> WidgetRow(buildName(taxonomy, made, now, 1), onClick = { picks = made }) },
+            rowCount = layout.recent.rows,
+            kind = RowKind.Pair,
+            modifier = layout.recent.modifier(),
+            empty = text.get("new_notebook", "recent_empty"),
+            onStrip = if (shownRecent.pages > 1) ({ recentPage = if (shownRecent.page >= shownRecent.pages) 1 else shownRecent.page + 1 }) else null,
+        )
+    }
     val listing = folderListing(rows, folderId)
     var contentsPage by remember(folderId) { mutableIntStateOf(1) }
     val shown = pageOf(listing, contentsPage, maxOf(1, layout.contents.rows))
@@ -269,6 +362,7 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
 /**
  * One level's entries as a widget of rows, list_page_size a page, paged by tapping the strip.
  * The picked entry is black. Tapping it again clears the level, unless [clears] is false.
+ * With [onNew], a last row named [newLabel] starts typing a new entry.
  */
 @Composable
 private fun PickList(
@@ -278,21 +372,54 @@ private fun PickList(
     onPick: (String?) -> Unit,
     place: Place,
     clears: Boolean = true,
+    newLabel: String = "",
+    onNew: (() -> Unit)? = null,
 ) {
     var page by remember(title, entries.size) { mutableIntStateOf(1) }
-    val shown = pageOf(entries, page, maxOf(1, place.rows))
+    // The New row goes after the entries, on the last page. It is an extra row, so it pages with them.
+    val rows = entries.map { (entry, note) ->
+        WidgetRow(entry, note = note, inverted = entry == picked, onClick = { onPick(if (entry == picked && clears) null else entry) })
+    } + listOfNotNull(onNew?.let { WidgetRow(newLabel, note = "+", onClick = it) })
+    val shown = pageOf(rows, page, maxOf(1, place.rows))
     Widget(
         title = title,
         right = if (shown.pages > 1) "${shown.page} / ${shown.pages}" else "${entries.size}",
-        rows = shown.items.map { (entry, note) ->
-            WidgetRow(entry, note = note, inverted = entry == picked, onClick = { onPick(if (entry == picked && clears) null else entry) })
-        },
+        rows = shown.items,
         rowCount = place.rows,
         kind = RowKind.Pair,
         modifier = place.modifier(),
         onStrip = if (shown.pages > 1) ({ page = if (shown.page >= shown.pages) 1 else shown.page + 1 }) else null,
     )
 }
+
+/**
+ * The field a new level entry is typed in, in place of the name: its label, then the field,
+ * boxed like the name. It takes the focus when it opens, so the keyboard comes up at once.
+ */
+@Composable
+private fun EntryField(label: String, value: String, onValueChange: (String) -> Unit, modifier: Modifier) {
+    val env = LocalLauncher.current
+    val focus = remember { FocusRequester() }
+    Row(
+        modifier.ruleBox(env.rulePx).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        LText(label, role = "label")
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            textStyle = env.type.style("title"),
+            cursorBrush = SolidColor(Color.Black),
+            modifier = Modifier.weight(1f).focusRequester(focus),
+        )
+    }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+// How many names Recent names keeps.
+private const val RECENT_KEEP = 12
 
 // "Area / Topic / Kind Stamp": the pattern with each level's label, for the hint by the title.
 private fun patternWords(taxonomy: TaxonomyConfig): String =

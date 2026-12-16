@@ -219,6 +219,8 @@ launcher:
     folder_root: "Root folder"
     folder_not_found: "{folder} is not in Notes: root folder"
     lands_empty: "Nothing here yet."
+    add_entry: "Add"                                # in place of Create while a new entry is typed
+    recent_empty: "Names made here are listed here."
 
   apps:
     title: "Pinned apps"

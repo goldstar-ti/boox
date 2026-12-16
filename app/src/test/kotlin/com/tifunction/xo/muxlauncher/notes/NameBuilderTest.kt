@@ -75,7 +75,7 @@ class NameBuilderTest {
     fun theScreenFitsBothWays() {
         for (area in listOf(ScreenArea(false, 2, 56, 8, 75), ScreenArea(true, 2, 76, 8, 55))) {
             val layout = NewNotebookLayout(area, taxonomy.listPageSize, taxonomy.presets.size)
-            val places = layout.levels + listOf(layout.notebook, layout.folder, layout.presets, layout.contents)
+            val places = layout.levels + listOf(layout.notebook, layout.folder, layout.presets, layout.contents, layout.recent)
             for (place in places) {
                 assertTrue("$place runs past the last row", place.row + 2 + 2 * place.rows - 1 <= area.lastRow)
                 assertTrue("$place runs past the last column", place.column + place.width - 1 <= area.lastColumn)
