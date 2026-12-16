@@ -10,6 +10,10 @@
          Android asks the owner the first time. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
 
+    <!-- The Tasks, Today and Diary screens read Mux over the network. Android grants this at
+         install without asking. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Boox Notes holds the notebooks. Android 11 and later hide other apps unless the
          manifest names them, and its notebook list is read from its content provider. -->
     <queries>

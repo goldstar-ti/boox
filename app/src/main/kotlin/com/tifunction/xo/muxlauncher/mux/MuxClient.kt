@@ -79,6 +79,10 @@ class MuxClient(private val local: MuxLocal) {
             }
         } catch (e: IOException) {
             MuxAnswer.Failed(e.toString())
+        } catch (e: SecurityException) {
+            // Android throws this, not an IOException, when the app may not use the network.
+            // It runs in a coroutine with no handler, so left uncaught it closes the launcher.
+            MuxAnswer.Failed(e.toString())
         } finally {
             connection.disconnect()
         }
