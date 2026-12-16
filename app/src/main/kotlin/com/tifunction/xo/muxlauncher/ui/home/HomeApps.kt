@@ -12,6 +12,9 @@ import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.apps.AppEntry
 import com.tifunction.xo.muxlauncher.apps.AppGroup
 import com.tifunction.xo.muxlauncher.apps.cutGroup
+import com.tifunction.xo.muxlauncher.apps.AppPins
+import com.tifunction.xo.muxlauncher.apps.allPinned
+import androidx.compose.ui.platform.LocalContext
 import com.tifunction.xo.muxlauncher.apps.fitGroups
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
@@ -69,7 +72,8 @@ fun HomeApps(body: HomeBody) {
     val landscape = body.area.landscape
     // The apps a group shows in [rows] rows: all of them by name if they fit, otherwise the
     // ones config.yaml apps.group_order_when_cut puts first.
-    val showApps = { group: AppGroup, rows: Int -> cutGroup(group.apps, rows, config.groupOrderWhenCut, config.pinned, uses) }
+    val pinned = allPinned(config.pinned, AppPins.held(LocalContext.current))
+    val showApps = { group: AppGroup, rows: Int -> cutGroup(group.apps, rows, config.groupOrderWhenCut, pinned, uses) }
 
     if (config.groupLayout == "tabs") {
         AppTabs(body, groups, showApps)

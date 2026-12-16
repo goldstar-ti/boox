@@ -1,6 +1,9 @@
 package com.tifunction.xo.muxlauncher.ui.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlin.math.abs
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -81,9 +84,28 @@ fun LauncherFrame(
             lastRow = rows,
         )
 
+        // config.yaml paging.swipe: a sideways swipe of three cells or more turns the rail's
+        // page, right to left for the next. Off by default, so a pen stroke never turns a page.
+        val paging = LocalRailPaging.current
+        val swipe = settings.launcher.paging.swipe
+        val wrap = settings.launcher.paging.wrap
+        val swipeModifier = if (!swipe) {
+            Modifier
+        } else {
+            Modifier.pointerInput(wrap) {
+                var travel = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { travel = 0f },
+                    onDragEnd = {
+                        if (abs(travel) >= 3 * env.cellPx) paging.turn(if (travel < 0) 1 else -1, wrap)
+                    },
+                ) { _, amount -> travel += amount }
+            }
+        }
+
         CellGrid(
             cellPx = env.cellPx,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().then(swipeModifier),
             mirrored = settings.launcher.look.hand == "left",
             overlay = settings.grid.showOverlay,
         ) {

@@ -237,6 +237,7 @@ launcher:
     next: "Next apps"
     keyboard_settings: "Keyboard"                   # opens the keyboard settings, in the System group
     home_settings: "Launcher"                       # opens the default home app setting, in the System group
+    pinned_mark: "Pinned"                           # on the row of a pinned app. Press and hold an app to pin it or unpin it
     # Per-app labels live in config.yaml under apps.labels, keyed by package name.
 
   mux:

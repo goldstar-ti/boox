@@ -1,6 +1,10 @@
 package com.tifunction.xo.muxlauncher.ui.apps
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.tifunction.xo.muxlauncher.apps.AppPins
+import com.tifunction.xo.muxlauncher.apps.allPinned
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -94,14 +98,26 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
     val grey = remember(env.settings.launcher.eink.colour) {
         if (env.settings.launcher.eink.colour == "icons") null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
     }
+    val open = {
+        AppUses.record(context, entry)
+        context.startSafely(DeviceApps.intent(entry))
+        onOpened()
+    }
+    // Press and hold pins the app or unpins it (config.yaml pen.hold_action). A settings entry
+    // has no package to pin. An app pinned in config.yaml stays pinned.
+    val config = env.settings.launcher
+    val canHold = config.pen.holdAction == "pin_menu" && entry.packageName.isNotEmpty()
+    val pinned = entry.packageName.isNotEmpty() && entry.packageName in allPinned(config.apps.pinned, AppPins.held(context))
+    val source = remember { MutableInteractionSource() }
     Row(
         modifier
             .ruleTop(env.rulePx)
-            .tap {
-                AppUses.record(context, entry)
-                context.startSafely(DeviceApps.intent(entry))
-                onOpened()
-            }
+            .combinedClickable(
+                interactionSource = source,
+                indication = null,
+                onLongClick = if (canHold) ({ AppPins.toggle(context, entry.packageName) }) else null,
+                onClick = open,
+            )
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -115,6 +131,7 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
             }
         }
         LText(entry.label, role = "body", modifier = Modifier.weight(1f))
+        if (pinned) LText(env.settings.text.get("apps", "pinned_mark"), role = "meta")
     }
 }
 

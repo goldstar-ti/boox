@@ -56,4 +56,9 @@ class AppOrderTest {
     fun aSettingsEntryIsKeptUnderItsAction() {
         assertEquals("/android.settings.HOME_SETTINGS", useKey(AppEntry("Launcher", "", action = "android.settings.HOME_SETTINGS")))
     }
+
+    @Test
+    fun pinnedByHandComeAfterTheConfigListOnce() {
+        assertEquals(listOf("a", "b", "c"), allPinned(listOf("a", "b"), listOf("b", "c")))
+    }
 }

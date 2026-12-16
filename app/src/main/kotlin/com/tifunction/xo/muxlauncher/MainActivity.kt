@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
+import com.tifunction.xo.muxlauncher.apps.AppPins
 import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.mux.MuxStatus
 import com.tifunction.xo.muxlauncher.mux.MuxStore
@@ -68,6 +69,8 @@ class MainActivity : ComponentActivity() {
         // key named in the error, instead of failing later on some screen.
         val settings = loadSettings(applicationContext)
         this.settings = settings
+        // Read the apps pinned by hand now, so the first drawing does not have to.
+        AppPins.held(applicationContext)
 
         setContent {
             LauncherTheme(settings) {

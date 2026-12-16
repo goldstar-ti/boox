@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.settings.Settings
@@ -50,7 +52,15 @@ fun LauncherTheme(settings: Settings, content: @Composable () -> Unit) {
             accent = parseColour(settings.launcher.look.accent),
         )
     }
-    CompositionLocalProvider(LocalLauncher provides env, content = content)
+    // config.yaml pen.hold_ms: how long a press must last to count as press and hold.
+    val base = LocalViewConfiguration.current
+    val holdMs = settings.launcher.pen.holdMs.toLong()
+    val viewConfiguration = remember(base, holdMs) {
+        object : ViewConfiguration by base {
+            override val longPressTimeoutMillis: Long = holdMs
+        }
+    }
+    CompositionLocalProvider(LocalLauncher provides env, LocalViewConfiguration provides viewConfiguration, content = content)
 }
 
 // "#RRGGBB" to a Color.
