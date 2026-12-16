@@ -16,7 +16,11 @@ dependencyResolutionManagement {
         maven {
             url = uri("http://repo.boox.com/repository/maven-public/")
             isAllowInsecureProtocol = true
-            content { includeGroup("com.onyx.android.sdk") }
+            content {
+                includeGroup("com.onyx.android.sdk")
+                // A library the pen SDK needs in a version that only this server still holds.
+                includeModule("com.tencent", "mmkv")
+            }
         }
     }
 }

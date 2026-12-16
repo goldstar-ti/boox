@@ -34,6 +34,9 @@ android {
             // Compose ships this library with its debug symbols already removed, so Gradle
             // cannot strip it again. Saying so here removes the warning.
             keepDebugSymbols += "**/libandroidx.graphics.path.so"
+            // Three of the Onyx pen SDK's libraries each ship a copy of the C++ runtime under
+            // this name. An APK can hold one, so the first is kept, as Onyx's demo build does.
+            pickFirsts += "lib/*/libc++_shared.so"
         }
     }
 
@@ -55,9 +58,15 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     // The Onyx SDK's device module: full refresh, refresh mode and front light on a Boox
-    // tablet (see eink/Onyx.kt). The larger onyxsdk-base is left out: it brings many
-    // libraries and permissions the launcher has no use for.
+    // tablet (see eink/Onyx.kt).
     implementation(libs.onyxsdk.device)
+    // The Onyx pen SDK, for writing the diary page with the stylus (ui/diary/InkView.kt). It
+    // needs onyxsdk-base, which brings some twenty libraries and several permissions; the
+    // manifest removes the permissions. easypermissions is left out: nothing here asks for a
+    // permission through it, and it brings the old support libraries, which clash with AndroidX.
+    implementation(libs.onyxsdk.pen) {
+        exclude(group = "pub.devrel", module = "easypermissions")
+    }
     // The SDK reaches Boox's additions to Android by reflection. Android 9 and later block
     // reflection on hidden classes; this library lifts the block (see LauncherApp.kt).
     implementation(libs.hiddenapibypass)

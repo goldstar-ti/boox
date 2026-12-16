@@ -11,17 +11,26 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import com.tifunction.xo.muxlauncher.calendar.rememberEvents
+import com.tifunction.xo.muxlauncher.ink.InkPage
+import com.tifunction.xo.muxlauncher.ink.InkStore
 import com.tifunction.xo.muxlauncher.notes.BooxNotes
 import com.tifunction.xo.muxlauncher.notes.DiaryPage
 import com.tifunction.xo.muxlauncher.ui.home.NotebookLoad
@@ -47,6 +56,7 @@ import com.tifunction.xo.muxlauncher.ui.widgets.WidgetRow
 import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
 import com.tifunction.xo.muxlauncher.ui.widgets.ruleTop
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
+import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -112,12 +122,44 @@ fun DiaryScreen(area: ScreenArea) {
     val byDate = pages.associateBy { it.date }
     val todays = byDate[today]
 
-    val write = {
-        if (todays != null) {
-            context.startSafely(BooxNotes.openIntent(todays.notebook))
+    // Opens today's notebook in Boox Notes, or makes it by name when the day has none.
+    val openInNotes = { date: LocalDate ->
+        val book = byDate[date]
+        if (book != null) {
+            context.startSafely(BooxNotes.openIntent(book.notebook))
         } else {
-            val name = fillStamps(diary.notebookPattern, LocalDateTime.now(), stamps)
+            val name = fillStamps(diary.notebookPattern, date.atTime(LocalDateTime.now().toLocalTime()), stamps)
             context.startSafely(BooxNotes.createIntent(name, folderNamed(all, diary.folder)))
+        }
+    }
+
+    // Pages written on this screen (diary.write_in: launcher). They are files in the app's
+    // own folder on the tablet's storage, one a day.
+    val inLauncher = diary.writeIn == "launcher"
+    val store = remember { InkStore(File(context.getExternalFilesDir(null) ?: context.filesDir, "diary")) }
+    // The day whose page is on screen. It starts as today, and goes back to today at midnight.
+    var shown by remember(today) { mutableStateOf(today) }
+    // The page read for a day, kept with its day so a page is never drawn, or saved, under another day.
+    var held by remember { mutableStateOf<Pair<LocalDate, InkPage?>?>(null) }
+    var inkDays by remember { mutableStateOf(emptySet<LocalDate>()) }
+    LaunchedEffect(shown, inLauncher) {
+        if (!inLauncher) return@LaunchedEffect
+        held = withContext(Dispatchers.IO) { shown to store.read(shown) }
+        inkDays = withContext(Dispatchers.IO) { store.dates() }
+    }
+    val savePage = { date: LocalDate, page: InkPage ->
+        held = date to page
+        inkDays = if (page.strokes.isEmpty()) inkDays - date else inkDays + date
+        store.writeLater(date, page) { Log.w("Diary", "The page for $date could not be saved", it) }
+    }
+    // What a tap on a day does: show the page written here, open the page written in Notes,
+    // or, for today and earlier days with neither, show an empty page to write on.
+    val onDay: (LocalDate) -> (() -> Unit)? = { date ->
+        when {
+            inLauncher && date in inkDays -> ({ shown = date })
+            byDate[date] != null -> ({ openInNotes(date) })
+            inLauncher && !date.isAfter(today) -> ({ shown = date })
+            else -> null
         }
     }
 
@@ -134,25 +176,43 @@ fun DiaryScreen(area: ScreenArea) {
         modifier = Modifier.cell(layout.weekColumn, area.firstRow, layout.weekWidth, 2),
     )
 
-    TodaysPage(
-        page = todays,
-        onWrite = write,
-        modifier = Modifier.cell(layout.pageColumn, layout.top, layout.pageWidth, layout.pageCells),
-    )
+    val pageModifier = Modifier.cell(layout.pageColumn, layout.top, layout.pageWidth, layout.pageCells)
+    if (inLauncher) {
+        val read = held?.takeIf { it.first == shown }
+        InkPageWidget(
+            date = shown,
+            today = today,
+            loaded = read != null,
+            page = read?.second,
+            onPage = { savePage(shown, it) },
+            onToday = { shown = today },
+            onNotes = { openInNotes(shown) },
+            modifier = pageModifier,
+        )
+    } else {
+        TodaysPage(page = todays, onWrite = { openInNotes(today) }, modifier = pageModifier)
+    }
     MonthWidget(
         today = today,
-        written = byDate,
+        marked = byDate.keys + inkDays,
+        onDay = onDay,
         modifier = Modifier.cell(layout.monthColumn, layout.monthRow, 14, MONTH_CELLS),
     )
     val entryRows = (layout.entriesCells - 2) / 2
+    val entryDays = (byDate.keys + inkDays).filter { it.year == today.year && it.month == today.month }.sortedDescending()
     Widget(
         title = text.get("mux", "entries"),
         right = today.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
-        rows = pages.filter { it.date.year == today.year && it.date.month == today.month }.take(entryRows).map { page ->
+        rows = entryDays.take(entryRows).map { date ->
+            val book = byDate[date]
             WidgetRow(
-                title = dayWords(page.date),
-                note = text.get("notebooks", "pages_count", mapOf("count" to "${page.notebook.pageCount}")),
-                onClick = { context.startSafely(BooxNotes.openIntent(page.notebook)) },
+                title = dayWords(date),
+                note = when {
+                    inLauncher && date in inkDays -> text.get("mux", "written_here")
+                    book != null -> text.get("notebooks", "pages_count", mapOf("count" to "${book.notebook.pageCount}"))
+                    else -> ""
+                },
+                onClick = onDay(date),
             )
         },
         rowCount = entryRows,
@@ -182,6 +242,97 @@ fun DiaryScreen(area: ScreenArea) {
             row += 2 + 2 * rows
             day = day.plusDays(1)
         }
+    }
+}
+
+/**
+ * The page for [date], written on with the pen, under a strip that names the day. Along the
+ * bottom: Undo, Clear (which asks once before it clears), Today when another day is shown,
+ * and Notes, which opens the day's notebook in Boox Notes as the Write button did.
+ */
+@Composable
+private fun InkPageWidget(
+    date: LocalDate,
+    today: LocalDate,
+    loaded: Boolean,
+    page: InkPage?,
+    onPage: (InkPage) -> Unit,
+    onToday: () -> Unit,
+    onNotes: () -> Unit,
+    modifier: Modifier,
+) {
+    val env = LocalLauncher.current
+    val text = env.settings.text
+    val diary = env.settings.launcher.diary
+    val rule = with(androidx.compose.ui.platform.LocalDensity.current) { env.rulePx.toDp() }
+    val written = page != null && page.strokes.isNotEmpty()
+    // Clear takes two taps. Anything else done to the page in between calls it off.
+    var confirming by remember(date) { mutableStateOf(false) }
+
+    Widget(
+        title = if (date == today) text.get("mux", "todays_page") else dayWords(date),
+        right = if (written) "" else text.get("mux", "not_written"),
+        rows = emptyList(),
+        rowCount = 0,
+        kind = RowKind.Pair,
+        modifier = modifier,
+    )
+    // Inside the widget: under its strip, and inside the rules down its sides and along its bottom.
+    Column(modifier.padding(top = cellsDp(2)).padding(start = rule, end = rule, bottom = rule)) {
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            // The page is not put up until its file has been read, so a stroke cannot be
+            // written onto an empty page that then replaces the saved one.
+            if (loaded) {
+                AndroidView(
+                    factory = { context ->
+                        InkView(
+                            context = context,
+                            inkColour = env.colours.ink.toArgb(),
+                            paperColour = env.colours.paper.toArgb(),
+                            penWidth = diary.penWidth.toFloat(),
+                            eraserWidth = diary.eraserWidth.toFloat(),
+                        )
+                    },
+                    update = { view ->
+                        view.onChange = {
+                            confirming = false
+                            onPage(it)
+                        }
+                        view.show(page)
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth().height(cellsDp(2)).ruleTop(env.rulePx, env.colours.ink)) {
+            PageButton(text.get("mux", "undo"), enabled = written) {
+                confirming = false
+                page?.let { onPage(it.undone()) }
+            }
+            PageButton(text.get("mux", if (confirming) "clear_page_confirm" else "clear_page"), enabled = written) {
+                if (confirming) page?.let { onPage(it.copy(strokes = emptyList())) }
+                confirming = !confirming
+            }
+            if (date != today) PageButton(text.get("mux", "today"), onClick = onToday)
+            PageButton(text.get("mux", "open_in_notes"), filled = true, onClick = onNotes)
+        }
+    }
+}
+
+/** One of the buttons under the page. They share the row's width evenly. */
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.PageButton(label: String, enabled: Boolean = true, filled: Boolean = false, onClick: () -> Unit) {
+    val env = LocalLauncher.current
+    Box(
+        Modifier
+            .weight(1f)
+            .fillMaxSize()
+            .then(if (filled) Modifier.background(env.colours.accent) else Modifier)
+            .tap(if (enabled) onClick else null),
+        contentAlignment = Alignment.Center,
+    ) {
+        // A button with nothing to act on is left blank; there is no grey text on this screen.
+        if (enabled) LText(label, role = "button", color = if (filled) env.colours.onAccent else env.colours.ink)
     }
 }
 
@@ -232,11 +383,11 @@ private fun TodaysPage(page: DiaryPage?, onWrite: () -> Unit, modifier: Modifier
 }
 
 /**
- * This month on 14 columns, so a day is 2 x 2 cells. Today is black; a day with a diary
- * page is underlined, and tapping it opens that page.
+ * This month on 14 columns, so a day is 2 x 2 cells. Today is black; a day in [marked] has
+ * a diary page and is underlined. [onDay] gives what a tap on a day does, or null for nothing.
  */
 @Composable
-private fun MonthWidget(today: LocalDate, written: Map<LocalDate, DiaryPage>, modifier: Modifier) {
+private fun MonthWidget(today: LocalDate, marked: Set<LocalDate>, onDay: (LocalDate) -> (() -> Unit)?, modifier: Modifier) {
     val env = LocalLauncher.current
     val text = env.settings.text
     val context = LocalContext.current
@@ -266,7 +417,7 @@ private fun MonthWidget(today: LocalDate, written: Map<LocalDate, DiaryPage>, mo
                     for (col in 0 until 7) {
                         val date = first.plusDays((week * 7 + col - lead).toLong())
                         val inMonth = date.month == today.month
-                        val page = written[date]
+                        val written = date in marked
                         val isToday = date == today
                         Box(
                             Modifier
@@ -274,13 +425,13 @@ private fun MonthWidget(today: LocalDate, written: Map<LocalDate, DiaryPage>, mo
                                 .fillMaxSize()
                                 // Only today has a fill: a white fill would hide the week's rule.
                                 .then(if (isToday) Modifier.background(env.colours.ink) else Modifier)
-                                .tap(page?.let { { context.startSafely(BooxNotes.openIntent(it.notebook)) } }),
+                                .tap(if (inMonth) onDay(date) else null),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (inMonth) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                     LText("${date.dayOfMonth}", role = "numeral", color = if (isToday) env.colours.paper else env.colours.ink)
-                                    if (page != null) {
+                                    if (written) {
                                         Box(Modifier.width(cellsDp(1)).height(rule).background(if (isToday) env.colours.paper else env.colours.ink))
                                     }
                                 }

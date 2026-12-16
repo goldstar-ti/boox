@@ -328,6 +328,12 @@ launcher:
     page_of: "page {page} of {pages}"
     pages: "Pages"
     write: "Write"
+    # The page written on the Diary screen itself (config.yaml diary.write_in: launcher).
+    undo: "Undo"                                    # takes the last stroke off the page
+    clear_page: "Clear"
+    clear_page_confirm: "Clear page?"               # Clear after one tap. A second tap clears the page
+    open_in_notes: "Notes"                          # opens the day's notebook in Boox Notes, or makes it
+    written_here: "Written here"                    # on an Entries row for a page written in the launcher
     entries: "Entries"
     entries_this_month: "Entries this month"
     pages_this_month: "Pages this month"

@@ -218,6 +218,11 @@ data class NotebooksConfig(
 data class DiaryConfig(
     val notebookPattern: String,
     val folder: String,
+    // "launcher" puts a page to write on in the Diary screen; "notes" opens the day's notebook in Boox Notes.
+    val writeIn: String,
+    // The width of the pen's line and of the eraser's path, in device pixels.
+    val penWidth: Double,
+    val eraserWidth: Double,
 )
 
 @Serializable

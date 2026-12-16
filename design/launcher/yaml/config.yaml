@@ -265,6 +265,13 @@ launcher:
     # {stamp_<id>} is written with the format of that stamp in taxonomy.yaml.
     notebook_pattern: "Diary {stamp_date}"
     folder: ""                 # the name of a Notes folder to make new pages in. "" is the root folder
+    # Where a diary page is written.
+    #   launcher: on the Diary screen itself, with the pen, one page a day. The pages are the
+    #             launcher's own files, not Notes notebooks, and Notes cannot open them.
+    #   notes:    in Boox Notes, one notebook a day named by notebook_pattern.
+    write_in: "launcher"       # launcher | notes
+    pen_width: 4               # device pixels
+    eraser_width: 40           # device pixels: the pen's eraser end takes every stroke this near its path
 
   # ------------------------------------------------------------------ apps
   apps:

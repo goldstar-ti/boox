@@ -15,11 +15,19 @@
          install without asking. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- The Onyx SDK's manifest asks for these three. The launcher uses none of what they
+    <!-- The Onyx SDK's manifest asks for these three (onyxsdk-device). The launcher uses none of what they
          allow, so they are taken out when the manifests are merged. -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
     <uses-permission android:name="android.permission.DUMP" tools:node="remove" />
+    <!-- The pen SDK (onyxsdk-pen, for the diary page) brings onyxsdk-base, whose manifest asks
+         for these five. The launcher uses none of what they allow. The diary pages are kept
+         in the app's own folder, which needs no storage permission. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
 
     <!-- Boox Notes holds the notebooks. Android 11 and later hide other apps unless the
          manifest names them, and its notebook list is read from its content provider. -->

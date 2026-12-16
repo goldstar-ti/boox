@@ -199,6 +199,11 @@ class HomeScreenTest {
         }
         text.get("rail", "page", mapOf("page" to "1", "pages" to "1"))
         for (key in listOf("nav_home", "nav_today", "nav_diary")) text.get("mux", key)
+        // The page written on the Diary screen, and the buttons under it.
+        for (key in listOf("todays_page", "not_written", "undo", "clear_page", "clear_page_confirm", "today", "open_in_notes", "written_here")) {
+            text.get("mux", key)
+        }
+        assertTrue(settings.launcher.diary.writeIn in listOf("launcher", "notes"))
         // The Regal button shows the name of the refresh mode set in config.yaml.
         text.get("refresh_modes", settings.launcher.eink.homeRefresh)
         // The refresh button steps through these, and reads each one's name out.
