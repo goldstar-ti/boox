@@ -12,8 +12,12 @@ sealed interface MuxAnswer {
     /** Mux wants a sign-in: no cookie, or it ran out. */
     data object SignedOut : MuxAnswer
 
-    /** Anything else: no network, the gateway said no, Mux is down. [why] is for the log. */
-    data class Failed(val why: String) : MuxAnswer
+    /**
+     * Anything else: no network, the gateway said no, Mux is down. [why] is for the log.
+     * [gateway] is true when something in front of Mux sent the request away to another host,
+     * such as an access gateway's own sign-in page, so Mux never saw it.
+     */
+    data class Failed(val why: String, val gateway: Boolean = false) : MuxAnswer
 }
 
 /**
@@ -75,6 +79,8 @@ class MuxClient(private val local: MuxLocal) {
                 code == 401 -> MuxAnswer.SignedOut
                 code in 200..299 -> MuxAnswer.Ok(connection.inputStream.bufferedReader().use { it.readText() }, newCookie)
                 code in 300..399 && newCookie != null -> MuxAnswer.Ok("", newCookie)
+                code in 300..399 && leavesMux(connection.getHeaderField("Location")) ->
+                    MuxAnswer.Failed("HTTP $code from $path to another host", gateway = true)
                 else -> MuxAnswer.Failed("HTTP $code from $path")
             }
         } catch (e: IOException) {
@@ -86,6 +92,14 @@ class MuxClient(private val local: MuxLocal) {
         } finally {
             connection.disconnect()
         }
+    }
+
+    // True when a redirect points away from the host in mux.local.yaml. Mux's own redirects
+    // stay on its host; a gateway's sign-in page is on a host of its own.
+    private fun leavesMux(location: String?): Boolean {
+        if (location.isNullOrEmpty()) return false
+        val target = URL(URL(local.url), location).host
+        return !target.equals(URL(local.url).host, ignoreCase = true)
     }
 
     // The session cookie's value from the Set-Cookie headers, if Mux set it.

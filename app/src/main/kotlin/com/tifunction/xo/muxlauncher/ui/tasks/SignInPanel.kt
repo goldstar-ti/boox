@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.mux.LocalMux
+import com.tifunction.xo.muxlauncher.mux.SignInResult
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.ruleBox
@@ -44,7 +45,7 @@ fun SignInPanel(modifier: Modifier) {
     val scope = rememberCoroutineScope()
     var user by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var failed by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<SignInResult?>(null) }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(cellsDp(1))) {
         LText(text.get("mux", "sign_in_title"), role = "heading")
@@ -60,7 +61,7 @@ fun SignInPanel(modifier: Modifier) {
                 .tap(
                     if (busy || user.isBlank() || password.isEmpty()) null else ({
                         scope.launch {
-                            failed = !mux.signIn(user.trim(), password)
+                            result = mux.signIn(user.trim(), password)
                             password = ""
                         }
                     }),
@@ -69,7 +70,13 @@ fun SignInPanel(modifier: Modifier) {
         ) {
             LText(text.get("mux", if (busy) "signing_in" else "sign_in"), role = "button", color = Color.White)
         }
-        if (failed) LText(text.get("mux", "sign_in_failed"), role = "body")
+        val why = when (result) {
+            SignInResult.Refused -> "sign_in_failed"
+            SignInResult.Gateway -> "sign_in_gateway"
+            SignInResult.Unreachable -> "sign_in_unreachable"
+            SignInResult.Done, null -> null
+        }
+        if (why != null) LText(text.get("mux", why), role = "body")
     }
 }
 

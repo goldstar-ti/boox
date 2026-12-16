@@ -128,19 +128,23 @@ class MuxStore(private val filesDir: File) {
      * One sign-in attempt, then a sync. Returns false for a wrong name or password, or no
      * network. Only the cookie is kept: the password is not saved anywhere.
      */
-    suspend fun signIn(user: String, password: String): Boolean {
-        val local = local ?: return false
+    suspend fun signIn(user: String, password: String): SignInResult {
+        val local = local ?: return SignInResult.Unreachable
         signingIn = true
         val answer = withContext(Dispatchers.IO) { MuxClient(local).signIn(user, password) }
         signingIn = false
-        val cookie = (answer as? MuxAnswer.Ok)?.newCookie ?: run {
-            if (answer is MuxAnswer.Failed) Log.w(TAG, "Sign-in failed: ${answer.why}")
-            return false
+        val cookie = when (answer) {
+            is MuxAnswer.Ok -> answer.newCookie ?: return SignInResult.Refused
+            MuxAnswer.SignedOut -> return SignInResult.Refused
+            is MuxAnswer.Failed -> {
+                Log.w(TAG, "Sign-in failed: ${answer.why}")
+                return if (answer.gateway) SignInResult.Gateway else SignInResult.Unreachable
+            }
         }
         withContext(Dispatchers.IO) { sessionFile.writeText(cookie) }
         status = MuxStatus.Offline
         sync()
-        return true
+        return SignInResult.Done
     }
 
     /** The list for [key], or null when mux.local.yaml does not name it. */
@@ -156,5 +160,11 @@ class MuxStore(private val filesDir: File) {
         const val TAG = "MuxStore"
     }
 }
+
+/**
+ * How a sign-in ended. Only [Refused] means Mux checked the password and said no; the
+ * other two mean the password never reached Mux, so they do not count towards the lock.
+ */
+enum class SignInResult { Done, Refused, Gateway, Unreachable }
 
 val LocalMux = staticCompositionLocalOf<MuxStore> { error("MuxStore is missing above this component") }

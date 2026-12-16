@@ -11,7 +11,8 @@
 url: "https://[YOUR MUX HOST]/[BASE PATH]"
 
 # The access gateway's service token for the tablet. Both are sent as headers with
-# every request. Leave both empty when no gateway stands in front of Mux.
+# every request. Leave both empty only when no gateway stands in front of Mux. A gateway
+# can let one network through and not another, so test from the tablet, not a computer.
 access_client_id: ""
 access_client_secret: ""
 

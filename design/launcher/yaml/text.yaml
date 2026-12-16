@@ -206,7 +206,7 @@ launcher:
     # Per-app labels live in config.yaml under apps.labels, keyed by package name.
 
   mux:
-    name: "Mux"
+    name: "μx"
     today: "Today"
     title_today: "Mux today"
     open: "Open Mux"
@@ -231,12 +231,14 @@ launcher:
     list_empty: "Nothing here."
     sign_in_needed: "Sign in on the Tasks screen."
     sign_in_title: "Sign in to Mux"
-    sign_in_hint: "Once in 90 days. Only the session is kept, not the password."
+    sign_in_hint: "Once in 90 days. Only session is kept."
     user_name: "User name"
     password: "Password"
     sign_in: "Sign in"
     signing_in: "Signing in"
-    sign_in_failed: "That did not work. Three wrong passwords in a row lock the account."
+    sign_in_failed: "Mux did not accept that user name and password. Three wrong passwords in a row lock the account."
+    sign_in_gateway: "The access gateway in front of Mux stopped the request, so the password was not checked. Add the access token to mux.local.yaml."
+    sign_in_unreachable: "Mux could not be reached, so the password was not checked."
     due_short: "{day} {month}"                      # 16 Dec, the note on a task with a due date
     page_short: "{page} / {pages}"                  # on a widget strip with more than one page
     calendar_off: "Calendar access is off. Allow it in Settings, Apps."
