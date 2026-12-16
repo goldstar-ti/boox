@@ -106,6 +106,8 @@ Not done: nothing from the suggested order below except the owner's checks on th
 
 Found while building: a cell is 31 device pixels, not 62 (the docs said 62). The Boox taskbar takes the bottom 126 px, so the grid has 75 rows in portrait and 55 in landscape; the widget rows on the boards need fitting to that. Still untested on the tablet: Home after a reboot, refresh modes, clock ghosting and accent colours. The owner has chosen to leave the last three until later.
 
+A colour palette for the Note Air6 C is in `.scratch/greyscale_kaleido_sceme.json` (added 16 Dec 2026): twelve greys and eight muted accents, each with a name, a hex value and a role. Nothing in the app, the YAML files or the boards reads it yet.
+
 ## Suggested order for the app
 
 1. Done on 14 Dec 2026. Settle the device questions with `adb` (see "Open questions to settle on the device" in the design README): the real density and size, whether a third-party app can be the default Home app, and whether the Notes app can be opened or asked to create a notebook from another app.
