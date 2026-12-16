@@ -117,7 +117,7 @@ launcher:
     show: "icon_and_word"      # icon_and_word | icon | word | monogram_and_word
     set: "tabler"              # tabler | phosphor
     tabler_stroke: 2           # 1 to 2.5 in steps of 0.25
-    phosphor_weight: "regular" # thin | light | regular | bold | fill | duotone
+    phosphor_weight: "regular" # thin | light | regular | bold | fill | duotone. The app has regular, bold and fill; the others draw as regular
     size: 24                   # dp, before chrome_scale
 
     # How an app gets its icon. First hit wins. Remove a step to skip it.
