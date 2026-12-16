@@ -387,6 +387,8 @@ What changed against C2:
 
 Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (installed by the owner) and System (settings, keyboards, launchers). A group is a title row with its name, a count and an arrow, followed by app rows. The title row opens the group in full. Landscape stacks the three groups in the apps column above the Device panel. Portrait puts Boox on the left and Apps over System on the right. Group rules, hand-picked members and rows per orientation are in `yaml/config.yaml` under `apps.groups`. App names on the boards are placeholders.
 
+As built (16 Dec 2026). The launcher counts the apps opened from it and keeps the count in its own preferences; Android's usage figures would need a permission the owner grants by hand. `apps.sort_all` orders the All apps screen by name, by the last opened, or by the most opened. A group with more apps than its rows shows the apps `apps.group_order_when_cut` puts first: with `pinned`, the packages in `apps.pinned` in that order, then the most used; with `most_used`, the most used. A group that fits shows all its apps by name. `apps.group_layout: collapsed` shows only the group titles, each opening its group. `tabs` shows one group at a time: the tabs stand side by side over both columns in portrait and one to a row in landscape, and the chosen group's apps fill the space under them. Tapping the chosen tab again opens the whole group.
+
 ### New notebook and the taxonomy
 
 Under the notebook tiles, a New group offers Pen, Text, Infinite and Quick. Pen, Text and Infinite open the New notebook screen with the type set. Quick skips naming and uses `quick_pattern`. The rail's Note button is unchanged.

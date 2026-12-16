@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.tifunction.xo.muxlauncher.apps.sortApps
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
@@ -27,7 +28,7 @@ fun appGrid(area: ScreenArea, top: Int): AppGrid {
 }
 
 /**
- * All apps, by name, paged: a tab for every app and one for each group, then columns of app
+ * All apps, in the order config.yaml apps.sort_all names, paged: a tab for every app and one for each group, then columns of app
  * rows. Nothing scrolls; the arrows by the title turn the page. Opened from Home with the
  * whole list or with one group chosen.
  */
@@ -38,9 +39,12 @@ fun AppsScreen(area: ScreenArea, group: String?) {
     var chosen by remember(group) { mutableStateOf(group) }
     var page by remember(chosen) { mutableIntStateOf(1) }
 
-    val all = groups.orEmpty().flatMap { it.apps }.distinct().sortedBy { it.label.lowercase() }
+    // config.yaml apps.sort_all: by name, the last opened first, or the most opened first.
+    val order = LocalLauncher.current.settings.launcher.apps.sortAll
+    val uses = rememberAppUses()
+    val all = groups.orEmpty().flatMap { it.apps }.distinct()
     val shownGroup = groups?.firstOrNull { it.id == chosen }
-    val apps = shownGroup?.apps ?: all
+    val apps = sortApps(shownGroup?.apps ?: all, order, uses)
     val top = area.firstRow + 4
     val grid = appGrid(area, top)
     val shown = pageOf(apps, page, grid.columns * grid.rows)

@@ -20,6 +20,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.apps.AppEntry
 import com.tifunction.xo.muxlauncher.apps.AppGroup
+import com.tifunction.xo.muxlauncher.apps.AppUse
+import com.tifunction.xo.muxlauncher.apps.AppUses
 import com.tifunction.xo.muxlauncher.apps.DeviceApps
 import com.tifunction.xo.muxlauncher.apps.groupApps
 import com.tifunction.xo.muxlauncher.ui.LText
@@ -62,6 +64,20 @@ fun rememberAppGroups(): List<AppGroup>? {
 }
 
 /**
+ * How often each app was opened from the launcher, read again each time the launcher comes
+ * back to the front, which is when an app it opened has closed.
+ */
+@Composable
+fun rememberAppUses(): Map<String, AppUse> {
+    val context = LocalContext.current
+    val wake = LocalWake.current
+    val uses by produceState(emptyMap<String, AppUse>(), wake) {
+        value = withContext(Dispatchers.IO) { AppUses.read(context) }
+    }
+    return uses
+}
+
+/**
  * One app as a row of 2 cells: its icon and its label, with a rule along the top. A tap opens
  * it, then calls [onOpened].
  */
@@ -82,6 +98,7 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
         modifier
             .ruleTop(env.rulePx)
             .tap {
+                AppUses.record(context, entry)
                 context.startSafely(DeviceApps.intent(entry))
                 onOpened()
             }

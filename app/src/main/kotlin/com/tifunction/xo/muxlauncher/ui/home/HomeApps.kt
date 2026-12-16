@@ -9,13 +9,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.tifunction.xo.muxlauncher.apps.AppEntry
 import com.tifunction.xo.muxlauncher.apps.AppGroup
+import com.tifunction.xo.muxlauncher.apps.cutGroup
 import com.tifunction.xo.muxlauncher.apps.fitGroups
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.apps.AppRow
 import com.tifunction.xo.muxlauncher.ui.apps.GroupTitle
 import com.tifunction.xo.muxlauncher.ui.apps.rememberAppGroups
+import com.tifunction.xo.muxlauncher.ui.apps.rememberAppUses
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
@@ -29,6 +36,7 @@ import com.tifunction.xo.muxlauncher.ui.widgets.tap
  * its right, then the first group (Boox) in the left column and the others in the right.
  * Landscape: an All apps button, then every group in one column. Each group shows as many of
  * its apps as config.yaml asks (rows_portrait, rows_landscape) and the cells allow.
+ * config.yaml apps.group_layout can show the titles only (collapsed) or one group at a time (tabs).
  */
 @Composable
 fun HomeApps(body: HomeBody) {
@@ -55,6 +63,20 @@ fun HomeApps(body: HomeBody) {
     }
 
     val groups = rememberAppGroups() ?: return
+    if (groups.isEmpty()) return
+    val config = env.settings.launcher.apps
+    val uses = rememberAppUses()
+    val landscape = body.area.landscape
+    // The apps a group shows in [rows] rows: all of them by name if they fit, otherwise the
+    // ones config.yaml apps.group_order_when_cut puts first.
+    val showApps = { group: AppGroup, rows: Int -> cutGroup(group.apps, rows, config.groupOrderWhenCut, config.pinned, uses) }
+
+    if (config.groupLayout == "tabs") {
+        AppTabs(body, groups, showApps)
+        return
+    }
+
+    // stacked: each group's title, then its apps. collapsed: the titles only; each opens its group.
     val columns: List<List<AppGroup>> = if (place.columns.size == 2) {
         listOf(groups.take(1), groups.drop(1))
     } else {
@@ -62,16 +84,60 @@ fun HomeApps(body: HomeBody) {
     }
     columns.forEachIndexed { index, inColumn ->
         val (column, width) = place.columns[index]
-        val wanted = inColumn.map { minOf(it.apps.size, if (body.area.landscape) it.rowsLandscape else it.rowsPortrait) }
+        val wanted = inColumn.map {
+            if (config.groupLayout == "collapsed") 0 else minOf(it.apps.size, if (landscape) it.rowsLandscape else it.rowsPortrait)
+        }
         val fits = fitGroups(place.lastRow - place.firstRow + 1, wanted)
         var row = place.firstRow
         inColumn.forEachIndexed { at, group ->
             val rows = fits[at] ?: return@forEachIndexed
             GroupTitle(group, onOpen = { navigator.open(ExtraScreen.Apps(group.id)) }, modifier = Modifier.cell(column, row, width, 2))
-            group.apps.take(rows).forEachIndexed { n, app ->
+            showApps(group, rows).forEachIndexed { n, app ->
                 AppRow(app, Modifier.cell(column, row + 2 + 2 * n, width, 2))
             }
             row += 2 + 2 * rows
         }
+    }
+}
+
+/**
+ * config.yaml apps.group_layout: tabs. One group at a time, picked by a tab, with its apps
+ * filling the space the groups would share. Portrait puts the tabs side by side over both
+ * columns; landscape, whose column is too narrow for that, puts one tab on each row.
+ * Tapping the chosen tab again opens the whole group.
+ */
+@Composable
+private fun AppTabs(body: HomeBody, groups: List<AppGroup>, showApps: (AppGroup, Int) -> List<AppEntry>) {
+    val navigator = LocalNavigator.current
+    val place = body.apps
+    var chosen by rememberSaveable { mutableStateOf(groups.first().id) }
+    val group = groups.firstOrNull { it.id == chosen } ?: groups.first()
+    val onTab = { tab: AppGroup ->
+        if (tab.id == group.id) navigator.open(ExtraScreen.Apps(tab.id)) else chosen = tab.id
+    }
+
+    val appsRow: Int
+    if (body.area.landscape) {
+        val (column, width) = place.columns.single()
+        groups.forEachIndexed { index, tab ->
+            TabButton(tab.label, selected = tab.id == group.id, onClick = { onTab(tab) }, modifier = Modifier.cell(column, place.firstRow + 2 * index, width, 2))
+        }
+        appsRow = place.firstRow + 2 * groups.size
+    } else {
+        val first = place.columns.first().first
+        val (lastColumn, lastWidth) = place.columns.last()
+        val span = lastColumn + lastWidth - first
+        val tabWidth = (span + 1) / groups.size - 1
+        groups.forEachIndexed { index, tab ->
+            TabButton(tab.label, selected = tab.id == group.id, onClick = { onTab(tab) }, modifier = Modifier.cell(first + (tabWidth + 1) * index, place.firstRow, tabWidth, 2))
+        }
+        appsRow = place.firstRow + 2
+    }
+
+    // The chosen group's apps, down the first column, then the next.
+    val perColumn = maxOf(0, (place.lastRow - appsRow + 1) / 2)
+    showApps(group, perColumn * place.columns.size).forEachIndexed { index, app ->
+        val (column, width) = place.columns[index / perColumn]
+        AppRow(app, Modifier.cell(column, appsRow + 2 * (index % perColumn), width, 2))
     }
 }
