@@ -85,6 +85,7 @@ fun LauncherFrame(
             cellPx = env.cellPx,
             modifier = Modifier.fillMaxSize(),
             mirrored = settings.launcher.look.hand == "left",
+            overlay = settings.grid.showOverlay,
         ) {
             if (framed) {
                 FramedHeader(frame, run, showClock = "clock" in keys)

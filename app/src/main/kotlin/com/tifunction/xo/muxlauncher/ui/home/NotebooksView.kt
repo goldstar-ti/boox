@@ -102,7 +102,8 @@ fun NotebooksView(body: HomeBody) {
     val context = LocalContext.current
     val load = rememberNotebooks()
 
-    var tab by rememberSaveable { mutableStateOf("recent") }
+    // config.yaml notebooks.default_tab: the tab Home opens on.
+    var tab by rememberSaveable { mutableStateOf(env.settings.launcher.notebooks.defaultTab) }
     var page by rememberSaveable { mutableIntStateOf(1) }
     var folderId by rememberSaveable { mutableStateOf<String?>(null) }
 

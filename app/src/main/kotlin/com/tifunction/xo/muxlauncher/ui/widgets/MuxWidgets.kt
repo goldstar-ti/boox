@@ -45,7 +45,8 @@ fun MuxItemsWidget(title: String, items: List<MuxItem>, rows: Int, modifier: Mod
     val scope = rememberCoroutineScope()
     val noTick = LocalLauncher.current.settings.launcher.mux.noTickKinds
     var page by rememberSaveable(title) { mutableIntStateOf(1) }
-    val shown = pageOf(items, page, maxOf(1, rows))
+    // config.yaml paging.tasks_per_page: "fit" fills the rows, a number shows at most that many a page.
+    val shown = pageOf(items, page, perPage(LocalLauncher.current.settings.launcher.paging.tasksPerPage, rows))
     val right = when {
         shown.pages > 1 -> text.get("mux", "page_short", mapOf("page" to "${shown.page}", "pages" to "${shown.pages}"))
         items.isNotEmpty() -> "${items.size}"

@@ -41,6 +41,7 @@ import com.tifunction.xo.muxlauncher.ui.parseColour
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.status.rememberBatteryReading
 import com.tifunction.xo.muxlauncher.ui.status.rememberBluetoothOn
+import com.tifunction.xo.muxlauncher.ui.status.rememberClockTime
 import com.tifunction.xo.muxlauncher.ui.status.rememberNow
 import com.tifunction.xo.muxlauncher.ui.status.rememberStorage
 import com.tifunction.xo.muxlauncher.ui.status.rememberWifiReading
@@ -91,8 +92,9 @@ fun headerRunKeys(landscape: Boolean): List<String> {
     return listed.filter { key ->
         key in BUILT_ITEMS &&
             !(key in MUX_ITEMS && !muxOn) &&
-            !(key == "clock" && !launcher.status.clock) &&
-            !(key == "battery" && !launcher.status.battery)
+            // status.show off hides the clock and the battery together.
+            !(key == "clock" && !(launcher.status.show && launcher.status.clock)) &&
+            !(key == "battery" && !(launcher.status.show && launcher.status.battery))
     }
 }
 
@@ -267,11 +269,13 @@ private fun itemLines(key: String): ItemLines {
                 }
                 else -> null
             }
-            ItemLines(
-                text.get("header", "battery", mapOf("percent" to battery.percent.toString())),
-                second ?: "",
-                icon = "battery",
-            )
+            // config.yaml status.battery_form: the icon and the percent, the percent alone, or in words.
+            val percent = mapOf("percent" to battery.percent.toString())
+            when (env.settings.launcher.status.batteryForm) {
+                "words" -> ItemLines(text.get("header", "battery_words", percent), second ?: "")
+                "percent" -> ItemLines(text.get("header", "battery", percent), second ?: "")
+                else -> ItemLines(text.get("header", "battery", percent), second ?: "", icon = "battery")
+            }
         }
         "next" -> {
             val now = rememberNow().value
@@ -350,7 +354,7 @@ private fun ClockItem(showDivider: Boolean, modifier: Modifier) {
     val env = LocalLauncher.current
     val header = env.settings.launcher.header
     val top = header.align == "top"
-    val now by rememberNow()
+    val now = rememberClockTime(env.settings.launcher.status.clockUpdate)
 
     Layout(
         modifier = modifier.fillMaxSize(),

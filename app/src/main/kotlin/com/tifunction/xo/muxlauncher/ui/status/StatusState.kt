@@ -23,6 +23,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
 import java.time.LocalDateTime
 import kotlinx.coroutines.delay
 
@@ -35,6 +36,25 @@ fun rememberNow(): State<LocalDateTime> = produceState(LocalDateTime.now()) {
         // Sleep until the next whole minute, so the clock never shows a stale minute for long.
         delay(60_000L - (now.second * 1000L + now.nano / 1_000_000L))
     }
+}
+
+/**
+ * The time the header clock shows, as config.yaml status.clock_update asks: "minute" moves
+ * with every minute, "five_minutes" only on each fifth minute, and "on_wake" only when the
+ * launcher comes back to the front. A clock that moves less often redraws less on e-ink.
+ */
+@Composable
+fun rememberClockTime(update: String): LocalDateTime {
+    val now by rememberNow()
+    val wake = LocalWake.current
+    val atWake = remember(wake) { LocalDateTime.now() }
+    return if (update == "on_wake") atWake else clockShown(now, update)
+}
+
+/** [now] as the clock shows it: to the minute, or down to the fifth minute. Pure, for the tests. */
+fun clockShown(now: LocalDateTime, update: String): LocalDateTime {
+    val minute = now.withSecond(0).withNano(0)
+    return if (update == "five_minutes") minute.withMinute(now.minute / 5 * 5) else minute
 }
 
 /** The battery level in percent, or null until Android reports it. */

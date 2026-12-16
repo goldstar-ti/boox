@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,7 +19,7 @@ import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
 import com.tifunction.xo.muxlauncher.ui.parseColour
-import com.tifunction.xo.muxlauncher.ui.status.rememberNow
+import com.tifunction.xo.muxlauncher.ui.status.rememberClockTime
 
 // The framed header, from the owner's mock-up of 16 Dec 2026. Everything here is placed
 // on the cell grid by the caller, as children of the same CellGrid as the rest of Home:
@@ -95,7 +94,7 @@ private fun FramedLogo(modifier: Modifier) {
 private fun FramedClock(modifier: Modifier) {
     val env = LocalLauncher.current
     val header = env.settings.launcher.header
-    val now by rememberNow()
+    val now = rememberClockTime(env.settings.launcher.status.clockUpdate)
     val sizePx = with(LocalDensity.current) { header.clockSize.dp.toPx() }
 
     Layout(

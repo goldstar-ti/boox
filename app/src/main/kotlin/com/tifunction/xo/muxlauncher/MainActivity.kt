@@ -75,7 +75,10 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(Unit) { mux.open() }
                 // Keyed on whether a sync can run, so signing in starts one at once.
                 val canSync = mux.status != MuxStatus.SignedOut && mux.status != MuxStatus.NotSetUp
-                LaunchedEffect(wake.intValue, canSync) {
+                // With mux.sync_on_wake off, coming back to the front does not start a sync; the
+                // timer of sync_minutes still does.
+                val wakeKey = if (settings.launcher.mux.syncOnWake) wake.intValue else 0
+                LaunchedEffect(wakeKey, canSync) {
                     if (!settings.launcher.mux.enabled) return@LaunchedEffect
                     while (true) {
                         mux.sync()
