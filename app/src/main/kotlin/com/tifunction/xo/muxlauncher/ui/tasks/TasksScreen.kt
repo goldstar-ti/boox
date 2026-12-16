@@ -52,6 +52,33 @@ fun stackHeights(cells: Int, count: Int): List<Int> {
     return List(count) { index -> rows / count + if (index < rows % count) 1 else 0 }
 }
 
+/**
+ * Like [stackHeights], but each widget's share follows its [weights]: a widget of weight 10
+ * gets about twice the rows of one of weight 5. Every widget gets at least one row, and rows
+ * left over by rounding go to the widgets that lost the most to it.
+ */
+fun weightedHeights(cells: Int, weights: List<Int>): List<Int> {
+    val rows = rowsThatFit(cells) - (weights.size - 1)
+    val total = weights.sum()
+    val exact = weights.map { rows.toDouble() * it / total }
+    val heights = exact.map { maxOf(1, it.toInt()) }.toMutableList()
+    var left = rows - heights.sum()
+    val byLoss = exact.indices.sortedByDescending { exact[it] - exact[it].toInt() }
+    var i = 0
+    while (left > 0 && byLoss.isNotEmpty()) {
+        heights[byLoss[i % byLoss.size]] += 1
+        left -= 1
+        i += 1
+    }
+    // A widget raised to one row can push the sum over: take the extra from the tallest.
+    while (left < 0) {
+        val tallest = heights.indices.maxBy { heights[it] }
+        heights[tallest] -= 1
+        left += 1
+    }
+    return heights
+}
+
 /** The Tasks screen: the Mux lists, or the sign-in when Mux wants one. */
 @Composable
 fun TasksScreen(area: ScreenArea) {

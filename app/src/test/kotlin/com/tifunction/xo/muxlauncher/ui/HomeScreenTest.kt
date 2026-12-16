@@ -4,6 +4,8 @@ import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.SettingsParser
 import com.tifunction.xo.muxlauncher.ui.home.FramedHeaderLayout
 import com.tifunction.xo.muxlauncher.ui.home.HomeBody
+import com.tifunction.xo.muxlauncher.ui.tasks.weightedHeights
+import com.tifunction.xo.muxlauncher.ui.widgets.rowsThatFit
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
 import com.tifunction.xo.muxlauncher.ui.home.RailScreen
 import com.tifunction.xo.muxlauncher.ui.home.TileGrid
@@ -74,6 +76,47 @@ class HomeScreenTest {
         val body = HomeBody(area(true))
         assertEquals(TileGrid(4, 10), body.tiles)
         assertTrue(body.newRow + 1 <= 55)
+    }
+
+    // Each canvas column lies right of the rule, inside the screen, one gutter cell from the next.
+    @Test
+    fun canvasFitsBothWays() {
+        for (landscape in listOf(false, true)) {
+            val body = HomeBody(area(landscape))
+            var left = body.ruleColumn + 1
+            for (column in body.canvas) {
+                assertTrue("column at ${column.column} starts before $left", column.column >= left)
+                left = column.column + column.width + 1
+            }
+            assertEquals(body.area.lastColumn, body.canvas.last().let { it.column + it.width - 1 })
+            for (column in body.canvas) {
+                val heights = weightedHeights(body.area.lastRow - body.canvasRow + 1, column.widgets.map { it.weight })
+                val cells = heights.sumOf { 2 + 2 * it }
+                assertTrue(cells <= body.area.lastRow - body.canvasRow + 1)
+                assertTrue(heights.all { it >= 1 })
+            }
+        }
+    }
+
+    // In landscape the apps column stands between the notebooks and the rule, as on the board.
+    @Test
+    fun appsPlaceFitsBothWays() {
+        val portrait = HomeBody(area(false))
+        assertTrue(portrait.apps.titleRow > portrait.newRow + 1)
+        assertTrue(portrait.apps.lastRow - portrait.apps.firstRow + 1 >= 12)
+        assertTrue(portrait.apps.columns.all { (c, w) -> c + w - 1 < portrait.ruleColumn })
+        val landscape = HomeBody(area(true))
+        assertEquals(31, landscape.ruleColumn)
+        assertEquals(32, landscape.canvasColumn)
+        assertEquals(23 to 8, landscape.apps.columns.single())
+    }
+
+    @Test
+    fun weightedHeightsFollowTheWeights() {
+        val heights = weightedHeights(66, listOf(10, 7, 5))
+        assertEquals(rowsThatFit(66) - 2, heights.sum())
+        assertTrue(heights[0] > heights[1] && heights[1] > heights[2])
+        assertEquals(listOf(1, 1), weightedHeights(8, listOf(10, 1)))
     }
 
     @Test
