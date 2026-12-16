@@ -38,3 +38,11 @@ actions:
   close: "/[PATH TO CLOSE AN ITEM, WITH {id}]"
   close_body: {}               # such as the resolution the close records
   reopen: "/[PATH TO REOPEN AN ITEM, WITH {id}]"
+
+# The routes of Mux's Today module. day gives today's entries (picked and due tasks,
+# duties, appointments), coming the days after it. With both set, the Day, Tomorrow and
+# week widgets read them in place of the picked, due_today, tomorrow and week lists.
+# Leave them empty and those widgets are made from the lists.
+today:
+  day: "/[PATH TO THE DAY JSON]"
+  coming: "/[PATH TO THE COMING DAYS JSON]"

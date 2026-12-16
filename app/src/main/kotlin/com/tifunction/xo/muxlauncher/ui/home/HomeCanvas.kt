@@ -3,12 +3,12 @@ package com.tifunction.xo.muxlauncher.ui.home
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.tifunction.xo.muxlauncher.calendar.rememberEvents
-import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.status.rememberNow
 import com.tifunction.xo.muxlauncher.ui.tasks.weightedHeights
-import com.tifunction.xo.muxlauncher.ui.widgets.DayWidget
+import com.tifunction.xo.muxlauncher.ui.today.MuxDayWidget
+import com.tifunction.xo.muxlauncher.ui.today.MuxWeekWidget
 import com.tifunction.xo.muxlauncher.ui.widgets.MuxListWidget
 import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.muxSyncWords
@@ -20,7 +20,6 @@ import com.tifunction.xo.muxlauncher.ui.widgets.muxSyncWords
 @Composable
 fun HomeCanvas(body: HomeBody) {
     val text = LocalLauncher.current.settings.text
-    val mux = LocalMux.current
     val today = rememberNow().value.toLocalDate()
     val calendar = rememberEvents(today, today)
 
@@ -36,16 +35,8 @@ fun HomeCanvas(body: HomeBody) {
             val rows = heights[index]
             val place = Modifier.cell(column.column, row, column.width, 2 + 2 * rows)
             when (widget.key) {
-                "day" -> DayWidget(
-                    title = text.get("mux", "day"),
-                    right = "",
-                    day = today,
-                    calendar = calendar,
-                    tasks = mux.list("picked").orEmpty() + mux.list("due_today").orEmpty(),
-                    rows = rows,
-                    modifier = place,
-                )
-                "week" -> MuxListWidget(text.get("mux", "this_week"), "week", rows, place)
+                "day" -> MuxDayWidget(today, calendar, rows, place)
+                "week" -> MuxWeekWidget(rows, place)
                 else -> MuxListWidget(text.get("mux", widget.key), widget.key, rows, place)
             }
             row += 2 + 2 * rows

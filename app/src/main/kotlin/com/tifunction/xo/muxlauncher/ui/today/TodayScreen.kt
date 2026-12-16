@@ -2,6 +2,7 @@ package com.tifunction.xo.muxlauncher.ui.today
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.tifunction.xo.muxlauncher.calendar.CalendarLoad
 import com.tifunction.xo.muxlauncher.calendar.rememberEvents
 import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
@@ -9,6 +10,7 @@ import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
 import com.tifunction.xo.muxlauncher.ui.status.rememberNow
 import com.tifunction.xo.muxlauncher.ui.tasks.stackHeights
+import com.tifunction.xo.muxlauncher.ui.widgets.ComingWidget
 import com.tifunction.xo.muxlauncher.ui.widgets.DayWidget
 import com.tifunction.xo.muxlauncher.ui.widgets.MuxListWidget
 import com.tifunction.xo.muxlauncher.ui.widgets.SplitRule
@@ -51,7 +53,11 @@ class TodayLayout(val area: ScreenArea) {
     }
 }
 
-/** The Today screen: today and tomorrow from the calendar and Mux, and the Mux lists that plan the week. */
+/**
+ * The Today screen: today and tomorrow from the calendar and Mux's Today module, and the Mux
+ * lists that plan the week. Without the Today routes in mux.local.yaml, the day is made from
+ * the picked and due lists, as before the module existed.
+ */
 @Composable
 fun TodayScreen(area: ScreenArea) {
     val text = LocalLauncher.current.settings.text
@@ -80,15 +86,7 @@ fun TodayScreen(area: ScreenArea) {
             val rows = heights[index]
             val place = Modifier.cell(slot.column, row, slot.width, 2 + 2 * rows)
             when (slot.key) {
-                "day" -> DayWidget(
-                    title = text.get("mux", "day"),
-                    right = "",
-                    day = today,
-                    calendar = calendar,
-                    tasks = mux.list("picked").orEmpty() + mux.list("due_today").orEmpty(),
-                    rows = rows,
-                    modifier = place,
-                )
+                "day" -> MuxDayWidget(today, calendar, rows, place)
                 "tomorrow" -> DayWidget(
                     title = text.get("mux", "tomorrow"),
                     right = dayWords(today.plusDays(1)),
@@ -97,12 +95,52 @@ fun TodayScreen(area: ScreenArea) {
                     tasks = mux.list("tomorrow").orEmpty(),
                     rows = rows,
                     modifier = place,
+                    entries = mux.coming?.on(today.plusDays(1)),
                 )
-                "week" -> MuxListWidget(text.get("mux", "this_week"), "week", rows, place)
+                "week" -> MuxWeekWidget(rows, place)
                 else -> MuxListWidget(text.get("mux", slot.key), slot.key, rows, place)
             }
             row += 2 + 2 * rows
         }
+    }
+}
+
+/**
+ * Today's Day widget. With Mux's Today module set up in mux.local.yaml, its entries for today
+ * stand in for the picked and due lists, and the strip says when the day has been ended.
+ */
+@Composable
+fun MuxDayWidget(today: LocalDate, calendar: CalendarLoad, rows: Int, modifier: Modifier) {
+    val text = LocalLauncher.current.settings.text
+    val mux = LocalMux.current
+    // A saved copy from yesterday is not today's: then the widget shows the calendar only.
+    val day = mux.day
+    val entries = when {
+        day == null -> null
+        day.date == today -> day.entries
+        else -> emptyList()
+    }
+    DayWidget(
+        title = text.get("mux", "day"),
+        right = if (day?.date == today && day.ended) text.get("mux", "day_ended") else "",
+        day = today,
+        calendar = calendar,
+        tasks = mux.list("picked").orEmpty() + mux.list("due_today").orEmpty(),
+        rows = rows,
+        modifier = modifier,
+        entries = entries,
+    )
+}
+
+/** Mux's coming days when its Today module is set up, otherwise the week list. */
+@Composable
+fun MuxWeekWidget(rows: Int, modifier: Modifier) {
+    val text = LocalLauncher.current.settings.text
+    val coming = LocalMux.current.coming
+    if (coming != null) {
+        ComingWidget(text.get("mux", "coming"), coming, rows, modifier)
+    } else {
+        MuxListWidget(text.get("mux", "this_week"), "week", rows, modifier)
     }
 }
 

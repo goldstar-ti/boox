@@ -25,6 +25,18 @@ data class MuxLocal(
     val lists: Map<String, String>,
     // The routes that tick a task done and undo it. Left out, the tick boxes do nothing.
     val actions: MuxActions = MuxActions(),
+    // The routes of Mux's Today module. Left out, Today is made from the lists above.
+    val today: MuxTodayRoutes = MuxTodayRoutes(),
+)
+
+/**
+ * Mux's Today module: [day] gives today's timed and any-time entries, [coming] the days
+ * after it that have something due or planned. Each is a path, like the lists.
+ */
+@Serializable
+data class MuxTodayRoutes(
+    val day: String = "",
+    val coming: String = "",
 )
 
 /**

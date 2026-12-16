@@ -264,6 +264,13 @@ launcher:
     no_entries: "No pages this month."
     picked: "Picked for today"
     due_today: "Due today"
+    # From μx's Today module.
+    entry_done: "Done"                              # on a Day row μx has marked done
+    entry_missed: "Missed"                          # on a Day row whose time has passed
+    day_ended: "Day ended"                          # on the Day strip once the day is ended in μx
+    coming: "Coming"                                # what μx has due or planned after today
+    coming_note: "{weekday} {day}"                  # Thu 17
+    coming_note_time: "{weekday} {day}, {time}"     # Thu 17, 09:30
     # C3 samples.
     view_notebooks: "Notebooks"
     view_canvas: "Canvas"

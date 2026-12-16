@@ -40,8 +40,18 @@ class MuxStore(private val filesDir: File) {
     private val folder = File(filesDir, "mux")
     private val sessionFile = File(folder, "session")
     private val syncedFile = File(folder, "synced")
+    private val dayFile = File(folder, "today-day.json")
+    private val comingFile = File(folder, "today-coming.json")
 
     val lists = mutableStateMapOf<String, List<MuxItem>>()
+
+    /** Today from Mux's Today module, or null when mux.local.yaml has no today routes or nothing has synced. */
+    var day by mutableStateOf<MuxDay?>(null)
+        private set
+
+    /** The coming days from Mux's Today module, or null like [day]. */
+    var coming by mutableStateOf<MuxComing?>(null)
+        private set
     var status by mutableStateOf(MuxStatus.NotSetUp)
         private set
     var syncedAt by mutableStateOf<LocalDateTime?>(null)
@@ -78,8 +88,17 @@ class MuxStore(private val filesDir: File) {
             val synced = syncedFile.takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull()
             Triple(read, saved, synced)
         }
+        val (savedDay, savedComing) = withContext(Dispatchers.IO) {
+            val routes = read?.today
+            Pair(
+                dayFile.takeIf { routes?.day?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxDay(it.readText()) }.getOrNull() },
+                comingFile.takeIf { routes?.coming?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxComing(it.readText()) }.getOrNull() },
+            )
+        }
         local = read
         lists.putAll(saved)
+        day = savedDay
+        coming = savedComing
         syncedAt = synced?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
         status = when {
             read == null -> MuxStatus.NotSetUp
@@ -116,13 +135,39 @@ class MuxStore(private val filesDir: File) {
                     }
                 }
             }
+            // Mux's Today module, read like a list and saved the same way.
+            var fetchedDay: MuxDay? = null
+            var fetchedComing: MuxComing? = null
+            for ((path, file) in listOf(local.today.day to dayFile, local.today.coming to comingFile)) {
+                if (path.isEmpty()) continue
+                when (val answer = client.get(path, cookie)) {
+                    is MuxAnswer.Ok -> {
+                        answer.newCookie?.let { cookie = it; sessionFile.writeText(it) }
+                        val parsed = runCatching {
+                            if (file == dayFile) fetchedDay = parseMuxDay(answer.body) else fetchedComing = parseMuxComing(answer.body)
+                        }
+                        if (parsed.isFailure) {
+                            Log.w(TAG, "Today route $path did not parse: ${parsed.exceptionOrNull()}")
+                            return@withContext SyncResult.Failed
+                        }
+                        file.writeText(answer.body)
+                    }
+                    MuxAnswer.SignedOut -> return@withContext SyncResult.SignedOut
+                    is MuxAnswer.Failed -> {
+                        Log.w(TAG, "Sync stopped at $path: ${answer.why}")
+                        return@withContext SyncResult.Failed
+                    }
+                }
+            }
             syncedFile.writeText(System.currentTimeMillis().toString())
-            SyncResult.Synced(fetched)
+            SyncResult.Synced(fetched, fetchedDay, fetchedComing)
         }
 
         when (result) {
             is SyncResult.Synced -> {
                 lists.putAll(result.lists)
+                result.day?.let { day = it }
+                result.coming?.let { coming = it }
                 notice = null
                 syncedAt = LocalDateTime.now()
                 status = MuxStatus.Synced
@@ -211,7 +256,7 @@ class MuxStore(private val filesDir: File) {
     fun list(key: String): List<MuxItem>? = if (local?.lists?.containsKey(key) == true) lists[key].orEmpty() else null
 
     private sealed interface SyncResult {
-        data class Synced(val lists: Map<String, List<MuxItem>>) : SyncResult
+        data class Synced(val lists: Map<String, List<MuxItem>>, val day: MuxDay?, val coming: MuxComing?) : SyncResult
         data object SignedOut : SyncResult
         data object Failed : SyncResult
     }
