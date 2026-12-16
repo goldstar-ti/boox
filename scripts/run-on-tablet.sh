@@ -63,7 +63,11 @@ win_temp="$(cmd.exe /c 'echo %TEMP%' 2>/dev/null | tr -d '\r')"
 temp_apk="$(wslpath "$win_temp")/muxlauncher-debug.apk"
 cp "$APK" "$temp_apk"
 trap 'rm -f "$temp_apk"' EXIT
-"$ADB" -s "$TABLET_SERIAL" install -r "$win_temp\\muxlauncher-debug.apk" | tr -d '\r' | tail -1
+installed="$("$ADB" -s "$TABLET_SERIAL" install -r "$win_temp\\muxlauncher-debug.apk" 2>&1 | tr -d '\r' || true)"
+echo "$installed" | tail -1
+# A wireless connection can drop part way through, so say so plainly rather than stop on adb's own words.
+echo "$installed" | grep -q '^Success' \
+    || fail "the install did not finish. If the tablet has left adb devices, the connection dropped: Cloudflare tunnel disabled? Then run this again."
 
 echo "Opening the launcher"
 "$ADB" -s "$TABLET_SERIAL" shell input keyevent KEYCODE_WAKEUP
