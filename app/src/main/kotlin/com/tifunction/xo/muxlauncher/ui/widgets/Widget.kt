@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -55,6 +56,8 @@ data class WidgetRow(
     // Day rows: black with white text, for the row that is happening now.
     val inverted: Boolean = false,
     val onClick: (() -> Unit)? = null,
+    // Tick rows: a tap on the box. Kept apart from onClick so the row can open something else.
+    val onTick: (() -> Unit)? = null,
 )
 
 /**
@@ -128,7 +131,11 @@ private fun WidgetRowView(row: WidgetRow, kind: RowKind, modifier: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         when (kind) {
-            RowKind.Tick -> TickBox(row.done)
+            // The box takes taps over 2 cells by the row's height, which is easier to hit with a finger than the box.
+            RowKind.Tick -> Box(
+                Modifier.width(cellsDp(2)).fillMaxHeight().tap(row.onTick),
+                contentAlignment = Alignment.CenterStart,
+            ) { TickBox(row.done) }
             RowKind.Day -> LText(row.time, role = "numeral", color = ink, modifier = Modifier.width(cellsDp(2.5)))
             RowKind.Pair -> {}
         }

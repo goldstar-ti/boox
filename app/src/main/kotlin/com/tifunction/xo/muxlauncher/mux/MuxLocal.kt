@@ -23,6 +23,19 @@ data class MuxLocal(
     val signIn: SignInForm,
     // A list key (tasks, waiting, overdue and the rest) to the path and query that fetch it.
     val lists: Map<String, String>,
+    // The routes that tick a task done and undo it. Left out, the tick boxes do nothing.
+    val actions: MuxActions = MuxActions(),
+)
+
+/**
+ * Ticking a task done. [close] and [reopen] are paths with {id} where the item's number goes.
+ * [closeBody] is sent as a JSON object with the close, such as the resolution Mux records.
+ */
+@Serializable
+data class MuxActions(
+    val close: String = "",
+    val closeBody: Map<String, String> = emptyMap(),
+    val reopen: String = "",
 )
 
 @Serializable

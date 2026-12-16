@@ -31,3 +31,10 @@ sign_in:
 # due_today, picked, week, unscheduled, tomorrow. A key left out shows as not set up.
 lists:
   tasks: "/[PATH TO THE TASKS LIST]"
+
+# Ticking a task done. {id} is replaced by the item's number. close_body is sent as a
+# JSON object with the close. Leave close or reopen empty and the tick boxes do nothing.
+actions:
+  close: "/[PATH TO CLOSE AN ITEM, WITH {id}]"
+  close_body: {}               # such as the resolution the close records
+  reopen: "/[PATH TO REOPEN AN ITEM, WITH {id}]"

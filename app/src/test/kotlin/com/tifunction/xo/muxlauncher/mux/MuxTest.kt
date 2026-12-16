@@ -17,6 +17,35 @@ class MuxTest {
         val local = parseMuxLocal(File("../scripts/mux.local.example.yaml").readText())
         assertTrue(local.lists.containsKey("tasks"))
         assertEquals("", local.accessClientId)
+        assertTrue(local.actions.close.contains("{id}"))
+    }
+
+    // A file from before ticking was built has no actions, and still parses: the boxes then do nothing.
+    @Test
+    fun aLocalFileWithoutActionsParses() {
+        val local = parseMuxLocal(
+            """
+            url: "https://example.org/app"
+            sign_in: { path: "/in", user_field: "u", password_field: "p", cookie: "c" }
+            lists: { tasks: "/tasks" }
+            """.trimIndent(),
+        )
+        assertEquals("", local.actions.close)
+        assertEquals(emptyMap<String, String>(), local.actions.closeBody)
+    }
+
+    @Test
+    fun actionsParseWithTheirBody() {
+        val local = parseMuxLocal(
+            """
+            url: "https://example.org/app"
+            sign_in: { path: "/in", user_field: "u", password_field: "p", cookie: "c" }
+            lists: { tasks: "/tasks" }
+            actions: { close: "/items/{id}/close", close_body: { resolution: "done" }, reopen: "/items/{id}/reopen" }
+            """.trimIndent(),
+        )
+        assertEquals("/items/7/close", local.actions.close.replace("{id}", "7"))
+        assertEquals("done", local.actions.closeBody["resolution"])
     }
 
     // Generic sample content: the shape of a list page, with a group heading and fields the launcher skips.

@@ -3,6 +3,7 @@ package com.tifunction.xo.muxlauncher.ui.widgets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -13,6 +14,7 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /**
  * A widget showing one Mux list by its key in mux.local.yaml, [rows] rows a page. Tapping
@@ -39,6 +41,9 @@ fun MuxListWidget(title: String, key: String, rows: Int, modifier: Modifier) {
 @Composable
 fun MuxItemsWidget(title: String, items: List<MuxItem>, rows: Int, modifier: Modifier, empty: String) {
     val text = LocalLauncher.current.settings.text
+    val mux = LocalMux.current
+    val scope = rememberCoroutineScope()
+    val noTick = LocalLauncher.current.settings.launcher.mux.noTickKinds
     var page by rememberSaveable(title) { mutableIntStateOf(1) }
     val shown = pageOf(items, page, maxOf(1, rows))
     val right = when {
@@ -49,7 +54,16 @@ fun MuxItemsWidget(title: String, items: List<MuxItem>, rows: Int, modifier: Mod
     Widget(
         title = title,
         right = right,
-        rows = shown.items.map { item -> WidgetRow(title = item.title, note = dueNote(item), done = item.closedAt != null || item.doneToday) },
+        rows = shown.items.map { item ->
+            val done = item.closedAt != null || item.doneToday
+            WidgetRow(
+                title = item.title,
+                note = dueNote(item),
+                done = done,
+                // The box ticks the task done in Mux, and a second tap undoes it.
+                onTick = if (mux.canTick && item.id != null && item.kind !in noTick) ({ scope.launch { mux.setDone(item, !done) } }) else null,
+            )
+        },
         rowCount = rows,
         kind = RowKind.Tick,
         modifier = modifier,
@@ -75,6 +89,7 @@ fun muxSyncWords(): String {
     val text = LocalLauncher.current.settings.text
     val mux = LocalMux.current
     val time = mux.syncedAt?.let { "%02d:%02d".format(it.hour, it.minute) }
+    mux.notice?.let { return text.get("mux", it) }
     return when {
         mux.status == MuxStatus.NotSetUp || mux.status == MuxStatus.SignedOut -> ""
         time == null -> text.get("mux", "never_synced")

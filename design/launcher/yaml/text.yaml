@@ -239,6 +239,8 @@ launcher:
     sign_in_failed: "μx did not accept that user name and password. Three wrong passwords in a row lock the account."
     sign_in_gateway: "The access gateway in front of μx stopped the request, so the password was not checked. Add the access token to μx.local.yaml."
     sign_in_unreachable: "μx could not be reached, so the password was not checked."
+    tick_refused: "μx did not change that task. It may need a note or a file: open it in μx."
+    tick_offline: "Not changed: μx could not be reached."
     due_short: "{day} {month}"                      # 16 Dec, the note on a task with a due date
     page_short: "{page} / {pages}"                  # on a widget strip with more than one page
     calendar_off: "Calendar access is off. Allow it in Settings, Apps."

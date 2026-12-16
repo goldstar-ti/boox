@@ -242,6 +242,7 @@ data class MuxConfig(
     val panels: List<String>,
     val capture: Boolean,
     val webContrast: Boolean,
+    val noTickKinds: List<String>,
 )
 
 // The cell grid. One cell is cellPx device pixels.

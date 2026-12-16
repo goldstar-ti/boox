@@ -4,6 +4,8 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** What a request to Mux gave. */
 sealed interface MuxAnswer {
@@ -17,7 +19,10 @@ sealed interface MuxAnswer {
      * [gateway] is true when something in front of Mux sent the request away to another host,
      * such as an access gateway's own sign-in page, so Mux never saw it.
      */
-    data class Failed(val why: String, val gateway: Boolean = false) : MuxAnswer
+    data class Failed(val why: String, val gateway: Boolean = false, val code: Int = 0) : MuxAnswer {
+        /** Mux itself answered and said no (a bad request, not found, not allowed), so trying again will not help. */
+        val refused: Boolean get() = code in 400..499
+    }
 }
 
 /**
@@ -29,6 +34,19 @@ class MuxClient(private val local: MuxLocal) {
 
     /** GET [path] with the access headers and the session [cookie]. */
     fun get(path: String, cookie: String?): MuxAnswer = request(path, cookie) { }
+
+    /** POST [fields] as a JSON object of strings to [path], with the session [cookie]. */
+    fun postJson(path: String, cookie: String, fields: Map<String, String>): MuxAnswer {
+        val body = JsonObject(
+            fields.mapValues { (_, value) -> JsonPrimitive(value) },
+        ).toString()
+        return request(path, cookie) { connection ->
+            connection.requestMethod = "POST"
+            connection.doOutput = true
+            connection.setRequestProperty("Content-Type", "application/json")
+            connection.outputStream.use { it.write(body.toByteArray()) }
+        }
+    }
 
     /**
      * Signs in with the form. Called once per tap on Sign in, never retried by itself:
@@ -81,7 +99,8 @@ class MuxClient(private val local: MuxLocal) {
                 code in 300..399 && newCookie != null -> MuxAnswer.Ok("", newCookie)
                 code in 300..399 && leavesMux(connection.getHeaderField("Location")) ->
                     MuxAnswer.Failed("HTTP $code from $path to another host", gateway = true)
-                else -> MuxAnswer.Failed("HTTP $code from $path")
+                // Mux puts the reason in "detail"; it goes to the log.
+                else -> MuxAnswer.Failed("HTTP $code from $path: ${errorText(connection)}", code = code)
             }
         } catch (e: IOException) {
             MuxAnswer.Failed(e.toString())
@@ -93,6 +112,9 @@ class MuxClient(private val local: MuxLocal) {
             connection.disconnect()
         }
     }
+
+    private fun errorText(connection: HttpURLConnection): String =
+        runCatching { connection.errorStream?.bufferedReader()?.use { it.readText().take(300) } }.getOrNull().orEmpty()
 
     // True when a redirect points away from the host in mux.local.yaml. Mux's own redirects
     // stay on its host; a gateway's sign-in page is on a host of its own.

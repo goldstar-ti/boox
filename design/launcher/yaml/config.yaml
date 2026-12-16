@@ -263,6 +263,9 @@ launcher:
     panels: ["day", "tasks", "inbox"]   # also: waiting, duties, projects
     capture: true              # the Capture to Inbox field
     web_contrast: true         # Onyx web view contrast optimise, for the live pane
+    # Kinds of item whose tick box does nothing, because a mis-tap would close a whole
+    # container. Close those in μx.
+    no_tick_kinds: ["project", "goal", "milestone"]
 
 # C3: the cell grid. One cell is 31 device pixels on the 1860 x 2480 panel (density 300), which is 16.53 dp.
 # Every component is placed by column, row, width and height in cells, with its strokes inside those cells.

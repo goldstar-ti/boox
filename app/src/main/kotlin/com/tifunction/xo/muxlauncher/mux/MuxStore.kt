@@ -49,6 +49,16 @@ class MuxStore(private val filesDir: File) {
     var signingIn by mutableStateOf(false)
         private set
 
+    /**
+     * A line for the owner after a tick did not go through, as a key in text.yaml's mux
+     * group, or null. Shown where the sync time goes, until the next tick or sync.
+     */
+    var notice by mutableStateOf<String?>(null)
+        private set
+
+    // Items with a tick on its way to Mux, so a second tap does not send it twice.
+    private val changing = mutableStateMapOf<Long, Boolean>()
+
     private var local: MuxLocal? = null
 
     /** Reads mux.local.yaml and the saved lists. Called once when the launcher starts. */
@@ -113,6 +123,7 @@ class MuxStore(private val filesDir: File) {
         when (result) {
             is SyncResult.Synced -> {
                 lists.putAll(result.lists)
+                notice = null
                 syncedAt = LocalDateTime.now()
                 status = MuxStatus.Synced
             }
@@ -145,6 +156,55 @@ class MuxStore(private val filesDir: File) {
         status = MuxStatus.Offline
         sync()
         return SignInResult.Done
+    }
+
+    /** True when mux.local.yaml names the routes that tick a task done and undo it. */
+    val canTick: Boolean
+        get() = local?.actions?.let { it.close.isNotEmpty() && it.reopen.isNotEmpty() } == true &&
+            status != MuxStatus.SignedOut && status != MuxStatus.NotSetUp
+
+    /**
+     * Ticks [item] done, or undoes the tick when [done] is false: one request to Mux, then
+     * every list that holds the item shows the change, then a sync brings the lists up to
+     * date. When Mux says no (the task needs a note or a file, say) the lists are left as
+     * they were and [notice] says why.
+     */
+    suspend fun setDone(item: MuxItem, done: Boolean) {
+        val local = local ?: return
+        val id = item.id ?: return
+        if (!canTick || changing[id] == true) return
+        changing[id] = true
+        notice = null
+        val actions = local.actions
+        val answer = withContext(Dispatchers.IO) {
+            val cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return@withContext MuxAnswer.SignedOut
+            val client = MuxClient(local)
+            if (done) {
+                client.postJson(actions.close.replace("{id}", "$id"), cookie, actions.closeBody)
+            } else {
+                client.postJson(actions.reopen.replace("{id}", "$id"), cookie, emptyMap())
+            }
+        }
+        changing.remove(id)
+        when (answer) {
+            is MuxAnswer.Ok -> {
+                val closedAt = if (done) Instant.now().toString() else null
+                for ((key, items) in lists.toMap()) {
+                    if (items.any { it.id == id }) {
+                        lists[key] = items.map { if (it.id == id) it.copy(closedAt = closedAt, doneToday = done) else it }
+                    }
+                }
+                sync()
+            }
+            MuxAnswer.SignedOut -> {
+                withContext(Dispatchers.IO) { sessionFile.delete() }
+                status = MuxStatus.SignedOut
+            }
+            is MuxAnswer.Failed -> {
+                Log.w(TAG, "Tick on $id not sent: ${answer.why}")
+                notice = if (answer.refused) "tick_refused" else "tick_offline"
+            }
+        }
     }
 
     /** The list for [key], or null when mux.local.yaml does not name it. */
