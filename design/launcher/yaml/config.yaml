@@ -32,7 +32,7 @@ launcher:
   # The colour system for the Note Air6 C: twelve greys and eight muted accents. Every colour
   # the launcher draws is one of these swatches (apart from the logo's identity colours in type.yaml),
   # named by ink and paper below, look.accent,
-  # header.divider_colour, header.rule_colour, grid.overlay_colour and logo.ink in type.yaml.
+  # header.divider_colour, header.rule_colour, rail.menu_title_colour, grid.overlay_colour and logo.ink in type.yaml.
   # A name that is not a swatch stops the app when the files load, with the key in the error.
   #
   # Black and white first. The greys carry a slight slate tint, and the panel can show a tint
@@ -329,8 +329,13 @@ launcher:
     #           The title line ends one cell before the rail.
     start: "strips"
     top: ["light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools"]
-    menu_width: 12             # cells
-    menu_row: 2                # cells a row of a menu is tall
+    # A menu is an ink panel with paper words (the owner's choice from five mock-ups, 17 Dec 2026):
+    # a grey title in capitals over a grey rule, rows with no rule between them, and the row that
+    # is on drawn on paper with a dot at its right. Its words are in the "menu" role in type.yaml.
+    menu_width: 14             # cells
+    menu_row: 3                # cells a row of a menu is tall
+    menu_title: 2              # cells the title at the top of a menu is tall
+    menu_title_colour: "fog_pewter"   # a swatch from colours: the title and the rule under it, on the ink
     icons: { calendar_memo: "calendar" }
     menus:
       light: { icon: "light", items: ["light_bright", "light_soft", "light_custom", "light_off"] }

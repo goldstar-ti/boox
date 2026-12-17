@@ -34,6 +34,9 @@ class LauncherColours(settings: Settings) {
     /** The light rule under the header's run, and the stroke under the search field (header.rule_colour). */
     val lightRule = swatch(launcher.header.ruleColour)
 
+    /** The title at the top of an open rail menu and the rule under it, on the ink (rail.menu_title_colour). */
+    val menuTitle = swatch(launcher.rail.menuTitleColour)
+
     /** The lines of the cell grid overlay (grid.show_overlay). */
     val overlay = swatch(settings.grid.overlayColour)
 

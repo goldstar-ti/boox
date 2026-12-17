@@ -85,6 +85,7 @@ object SettingsParser {
             "launcher.look.accent" to settings.launcher.look.accent,
             "launcher.header.divider_colour" to settings.launcher.header.dividerColour,
             "launcher.header.rule_colour" to settings.launcher.header.ruleColour,
+            "launcher.rail.menu_title_colour" to settings.launcher.rail.menuTitleColour,
             "grid.overlay_colour" to settings.grid.overlayColour,
             "type.logo.ink" to settings.type.logo.ink,
         )

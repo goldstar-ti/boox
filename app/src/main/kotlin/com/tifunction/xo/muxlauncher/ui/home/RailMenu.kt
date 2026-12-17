@@ -67,11 +67,15 @@ fun rememberShortcutRunner(): RailShortcuts {
 }
 
 /**
- * The open rail menu: a list of rows beside the rail, level with the button that opened it.
+ * The open rail menu: an ink panel beside the rail, level with the button that opened it.
  * It is placed on the screen's cell grid, after everything else, so it lies over the screen.
  * A tap on a row runs its shortcut and closes the menu; a tap anywhere else closes it.
- * A row whose shortcut is on (a switch, the refresh mode in use, Off while the light is off)
- * is drawn black, like a selected tab.
+ *
+ * The panel is ink with paper words so it stands out from the screen under it (the owner's
+ * choice of 17 Dec 2026, mock-up 4). A grey title in capitals sits over a grey rule; the rows
+ * have no rule between them. A row whose shortcut is on (a switch, the refresh mode in use,
+ * Off while the light is off) is drawn on paper, inset from the panel's edges, with a dot at
+ * its right.
  *
  * [railColumn] and [railFirstRow] are where the rail stands, [columns] and [lastRow] the
  * size of the grid.
@@ -96,35 +100,52 @@ fun RailMenuPanel(railColumn: Int, railFirstRow: Int, columns: Int, lastRow: Int
     )
 
     val buttonRow = railFirstRow + index * env.settings.grid.rail.button[1]
-    val rows = menu.items.size * rail.menuRow
+    val rows = rail.menuTitle + menu.items.size * rail.menuRow
+    // The words start this far in from the panel's left edge, in a row that is on or off alike.
+    val inset = cellsDp(0.25)
+    val textStart = cellsDp(0.75)
     Column(
         Modifier
             .cell(railColumn - rail.menuWidth, menuFirstRow(buttonRow, rows, railFirstRow, lastRow), rail.menuWidth, rows)
-            .background(env.colours.paper)
+            .background(env.colours.ink)
             .ruleBox(env.rules.frame, env.colours.ink),
     ) {
+        // The title. The rule under it is a row rule, since it stands over the first row.
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(cellsDp(rail.menuTitle))
+                .padding(horizontal = textStart)
+                .ruleBottom(env.rules.row, env.colours.menuTitle),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            LText(text.get("rail_menu_titles", key), role = "subheading", color = env.colours.menuTitle)
+        }
         for (item in menu.items) {
             val shortcut = shortcuts.getValue(item)
             // Read each time the menu opens: another app may have changed it.
             val on = remember(item) { runner.isOn(item) } == true
-            val ink = if (on) env.colours.paper else env.colours.ink
-            Row(
+            val words = if (on) env.colours.ink else env.colours.paper
+            Box(
                 Modifier
                     .fillMaxWidth()
                     .height(cellsDp(rail.menuRow))
-                    .background(if (on) env.colours.ink else env.colours.paper)
-                    .ruleBottom(env.rules.row, env.colours.ink)
                     .tap {
                         navigator.closeMenu()
                         runner.runAndSay(item)
                     }
-                    .padding(horizontal = cellsDp(0.5)),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(horizontal = inset, vertical = inset / 2),
             ) {
-                LText(shortcutLabel(text, item, shortcut), role = "body", color = ink, modifier = Modifier.weight(1f))
-                // A switch that is on says so in words as well as by its colour.
-                if (on && shortcut.open in listOf("switch", "global_setting")) {
-                    LText(text.get("shortcuts", "on_mark"), role = "meta", color = ink)
+                Row(
+                    Modifier
+                        .fillMaxSize()
+                        .background(if (on) env.colours.paper else env.colours.ink)
+                        .padding(horizontal = textStart - inset),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    LText(shortcutLabel(text, item, shortcut), role = "menu", color = words, modifier = Modifier.weight(1f))
+                    // The row that is on says so with a mark as well as by its colour.
+                    if (on) LText(text.get("shortcuts", "on_mark"), role = "menu", color = words)
                 }
             }
         }

@@ -368,6 +368,15 @@ launcher:
     apps: "Apps"
     tools: "Tools"
 
+  # The title at the top of each open rail menu, by the menu's key. Drawn in capitals.
+  rail_menu_titles:
+    light: "Front light"
+    refresh: "Refresh mode"
+    claude: "Claude"
+    duet: "Duet"
+    apps: "Apps"
+    tools: "Tools"
+
   # What each shortcut is called (config.yaml shortcuts), by key. "short" names are for a
   # shortcut that stands on the rail itself. A refresh shortcut is named under refresh_modes.
   shortcuts:
@@ -392,7 +401,7 @@ launcher:
     shizuku: "Open Shizuku"
     shizuku_start: "Start Shizuku"
     naviball: "NaviBall"
-    on_mark: "on"                                   # after a switch that is on
+    on_mark: "•"                                    # at the right of a menu row that is on: a switch that is on, the refresh mode in use
 
   rail:
     label: "Launcher"

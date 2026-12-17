@@ -74,7 +74,7 @@ fun parseColour(hex: String): Color {
 }
 
 /**
- * One line of text in one of the nine roles. Capitals come from the role. [sizeDp], [weight],
+ * One line of text in one of the ten roles. Capitals come from the role. [sizeDp], [weight],
  * [trackingEm] and [lineHeight] change the role's values for this use only, as the design
  * does for the bold date, the page count and the header clock. The text is in the ink
  * unless [color] says otherwise.

@@ -258,6 +258,9 @@ data class RailMenus(
     val top: List<String>,
     val menuWidth: Int,
     val menuRow: Int,
+    // Cells the title at the top of an open menu is tall, and the swatch it is drawn in.
+    val menuTitle: Int,
+    val menuTitleColour: String,
     val icons: Map<String, String> = emptyMap(),
     val menus: Map<String, RailMenu>,
 )

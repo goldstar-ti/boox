@@ -13,7 +13,7 @@ import com.tifunction.xo.muxlauncher.settings.TypeConfig
 import com.tifunction.xo.muxlauncher.settings.TypeRole
 
 /**
- * Turns the nine roles in type.yaml into Compose text styles.
+ * Turns the ten roles in type.yaml into Compose text styles.
  *
  * Roboto Flex is one font file with thirteen axes. A role is a set of axis values, so each
  * role gets its own Font, made from the same file with that role's variation settings.

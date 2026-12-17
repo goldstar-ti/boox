@@ -34,8 +34,8 @@ class SettingsParserTest {
     }
 
     @Test
-    fun hasTheNineTypeRoles() {
-        val expected = setOf("clock", "heading", "subheading", "title", "body", "meta", "label", "numeral", "button")
+    fun hasTheTenTypeRoles() {
+        val expected = setOf("clock", "heading", "subheading", "title", "body", "meta", "label", "numeral", "menu", "button")
         assertEquals(expected, settings.type.roles.keys)
     }
 

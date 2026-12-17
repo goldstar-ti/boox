@@ -61,7 +61,7 @@ design/launcher/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
     taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
-    type.yaml        Roboto Flex: the nine type roles and every axis value of each, the logo, the font catalogue
+    type.yaml        Roboto Flex: the ten type roles and every axis value of each, the logo, the font catalogue
   prompts/
     update-header.md   a prompt for Claude Code that builds the chosen header in the app
 ```
@@ -439,7 +439,7 @@ The owner took Tune, Light and Clean off the rail (Tune and Clean are on the Boo
 The top of the rail is now a list in `config.yaml` (`launcher.rail.top`). An entry is a menu or a shortcut.
 
 - A shortcut (`launcher.shortcuts`) is one thing to do: open an app or one of its screens, open a link in an app, run one of an app's own shortcuts, open an Android settings screen, send an action to an app, flip a switch another app owns, turn an Android global setting on or off, set a front light preset, set the refresh mode, or open a launcher screen. The comment above `shortcuts` in `config.yaml` lists the kinds.
-- A menu (`launcher.rail.menus`) is an icon and a list of shortcuts. A tap on its button opens the list beside the rail, level with the button; a tap on a row runs it and closes the list; a tap anywhere else, or Back, closes it. A row that is on (a switch, the refresh mode in use, Off while the light is off) is drawn black.
+- A menu (`launcher.rail.menus`) is an icon and a list of shortcuts. A tap on its button opens the list beside the rail, level with the button; a tap on a row runs it and closes the list; a tap anywhere else, or Back, closes it. The owner chose the look from five mock-ups on 17 Dec 2026 (number 4, without its dashed lines and with a dot in place of the tick): an ink panel 14 cells wide with paper words in the Menu role (22 dp, weight 500), a grey title in capitals over a grey row rule (`text.yaml` `rail_menu_titles`, `rail.menu_title_colour`), rows 3 cells tall with no rule between them, and the row that is on (a switch, the refresh mode in use, Off while the light is off) drawn on paper, inset a quarter cell, with a dot at its right (`shortcuts.on_mark`). Before this the panel was paper with black rows and a rule under each.
 - Words are in `text.yaml` under `rail_menus` and `shortcuts`. Loading stops on a menu row that is not a shortcut, a kind the app does not have, a missing word or a missing icon.
 
 As shipped: Light (Bright, Soft, Custom, Off), Refresh (the five modes; the button shows the one in use), Memo, Claude (open, New chat, Artifacts, Code, Usage), Duet (open, Text Claude, Talk to Claude), Apps (Pinned apps, All apps) and Tools (Wireless debugging, Start Shizuku, Open Shizuku, NaviBall, Developer options). The apps screen has a Pinned tab.
@@ -474,11 +474,11 @@ The New notebook screen builds a name from four levels, one tap each: Area, Topi
 
 Not settled: which notes app holds the notebooks. Boox publishes no API for the built-in Notes app, but its code shows routes to list, open and create notebooks from another app, and all three worked with adb (see "Measured on the device"). A new notebook can be given its name and folder. The type and template are still picked on the Notes app's own screen, one tap after the launcher hands over.
 
-### Type: Roboto Flex, nine roles
+### Type: Roboto Flex, ten roles
 
 Every C3 board is set in Roboto Flex. The earlier pages keep Oswald and Inter Tight as drawn.
 
-Text on screen belongs to one of nine roles: Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral and Button. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
+Text on screen belongs to one of ten roles: Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral, Menu and Button. Menu was added on 17 Dec 2026 for the rows of a rail menu and is not on the boards. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
 
 | Role | Size | wght | wdth | Used for |
 |---|---|---|---|---|
@@ -490,6 +490,7 @@ Text on screen belongs to one of nine roles: Clock, Heading, Subheading, Title, 
 | Meta | 11 | 420 | 90 | Counts and dates in rows, with a taller lowercase (YTLC 530) |
 | Label | 10 | 650 | 78 | Rail labels and tags, capitals |
 | Numeral | 14 | 650 | 66 | Times, calendar days |
+| Menu | 22 | 500 | 88 | Rows of a rail menu, paper on ink |
 | Button | 12 | 620 | 88 | Buttons and tabs |
 
 How the boards do it, as a guide for the app:
