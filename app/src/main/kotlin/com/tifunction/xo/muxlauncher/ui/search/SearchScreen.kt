@@ -85,7 +85,7 @@ fun SearchScreen(area: ScreenArea, query: String) {
         page = shownApps.page,
         pages = shownApps.pages,
         onTurn = { appPage = turnPage(shownApps.page, shownApps.pages, it, wrap) },
-        modifier = Modifier.cell(rightColumn, area.firstRow, rightWidth, 2),
+        modifier = Modifier.cell(rightColumn, area.firstRow, area.titleWidth(rightColumn), 2),
     )
 
     if (notebooks.isEmpty()) {

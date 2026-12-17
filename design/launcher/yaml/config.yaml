@@ -318,9 +318,16 @@ launcher:
   # shortcut from "shortcuts" above (which then needs an icon here under "icons").
   # A menu opens a list beside its button; a row runs a shortcut and closes the list.
   # The screens, paging and New note buttons under them are fixed.
-  # The first button stands level with the widgets' black strips, two rows under the header.
   # Room: each button is 3 cells. Landscape has room for 7 here, with no cell to spare, and portrait for 13.
   rail:
+    # Where the rail's first button starts, and where the words at the right end of a view's
+    # title line (such as "Synced 12:03. Saved copy.") end. The owner is trying both (17 Dec 2026).
+    #   strips  the first button stands level with the widgets' black strips, two rows under the
+    #           view's title. The title line runs to the screen's right edge, over the rail, so
+    #           its words end flush with the rail and the header.
+    #   title   the first button starts one row higher, its top level with the title's text.
+    #           The title line ends one cell before the rail.
+    start: "strips"
     top: ["light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools"]
     menu_width: 12             # cells
     menu_row: 2                # cells a row of a menu is tall

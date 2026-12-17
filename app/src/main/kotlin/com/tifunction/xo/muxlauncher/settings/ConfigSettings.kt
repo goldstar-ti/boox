@@ -253,6 +253,8 @@ data class Shortcut(
 /** The top of the rail: the buttons in order, the icon of a shortcut that stands there, and the menus. */
 @Serializable
 data class RailMenus(
+    // strips | title: where the first button starts. See config.yaml rail.start.
+    val start: String,
     val top: List<String>,
     val menuWidth: Int,
     val menuRow: Int,

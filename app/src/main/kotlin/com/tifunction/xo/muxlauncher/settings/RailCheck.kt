@@ -17,6 +17,9 @@ val shortcutKinds: Map<String, (Shortcut) -> List<String>> = mapOf(
     "screen" to { s -> listOf(s.screen) },
 )
 
+/** Where the rail's first button may start (config.yaml rail.start). */
+val railStarts = listOf("strips", "title")
+
 /** The launcher screens a "screen" shortcut can open. */
 val shortcutScreens = listOf("apps", "pinned")
 
@@ -62,5 +65,6 @@ fun checkRail(settings: Settings) {
         require(icon in ChromeIcons.tabler) { "launcher.rail.icons.$key: no icon called $icon" }
         require("${key}_short" in text.keys("shortcuts")) { "text.yaml shortcuts has no ${key}_short, the short name for the rail" }
     }
+    require(rail.start in railStarts) { "launcher.rail.start is \"${rail.start}\", which is not one of $railStarts" }
     require(rail.menuWidth > 0 && rail.menuRow > 0) { "launcher.rail: menu_width and menu_row must be more than 0" }
 }

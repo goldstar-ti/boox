@@ -73,7 +73,7 @@ fun TodayScreen(area: ScreenArea) {
     ViewTitle(
         title = text.get("mux", "view_plan"),
         right = muxSyncWords().ifEmpty { text.get("mux", "week", mapOf("week" to "${today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)}")) },
-        modifier = Modifier.cell(layout.planColumn, area.firstRow, layout.planWidth, 2),
+        modifier = Modifier.cell(layout.planColumn, area.firstRow, area.titleWidth(layout.planColumn), 2),
     )
 
     val top = area.firstRow + 2

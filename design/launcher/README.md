@@ -419,7 +419,16 @@ What it draws on:
 - Interface guides ask for fewer borders: where space or a filled block already parts two things, a line between them is noise. That is why the rail has no strokes (the clear space between its two groups and the black selected button do the work) and why no rule stands between two views (the widgets' own frames mark the edge).
 - A line type should carry one meaning. Dashes for a boundary that is softer than a frame, and dots for a place where something can go, are how planners and forms use them. Half a cell between dots lines the dots of every row up under each other, as on Japanese dotted paper.
 
-The rail's first button now stands level with the widgets' black strips, two rows under the header. That leaves landscape room for exactly the seven top buttons it has, with no clear cell between them and Home. An eighth would not fit.
+The rail's first button stands level with the widgets' black strips, two rows under the header. That leaves landscape room for exactly the seven top buttons it has, with no clear cell between them and Home. An eighth would not fit.
+
+Where the rail starts is a setting, `launcher.rail.start` (17 Dec 2026), because the owner wanted to compare two ways of lining up the top right of a screen:
+
+| Value | Rail's first button | View title on the first row |
+| --- | --- | --- |
+| `strips` (default) | Level with the widgets' black strips, two rows under the title | Runs on over the rail to the screen's right edge, so its words end flush with the rail and the header |
+| `title` | One row higher, its top level with the title's text | Ends one cell before the rail |
+
+With `title` the rail gains a row, so landscape has one clear cell under the top buttons. The rail starts on a whole cell, so its top sits about 8 device pixels under the top of the title's capitals.
 
 Not done: the boards still draw the old strokes; the header keeps its own (`header.frame_stroke`, and its light rules at the frame's width).
 

@@ -26,7 +26,7 @@ fun HomeCanvas(body: HomeBody) {
     ViewTitle(
         title = text.get("mux", "view_canvas"),
         right = muxSyncWords(),
-        modifier = Modifier.cell(body.canvasColumn, body.titleRow, body.canvasWidth, 2),
+        modifier = Modifier.cell(body.canvasColumn, body.titleRow, body.area.titleWidth(body.canvasColumn), 2),
     )
     for (column in body.canvas) {
         val heights = weightedHeights(body.area.lastRow - body.canvasRow + 1, column.widgets.map { it.weight })

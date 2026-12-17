@@ -171,7 +171,7 @@ fun DiaryScreen(area: ScreenArea) {
     ViewTitle(
         title = text.get("mux", "this_week"),
         right = text.get("mux", "week", mapOf("week" to "${today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)}")),
-        modifier = Modifier.cell(layout.weekColumn, area.firstRow, layout.weekWidth, 2),
+        modifier = Modifier.cell(layout.weekColumn, area.firstRow, area.titleWidth(layout.weekColumn), 2),
     )
 
     val pageModifier = Modifier.cell(layout.pageColumn, layout.top, layout.pageWidth, layout.pageCells)

@@ -25,6 +25,10 @@ import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 /**
  * The cells a screen has for its own content: under the header, left of the rail and above
  * the Boox taskbar. Columns and rows count from 1 and both ends are included.
+ *
+ * [titleLastColumn] is where a view title at the right of the screen may end. The rail can
+ * start under the title row (config.yaml rail.start: strips), and then the title runs on over
+ * the rail to the screen's right edge. Otherwise it is [lastColumn].
  */
 data class ScreenArea(
     val landscape: Boolean,
@@ -32,10 +36,22 @@ data class ScreenArea(
     val lastColumn: Int,
     val firstRow: Int,
     val lastRow: Int,
+    val titleLastColumn: Int = lastColumn,
 ) {
     val columns get() = lastColumn - firstColumn + 1
     val rows get() = lastRow - firstRow + 1
+
+    /** How many cells wide a view title starting at [column] is, when it ends at the right of the screen. */
+    fun titleWidth(column: Int) = titleLastColumn - column + 1
 }
+
+/**
+ * The row the rail starts on, for config.yaml rail.start. [firstRow] is the screen's first row,
+ * the view title's. strips: two rows under it, level with the widgets' black strips.
+ * title: one row under it, so the first button's top is level with the title's text, which
+ * stands in the middle of its two rows.
+ */
+fun railFirstRow(start: String, firstRow: Int): Int = if (start == "title") firstRow + 1 else firstRow + 2
 
 /**
  * Goes up by one each time the launcher comes back to the front. A component that shows
@@ -76,12 +92,15 @@ fun LauncherFrame(
             packHeaderRun(keys, header.widths, lastColumn = layout.bandLastColumn, firstColumn = layout.runFirstColumn)
         }
 
+        val railStart = settings.launcher.rail.start
         val area = ScreenArea(
             landscape = landscape,
             firstColumn = layout.bandFirstColumn,
             lastColumn = layout.bandLastColumn,
             firstRow = layout.contentRow(framed, header.frameRows),
             lastRow = rows,
+            // With the rail under the title row, a title runs on to the screen's right edge.
+            titleLastColumn = if (railStart == "strips") layout.columns else layout.bandLastColumn,
         )
 
         // config.yaml paging.swipe: a sideways swipe of three cells or more turns the rail's
@@ -115,9 +134,8 @@ fun LauncherFrame(
                 LightHeader(layout, run)
             }
 
-            // The rail starts level with the widgets' black strips: two rows under the
-            // screen's first row, which is the view title's.
-            val railRow = area.firstRow + 2
+            // config.yaml rail.start: level with the widgets' black strips, or one row higher.
+            val railRow = railFirstRow(railStart, area.firstRow)
             Rail(
                 selected = selected,
                 onSelect = onSelect,

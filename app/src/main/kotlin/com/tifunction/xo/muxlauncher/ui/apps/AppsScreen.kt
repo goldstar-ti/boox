@@ -66,7 +66,7 @@ fun AppsScreen(area: ScreenArea, group: String?) {
     ViewTitle(
         title = if (showPinned) text.get("apps", "title") else shownGroup?.label ?: text.get("apps", "all"),
         right = if (shown.pages > 1) "${shown.page} / ${shown.pages}" else "${apps.size}",
-        modifier = Modifier.cell(area.firstColumn, area.firstRow, area.columns, 2),
+        modifier = Modifier.cell(area.firstColumn, area.firstRow, area.titleWidth(area.firstColumn), 2),
         previousLabel = text.get("apps", "previous"),
         nextLabel = text.get("apps", "next"),
         onPrevious = if (shown.pages > 1) ({ page = turnPage(shown.page, shown.pages, -1, wrap) }) else null,
