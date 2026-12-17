@@ -28,7 +28,9 @@ type:
     form: "wordmark"           # wordmark (micro sign and mark, the owner's choice) | mark (the mark alone)
     height_cells: 3.5          # the band is 3 cells high. The logo hangs half a cell under it, as the owner drew it
     colour: "ink"              # ink (one colour, sharpest on the panel) | full (the three colours below)
-    ink: "#000000"
+    ink: "carbon_ink"          # a swatch from colours in config.yaml. On the framed header's black block the logo is in paper
+    mu_weight: 1.6             # extra weight for the micro sign, in the drawing's units. Its stem is 0.9 without it. 0 draws it as drawn
+    # The identity's own three colours, kept as they are: they are not swatches of the launcher's colours.
     full: { mu: "#0254B5", arms: "#1CC8B7", bar: "#A6E22E" }
 
   # The Fonts screen: which families can be picked.

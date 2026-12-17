@@ -49,6 +49,15 @@ class SettingsParserTest {
     }
 
     @Test
+    fun headerBandLoads() {
+        val header = settings.launcher.header
+        assertEquals("date", header.itemsPortrait.first())
+        assertEquals("clock", header.itemsPortrait.last())
+        // Every item in either list has a width.
+        assertTrue(header.widths.keys.containsAll(header.itemsPortrait + header.itemsLandscape))
+    }
+
+    @Test
     fun appGroupsAreBooxAppsSystem() {
         assertEquals(listOf("boox", "apps", "system"), settings.launcher.apps.groups.map { it.id })
     }
@@ -77,7 +86,7 @@ class SettingsParserTest {
         val text = settings.text
         val values = mapOf("weekday" to "Sun", "day" to "13", "month" to "Dec")
         assertEquals("Sun 13 Dec", text.get("header", "date", values))
-        assertEquals("week 50 • day 347", text.get("header", "week_day_line", mapOf("week" to "50", "day_of_year" to "347")))
+        assertEquals("w50 • d347", text.get("header", "week_day_line", mapOf("week" to "50", "day_of_year" to "347")))
         assertEquals("Notebooks", text.get("notebooks", "title"))
     }
 
@@ -106,6 +115,28 @@ class SettingsParserTest {
             fail("an unknown key should throw")
         } catch (expected: Exception) {
             assertTrue(expected.message!!.contains("not_a_setting"))
+        }
+    }
+
+    @Test
+    fun inkStandsOutOnPaper() {
+        // Loading has checked that every colour setting names a swatch. Text must also be easy to
+        // read: 7 to 1 is the highest grade WCAG gives text. Carbon ink on canvas white is about 17.
+        val palette = settings.palette
+        val colours = settings.launcher.colours
+        assertTrue(contrast(palette.hex(colours.ink), palette.hex(colours.paper)) >= 7.0)
+    }
+
+    @Test
+    fun aColourThatIsNotASwatchIsAnError() {
+        val original = read("config.yaml")
+        val withTypo = original.replace("accent: \"carbon_ink\"", "accent: \"carbon_inc\"")
+        assertTrue("the test's replace found nothing to change", withTypo != original)
+        try {
+            SettingsParser.parse(read("text.yaml"), withTypo, read("type.yaml"), read("taxonomy.yaml"))
+            fail("a colour that is not a swatch should throw")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message!!.contains("launcher.look.accent"))
         }
     }
 }
