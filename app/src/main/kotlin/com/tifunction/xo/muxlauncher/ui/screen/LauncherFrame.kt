@@ -115,16 +115,19 @@ fun LauncherFrame(
                 LightHeader(layout, run)
             }
 
+            // The rail starts level with the widgets' black strips: two rows under the
+            // screen's first row, which is the view title's.
+            val railRow = area.firstRow + 2
             Rail(
                 selected = selected,
                 onSelect = onSelect,
-                modifier = Modifier.cell(layout.railColumn, layout.firstRow, layout.railWidth, rows - layout.firstRow + 1),
+                modifier = Modifier.cell(layout.railColumn, railRow, layout.railWidth, rows - railRow + 1),
             )
 
             content(area)
 
             // The open rail menu, last so that it is drawn over the screen.
-            RailMenuPanel(railColumn = layout.railColumn, railFirstRow = layout.firstRow, columns = layout.columns, lastRow = rows)
+            RailMenuPanel(railColumn = layout.railColumn, railFirstRow = railRow, columns = layout.columns, lastRow = rows)
         }
     }
 }

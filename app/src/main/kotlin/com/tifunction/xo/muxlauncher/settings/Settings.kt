@@ -16,6 +16,9 @@ class Settings(
     val palette = Palette(launcher.colours, launcher.eink.colour)
 }
 
+/** The line types a rule in config.yaml may name. */
+val ruleLines = listOf("solid", "dashed", "dots")
+
 object SettingsParser {
     // strictMode makes an unknown key an error. A key the classes do not know about means the
     // YAML and the Kotlin have drifted apart, and it is better to hear that at once.
@@ -41,8 +44,21 @@ object SettingsParser {
             taxonomy = taxonomy.taxonomy,
         )
         checkColours(settings)
+        checkRules(settings.launcher.rules)
         checkRail(settings)
         return settings
+    }
+
+    // A line type the launcher cannot draw, or a dashed or dotted line with no pitch, stops
+    // the app as the files load, with the key in the message.
+    private fun checkRules(rules: RulesConfig) {
+        val all = mapOf("frame" to rules.frame, "group" to rules.group, "row" to rules.row, "empty" to rules.empty, "part" to rules.part)
+        for ((name, rule) in all) {
+            val at = "launcher.rules.$name"
+            require(rule.line in ruleLines) { "$at: line is \"${rule.line}\", which is not one of $ruleLines" }
+            require(rule.width in 2..8) { "$at: width is ${rule.width}, which is not from 2 to 8" }
+            require(rule.line == "solid" || rule.pitch > 0) { "$at: a ${rule.line} line needs a pitch above 0" }
+        }
     }
 
     private val hexColour = Regex("#[0-9A-Fa-f]{6}")

@@ -219,7 +219,7 @@ private fun NotebookTile(notebook: Notebook, meta: String, gapCells: Int, onClic
         }
     }
     Column(modifier.tap(onClick).padding(top = cellsDp(gapCells))) {
-        Box(Modifier.fillMaxWidth().height(cellsDp(8)).ruleBox(env.rulePx, env.colours.ink), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(cellsDp(8)).ruleBox(env.rules.frame, env.colours.ink), contentAlignment = Alignment.Center) {
             val image = thumbnail
             when {
                 image != null -> Image(
@@ -250,7 +250,7 @@ private fun NewGroup(onQuick: () -> Unit, modifier: Modifier) {
     val env = LocalLauncher.current
     val navigator = LocalNavigator.current
     val text = env.settings.text
-    Row(modifier.ruleBox(env.rulePx, env.colours.ink)) {
+    Row(modifier.ruleBox(env.rules.frame, env.colours.ink)) {
         Row(
             Modifier.weight(1f).fillMaxSize().background(env.colours.ink),
             verticalAlignment = Alignment.CenterVertically,
@@ -259,12 +259,13 @@ private fun NewGroup(onQuick: () -> Unit, modifier: Modifier) {
             ChromeIcon("new", env.cellPx, env.settings.launcher.icons.tablerStroke, env.colours.paper)
             LText(text.get("notebooks", "new_group"), role = "button", color = env.colours.paper)
         }
-        for (kind in env.settings.launcher.notebooks.newGroup) {
+        env.settings.launcher.notebooks.newGroup.forEachIndexed { index, kind ->
             Box(
                 Modifier
                     .weight(1f)
                     .fillMaxSize()
-                    .ruleStart(env.rulePx, env.colours.ink)
+                    // The part rule stands between two buttons. The first needs none: the black block ends there.
+                    .then(if (index > 0) Modifier.ruleStart(env.rules.part, env.colours.ink) else Modifier)
                     // Quick makes a notebook at once. The others open the name builder, unless
                     // config.yaml turns it off (name_builder: false), when they act like Quick.
                     .tap(

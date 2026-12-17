@@ -101,7 +101,7 @@ fun RailMenuPanel(railColumn: Int, railFirstRow: Int, columns: Int, lastRow: Int
         Modifier
             .cell(railColumn - rail.menuWidth, menuFirstRow(buttonRow, rows, railFirstRow, lastRow), rail.menuWidth, rows)
             .background(env.colours.paper)
-            .ruleBox(env.rulePx, env.colours.ink),
+            .ruleBox(env.rules.frame, env.colours.ink),
     ) {
         for (item in menu.items) {
             val shortcut = shortcuts.getValue(item)
@@ -113,7 +113,7 @@ fun RailMenuPanel(railColumn: Int, railFirstRow: Int, columns: Int, lastRow: Int
                     .fillMaxWidth()
                     .height(cellsDp(rail.menuRow))
                     .background(if (on) env.colours.ink else env.colours.paper)
-                    .ruleBottom(env.rulePx, env.colours.ink)
+                    .ruleBottom(env.rules.row, env.colours.ink)
                     .tap {
                         navigator.closeMenu()
                         runner.runAndSay(item)

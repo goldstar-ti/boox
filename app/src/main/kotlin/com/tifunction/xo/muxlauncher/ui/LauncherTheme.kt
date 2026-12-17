@@ -25,11 +25,14 @@ class LauncherEnv(
     val type: LauncherType,
     // Device pixels in one grid cell.
     val cellPx: Int,
-    // Device pixels in one rule (line). size.rule in config.yaml is in dp, as on the boards.
-    val rulePx: Int,
+    // The five kinds of line, from config.yaml launcher.rules.
+    val rules: LauncherRules,
     // Every colour the launcher draws, each a swatch from config.yaml.
     val colours: LauncherColours,
-)
+) {
+    // Device pixels in the frame's rule, for a component that keeps its content clear of its own frame.
+    val rulePx: Int get() = rules.frame.widthPx
+}
 
 val LocalLauncher = staticCompositionLocalOf<LauncherEnv> {
     error("LauncherTheme is missing above this component")
@@ -49,7 +52,7 @@ fun LauncherTheme(settings: Settings, content: @Composable () -> Unit) {
                 extraTextScale = settings.launcher.size.textScale,
             ),
             cellPx = settings.grid.cellPx,
-            rulePx = with(density) { settings.launcher.size.rule.dp.roundToPx() },
+            rules = LauncherRules(settings.launcher.rules, settings.grid.cellPx),
             colours = LauncherColours(settings),
         )
     }

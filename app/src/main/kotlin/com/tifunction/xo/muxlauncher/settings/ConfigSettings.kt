@@ -23,6 +23,7 @@ data class LauncherConfig(
     val colours: ColoursConfig,
     val type: TypeChoiceConfig,
     val size: SizeConfig,
+    val rules: RulesConfig,
     val status: StatusConfig,
     val header: HeaderConfig,
     val icons: IconsConfig,
@@ -88,8 +89,27 @@ data class TypeChoiceConfig(
 data class SizeConfig(
     val textScale: Double,
     val chromeScale: Double,
-    val rule: Int,
     val touchMin: Int,
+)
+
+// The five kinds of line. What each one stands for is written beside it in config.yaml.
+@Serializable
+data class RulesConfig(
+    val frame: RuleConfig,
+    val group: RuleConfig,
+    val row: RuleConfig,
+    val empty: RuleConfig,
+    val part: RuleConfig,
+)
+
+@Serializable
+data class RuleConfig(
+    // Device pixels.
+    val width: Int,
+    // solid, dashed or dots.
+    val line: String,
+    // Cells from one dash or dot to the next.
+    val pitch: Double,
 )
 
 @Serializable

@@ -161,7 +161,7 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
         )
     } else {
         Row(
-            nameRow.ruleBox(env.rulePx, env.colours.ink).padding(horizontal = 8.dp),
+            nameRow.ruleBox(env.rules.frame, env.colours.ink).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -181,7 +181,7 @@ fun NewNotebookScreen(area: ScreenArea, kind: String) {
         Modifier
             .cell(layout.createColumn, layout.nameRow, layout.createWidth, 2)
             .background(if (ready) env.colours.accent else env.colours.paper)
-            .ruleBox(env.rulePx, if (ready) env.colours.accent else env.colours.ink)
+            .ruleBox(env.rules.frame, if (ready) env.colours.accent else env.colours.ink)
             .tap(
                 when {
                     !ready -> null
@@ -400,7 +400,7 @@ private fun EntryField(label: String, value: String, onValueChange: (String) -> 
     val env = LocalLauncher.current
     val focus = remember { FocusRequester() }
     Row(
-        modifier.ruleBox(env.rulePx, env.colours.ink).padding(horizontal = 8.dp),
+        modifier.ruleBox(env.rules.frame, env.colours.ink).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

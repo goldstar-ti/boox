@@ -94,8 +94,24 @@ launcher:
   size:
     text_scale: 1.0            # 0.8 to 1.5. Text only.
     chrome_scale: 1.0          # 0.8 to 1.5. Rail, buttons, row heights, thumbnails, icons.
-    rule: 2                    # px, 2 to 6. Never below 2, which reads too light on e-ink.
     touch_min: 48              # dp. Smallest target. A pen can go lower; a finger cannot.
+
+  # ------------------------------------------------------------------ rules
+  # Every line the launcher draws under the header is one of these five. The weight says how
+  # much a line holds together and the line type says what it stands for, so the same kind
+  # of line means the same thing on every screen.
+  #   width  device pixels, 2 to 8. Never below 2, which reads too light on e-ink.
+  #          For dots it is the width of one dot.
+  #   line   solid | dashed | dots. dots are round.
+  #   pitch  cells from one dash or dot to the next. Half a cell puts the dots of every row
+  #          under each other, as on dotted paper. Not used by solid.
+  # The header keeps its own strokes: header.frame_stroke, and its light rules at the frame's width.
+  rules:
+    frame: { width: 4, line: "solid", pitch: 0 }     # the edge of a box or a control: a widget, a thumbnail, a tab, a field, a menu, a tick box
+    group: { width: 6, line: "solid", pitch: 0 }     # over the title of a group in a list with no box: Boox, Apps, System
+    row:   { width: 2, line: "solid", pitch: 0 }     # over a row that holds something
+    empty: { width: 4, line: "dots", pitch: 0.5 }    # over a row with nothing in it
+    part:  { width: 2, line: "dashed", pitch: 0.5 }  # between the parts of one box or control: the New group's buttons, the weeks of the month, the tools under the diary page
 
   # ------------------------------------------------------------------ status
   status:
@@ -301,7 +317,8 @@ launcher:
   # shortcut from "shortcuts" above (which then needs an icon here under "icons").
   # A menu opens a list beside its button; a row runs a shortcut and closes the list.
   # The screens, paging and New note buttons under them are fixed.
-  # Room: each button is 3 cells. Landscape has room for 9 here, portrait for 16.
+  # The first button stands level with the widgets' black strips, two rows under the header.
+  # Room: each button is 3 cells. Landscape has room for 7 here, with no cell to spare, and portrait for 13.
   rail:
     top: ["light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools"]
     menu_width: 12             # cells

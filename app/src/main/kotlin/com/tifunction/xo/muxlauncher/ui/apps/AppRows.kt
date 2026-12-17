@@ -33,7 +33,7 @@ import com.tifunction.xo.muxlauncher.ui.home.startSafely
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
 import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
-import com.tifunction.xo.muxlauncher.ui.widgets.ruleTop
+import com.tifunction.xo.muxlauncher.ui.ruleTop
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -110,7 +110,7 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
     val source = remember { MutableInteractionSource() }
     Row(
         modifier
-            .ruleTop(env.rulePx, env.colours.ink)
+            .ruleTop(env.rules.row, env.colours.ink)
             .combinedClickable(
                 interactionSource = source,
                 indication = null,
@@ -135,14 +135,15 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
 }
 
 /**
- * A group's title row: its label, the number of apps in it and an arrow. A tap opens the
- * whole group on the All apps screen.
+ * A group's title row: its label, the number of apps in it and an arrow, under the group
+ * rule, the heaviest line, which opens the group. A tap opens the whole group on the All
+ * apps screen.
  */
 @Composable
 fun GroupTitle(group: AppGroup, onOpen: () -> Unit, modifier: Modifier) {
     val env = LocalLauncher.current
     Row(
-        modifier.ruleTop(env.rulePx, env.colours.ink).tap(onOpen).padding(horizontal = 4.dp),
+        modifier.ruleTop(env.rules.group, env.colours.ink).tap(onOpen).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LText(group.label, role = "label", modifier = Modifier.weight(1f))

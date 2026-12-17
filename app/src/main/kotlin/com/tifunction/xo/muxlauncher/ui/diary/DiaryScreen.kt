@@ -49,12 +49,11 @@ import com.tifunction.xo.muxlauncher.ui.status.rememberNow
 import com.tifunction.xo.muxlauncher.ui.tasks.stackHeights
 import com.tifunction.xo.muxlauncher.ui.widgets.DayWidget
 import com.tifunction.xo.muxlauncher.ui.widgets.RowKind
-import com.tifunction.xo.muxlauncher.ui.widgets.SplitRule
 import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.Widget
 import com.tifunction.xo.muxlauncher.ui.widgets.WidgetRow
 import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
-import com.tifunction.xo.muxlauncher.ui.widgets.ruleTop
+import com.tifunction.xo.muxlauncher.ui.ruleTop
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
 import java.io.File
 import java.time.DayOfWeek
@@ -168,7 +167,6 @@ fun DiaryScreen(area: ScreenArea) {
         right = dayWords(today),
         modifier = Modifier.cell(area.firstColumn, area.firstRow, layout.diaryWidth, 2),
     )
-    SplitRule(Modifier.cell(layout.ruleColumn, area.firstRow, 1, area.rows))
     val monday = today.with(DayOfWeek.MONDAY)
     ViewTitle(
         title = text.get("mux", "this_week"),
@@ -304,7 +302,7 @@ private fun InkPageWidget(
                 )
             }
         }
-        Row(Modifier.fillMaxWidth().height(cellsDp(2)).ruleTop(env.rulePx, env.colours.ink)) {
+        Row(Modifier.fillMaxWidth().height(cellsDp(2)).ruleTop(env.rules.part, env.colours.ink)) {
             PageButton(text.get("mux", "undo"), enabled = written) {
                 confirming = false
                 page?.let { onPage(it.undone()) }
@@ -404,7 +402,7 @@ private fun MonthWidget(today: LocalDate, marked: Set<LocalDate>, onDay: (LocalD
             kind = RowKind.Pair,
             modifier = Modifier.fillMaxWidth().height(cellsDp(2)),
         )
-        Column(Modifier.fillMaxSize().ruleBox(env.rulePx, env.colours.ink)) {
+        Column(Modifier.fillMaxSize().ruleBox(env.rules.frame, env.colours.ink)) {
             Row(Modifier.fillMaxWidth().height(cellsDp(2))) {
                 for (d in DayOfWeek.entries) {
                     Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -413,7 +411,7 @@ private fun MonthWidget(today: LocalDate, marked: Set<LocalDate>, onDay: (LocalD
                 }
             }
             for (week in 0 until 6) {
-                Row(Modifier.fillMaxWidth().height(cellsDp(2)).ruleTop(env.rulePx, env.colours.ink)) {
+                Row(Modifier.fillMaxWidth().height(cellsDp(2)).ruleTop(env.rules.part, env.colours.ink)) {
                     for (col in 0 until 7) {
                         val date = first.plusDays((week * 7 + col - lead).toLong())
                         val inMonth = date.month == today.month

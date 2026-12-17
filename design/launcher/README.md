@@ -153,7 +153,7 @@ Each artboard exposes tweaks in the canvas editor. `yaml/config.yaml` carries th
 | Display font, Text font | `type.display`, `type.text` | the 21 families on the Type sheet |
 | Text scale | `size.text_scale` | 0.8 to 1.5 |
 | Chrome scale | `size.chrome_scale` | 0.8 to 1.5 |
-| Rule | `size.rule` | 2 to 6 px |
+| Rules | `rules.frame`, `rules.group`, `rules.row`, `rules.empty`, `rules.part` | width 2 to 8 device pixels; line solid, dashed or dots; pitch in cells |
 | Icons | `icons.show` | icon and word, icon, word, monogram and word |
 | Icon set | `icons.set`, `icons.phosphor_weight` | Tabler, Phosphor regular, bold, fill |
 | Icon stroke | `icons.tabler_stroke` | 1 to 2.5 |
@@ -396,6 +396,32 @@ What changed against C2:
 - Today and plan in portrait shows widgets of three widths in one view: 14 and 20 over a band of three at 11.
 - Home in landscape gained a Device panel under the apps (sample), and shows 12 notebooks per page with larger thumbnails.
 - These boards have no chrome scale tweak, since the cell fixes every size. Text scale still applies.
+
+### Rules: five kinds of line (17 Dec 2026)
+
+The owner asked on 17 Dec 2026 for the rail's strokes and the upright rule between two views to go, and for lines that vary in weight and type, used the same way everywhere. Until then every line was one solid stroke of 4 device pixels, so a full screen of empty widget rows read as a wall of bars.
+
+The rule the app follows: the weight says how much a line holds together, and the line type says what it stands for. A component never picks a width or a dash of its own. It asks for one of five kinds, and `config.yaml` (`launcher.rules`) says how each looks.
+
+| Kind | Line | Width | Stands for | Where |
+|---|---|---|---|---|
+| `group` | solid | 6 px | the start of a group in a list with no box | the Boox, Apps and System titles |
+| `frame` | solid | 4 px | the edge of a box or a control | widgets, thumbnails, tabs, the New group, fields, the rail menu, tick boxes |
+| `row` | solid | 2 px | a row that holds something | widget rows, app rows, search results, rail menu rows |
+| `empty` | round dots, one every half cell | 4 px | a row with nothing in it | the blank rows of every widget |
+| `part` | dashes, one every half cell | 2 px | a division inside one box or control | between the New group's buttons, the weeks of the month, over the tools under the diary page |
+
+Widths are in device pixels, which settles the old question of 2 dp or 2 device pixels: the frame stays at the 4 px it was drawn at, and a row is 2 px, the least the panel shows well.
+
+What it draws on:
+
+- Tables in print use a heavy rule to open a table and a light one inside it, and no upright rules at all. The same order is used here: group, frame, row.
+- Interface guides ask for fewer borders: where space or a filled block already parts two things, a line between them is noise. That is why the rail has no strokes (the clear space between its two groups and the black selected button do the work) and why no rule stands between two views (the widgets' own frames mark the edge).
+- A line type should carry one meaning. Dashes for a boundary that is softer than a frame, and dots for a place where something can go, are how planners and forms use them. Half a cell between dots lines the dots of every row up under each other, as on Japanese dotted paper.
+
+The rail's first button now stands level with the widgets' black strips, two rows under the header. That leaves landscape room for exactly the seven top buttons it has, with no clear cell between them and Home. An eighth would not fit.
+
+Not done: the boards still draw the old strokes; the header keeps its own (`header.frame_stroke`, and its light rules at the frame's width).
 
 ### Rail menus and shortcuts (17 Dec 2026)
 

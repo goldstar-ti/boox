@@ -437,7 +437,7 @@ fun SearchField(modifier: Modifier = Modifier) {
 
     Row(
         modifier = modifier
-            .ruleBottom(env.rulePx, env.colours.lightRule)
+            .ruleBottom(env.rules.frame, env.colours.lightRule)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

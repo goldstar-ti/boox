@@ -14,7 +14,7 @@ import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.muxSyncWords
 
 /**
- * The canvas on Home: the μx widgets right of the rule, under a view title with the sync
+ * The canvas on Home: the μx widgets right of the notebooks and apps, under a view title with the sync
  * time. The same widgets as on Today and Tasks, so a tick here shows there too.
  */
 @Composable

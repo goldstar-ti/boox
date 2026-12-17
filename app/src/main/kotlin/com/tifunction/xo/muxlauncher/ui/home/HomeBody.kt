@@ -4,7 +4,7 @@ import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
 
 // Where the parts of Home sit under the header, in cells, from the C3 Home boards: the
 // Notebooks view on the left with the apps under it (portrait) or beside it (landscape),
-// a rule, then the canvas of μx widgets on the right. Pure, so the unit tests can check
+// a clear cell, then the canvas of μx widgets on the right. Pure, so the unit tests can check
 // every part stays inside the rows the tablet has.
 
 /** Rows of notebook tiles and the pitch from one row to the next, in cells. */
@@ -66,7 +66,8 @@ class HomeBody(val area: ScreenArea) {
         )
     }
 
-    // The rule between the left side and the canvas stands in a gutter cell.
+    // One clear gutter cell between the left side and the canvas. No rule is drawn in it:
+    // the widgets' own frames mark where the canvas starts. The name is from the rule that stood here.
     val ruleColumn = if (area.landscape) apps.columns.last().let { it.first + it.second } else notebooksColumn + notebooksWidth
     val canvasColumn = ruleColumn + 1
     val canvasWidth = area.lastColumn - canvasColumn + 1
