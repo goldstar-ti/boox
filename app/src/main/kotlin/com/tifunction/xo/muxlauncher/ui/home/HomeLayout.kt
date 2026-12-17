@@ -53,8 +53,9 @@ class HomeLayout(
 
 /**
  * Where the parts of the framed header sit, in cells: the owner's mock-up of 16 Dec 2026.
- * A black frame spans the band. The logo stands on a black block at its left end and the
- * clock on a black block at its right end. Between them, on white, come the search field
+ * A black frame spans the screen from the band's first column to the last column, over the
+ * rail, which starts lower down (owner, 17 Dec 2026). The logo stands on a black block at its
+ * left end and the clock on a black block at its right end. Between them, on white, come the search field
  * and then the run of items, packed to the right against the clock's block.
  */
 class FramedHeaderLayout(
@@ -66,7 +67,7 @@ class FramedHeaderLayout(
     val row = layout.bandRow
     val rows = frameRows
     val firstColumn = layout.bandFirstColumn
-    val lastColumn = layout.bandLastColumn
+    val lastColumn = layout.columns
 
     // The logo's block is as wide as the logo's box in the light header.
     val logoColumn = firstColumn
@@ -80,9 +81,8 @@ class FramedHeaderLayout(
     val panelColumn = logoColumn + logoWidth
     val panelWidth = clockColumn - panelColumn
 
-    // The search field starts one clear cell after the logo's block and takes the frame's bottom two rows.
+    // The search field starts one clear cell after the logo's block, in the same rows as the run.
     val searchColumn = panelColumn + 1
-    val searchRow = row + rows - 2
     val searchWidth = layout.searchWidth
 
     // The run of items takes the top three rows, between the search field and the clock's block.

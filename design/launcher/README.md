@@ -666,6 +666,17 @@ Notes on the Bluetooth count. Android has no single public call that lists every
 
 Three things to check on the tablet. The rule is a light grey at 2 px and the slashes a mid grey, and either may look faint or uneven in the fast refresh modes. The clock at weight 900 redraws a large black area each minute, so watch for ghosting around it. The owner's drawing does not load Roboto Flex, so the clock's width there is that of a stand-in font: in Roboto Flex at weight 900 the clock fills its 9 cells.
 
+### Framed header, changes of 17 Dec 2026
+
+The owner asked for four changes after seeing the rail without strokes:
+
+- The frame runs to the screen's last column, over the rail, which now starts lower down. The clock's block ends on the screen's right edge. In portrait the clock's block is columns 51 to 60 and the run ends on column 50.
+- No slash between the items (`header.divider: ""`). The slash settings are kept, so a character there brings it back.
+- The search field has no stroke under it and no words in it. It is a magnifying glass and whatever is typed. The strings `search_placeholder` and `search_placeholder_local` stay in `text.yaml` and are not read.
+- The magnifying glass is the size of the Wi-Fi and Bluetooth icons (`icons.size`) and stands on their line.
+
+What is written about these four points under "Framed header (16 Dec 2026)" describes the header before this.
+
 ### Fonts: variable families by type
 
 The Fonts screen (`C3-fonts.dc.html`, reached from the Family row on the Type screen) picks the family for a role, a group of roles or all of them.

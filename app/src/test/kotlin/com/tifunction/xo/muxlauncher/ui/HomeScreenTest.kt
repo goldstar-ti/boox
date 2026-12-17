@@ -231,7 +231,7 @@ class HomeScreenTest {
         assertEquals(listOf(3, 2), rail.pageCount)
     }
 
-    // The framed header: logo block 2-6, white part, clock block of 10 cells ending on the band's last column.
+    // The framed header: logo block 2-6, white part, clock block of 10 cells ending on the screen's last column, over the rail.
     @Test
     fun framedHeaderCellsInPortrait() {
         val header = settings.launcher.header
@@ -239,12 +239,11 @@ class HomeScreenTest {
         val frame = FramedHeaderLayout(layout, header.frameRows, header.widths.getValue("clock"))
         assertEquals(2, frame.logoColumn)
         assertEquals(7, frame.panelColumn)
-        assertEquals(47, frame.clockColumn)
+        assertEquals(51, frame.clockColumn)
         assertEquals(10, frame.clockWidth)
         assertEquals(8, frame.searchColumn)
-        assertEquals(5, frame.searchRow)
         assertEquals(22, frame.runFirstColumn)
-        assertEquals(46, frame.runLastColumn)
+        assertEquals(50, frame.runLastColumn)
     }
 
     // Every item the app can draw today fits between the search field and the clock, in both orientations.

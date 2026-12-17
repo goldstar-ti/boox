@@ -36,7 +36,6 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
-import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.status.rememberBatteryReading
 import com.tifunction.xo.muxlauncher.ui.status.rememberBluetoothOn
 import com.tifunction.xo.muxlauncher.ui.status.rememberClockTime
@@ -417,8 +416,10 @@ fun BandRule(modifier: Modifier = Modifier) {
 }
 
 /**
- * The search field: an icon, then a field, with one light stroke under them in the header's
- * rule colour, the same as the rule under the run. What is typed goes to the navigator, and
+ * The search field: a magnifying glass, then a field with no stroke and no words in it until
+ * something is typed (owner, 17 Dec 2026). The glass is the size of the Wi-Fi and Bluetooth
+ * icons and stands as they do, on the bottom of the cells it is given, so in the framed
+ * header all three are on one line. What is typed goes to the navigator, and
  * the search results show in place of the screen while it holds anything. The keyboard's
  * search key closes the keyboard and leaves the results.
  */
@@ -432,35 +433,31 @@ fun SearchField(modifier: Modifier = Modifier) {
     // Back clears the search: the keyboard goes with it.
     val cleared = query.isEmpty()
     LaunchedEffect(cleared) { if (cleared) focus.clearFocus() }
-    // The C3 boards use the shorter text, which fits the field.
-    val placeholder = text.get("header", "search_placeholder_local")
+    val iconPx = with(LocalDensity.current) { env.settings.launcher.icons.size.dp.roundToPx() }
 
-    Row(
-        modifier = modifier
-            .ruleBottom(env.rules.frame, env.colours.lightRule)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(Modifier.semantics { contentDescription = text.get("header", "search_label") }) {
-            ChromeIcon("search", env.cellPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
+    Box(modifier) {
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .offset(y = -DIVIDER_LIFT)
+                .padding(horizontal = TEXT_INSET),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(Modifier.semantics { contentDescription = text.get("header", "search_label") }) {
+                ChromeIcon("search", iconPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
+            }
+            BasicTextField(
+                value = query,
+                onValueChange = { navigator.query = it },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
+                textStyle = env.type.style("body").copy(color = env.colours.ink),
+                cursorBrush = SolidColor(env.colours.ink),
+                modifier = Modifier.weight(1f),
+            )
         }
-        BasicTextField(
-            value = query,
-            onValueChange = { navigator.query = it },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
-            textStyle = env.type.style("body").copy(color = env.colours.ink),
-            cursorBrush = SolidColor(env.colours.ink),
-            modifier = Modifier.weight(1f),
-            decorationBox = { field ->
-                Box(contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) LText(placeholder, role = "body")
-                    field()
-                }
-            },
-        )
     }
 }
 

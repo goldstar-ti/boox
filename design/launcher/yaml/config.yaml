@@ -135,7 +135,7 @@ launcher:
     # light: the band the owner drew on 15 Dec 2026, black on white with a light rule under the run.
     # framed: the owner's mock-up of 16 Dec 2026. A black frame holds the whole header: the logo and the
     # clock stand in white on black blocks at its ends, and the search field and the run sit on white
-    # between them. Only the logo and the clock are white on black, so the small text stays black on white.
+    # between them. The frame runs to the screen's right edge, over the rail. Only the logo and the clock are white on black, so the small text stays black on white.
     style: "framed"
     frame_rows: 4              # framed: rows the frame takes. The logo is 3.5 cells, so 4 leaves a quarter cell over and under it
     frame_stroke: 3            # framed: dp, the black line along the top and bottom of the white part
@@ -148,7 +148,7 @@ launcher:
     # Wi-Fi and Bluetooth are drawn as an icon, not words, so 3 cells is enough.
     widths: { date: 8, clock: 9, battery: 5, wifi: 3, bluetooth: 3, light: 6, refresh: 5, storage: 5, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
     align: "bottom"            # bottom stands both lines on the band's bottom edge | top hangs them from its top edge
-    divider: "/"               # the character between two items. "" draws none
+    divider: ""                # the character between two items, such as "/". "" draws none (owner, 17 Dec 2026)
     divider_colour: "storm_ash"    # a swatch from colours. The nearest to the #808080 on the boards. Check it on the panel in the fast refresh modes
     divider_opacity: 0.5       # 0 to 1, applied to divider_colour. 0.5 on storm_ash shows as a light grey
     divider_size: 27           # dp at text scale 1
@@ -164,8 +164,9 @@ launcher:
     rule: "items"
     rule_colour: "cloud_steel"     # a swatch from colours. The nearest to the #BFBFBF on the boards, a quarter of black. Check on the panel that it does not break up
     battery_second: "charge_mah"   # second line of the battery item: charge_mah | current_ma | none
-    # The search field: its width as a share of the screen, rounded to whole cells. It has no box, only a
-    # stroke under it in rule_colour. light puts it under the logo, framed puts it in the frame after the logo.
+    # The search field: its width as a share of the screen, rounded to whole cells. It is a magnifying glass
+    # and what is typed: no box, no stroke and no words in it. light puts it under the logo, framed puts it
+    # in the frame after the logo, on the line of the Wi-Fi and Bluetooth icons.
     search_width: 0.22
     bluetooth_devices: false   # true shows how many devices are connected, and asks for the Nearby devices permission
 
