@@ -19,12 +19,53 @@ launcher:
   # ------------------------------------------------------------------ look
   look:
     theme: "timetable"         # timetable | glm
-    accent: "#000000"          # "#000000" ink only | "#B3261E" red | "#1F4E9C" blue
+    # The fill of New note on the rail, Write on Diary and Create on New notebook. A swatch from
+    # colours below: carbon_ink keeps it black, or an accent such as terracotta_clay (red) or fjord_blue (blue).
+    accent: "carbon_ink"
     hand: "right"              # right | left. Side the rail sits on.
     rail_width_dp: 50          # C2. The Concepts boards use 62.
     units_portrait: 3          # C2 screens are cut into equal column units. A view or widget takes whole units.
     units_landscape: 5
-    invert_selected: true      # selected state is black with white text
+    invert_selected: true      # selected state is black with white text. Not read: the app always draws a selected button in ink with paper text
+
+  # ------------------------------------------------------------------ colours
+  # The colour system for the Note Air6 C: twelve greys and eight muted accents. Every colour
+  # the launcher draws is one of these swatches (apart from the logo's identity colours in type.yaml),
+  # named by ink and paper below, look.accent,
+  # header.divider_colour, header.rule_colour, grid.overlay_colour and logo.ink in type.yaml.
+  # A name that is not a swatch stops the app when the files load, with the key in the error.
+  #
+  # Black and white first. The greys carry a slight slate tint, and the panel can show a tint
+  # only through its colour layer, at 150 ppi. With tint_greys false each grey is drawn as the
+  # neutral grey of the same lightness (CIE L*), which the panel shows at its full 300 ppi.
+  # An accent keeps its colour unless eink.colour is none, which draws everything neutral, the logo too.
+  colours:
+    tint_greys: false          # true keeps the slate tint. Check text on the panel before relying on it
+    ink: "carbon_ink"          # text, icons, rules and the black blocks. Drawn as #191919
+    paper: "canvas_white"      # the screen behind them, and text on a black block
+    # Swatch name: "#RRGGBB". After each: its lightness (L*), then the use the colour system gives it.
+    greys:
+      canvas_white: "#FFFFFF"      # 100. Page background and open negative space
+      paper_tint: "#EAEFF4"        # 94. Subtle card backgrounds and alternating table rows
+      frost_slate: "#DCE2EA"       # 90. Hover states, grouped headers and soft panel fills
+      mist_slate: "#CDD5DF"        # 85. Dot grids, subtle fills and inactive containers
+      cloud_steel: "#BCC6D3"       # 79. Secondary grid lines, checkboxes and light borders
+      silver_steel: "#AAB5C4"      # 73. Ruled notebook lines and structural dividers
+      fog_pewter: "#96A2B3"        # 66. Disabled labels, muted icons and chart grid lines
+      pewter_grey: "#828FA1"       # 59. Captions, axis markers and midtone shading
+      storm_ash: "#6E7B8D"         # 51. Metadata text, timestamps and medium callout borders
+      graphite_slate: "#5A6778"    # 43. Secondary body text, subheadings and medium strokes
+      obsidian_slate: "#343E4B"    # 26. Primary UI icons, heavy borders and dark accents
+      carbon_ink: "#14191F"        # 9. Primary body text, fine handwriting and crisp linework
+    accents:
+      fjord_blue: "#4E7A9E"        # 50. Primary links, active tabs and primary stylus ink
+      eucalyptus_sage: "#5B8773"   # 53. Completed tasks, positive status and secondary tags
+      deep_teal: "#47828A"         # 51. Informational callouts, charts and reference markers
+      warm_ochre: "#C49A45"        # 66. Text highlighter strokes and priority badges
+      terracotta_clay: "#B56555"   # 52. Deadlines, alerts and high contrast callout borders
+      dusty_plum: "#856382"        # 46. Margin annotations and cross reference tags
+      sandstone_taupe: "#9C846C"   # 57. Warm neutral dividers, timeline tracks and card accents
+      sunlit_wash: "#EFE4C8"       # 91. Marker background fills and soft highlight shading
 
   # ------------------------------------------------------------------ type
   # C3 uses one family, Roboto Flex, with a set of axis values per role. Those
@@ -75,16 +116,25 @@ launcher:
   # one ends on the band's right edge, in the order listed. An item is a bold line over a plain line.
   # status.clock and status.battery above still hide the clock and the battery when false.
   header:
+    # light: the band the owner drew on 15 Dec 2026, black on white with a light rule under the run.
+    # framed: the owner's mock-up of 16 Dec 2026. A black frame holds the whole header: the logo and the
+    # clock stand in white on black blocks at its ends, and the search field and the run sit on white
+    # between them. Only the logo and the clock are white on black, so the small text stays black on white.
+    style: "framed"
+    frame_rows: 4              # framed: rows the frame takes. The logo is 3.5 cells, so 4 leaves a quarter cell over and under it
+    frame_stroke: 3            # framed: dp, the black line along the top and bottom of the white part
     # Item keys: date, next, notebook, storage, wifi, bluetooth, light, refresh, battery, tasks, inbox,
     # timer, sync, clock. Remove a key to hide that item. A key whose source is not built yet is skipped.
     # A list too wide for the band loses items from the left, after the date.
     items_portrait: ["date", "next", "tasks", "wifi", "bluetooth", "battery", "clock"]
     items_landscape: ["date", "notebook", "storage", "next", "tasks", "wifi", "bluetooth", "light", "battery", "clock"]
     # Width of each item in cells. Items take whole cells, so a longer value needs a wider item.
-    widths: { date: 8, clock: 9, battery: 5, wifi: 6, bluetooth: 6, light: 6, refresh: 5, storage: 6, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
+    # Wi-Fi and Bluetooth are drawn as an icon, not words, so 3 cells is enough.
+    widths: { date: 8, clock: 9, battery: 5, wifi: 3, bluetooth: 3, light: 6, refresh: 5, storage: 5, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
     align: "bottom"            # bottom stands both lines on the band's bottom edge | top hangs them from its top edge
     divider: "/"               # the character between two items. "" draws none
-    divider_colour: "#808080"  # a mid grey. Check it on the panel in the fast refresh modes
+    divider_colour: "storm_ash"    # a swatch from colours. The nearest to the #808080 on the boards. Check it on the panel in the fast refresh modes
+    divider_opacity: 0.5       # 0 to 1, applied to divider_colour. 0.5 on storm_ash shows as a light grey
     divider_size: 27           # dp at text scale 1
     divider_weight: 300        # Roboto Flex wght
     divider_before_first: false    # false draws no divider in front of the first item of the run
@@ -92,11 +142,15 @@ launcher:
     clock_size: 56             # dp at text scale 1
     clock_weight: 900          # Roboto Flex wght
     clock_tracking: -0.03      # em
-    # The rule under the band. items: one light stroke under the run, from its first item to the divider
-    # in front of the clock. band: the black header rule under the whole band. none: no rule.
+    # The rule under the band, for style light. items: one light stroke under the run, from its first item
+    # to the end of the clock. band: the black header rule under the whole band. none: no rule.
+    # framed draws no rule: the frame does that job.
     rule: "items"
-    rule_colour: "#BFBFBF"     # a quarter of black. Check on the panel that it does not break up
+    rule_colour: "cloud_steel"     # a swatch from colours. The nearest to the #BFBFBF on the boards, a quarter of black. Check on the panel that it does not break up
     battery_second: "charge_mah"   # second line of the battery item: charge_mah | current_ma | none
+    # The search field: its width as a share of the screen, rounded to whole cells. It has no box, only a
+    # stroke under it in rule_colour. light puts it under the logo, framed puts it in the frame after the logo.
+    search_width: 0.22
     bluetooth_devices: false   # true shows how many devices are connected, and asks for the Nearby devices permission
 
   # ------------------------------------------------------------------ icons
@@ -104,7 +158,7 @@ launcher:
     show: "icon_and_word"      # icon_and_word | icon | word | monogram_and_word
     set: "tabler"              # tabler | phosphor
     tabler_stroke: 2           # 1 to 2.5 in steps of 0.25
-    phosphor_weight: "regular" # thin | light | regular | bold | fill | duotone
+    phosphor_weight: "regular" # thin | light | regular | bold | fill | duotone. The app has regular, bold and fill; the others draw as regular
     size: 24                   # dp, before chrome_scale
 
     # How an app gets its icon. First hit wins. Remove a step to skip it.
@@ -171,15 +225,95 @@ launcher:
   # ------------------------------------------------------------------ e-ink
   # Mode names follow the Onyx SDK. Check each on the device before relying on it.
   eink:
-    home_refresh: "regal"      # regal | gu | du | gc. Regal is clean for text with little flashing.
+    # normal | fast_quality | regal | fast | fast_x. The name the rail's refresh button shows until the
+    # tablet reports the mode in use. The launcher does not set this mode at start: the button on the
+    # rail changes the mode, and the tablet remembers it.
+    home_refresh: "regal"
     typing_refresh: "du"       # used while a text field has focus
     full_refresh_every: 8      # page turns between full (gc) refreshes. 0 turns this off.
     full_refresh_on_return: true   # one gc when you come back from an app
     animations: false
-    colour: "accent_only"      # none | accent_only | icons. Kaleido colour is 150 ppi and muted.
+    colour: "accent_only"      # none | accent_only | icons. Kaleido colour is 150 ppi and muted. none draws every swatch as a neutral grey
     front_light:
-      show_in_rail: true
       remember: true
+      # The Light menu on the rail. Each is a brightness and a warmth from 0 to 100, as a
+      # share of the most the tablet's light allows. These are the launcher's own values,
+      # not the ones behind Bright and Soft in the Boox control centre; change them to taste.
+      # Custom is not listed: it turns the light on at whatever the tablet last had.
+      presets:
+        bright: { brightness: 70, warmth: 20 }
+        soft: { brightness: 30, warmth: 60 }
+
+  # ------------------------------------------------------------------ shortcuts
+  # Things a rail button or a rail menu row can do, by key. The words shown for each are in
+  # text.yaml under shortcuts, by the same key. "open" says what kind it is:
+  #   app           open an app by package, or one of its screens by activity. Only a screen
+  #                 the app lets other apps open (exported) can be opened.
+  #   link          open a web address in the app named by package
+  #   app_shortcut  one of the app's own shortcuts (the ones a long press on its icon
+  #                 shows), by id. Works only while this launcher is the Home app; until then it opens the app.
+  #   settings      open an Android settings screen by its action
+  #   broadcast     send an action to one receiver of an app
+  #   switch        a setting another app owns: reads "setting" to see if it is on, then
+  #                 sends on_action or off_action to the receiver
+  #   global_setting  turns an Android global setting on or off. Needs a permission granted
+  #                 once from a computer (make grant-secure-settings); without it, runs "fallback"
+  #   light         a front light preset (eink.front_light.presets), or custom, or off
+  #   refresh       sets this app's refresh mode
+  #   screen        a launcher screen: apps (every app) or pinned (the pinned apps)
+  # Every package, activity, action and id below was read from the app's own manifest or
+  # shortcut list on the tablet (17 Dec 2026), not guessed. A firmware or app update can change them.
+  shortcuts:
+    calendar_memo: { open: "app", package: "com.onyx.mail", activity: "com.onyx.mail.calendar.ui.CalendarActivity" }
+    claude_open: { open: "app", package: "com.anthropic.claude" }
+    claude_new: { open: "link", package: "com.anthropic.claude", link: "https://claude.ai/new" }
+    claude_artifacts: { open: "link", package: "com.anthropic.claude", link: "https://claude.ai/artifacts" }
+    claude_code: { open: "link", package: "com.anthropic.claude", link: "https://claude.ai/code" }
+    claude_usage: { open: "link", package: "com.anthropic.claude", link: "https://claude.ai/settings/usage" }
+    duet_open: { open: "app", package: "com.anthropic.aibo" }
+    duet_text: { open: "app_shortcut", package: "com.anthropic.aibo", id: "aibo.quick-action.text" }
+    duet_talk: { open: "app_shortcut", package: "com.anthropic.aibo", id: "aibo.quick-action.talk" }
+    apps_pinned: { open: "screen", screen: "pinned" }
+    apps_all: { open: "screen", screen: "apps" }
+    light_bright: { open: "light", preset: "bright" }
+    light_soft: { open: "light", preset: "soft" }
+    light_custom: { open: "light", preset: "custom" }
+    light_off: { open: "light", preset: "off" }
+    refresh_normal: { open: "refresh", mode: "normal" }
+    refresh_fast_quality: { open: "refresh", mode: "fast_quality" }
+    refresh_regal: { open: "refresh", mode: "regal" }
+    refresh_fast: { open: "refresh", mode: "fast" }
+    refresh_fast_x: { open: "refresh", mode: "fast_x" }
+    developer_options: { open: "settings", action: "android.settings.APPLICATION_DEVELOPMENT_SETTINGS" }
+    wireless_debugging: { open: "global_setting", setting: "adb_wifi_enabled", fallback: "developer_options" }
+    shizuku: { open: "app", package: "af.shizuku.plus.api" }
+    shizuku_start: { open: "broadcast", package: "af.shizuku.plus.api", receiver: "af.shizuku.manager.receiver.ManualStartReceiver", action: "af.shizuku.plus.api.START" }
+    naviball:
+      open: "switch"
+      setting: "floating_button_status_key"
+      package: "com.onyx.floatingbutton"
+      receiver: "com.onyx.floatingbutton.util.EnableFloatingButtonReceiver"
+      on_action: "com.onyx.floatingbutton.enable"
+      off_action: "com.onyx.floatingbutton.disable"
+
+  # ------------------------------------------------------------------ rail
+  # The buttons at the top of the rail, in order. Each is a menu from "menus" below, or a
+  # shortcut from "shortcuts" above (which then needs an icon here under "icons").
+  # A menu opens a list beside its button; a row runs a shortcut and closes the list.
+  # The screens, paging and New note buttons under them are fixed.
+  # Room: each button is 3 cells. Landscape has room for 9 here, portrait for 16.
+  rail:
+    top: ["light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools"]
+    menu_width: 12             # cells
+    menu_row: 2                # cells a row of a menu is tall
+    icons: { calendar_memo: "calendar" }
+    menus:
+      light: { icon: "light", items: ["light_bright", "light_soft", "light_custom", "light_off"] }
+      refresh: { icon: "regal", items: ["refresh_normal", "refresh_fast_quality", "refresh_regal", "refresh_fast", "refresh_fast_x"] }
+      claude: { icon: "spark", items: ["claude_open", "claude_new", "claude_artifacts", "claude_code", "claude_usage"] }
+      duet: { icon: "microphone", items: ["duet_open", "duet_text", "duet_talk"] }
+      apps: { icon: "apps", items: ["apps_pinned", "apps_all"] }
+      tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options"] }
 
   # ------------------------------------------------------------------ pen
   pen:
@@ -199,6 +333,22 @@ launcher:
     # Names, folders and presets come from taxonomy.yaml.
     new_group: ["pen", "text", "infinite", "quick"]
     name_builder: true         # false makes every kind behave like Quick
+
+  # ------------------------------------------------------------------ diary
+  # The Diary screen (16 Dec 2026): one Boox notebook per day on the left, the week's events
+  # on the right. A day's notebook is found by its name, so keep notebooks of other kinds
+  # from matching the pattern.
+  diary:
+    # {stamp_<id>} is written with the format of that stamp in taxonomy.yaml.
+    notebook_pattern: "Diary {stamp_date}"
+    folder: ""                 # the name of a Notes folder to make new pages in. "" is the root folder
+    # Where a diary page is written.
+    #   launcher: on the Diary screen itself, with the pen, one page a day. The pages are the
+    #             launcher's own files, not Notes notebooks, and Notes cannot open them.
+    #   notes:    in Boox Notes, one notebook a day named by notebook_pattern.
+    write_in: "launcher"       # launcher | notes
+    pen_width: 4               # device pixels
+    eraser_width: 40           # device pixels: the pen's eraser end takes every stroke this near its path
 
   # ------------------------------------------------------------------ apps
   apps:
@@ -241,6 +391,9 @@ launcher:
     panels: ["day", "tasks", "inbox"]   # also: waiting, duties, projects
     capture: true              # the Capture to Inbox field
     web_contrast: true         # Onyx web view contrast optimise, for the live pane
+    # Kinds of item whose tick box does nothing, because a mis-tap would close a whole
+    # container. Close those in μx.
+    no_tick_kinds: ["project", "goal", "milestone"]
 
 # C3: the cell grid. One cell is 31 device pixels on the 1860 x 2480 panel (density 300), which is 16.53 dp.
 # Every component is placed by column, row, width and height in cells, with its strokes inside those cells.
@@ -253,5 +406,6 @@ grid:
   system_bar_rows: 2           # kept clear at the top
   rail: { width: 3, button: [3, 3], new_note: [3, 5], page_count: [3, 2] }
   show_overlay: false          # draws the cells over the screen
+  overlay_colour: "cloud_steel"   # a swatch from launcher.colours, for the overlay's lines
   # A placed component. Columns and rows count from 1.
   # example: { widget: "tasks", column: 17, row: 12, width: 20, rows: 16 }

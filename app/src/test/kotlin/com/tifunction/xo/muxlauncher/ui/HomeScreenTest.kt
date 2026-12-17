@@ -2,7 +2,15 @@ package com.tifunction.xo.muxlauncher.ui
 
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.SettingsParser
+import com.tifunction.xo.muxlauncher.ui.home.FramedHeaderLayout
+import com.tifunction.xo.muxlauncher.ui.home.HomeBody
+import com.tifunction.xo.muxlauncher.ui.tasks.weightedHeights
+import com.tifunction.xo.muxlauncher.ui.widgets.rowsThatFit
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
+import com.tifunction.xo.muxlauncher.ui.home.RailScreen
+import com.tifunction.xo.muxlauncher.ui.home.TileGrid
+import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
+import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcons
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -22,21 +30,149 @@ class HomeScreenTest {
 
     @Test
     fun portraitCellsMatchTheDesign() {
-        val layout = HomeLayout(landscape = false, grid = settings.grid)
-        assertEquals(3, layout.firstRow)
+        val layout = HomeLayout(landscape = false, grid = settings.grid, searchShare = settings.launcher.header.searchWidth)
+        assertEquals(3, layout.bandRow)
+        assertEquals(56, layout.bandLastColumn)
         assertEquals(58, layout.railColumn)
-        assertEquals(9, layout.ruleRow)
-        assertEquals(55, layout.ruleWidth)
+        assertEquals(8, layout.runFirstColumn)
+        assertEquals(6, layout.clearRow)
         assertEquals(7, layout.searchRow)
+        assertEquals(13, layout.searchWidth)
     }
 
     @Test
     fun landscapeCellsMatchTheDesign() {
-        val layout = HomeLayout(landscape = true, grid = settings.grid)
+        val layout = HomeLayout(landscape = true, grid = settings.grid, searchShare = settings.launcher.header.searchWidth)
+        assertEquals(3, layout.bandRow)
+        assertEquals(76, layout.bandLastColumn)
         assertEquals(78, layout.railColumn)
-        assertEquals(6, layout.ruleRow)
-        assertEquals(75, layout.ruleWidth)
-        assertEquals(4, layout.searchRow)
+        assertEquals(7, layout.searchRow)
+        assertEquals(18, layout.searchWidth)
+    }
+
+    // The tablet has 75 rows in portrait and 55 in landscape: the Boox taskbar takes the rest.
+    private fun area(landscape: Boolean): ScreenArea {
+        val layout = HomeLayout(landscape, settings.grid, settings.launcher.header.searchWidth)
+        val framed = settings.launcher.header.style == "framed"
+        return ScreenArea(landscape, layout.bandFirstColumn, layout.bandLastColumn, layout.contentRow(framed, settings.launcher.header.frameRows), if (landscape) 55 else 75)
+    }
+
+    @Test
+    fun contentStartsUnderTheFramedHeader() {
+        assertEquals(8, area(false).firstRow)
+        assertEquals(8, area(true).firstRow)
+    }
+
+    @Test
+    fun notebooksFitInPortrait() {
+        val body = HomeBody(area(false))
+        assertEquals(TileGrid(4, 11), body.tiles)
+        assertTrue(body.newRow + 1 <= 75)
+        assertEquals(56, body.canvasColumn + body.canvasWidth - 1)
+    }
+
+    @Test
+    fun notebooksFitInLandscape() {
+        val body = HomeBody(area(true))
+        assertEquals(TileGrid(4, 10), body.tiles)
+        assertTrue(body.newRow + 1 <= 55)
+    }
+
+    // Each canvas column lies right of the rule, inside the screen, one gutter cell from the next.
+    @Test
+    fun canvasFitsBothWays() {
+        for (landscape in listOf(false, true)) {
+            val body = HomeBody(area(landscape))
+            var left = body.ruleColumn + 1
+            for (column in body.canvas) {
+                assertTrue("column at ${column.column} starts before $left", column.column >= left)
+                left = column.column + column.width + 1
+            }
+            assertEquals(body.area.lastColumn, body.canvas.last().let { it.column + it.width - 1 })
+            for (column in body.canvas) {
+                val heights = weightedHeights(body.area.lastRow - body.canvasRow + 1, column.widgets.map { it.weight })
+                val cells = heights.sumOf { 2 + 2 * it }
+                assertTrue(cells <= body.area.lastRow - body.canvasRow + 1)
+                assertTrue(heights.all { it >= 1 })
+            }
+        }
+    }
+
+    // In landscape the apps column stands between the notebooks and the rule, as on the board.
+    @Test
+    fun appsPlaceFitsBothWays() {
+        val portrait = HomeBody(area(false))
+        assertTrue(portrait.apps.titleRow > portrait.newRow + 1)
+        assertTrue(portrait.apps.lastRow - portrait.apps.firstRow + 1 >= 12)
+        assertTrue(portrait.apps.columns.all { (c, w) -> c + w - 1 < portrait.ruleColumn })
+        val landscape = HomeBody(area(true))
+        assertEquals(31, landscape.ruleColumn)
+        assertEquals(32, landscape.canvasColumn)
+        assertEquals(23 to 8, landscape.apps.columns.single())
+    }
+
+    @Test
+    fun weightedHeightsFollowTheWeights() {
+        val heights = weightedHeights(66, listOf(10, 7, 5))
+        assertEquals(rowsThatFit(66) - 2, heights.sum())
+        assertTrue(heights[0] > heights[1] && heights[1] > heights[2])
+        assertEquals(listOf(1, 1), weightedHeights(8, listOf(10, 1)))
+    }
+
+    @Test
+    fun railFitsInLandscape() {
+        val rail = settings.grid.rail
+        // Four screen buttons, four top buttons, back, the page count, next and New note.
+        val cells = (4 + RailScreen.entries.size + 2) * rail.button[1] + rail.pageCount[1] + rail.newNote[1]
+        assertTrue(cells <= 55 - settings.grid.systemBarRows)
+    }
+
+    // The "C3 Header as chosen" boards, with Wi-Fi and Bluetooth narrowed to 3-cell icons.
+    @Test
+    fun fullRunPacksToTheRightInPortrait() {
+        val header = settings.launcher.header
+        val run = packHeaderRun(header.itemsPortrait, header.widths, lastColumn = 56, firstColumn = 8)
+        assertEquals(
+            listOf("date" to 16, "next" to 24, "tasks" to 31, "wifi" to 37, "bluetooth" to 40, "battery" to 43, "clock" to 48),
+            run,
+        )
+    }
+
+    @Test
+    fun fullRunPacksToTheRightInLandscape() {
+        val header = settings.launcher.header
+        val run = packHeaderRun(header.itemsLandscape, header.widths, lastColumn = 76, firstColumn = 8)
+        assertEquals(16, run.first().second)
+        assertEquals("clock" to 68, run.last())
+    }
+
+    @Test
+    fun aShortRunStaysPackedToTheRight() {
+        val header = settings.launcher.header
+        val run = packHeaderRun(listOf("date", "wifi", "battery", "clock"), header.widths, lastColumn = 56, firstColumn = 8)
+        assertEquals(listOf("date" to 32, "wifi" to 40, "battery" to 43, "clock" to 48), run)
+    }
+
+    @Test
+    fun aRunTooWideDropsItemsFromTheLeftButKeepsDateAndClock() {
+        val widths = mapOf("date" to 8, "a" to 10, "b" to 10, "c" to 10, "clock" to 9)
+        // The run is 47 cells and there are 43 (columns 8 to 50), so "a" goes, the first after the date.
+        val run = packHeaderRun(listOf("date", "a", "b", "c", "clock"), widths, lastColumn = 50, firstColumn = 8)
+        assertEquals(listOf("date", "b", "c", "clock"), run.map { it.first })
+        assertEquals(50, run.last().second + 9 - 1)
+        assertTrue(run.first().second >= 8)
+    }
+
+    @Test
+    fun headerItemListsHoldOnlyKnownKeys() {
+        val known = setOf(
+            "date", "next", "notebook", "storage", "wifi", "bluetooth", "light", "refresh",
+            "battery", "tasks", "inbox", "timer", "sync", "clock",
+        )
+        val header = settings.launcher.header
+        assertTrue(known.containsAll(header.itemsPortrait))
+        assertTrue(known.containsAll(header.itemsLandscape))
+        assertTrue(header.widths.keys.containsAll(header.itemsPortrait + header.itemsLandscape))
     }
 
     @Test
@@ -51,18 +187,38 @@ class HomeScreenTest {
         text.get("header", "battery_label")
         text.get("header", "search_label")
         text.get("header", "search_placeholder_local")
-        for (key in listOf("tune", "light", "clean", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
+        for (key in listOf("wifi_on", "wifi_off", "wifi_connected", "wifi_not_connected", "bluetooth_on", "bluetooth_off")) {
+            text.get("header", key)
+        }
+        text.get("header", "battery_charge", mapOf("mah" to "3,030"))
+        text.get("header", "battery_current", mapOf("ma" to "-212"))
+        text.get("header", "storage_free", mapOf("free" to "41"))
+        text.get("header", "storage_total", mapOf("total" to "64"))
+        for (key in listOf("menu_close", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
             text.get("rail", key)
         }
         text.get("rail", "page", mapOf("page" to "1", "pages" to "1"))
         for (key in listOf("nav_home", "nav_today", "nav_diary")) text.get("mux", key)
+        // The page written on the Diary screen, and the buttons under it.
+        for (key in listOf("todays_page", "not_written", "undo", "clear_page", "clear_page_confirm", "today", "open_in_notes", "written_here")) {
+            text.get("mux", key)
+        }
+        assertTrue(settings.launcher.diary.writeIn in listOf("launcher", "notes"))
         // The Regal button shows the name of the refresh mode set in config.yaml.
         text.get("refresh_modes", settings.launcher.eink.homeRefresh)
+        // The Refresh menu lists these by name.
+        for (mode in com.tifunction.xo.muxlauncher.eink.refreshModes) text.get("refresh_modes", mode)
+        text.get("rail", "menu_open", mapOf("menu" to "Light"))
+        text.get("rail", "shortcut_failed", mapOf("name" to "Claude"))
+        text.get("apps", "pinned_tab")
     }
 
     @Test
     fun everyIconTheScreenUsesExists() {
-        val used = listOf("tune", "light", "regal", "clean", "home", "today", "diary", "back", "next", "new", "search", "battery")
+        val used = listOf(
+            "tune", "light", "regal", "apps", "calendar", "microphone", "settings", "spark", "home", "today", "diary", "back", "next", "new", "search", "battery",
+            "wifi", "wifinone", "wifioff", "bluetooth", "bluetoothoff",
+        )
         assertTrue(ChromeIcons.tabler.keys.containsAll(used))
     }
 
@@ -73,5 +229,36 @@ class HomeScreenTest {
         assertEquals(listOf(3, 3), rail.button)
         assertEquals(listOf(3, 5), rail.newNote)
         assertEquals(listOf(3, 2), rail.pageCount)
+    }
+
+    // The framed header: logo block 2-6, white part, clock block of 10 cells ending on the band's last column.
+    @Test
+    fun framedHeaderCellsInPortrait() {
+        val header = settings.launcher.header
+        val layout = HomeLayout(landscape = false, grid = settings.grid, searchShare = header.searchWidth)
+        val frame = FramedHeaderLayout(layout, header.frameRows, header.widths.getValue("clock"))
+        assertEquals(2, frame.logoColumn)
+        assertEquals(7, frame.panelColumn)
+        assertEquals(47, frame.clockColumn)
+        assertEquals(10, frame.clockWidth)
+        assertEquals(8, frame.searchColumn)
+        assertEquals(5, frame.searchRow)
+        assertEquals(22, frame.runFirstColumn)
+        assertEquals(46, frame.runLastColumn)
+    }
+
+    // Every item the app can draw today fits between the search field and the clock, in both orientations.
+    @Test
+    fun framedRunKeepsEveryBuiltItem() {
+        val header = settings.launcher.header
+        val built = setOf("date", "storage", "wifi", "bluetooth", "battery")
+        for (landscape in listOf(false, true)) {
+            val layout = HomeLayout(landscape, settings.grid, header.searchWidth)
+            val frame = FramedHeaderLayout(layout, header.frameRows, header.widths.getValue("clock"))
+            val items = (if (landscape) header.itemsLandscape else header.itemsPortrait).filter { it in built }
+            val run = packHeaderRun(items, header.widths, frame.runLastColumn, frame.runFirstColumn)
+            assertEquals(items, run.map { it.first })
+            assertTrue(run.first().second >= frame.runFirstColumn)
+        }
     }
 }

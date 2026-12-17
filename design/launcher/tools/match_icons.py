@@ -67,6 +67,13 @@ CHROME = {
     'search': ('search', 'magnifying-glass'),
     'battery': ('battery-3', 'battery-high'),
     'clock': ('clock', 'clock'),
+    # Header items drawn as icons (15 Dec 2026): Wi-Fi connected, on but not connected, off;
+    # Bluetooth on, off.
+    'wifi': ('wifi', 'wifi-high'),
+    'wifinone': ('wifi-0', 'wifi-none'),
+    'wifioff': ('wifi-off', 'wifi-slash'),
+    'bluetooth': ('bluetooth', 'bluetooth'),
+    'bluetoothoff': ('bluetooth-off', 'bluetooth-slash'),
 }
 
 # A sample of the per-app override a user writes in ../yaml/config.yaml.

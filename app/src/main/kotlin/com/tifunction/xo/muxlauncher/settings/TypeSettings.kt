@@ -36,9 +36,14 @@ data class TypeConfig(
 @Serializable
 data class LogoConfig(
     val form: String,
-    val heightCells: Int,
+    // May be a half cell, such as 3.5.
+    val heightCells: Double,
     val colour: String,
+    // A swatch name from colours in config.yaml.
     val ink: String,
+    // Extra weight for the micro sign, in the drawing's units.
+    val muWeight: Double,
+    // The identity's own colours, written "#RRGGBB". They are not swatches.
     val full: LogoColours,
 )
 

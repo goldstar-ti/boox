@@ -37,3 +37,9 @@ local.properties
 *.iml
 # The Gradle wrapper jar is a pinned build tool and belongs in the repo.
 !gradle/wrapper/gradle-wrapper.jar
+
+# Files kept on this machine only: the filled mux.local.yaml (see scripts/mux.local.example.yaml).
+local/
+
+# Temporary files dropped in for one chat. Never committed.
+.scratch/
