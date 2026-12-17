@@ -34,8 +34,8 @@ class SettingsParserTest {
     }
 
     @Test
-    fun hasTheNineTypeRoles() {
-        val expected = setOf("clock", "heading", "subheading", "title", "body", "meta", "label", "numeral", "button")
+    fun hasTheTenTypeRoles() {
+        val expected = setOf("clock", "heading", "subheading", "title", "body", "meta", "label", "numeral", "menu", "button")
         assertEquals(expected, settings.type.roles.keys)
     }
 
@@ -46,6 +46,15 @@ class SettingsParserTest {
             assertTrue("role $name uses an axis that is not declared", declared.containsAll(role.axes.keys))
         }
         assertEquals(declared, settings.type.defaults.keys)
+    }
+
+    @Test
+    fun headerBandLoads() {
+        val header = settings.launcher.header
+        assertEquals("date", header.itemsPortrait.first())
+        assertEquals("clock", header.itemsPortrait.last())
+        // Every item in either list has a width.
+        assertTrue(header.widths.keys.containsAll(header.itemsPortrait + header.itemsLandscape))
     }
 
     @Test
@@ -77,7 +86,7 @@ class SettingsParserTest {
         val text = settings.text
         val values = mapOf("weekday" to "Sun", "day" to "13", "month" to "Dec")
         assertEquals("Sun 13 Dec", text.get("header", "date", values))
-        assertEquals("week 50 • day 347", text.get("header", "week_day_line", mapOf("week" to "50", "day_of_year" to "347")))
+        assertEquals("w50 • d347", text.get("header", "week_day_line", mapOf("week" to "50", "day_of_year" to "347")))
         assertEquals("Notebooks", text.get("notebooks", "title"))
     }
 
@@ -106,6 +115,51 @@ class SettingsParserTest {
             fail("an unknown key should throw")
         } catch (expected: Exception) {
             assertTrue(expected.message!!.contains("not_a_setting"))
+        }
+    }
+
+    @Test
+    fun inkStandsOutOnPaper() {
+        // Loading has checked that every colour setting names a swatch. Text must also be easy to
+        // read: 7 to 1 is the highest grade WCAG gives text. Carbon ink on canvas white is about 17.
+        val palette = settings.palette
+        val colours = settings.launcher.colours
+        assertTrue(contrast(palette.hex(colours.ink), palette.hex(colours.paper)) >= 7.0)
+    }
+
+    @Test
+    fun aColourThatIsNotASwatchIsAnError() {
+        val original = read("config.yaml")
+        val withTypo = original.replace("accent: \"carbon_ink\"", "accent: \"carbon_inc\"")
+        assertTrue("the test's replace found nothing to change", withTypo != original)
+        try {
+            SettingsParser.parse(read("text.yaml"), withTypo, read("type.yaml"), read("taxonomy.yaml"))
+            fail("a colour that is not a swatch should throw")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message!!.contains("launcher.look.accent"))
+        }
+    }
+
+    @Test
+    fun rulesKeepTheirOrderOfWeight() {
+        // The weight says how much a line holds together: a group's rule is the heaviest,
+        // a frame's is next, and a row's is the lightest and never under 2 device pixels.
+        val rules = settings.launcher.rules
+        assertTrue(rules.group.width > rules.frame.width)
+        assertTrue(rules.frame.width > rules.row.width)
+        assertTrue(rules.row.width >= 2)
+    }
+
+    @Test
+    fun aLineTypeTheLauncherCannotDrawIsAnError() {
+        val original = read("config.yaml")
+        val withTypo = original.replace("line: \"dots\"", "line: \"dotty\"")
+        assertTrue("the test's replace found nothing to change", withTypo != original)
+        try {
+            SettingsParser.parse(read("text.yaml"), withTypo, read("type.yaml"), read("taxonomy.yaml"))
+            fail("a line type that is not solid, dashed or dots should throw")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message!!.contains("launcher.rules.empty"))
         }
     }
 }

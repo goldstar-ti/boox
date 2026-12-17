@@ -13,7 +13,7 @@ import com.tifunction.xo.muxlauncher.settings.TypeConfig
 import com.tifunction.xo.muxlauncher.settings.TypeRole
 
 /**
- * Turns the nine roles in type.yaml into Compose text styles.
+ * Turns the ten roles in type.yaml into Compose text styles.
  *
  * Roboto Flex is one font file with thirteen axes. A role is a set of axis values, so each
  * role gets its own Font, made from the same file with that role's variation settings.
@@ -32,16 +32,33 @@ class LauncherType(
     // One TextStyle per role and override, built once.
     private val cache = HashMap<String, TextStyle>()
 
-    /** The style for [role]. [sizeDp] and [weight] override that role's size or wght for one use. */
-    fun style(role: String, sizeDp: Double? = null, weight: Double? = null): TextStyle =
-        cache.getOrPut("$role/$sizeDp/$weight") { build(role, sizeDp, weight) }
+    /**
+     * The style for [role]. The other values override that role's size, wght, tracking (em)
+     * or line height (a multiple of the size) for one use, such as the large header clock.
+     */
+    fun style(
+        role: String,
+        sizeDp: Double? = null,
+        weight: Double? = null,
+        trackingEm: Double? = null,
+        lineHeight: Double? = null,
+    ): TextStyle =
+        cache.getOrPut("$role/$sizeDp/$weight/$trackingEm/$lineHeight") {
+            build(role, sizeDp, weight, trackingEm, lineHeight)
+        }
 
     fun caps(role: String): Boolean = roleOf(role).caps
 
     private fun roleOf(role: String): TypeRole =
         config.roles[role] ?: error("type.yaml has no role called $role")
 
-    private fun build(roleName: String, sizeOverride: Double?, weightOverride: Double?): TextStyle {
+    private fun build(
+        roleName: String,
+        sizeOverride: Double?,
+        weightOverride: Double?,
+        trackingOverride: Double?,
+        lineHeightOverride: Double?,
+    ): TextStyle {
         val role = roleOf(roleName)
         val sizeDp = sizeOverride ?: role.size
         val scale = config.textScale * extraTextScale
@@ -68,8 +85,8 @@ class LauncherType(
             fontFamily = FontFamily(font),
             fontWeight = weight,
             fontSize = sp(sizeDp * scale),
-            lineHeight = sp(sizeDp * scale * role.lineHeight),
-            letterSpacing = role.tracking.em,
+            lineHeight = sp(sizeDp * scale * (lineHeightOverride ?: role.lineHeight)),
+            letterSpacing = (trackingOverride ?: role.tracking).em,
             fontFeatureSettings = if (config.figures == "tabular") "tnum" else null,
         )
     }

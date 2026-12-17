@@ -1,0 +1,82 @@
+package com.tifunction.xo.muxlauncher.ui.screen
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.tifunction.xo.muxlauncher.ui.home.RailScreen
+
+/** A screen the rail has no button for. It opens over a rail screen and Back closes it. */
+sealed interface ExtraScreen {
+    /** Every app, the apps of one group by its id in config.yaml, or the pinned apps ([PINNED]). */
+    data class Apps(val group: String?) : ExtraScreen {
+        companion object {
+            /** In place of a group id: the apps pinned in config.yaml or by hand. No group can have this id, since "@" is not allowed in one. */
+            const val PINNED = "@pinned"
+        }
+    }
+
+    /** The name builder for a new notebook of [kind] (pen, text or infinite). */
+    data class NewNotebook(val kind: String) : ExtraScreen
+}
+
+/**
+ * Which screen shows. A handful of screens and one level of depth need no navigation
+ * library: two values, kept as Compose state so the screen redraws when either changes.
+ */
+class Navigator {
+    var screen by mutableStateOf(RailScreen.Home)
+        private set
+    var extra by mutableStateOf<ExtraScreen?>(null)
+        private set
+
+    /**
+     * What is typed in the header's search field. While it holds anything, the search
+     * results take the place of the screen; clearing it brings the screen back.
+     */
+    var query by mutableStateOf("")
+
+    /**
+     * The rail menu that is open, as its key in config.yaml and the place of its button from
+     * the top of the rail (0 for the first), or null. One menu at a time.
+     */
+    var menu by mutableStateOf<Pair<String, Int>?>(null)
+        private set
+
+    /** A tap on a rail menu button: opens that menu, or closes it if it is the one open. */
+    fun toggleMenu(key: String, index: Int) {
+        menu = if (menu?.first == key) null else key to index
+    }
+
+    fun closeMenu() {
+        menu = null
+    }
+
+    /** A rail button: go to that screen, closing any extra screen. */
+    fun go(to: RailScreen) {
+        screen = to
+        extra = null
+        query = ""
+        menu = null
+    }
+
+    fun open(to: ExtraScreen) {
+        extra = to
+        query = ""
+        menu = null
+    }
+
+    /** Back closes an open rail menu first, then clears a search, then closes an extra screen, then returns to Home. */
+    fun back() {
+        when {
+            menu != null -> menu = null
+            query.isNotEmpty() -> query = ""
+            extra != null -> extra = null
+            else -> screen = RailScreen.Home
+        }
+    }
+
+    val canGoBack: Boolean get() = menu != null || query.isNotEmpty() || extra != null || screen != RailScreen.Home
+}
+
+val LocalNavigator = staticCompositionLocalOf<Navigator> { error("Navigator is missing above this component") }

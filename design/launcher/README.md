@@ -61,7 +61,7 @@ design/launcher/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
     taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
-    type.yaml        Roboto Flex: the nine type roles and every axis value of each, the logo, the font catalogue
+    type.yaml        Roboto Flex: the ten type roles and every axis value of each, the logo, the font catalogue
   prompts/
     update-header.md   a prompt for Claude Code that builds the chosen header in the app
 ```
@@ -102,7 +102,7 @@ Ask Claude Code to publish the files in `design/launcher/project/` to the canvas
 
 - Notebook first. Recent notebooks take the most room on every concept.
 - High density. Lists page; nothing scrolls. Row counts drop when chrome grows so a page always fits.
-- Black and white first. Colour appears only as an accent swatch, and the default accent is black.
+- Black and white first. Colour appears only as an accent swatch, and the default accent is black. Every colour on screen is a swatch of the colour system in `yaml/config.yaml`, apart from the logo's identity colours (see "Colour" under C3).
 - Rules are 2 px at the least. 1 px reads too light on the panel.
 - Right-handed by default, with the rail on the right. A setting moves it left.
 - Text size and chrome size scale separately.
@@ -116,7 +116,7 @@ Notes left on the canvas on 13 Dec 2026. They record what to keep. Each applies 
 
 - The black Mux bar on B (the mux wordmark, section tabs, and the Desk, Split and Mux switch) is the preferred heading style for Mux areas.
 - The open Notebooks header on A and B (title in caps, outlined tabs, pager on the right, no black band) is the preferred section header. Carried to C for Notebooks and Pinned apps, so open headers mark device content and black bands mark Mux widgets. The "Device" tag C used to draw is gone.
-- Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field.
+- Concept C shows two header fields together: a search over notebooks and apps, and the Mux add field. As built (16 Dec 2026), the search field in the header searches notebook titles and app names. While it holds anything, its results take the place of the screen: notebooks on the left (with their folder), apps on the right, each paged. Every word typed must appear in the name, and a name that starts with the query comes first. Opening a result or pressing Back clears it.
 - On A in landscape, the single Mux column with Capture to Inbox sitting between Day and Tasks due is a keeper. It handles long titles well.
 - A list that ends just above a bordered field drops its last separator, since the field's border closes the list.
 - On A in landscape, the header sits on the body's two columns, so the search field is exactly as wide as the Mux panel under it.
@@ -153,11 +153,11 @@ Each artboard exposes tweaks in the canvas editor. `yaml/config.yaml` carries th
 | Display font, Text font | `type.display`, `type.text` | the 21 families on the Type sheet |
 | Text scale | `size.text_scale` | 0.8 to 1.5 |
 | Chrome scale | `size.chrome_scale` | 0.8 to 1.5 |
-| Rule | `size.rule` | 2 to 6 px |
+| Rules | `rules.frame`, `rules.group`, `rules.row`, `rules.empty`, `rules.part` | width 2 to 8 device pixels; line solid, dashed or dots; pitch in cells |
 | Icons | `icons.show` | icon and word, icon, word, monogram and word |
 | Icon set | `icons.set`, `icons.phosphor_weight` | Tabler, Phosphor regular, bold, fill |
 | Icon stroke | `icons.tabler_stroke` | 1 to 2.5 |
-| Accent | `look.accent` | black, red, blue |
+| Accent | `look.accent` | black, red, blue on the boards. In `config.yaml` a swatch name, such as carbon_ink, terracotta_clay or fjord_blue |
 | Hand | `look.hand` | right, left |
 | Status | `status.show` | on, off |
 
@@ -187,9 +187,17 @@ Both sit in the header beside the date. On A and B the time sits on one row with
 
 ## Device notes: Boox Note Air6 C
 
-Specifications from the maker's listing: 10.3 inch Kaleido 3 panel, 1860 x 2480 at 300 ppi in black and white, 150 ppi in colour, Android 16.
+Specifications from the maker's listing: 10.3 inch Kaleido 3 panel, 1860 x 2480 at 300 ppi in black and white, 150 ppi in colour, Android 16. The colour system the owner supplied on 16 Dec 2026 gives the panel as E Ink Kaleido 3 on Carta 1200, with 4,096 colours.
 
-From the Onyx SDK documentation. None of this has been run on the device yet. What has been measured on the device is under "Measured on the device" below.
+In the app since 16 Dec 2026 (`eink/Onyx.kt`), each call copied from Onyx's demo app and not yet run on the tablet:
+
+- Clean: `EpdController.repaintEveryThing(UpdateMode.GC)`, from `EpdDemoActivity`.
+- Refresh mode: `Device.currentDevice().getAppScopeRefreshMode()` and `setAppScopeRefreshMode(UpdateOption)`, from `RefreshModeDemoActivity`. The options are `NORMAL`, `FAST_QUALITY`, `REGAL`, `FAST` and `FAST_X`, and they apply to this app only.
+- Light: `BrightnessController.getBrightnessType` and `getBrightnessProvider`, then `isLightOn` and `toggle` on each part of the light, from `FrontLightFactory` and its light models.
+- The SDK is `com.onyx.android.sdk:onyxsdk-device:1.3.7` (6 Nov 2026) from `http://repo.boox.com/repository/maven-public/`. It reflects on Boox's additions to Android, so the app calls `HiddenApiBypass.addHiddenApiExemptions("")` at start, as the demo does. The demo's README names older versions than its own build file; the build file and the server are the ones to trust.
+- `applyApplicationFastMode`, listed below from the docs, is not in `EpdController` 1.3.7.
+
+From the Onyx SDK documentation. Apart from the calls above, none of this is in the app. What has been measured on the device is under "Measured on the device" below.
 
 - Update modes per view: `DU`, `DU_QUALITY`, `GU`, `GC`, `ANIMATION`, `ANIMATION_QUALITY`, `REGAL`, `REGAL_D`. `GU_FAST` and `GC_4` are marked deprecated.
 - `EpdController.setViewDefaultUpdateMode(view, UpdateMode.GU)` sets a view's mode. `EpdController.invalidate(view, UpdateMode.GC)` forces one full refresh, which suits a Clean button.
@@ -215,6 +223,21 @@ Sources
 ## Mux integration
 
 Mux is a separate web app kept in its own repository. This folder names its modules only in general terms and holds no address for it. `mux.url` in `config.yaml` is a placeholder.
+
+As built (16 Dec 2026). The launcher reads the task lists Mux already serves as JSON, and changes nothing in Mux. Mux's own Diary, Notes and Reviews modules were not built yet; the screens switch to them when they are. Mux's Today module was built after, and on 16 Dec 2026 the Day, Tomorrow and week widgets switched to it: its day route gives today's timed and any-time entries with their state (to do, now, done, missed) and whether the day has been ended, and its coming route gives the following days that have something due or planned. The Day widget puts the tablet's calendar and Mux's entries in one time order and drops a calendar event with the same title and start as a Mux entry, since Mux can read the same calendar. The week widget shows Mux's coming days as Coming. Ticking still goes through the task routes, not Today's. Mux has no API tokens: the launcher signs in once with Mux's own form (one attempt per tap, since three wrong passwords lock the account) and keeps only the session cookie, which lasts 90 days and renews with use. The address, the routes, the form's field names, the cookie name and any access token live in `mux.local.yaml` in the app's private folder on the tablet, never in this repo. An access gateway stands in front of Mux and lets some networks through and not others: the tablet on its own is stopped. With the Cloudflare VPN app on and connected, the tablet gets through (16 Dec 2026); without it, the launcher needs a service token, sent as two headers. Test what the tablet sees with `curl` from `adb shell`, not from a computer. `scripts/mux.local.example.yaml` shows its shape and `scripts/push-mux-local.sh` puts it on the tablet. The last copy of every list is saved, so the widgets work offline and show when they last synced. The tick box on a task row closes the task in Mux with the resolution "done", and a second tap reopens it; both routes are in `mux.local.yaml` under `actions`. Mux refuses to close an item that needs a note or a file as proof, and the launcher then says to close it in μx. Projects, goals and milestones are not ticked from the launcher (`mux.no_tick_kinds`), so a mis-tap cannot close a container.
+
+Screens as built, decided by the owner on 16 Dec 2026:
+
+- The rail has four places: Home, Today, Tasks and Diary.
+- Tasks: the Mux lists Tasks, Waiting, Someday, Projects and Duties, each paged by tapping its strip.
+- Today: Day (the tablet's calendar for today with the tasks picked or due today), Duties, Tasks and Overdue, then a Plan view of Tomorrow, This week and Unscheduled (and Someday in landscape). Inbox, Habits and Focus from the C3 board have no source yet and are left off.
+- Diary: the handwritten diary on the left and the week's calendar events on the right, in place of the Review view. A diary page is one Boox notebook per day, found by its name, which `diary.notebook_pattern` in `config.yaml` sets ("Diary 2026-12-16" by default). Today's page shows that notebook's thumbnail, and Write opens it or makes it. The month marks the days that have a page, and Entries lists this month's pages.
+- Writing the diary on the Diary screen (17 Dec 2026, `diary.write_in: launcher`, built and not yet run on the tablet). Today's page is a surface the pen writes on, in place of the thumbnail. It uses `TouchHelper` from Onyx's pen SDK (`onyxsdk-pen` 1.5.9), copied from the pen demo: the tablet draws the line under the pen itself and hands the app each finished stroke. If `TouchHelper` cannot be opened, the page draws from Android's ordinary stylus events, which is slower. Under the page are Undo, Clear (two taps), Today and Notes; the pen's eraser end takes whole strokes. There is one page a day. A tap on a day in the month, or on an Entries row, shows that day's page, or opens it in Notes if it was written there.
+  - The pages are the launcher's own files, one a day (`2026-12-17.ink`, plain text: a size line, then one line of points for each stroke), in the app's folder on the tablet's storage (`Android/data/com.tifunction.xo.muxlauncher/files/diary`). Boox Notes cannot open them, they are not searched or recognised as text, and they are not synced or backed up. Removing the app removes them; installing over it does not. Nothing outside Notes can write a Notes notebook, so a page is written either here or there. `write_in: notes` brings back the earlier screen.
+  - The pen SDK needs `onyxsdk-base`, which brings about twenty libraries (RxJava, Retrofit, MMKV, data binding and others) and nearly doubles the debug APK, from 30 MB to 53 MB. Its manifest asks for five more permissions, which the launcher's manifest removes. `mmkv` 1.0.19 is only on Boox's HTTP server, so `settings.gradle.kts` allows that one module from it. `easypermissions` is left out, since it drags in the old support libraries, which clash with AndroidX. Three of the libraries ship their own copy of `libc++_shared.so` and the build keeps the first, as the demo's build does (demo issue 144 is about this).
+  - Demo issue 145 (13 Dec 2026, Note Air6 C, firmware 4.3.1) is about a class in the firmware that cannot load its native library. It says the library the SDK itself uses is on the tablet, so it is not a reason to expect `TouchHelper` to fail.
+  - To check on the tablet: that the pen writes without lag, that the line the tablet draws and the line redrawn afterwards match, that the rest of the screen (clock, buttons, rail) still updates while the page is up, since raw drawing holds the screen still, that Undo and Clear show at once, and that a page written in one orientation reads properly in the other.
+- Calendar events come from the Android calendar provider (`READ_CALENDAR`, asked once).
 
 - Panels (concept A). Mux exposes one small read-only summary: today's events, tasks due, inbox count, and a capture endpoint. The launcher caches the last copy and shows when it synced.
 - Live pane (concept B). The launcher hosts the Mux web app in a web view beside the native pane.
@@ -268,10 +291,15 @@ content://com.onyx.android.sdk.note.ContentProvider/NoteModel
 | `type` | 1 for every notebook. No folders existed, so a folder's row was not seen. |
 | `pageCount` | The number of pages. |
 | `createdAt`, `updatedAt` | Milliseconds since 1970. |
-| `status` | 1 on all but one notebook, which had 0. Meaning not known. |
-| `favorite`, `activeScene`, `thumbnailRes` | Read but not explained yet. `thumbnailRes` was empty on every notebook. |
+| `status` | 1 in use, 0 in the recycle bin, 2 deleted for good (`FolderStatus`). The library shows only 1. |
+| `favorite` | 1 for a favourite, 0 otherwise (`NoteFavoriteMode`). The library's Favourites view lists 1 across every folder. |
+| `thumbnailRes` | A custom cover, if one was chosen. Empty means the library uses its cached page image. |
 
-The table was read through the adb shell. Reading it from the launcher's own process still needs checking in the first build.
+`type` is 0 for a folder and 1 for a notebook. A row in the root folder has `parentUniqueId` NULL. The library sorts by `updatedAt`, newest first, by default. These values were read from the Notes code on 16 Dec 2026 and the launcher reads the table from its own process.
+
+Thumbnails. The library's page images are PNG files under `/sdcard/.noteCache/thumbnail/`, one per notebook, named by `uniqueId`. Another app reads them through the same provider, read-only: `content://com.onyx.android.sdk.note.ContentProvider/NoteThumbnail/<uniqueId>` (`NoteShapeDatabaseContentProvider.openFile`). The launcher's tiles use it.
+
+Daily memo. The PNG files under `/sdcard/note/memo/<yyyyMMdd>/` come from the Boox calendar's daily memo in `com.onyx.mail`, not from Notes. Not used.
 
 Open a notebook. Start the activity by its component name and pass the notebook's `uniqueId`:
 
@@ -307,10 +335,11 @@ Quick note. The action `com.onyx.intent.action.QUICK_NOTE` starts `CreateQuickNo
 ## Open questions to settle on the device
 
 1. Default Home app: settled. See "Measured on the device". Still to check: after a reboot, and with the Home button on the Boox taskbar.
-2. Boox Notes: settled for listing, opening and creating. See "Measured on the device". Still to find out: what `status` means, how a folder row looks, where thumbnails are kept, and whether the bean can set the type and template.
+2. Boox Notes: settled for listing, opening, creating, the recycle bin, folders, favourites and thumbnails. See "Measured on the device". Still to find out: whether the bean can set the type and template.
 3. Which refresh modes the SDK accepts on this model, and how Regal behaves on a page with thumbnails.
 4. Whether a minute clock drawn with a partial update leaves visible ghosting between full refreshes.
 5. How the muted Kaleido colour renders the red and blue accents at rule weight.
+6. Whether text in carbon ink (#191919) reads as black on the panel, and how a grey looks with its tint kept (`tint_greys: true`).
 
 ## C3: the cell grid
 
@@ -368,23 +397,88 @@ What changed against C2:
 - Home in landscape gained a Device panel under the apps (sample), and shows 12 notebooks per page with larger thumbnails.
 - These boards have no chrome scale tweak, since the cell fixes every size. Text scale still applies.
 
+### Rules: five kinds of line (17 Dec 2026)
+
+The owner asked on 17 Dec 2026 for the rail's strokes and the upright rule between two views to go, and for lines that vary in weight and type, used the same way everywhere. Until then every line was one solid stroke of 4 device pixels, so a full screen of empty widget rows read as a wall of bars.
+
+The rule the app follows: the weight says how much a line holds together, and the line type says what it stands for. A component never picks a width or a dash of its own. It asks for one of five kinds, and `config.yaml` (`launcher.rules`) says how each looks.
+
+| Kind | Line | Width | Stands for | Where |
+|---|---|---|---|---|
+| `group` | solid | 6 px | the start of a group in a list with no box | the Boox, Apps and System titles |
+| `frame` | solid | 4 px | the edge of a box or a control | widgets, thumbnails, tabs, the New group, fields, the rail menu, tick boxes |
+| `row` | solid | 2 px | a row that holds something | widget rows, app rows, search results, rail menu rows |
+| `empty` | round dots, one every half cell | 4 px | a row with nothing in it | the blank rows of every widget |
+| `part` | dashes, one every half cell | 2 px | a division inside one box or control | between the New group's buttons, the weeks of the month, over the tools under the diary page |
+
+Widths are in device pixels, which settles the old question of 2 dp or 2 device pixels: the frame stays at the 4 px it was drawn at, and a row is 2 px, the least the panel shows well.
+
+What it draws on:
+
+- Tables in print use a heavy rule to open a table and a light one inside it, and no upright rules at all. The same order is used here: group, frame, row.
+- Interface guides ask for fewer borders: where space or a filled block already parts two things, a line between them is noise. That is why the rail has no strokes (the clear space between its two groups and the black selected button do the work) and why no rule stands between two views (the widgets' own frames mark the edge).
+- A line type should carry one meaning. Dashes for a boundary that is softer than a frame, and dots for a place where something can go, are how planners and forms use them. Half a cell between dots lines the dots of every row up under each other, as on Japanese dotted paper.
+
+The rail's first button stands level with the widgets' black strips, two rows under the header. That leaves landscape room for exactly the seven top buttons it has, with no clear cell between them and Home. An eighth would not fit.
+
+Where the rail starts is a setting, `launcher.rail.start` (17 Dec 2026), because the owner wanted to compare two ways of lining up the top right of a screen:
+
+| Value | Rail's first button | View title on the first row |
+| --- | --- | --- |
+| `strips` (default) | Level with the widgets' black strips, two rows under the title | Runs on over the rail to the screen's right edge, so its words end flush with the rail and the header |
+| `title` | One row higher, its top level with the title's text | Ends one cell before the rail |
+
+With `title` the rail gains a row, so landscape has one clear cell under the top buttons. The rail starts on a whole cell, so its top sits about 8 device pixels under the top of the title's capitals.
+
+Not done: the boards still draw the old strokes; the header keeps its own (`header.frame_stroke`, and its light rules at the frame's width).
+
+### Rail menus and shortcuts (17 Dec 2026)
+
+The owner took Tune, Light and Clean off the rail (Tune and Clean are on the Boox toolbar) and asked for menus, a Calendar memo button, Claude and Duet, and buttons for wireless debugging, Shizuku and the NaviBall.
+
+The top of the rail is now a list in `config.yaml` (`launcher.rail.top`). An entry is a menu or a shortcut.
+
+- A shortcut (`launcher.shortcuts`) is one thing to do: open an app or one of its screens, open a link in an app, run one of an app's own shortcuts, open an Android settings screen, send an action to an app, flip a switch another app owns, turn an Android global setting on or off, set a front light preset, set the refresh mode, or open a launcher screen. The comment above `shortcuts` in `config.yaml` lists the kinds.
+- A menu (`launcher.rail.menus`) is an icon and a list of shortcuts. A tap on its button opens the list beside the rail, level with the button; a tap on a row runs it and closes the list; a tap anywhere else, or Back, closes it. The owner chose the look from five mock-ups on 17 Dec 2026 (number 4, without its dashed lines and with a dot in place of the tick): an ink panel 14 cells wide with paper words in the Menu role (22 dp, weight 500), a grey title in capitals over a grey row rule (`text.yaml` `rail_menu_titles`, `rail.menu_title_colour`), rows 3 cells tall with no rule between them, and the row that is on (a switch, the refresh mode in use, Off while the light is off) drawn on paper, inset a quarter cell, with a dot at its right (`shortcuts.on_mark`). Before this the panel was paper with black rows and a rule under each.
+- Words are in `text.yaml` under `rail_menus` and `shortcuts`. Loading stops on a menu row that is not a shortcut, a kind the app does not have, a missing word or a missing icon.
+
+As shipped: Light (Bright, Soft, Custom, Off), Refresh (the five modes; the button shows the one in use), Memo, Claude (open, New chat, Artifacts, Code, Usage), Duet (open, Text Claude, Talk to Claude), Apps (Pinned apps, All apps) and Tools (Wireless debugging, Start Shizuku, Open Shizuku, NaviBall, Developer options). The apps screen has a Pinned tab.
+
+Where each value came from. None was guessed; each was read on the tablet on 17 Dec 2026 and can change with an update.
+
+| Shortcut | Read from |
+|---|---|
+| Calendar memo | The launcher activity of the Boox calendar app, `com.onyx.mail`. |
+| Claude links | The paths the Claude app's manifest says it opens: `/new`, `/artifacts`, `/code`, `/settings/usage`. Neither Claude nor Duet lets another app list chats. |
+| Duet's Text Claude and Talk to Claude | The app's own shortcut ids (`dumpsys shortcut`). Android opens these only for the Home app, so until the launcher holds that role they open Duet. |
+| NaviBall | An exported receiver of `com.onyx.floatingbutton` with the actions `enable` and `disable`; its state is the global setting `floating_button_status_key`. Tried with `adb`: both work. |
+| Start Shizuku | An exported receiver of the Shizuku app with a start action. Not tried. |
+| Wireless debugging | The global setting `adb_wifi_enabled`. Writing it needs `WRITE_SECURE_SETTINGS`, granted once with `make grant-secure-settings`. Without the grant the row opens Developer options. |
+| Developer options | Android's documented settings action. |
+
+Front light. Bright and Soft are the launcher's own presets (`eink.front_light.presets`, a brightness and a warmth from 0 to 100), set through the SDK's `setIndex` and `getMaxIndex`, read from the SDK's classes. They are not the values behind Bright and Soft in the Boox control centre, which the SDK does not expose. Custom turns the light on at what the tablet last had.
+
+Not built: the EinkWise panel's own choices (HD, Speed, Smooth, the colour modes, high contrast). The SDK lets an app set its own refresh mode, which the Refresh menu does; how those five modes line up with HD, Speed and Smooth is not known, and no way to open or drive EinkWise from another app has been found yet. A screen that lists every app's openable activities, as Activity Launcher does, is not built either: a shortcut to one is added by hand in `config.yaml`.
+
 ### App groups
 
 Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (installed by the owner) and System (settings, keyboards, launchers). A group is a title row with its name, a count and an arrow, followed by app rows. The title row opens the group in full. Landscape stacks the three groups in the apps column above the Device panel. Portrait puts Boox on the left and Apps over System on the right. Group rules, hand-picked members and rows per orientation are in `yaml/config.yaml` under `apps.groups`. App names on the boards are placeholders.
+
+As built (16 Dec 2026). The launcher counts the apps opened from it and keeps the count in its own preferences; Android's usage figures would need a permission the owner grants by hand. `apps.sort_all` orders the All apps screen by name, by the last opened, or by the most opened. A group with more apps than its rows shows the apps `apps.group_order_when_cut` puts first: with `pinned`, the packages in `apps.pinned` in that order, then the most used; with `most_used`, the most used. A group that fits shows all its apps by name. `apps.group_layout: collapsed` shows only the group titles, each opening its group. `tabs` shows one group at a time: the tabs stand side by side over both columns in portrait and one to a row in landscape, and the chosen group's apps fill the space under them. Tapping the chosen tab again opens the whole group.
 
 ### New notebook and the taxonomy
 
 Under the notebook tiles, a New group offers Pen, Text, Infinite and Quick. Pen, Text and Infinite open the New notebook screen with the type set. Quick skips naming and uses `quick_pattern`. The rail's Note button is unchanged.
 
-The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then the contents of the folder the notebook is saved in, sorted by name. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample.
+The New notebook screen builds a name from four levels, one tap each: Area, Topic, Kind and Stamp. As built on 16 Dec 2026, the screen shows the type and template for information only, since Notes picks them on its own screen after the launcher hands over the name and folder. The notebook goes in the folder at Area / Topic if Notes has it, and in the root folder if not. The name field at the top updates as levels are picked. Below the levels are the type, template, folder and what happens after Create, then presets and recent names that fill every level in one tap, then the contents of the folder the notebook is saved in, sorted by name. Levels, entries, the pattern, date formats and presets are in `yaml/taxonomy.yaml`, and every entry there is a generic sample. As built, Recent names lists the last 12 names made on the screen, and a tap fills every level from one. With `allow_new_on_screen`, the Area, Topic and Kind lists each end in a New row: the name row becomes a field for the new entry, and Add keeps it and picks it. The app cannot write `taxonomy.yaml`, which ships inside it, so typed entries are kept on the tablet and listed after the file's entries; copy them into the file to keep them for good. New topic waits until an area is picked, since a topic belongs to an area. After create stays "open": the only route that creates a notebook opens the Notes screen.
 
 Not settled: which notes app holds the notebooks. Boox publishes no API for the built-in Notes app, but its code shows routes to list, open and create notebooks from another app, and all three worked with adb (see "Measured on the device"). A new notebook can be given its name and folder. The type and template are still picked on the Notes app's own screen, one tap after the launcher hands over.
 
-### Type: Roboto Flex, nine roles
+### Type: Roboto Flex, ten roles
 
 Every C3 board is set in Roboto Flex. The earlier pages keep Oswald and Inter Tight as drawn.
 
-Text on screen belongs to one of nine roles: Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral and Button. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
+Text on screen belongs to one of ten roles: Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral, Menu and Button. Menu was added on 17 Dec 2026 for the rows of a rail menu and is not on the boards. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
 
 | Role | Size | wght | wdth | Used for |
 |---|---|---|---|---|
@@ -396,6 +490,7 @@ Text on screen belongs to one of nine roles: Clock, Heading, Subheading, Title, 
 | Meta | 11 | 420 | 90 | Counts and dates in rows, with a taller lowercase (YTLC 530) |
 | Label | 10 | 650 | 78 | Rail labels and tags, capitals |
 | Numeral | 14 | 650 | 66 | Times, calendar days |
+| Menu | 22 | 500 | 88 | Rows of a rail menu, paper on ink |
 | Button | 12 | 620 | 88 | Buttons and tabs |
 
 How the boards do it, as a guide for the app:
@@ -407,6 +502,56 @@ How the boards do it, as a guide for the app:
 The Type screen (`C3-type.dc.html`, reached from Tune) lists the roles, shows every setting of the picked role with a bar for its place in the range and two step buttons, and previews every role under it. The logo is listed first as a drawn mark, since no axis changes it. Values move one step per tap, which suits the panel better than a slider that redraws while dragged.
 
 Board tweaks under Type move groups of roles at once: Grade (all roles), Display weight and Display width (Clock, Heading, Subheading, Label, Numeral), Text weight and Text width (Title, Body, Meta, Button), and X height (YTLC for the text roles).
+
+### Colour
+
+The owner supplied a colour system for the Note Air6 C on 16 Dec 2026: twelve greys and eight muted accents, each with a name and a use. It is in `yaml/config.yaml` under `launcher.colours`. Every colour the app draws is one of these swatches, picked by name in a setting. The one exception is the logo drawn in the identity's three colours (`logo.colour: full`).
+
+| Grey | Colour | L* | Drawn as | Use in the colour system |
+|---|---|---|---|---|
+| canvas_white | #FFFFFF | 100 | #FFFFFF | Page background and open negative space |
+| paper_tint | #EAEFF4 | 94 | #EEEEEE | Subtle card backgrounds and alternating table rows |
+| frost_slate | #DCE2EA | 90 | #E1E1E1 | Hover states, grouped headers and soft panel fills |
+| mist_slate | #CDD5DF | 85 | #D4D4D4 | Dot grids, subtle fills and inactive containers |
+| cloud_steel | #BCC6D3 | 79 | #C5C5C5 | Secondary grid lines, checkboxes and light borders |
+| silver_steel | #AAB5C4 | 73 | #B4B4B4 | Ruled notebook lines and structural dividers |
+| fog_pewter | #96A2B3 | 66 | #A1A1A1 | Disabled labels, muted icons and chart grid lines |
+| pewter_grey | #828FA1 | 59 | #8E8E8E | Captions, axis markers and midtone shading |
+| storm_ash | #6E7B8D | 51 | #7A7A7A | Metadata text, timestamps and medium callout borders |
+| graphite_slate | #5A6778 | 43 | #666666 | Secondary body text, subheadings and medium strokes |
+| obsidian_slate | #343E4B | 26 | #3D3D3D | Primary UI icons, heavy borders and dark accents |
+| carbon_ink | #14191F | 9 | #191919 | Primary body text, fine handwriting and crisp linework |
+
+| Accent | Colour | L* | Without colour | Use in the colour system |
+|---|---|---|---|---|
+| fjord_blue | #4E7A9E | 50 | #767676 | Primary links, active tabs and primary stylus ink |
+| eucalyptus_sage | #5B8773 | 53 | #7E7E7E | Completed tasks, positive status and secondary tags |
+| deep_teal | #47828A | 51 | #797979 | Informational callouts, charts and reference markers |
+| warm_ochre | #C49A45 | 66 | #A0A0A0 | Text highlighter strokes and priority badges |
+| terracotta_clay | #B56555 | 52 | #7B7B7B | Deadlines, alerts and high contrast callout borders |
+| dusty_plum | #856382 | 46 | #6E6E6E | Margin annotations and cross reference tags |
+| sandstone_taupe | #9C846C | 57 | #888888 | Warm neutral dividers, timeline tracks and card accents |
+| sunlit_wash | #EFE4C8 | 91 | #E5E5E5 | Marker background fills and soft highlight shading |
+
+L* is CIE lightness, from 0 for black to 100 for white. It matches the lightness the colour system gives each grey.
+
+How the app draws them:
+
+- Black and white first. The greys carry a slight slate tint, and the panel can show a tint only through its colour layer, at 150 ppi. With `tint_greys: false`, the default, each grey is drawn as the neutral grey of the same lightness (the "Drawn as" column), which the panel shows at its full 300 ppi. `tint_greys: true` keeps the tint; check text on the panel before relying on it.
+- An accent keeps its colour unless `eink.colour` is `none`, which draws every swatch as its neutral grey (the "Without colour" column for the accents).
+- What each setting colours, and the swatch it names:
+  - `colours.ink`, carbon_ink: text, icons, rules, and the black blocks (the ends of the framed header, a selected button, a widget's strip, today on the month).
+  - `colours.paper`, canvas_white: the screen, and text and icons on a black block.
+  - `look.accent`, carbon_ink: the fill of New note on the rail, Write on Diary and Create on New notebook. Text on it is the ink or the paper, whichever stands out more against it, so a light accent such as sunlit_wash stays readable. terracotta_clay and fjord_blue are the nearest to the red and blue on the boards.
+  - `header.divider_colour`, storm_ash at `divider_opacity` 0.5: the slashes between the header's items. The boards draw #808080, and storm_ash is the nearest swatch.
+  - `header.rule_colour`, cloud_steel: the light rule under the run, and the stroke under the search field. The boards draw #BFBFBF, and cloud_steel is the nearest swatch.
+  - `grid.overlay_colour`, cloud_steel: the cell lines that `grid.show_overlay` draws.
+  - `logo.ink` in `yaml/type.yaml`, carbon_ink: the logo in one colour on paper. On the framed header's black block it is drawn in paper. The identity's three colours under `logo.full` are kept as they are: they are not swatches. `eink.colour: none` still draws them as neutral greys.
+- The other swatches are loaded and not used yet.
+- A name that is not a swatch stops the app as the files load, with the key in the message, and the unit tests catch it before the app reaches the tablet.
+- In Kotlin, `settings/Palette.kt` turns a name into the colour to draw, and `ui/LauncherColours.kt` holds the colours the components use. No component names a colour of its own.
+
+The boards still draw in black, white and the greys above. Carbon ink, drawn as #191919, is a step lighter than the black the app drew before, so check text on the panel.
 
 ### Header
 
@@ -472,17 +617,34 @@ An item:
 
 - Two lines in the `title` role at 13 dp with a 16 dp line. Line one is weight 700. The lower edge of line two's line box is on the bottom edge of the band, which puts its baseline about 3 dp above that edge.
 - Text starts 8 dp to the right of the item's left cell edge. The date is the exception: its text is set flush right and ends 8 dp before its right cell edge.
-- The divider is a slash at 27 dp, weight 300, colour #808080, centred on the item's left cell edge and on the height of the text (25 dp, from the top of the capitals on line one to the baseline of line two). The first item of the run, the date, has none.
+- The divider is a slash at 27 dp, weight 300, colour #808080 (the app draws storm_ash, the nearest swatch: see "Colour"), centred on the item's left cell edge and on the height of the text (25 dp, from the top of the capitals on line one to the baseline of line two). The first item of the run, the date, has none.
 
 The clock:
 
 - One line at 56 dp, weight 900, width 100, tracking -0.03 em, with tabular figures. These are `clock_size`, `clock_weight` and `clock_tracking` under `launcher.header`. The `clock` role in `type.yaml` keeps the earlier 31 dp values for the screens not yet redrawn.
 - It is 9 cells wide, set flush right, with its baseline on the bottom edge of the band.
-- The slash in front of it is the same as the others and sits at the height of the items' text.
+- The slash in front of it is the same as the others and sits at the height of the items' text. Because the clock is set flush right and its width changes with the time, the slash is placed at least 4 dp clear of the first digit, so it never touches it (owner's request, 15 Dec 2026).
+- Wi-Fi and Bluetooth are drawn as icons, not words, so each takes 3 cells (owner's choice, 15 Dec 2026). Wi-Fi shows connected, on but not connected, or off. Bluetooth shows on or off.
+- Changes on 16 Dec 2026, from the owner's review on the tablet:
+  - Storage is 5 cells wide, which closes the gap after its text.
+  - The date's second line is shortened to "w51 • d350".
+  - The slashes are drawn at half opacity (`divider_opacity: 0.5`).
+  - The light rule under the run now carries on under the clock, to the end of the band.
+  - The search field has no box. It has one stroke under it, the same colour and thickness as the rule under the run, and is 22% of the screen wide (`search_width: 0.22`): 18 cells in landscape and 13 in portrait. That is the narrowest the placeholder fits in portrait.
+
+### Framed header (16 Dec 2026)
+
+The owner drew a second header on 16 Dec 2026, and it is now the default (`launcher.header.style: framed`). `light` brings back the band above.
+
+- A black frame spans the band, 4 rows tall (`frame_rows`). The logo stands in white on a black block at its left end, 5 cells wide. The clock stands in white on a black block at its right end, one cell wider than the clock.
+- Between the blocks is a white part with a black line 3 dp thick (`frame_stroke`) along its top and bottom. The search field sits in it one cell after the logo's block, with its light underline half a cell above the frame's line. The run of items is packed to the right against the clock's block, in the top three rows.
+- No rule under the run, and no slash in front of the clock: the frame and the clock's block do both jobs.
+- Only the logo and the clock are white on black, so the small text and the grey slashes stay on white. The clock changes every minute, so check it for ghosting in the fast refresh modes.
+- The micro sign of the logo is heavier, in both headers (`logo.mu_weight` in `type.yaml`, the owner's request): its outline is stroked 1.6 units wide on top of the drawing.
 
 The rule:
 
-- One stroke of `size.rule`, in #BFBFBF, which is black at a quarter strength. It lies on the top edge of row 6, right under the text.
+- One stroke of `size.rule`, in #BFBFBF, which is black at a quarter strength (the app draws cloud_steel, the nearest swatch: see "Colour"). It lies on the top edge of row 6, right under the text.
 - It runs from the left edge of the date to the slash in front of the clock. Nothing is drawn under the logo or the clock.
 - `header.rule` can bring back the black rule under the whole band (`band`) or draw none (`none`).
 
@@ -501,16 +663,29 @@ Sources and what each needs:
 | Bluetooth, line one | `BluetoothAdapter` state and its `ACTION_STATE_CHANGED` broadcast | Nothing from Android 12 on, to be confirmed against the Android reference |
 | Bluetooth, line two | A count of connected devices | `BLUETOOTH_CONNECT`, which Android shows the owner as Nearby devices. Off by default (`header.bluetooth_devices`) |
 | Storage | `StatFs` on the data directory | Nothing |
-| Next event | `CalendarContract` | `READ_CALENDAR`, asked at run time |
-| Last notebook | The Boox Notes list | The route under "Boox Notes app" |
+| Next event | `CalendarContract`, and the timed entries of Mux's day. The first one today that starts from now on | `READ_CALENDAR`, asked at run time. Built 16 Dec 2026 |
+| Last notebook | The Boox Notes list: its title over its pages and when it changed. A tap opens it | The route under "Boox Notes app". Built 16 Dec 2026 |
 | Front light, refresh mode | Boox settings | Not read on the tablet yet |
-| Tasks, inbox, timer, sync | A Mux summary | Not built |
+| Tasks | Mux's Today module: the day's entries from the task list, open and done. Without it, the picked and due today lists | The Mux sign-in. Built 16 Dec 2026 |
+| Sync | When the Mux lists last synced, and whether the saved copy is showing | The Mux sign-in. Built 16 Dec 2026 |
+| Inbox, timer | A Mux summary | Not built |
 
 Notes on the battery's second line. A device that does not report a property returns `Integer.MIN_VALUE`, and the line is then left empty. The sign and the unit of the current differ between devices, so check the number against `adb shell dumpsys battery` before trusting it. The charge counter can be checked the same way: `dumpsys battery` prints it as "Charge counter". Read both values on the clock's minute tick, so the item adds no redraws of its own.
 
 Notes on the Bluetooth count. Android has no single public call that lists every connected device of every kind, so the count is left for a later step and the first build shows line one only.
 
 Three things to check on the tablet. The rule is a light grey at 2 px and the slashes a mid grey, and either may look faint or uneven in the fast refresh modes. The clock at weight 900 redraws a large black area each minute, so watch for ghosting around it. The owner's drawing does not load Roboto Flex, so the clock's width there is that of a stand-in font: in Roboto Flex at weight 900 the clock fills its 9 cells.
+
+### Framed header, changes of 17 Dec 2026
+
+The owner asked for four changes after seeing the rail without strokes:
+
+- The frame runs to the screen's last column, over the rail, which now starts lower down. The clock's block ends on the screen's right edge. In portrait the clock's block is columns 51 to 60 and the run ends on column 50.
+- No slash between the items (`header.divider: ""`). The slash settings are kept, so a character there brings it back.
+- The search field has no stroke under it and no words in it. It is a magnifying glass and whatever is typed. The strings `search_placeholder` and `search_placeholder_local` stay in `text.yaml` and are not read.
+- The magnifying glass is the size of the Wi-Fi and Bluetooth icons (`icons.size`) and stands on their line.
+
+What is written about these four points under "Framed header (16 Dec 2026)" describes the header before this.
 
 ### Fonts: variable families by type
 

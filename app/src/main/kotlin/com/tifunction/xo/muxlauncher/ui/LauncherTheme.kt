@@ -9,13 +9,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.ui.type.LauncherType
 
 /**
- * What every screen needs to draw: the settings, the text styles, and the sizes in device pixels.
+ * What every screen needs to draw: the settings, the text styles, the colours, and the sizes in device pixels.
  * It is passed down with a CompositionLocal, so a component does not need these as parameters.
  */
 class LauncherEnv(
@@ -23,10 +25,14 @@ class LauncherEnv(
     val type: LauncherType,
     // Device pixels in one grid cell.
     val cellPx: Int,
-    // Device pixels in one rule (line). size.rule in config.yaml is in dp, as on the boards.
-    val rulePx: Int,
-    val accent: Color,
-)
+    // The five kinds of line, from config.yaml launcher.rules.
+    val rules: LauncherRules,
+    // Every colour the launcher draws, each a swatch from config.yaml.
+    val colours: LauncherColours,
+) {
+    // Device pixels in the frame's rule, for a component that keeps its content clear of its own frame.
+    val rulePx: Int get() = rules.frame.widthPx
+}
 
 val LocalLauncher = staticCompositionLocalOf<LauncherEnv> {
     error("LauncherTheme is missing above this component")
@@ -46,38 +52,49 @@ fun LauncherTheme(settings: Settings, content: @Composable () -> Unit) {
                 extraTextScale = settings.launcher.size.textScale,
             ),
             cellPx = settings.grid.cellPx,
-            rulePx = with(density) { settings.launcher.size.rule.dp.roundToPx() },
-            accent = parseColour(settings.launcher.look.accent),
+            rules = LauncherRules(settings.launcher.rules, settings.grid.cellPx),
+            colours = LauncherColours(settings),
         )
     }
-    CompositionLocalProvider(LocalLauncher provides env, content = content)
+    // config.yaml pen.hold_ms: how long a press must last to count as press and hold.
+    val base = LocalViewConfiguration.current
+    val holdMs = settings.launcher.pen.holdMs.toLong()
+    val viewConfiguration = remember(base, holdMs) {
+        object : ViewConfiguration by base {
+            override val longPressTimeoutMillis: Long = holdMs
+        }
+    }
+    CompositionLocalProvider(LocalLauncher provides env, LocalViewConfiguration provides viewConfiguration, content = content)
 }
 
-// "#RRGGBB" to a Color.
+// "#RRGGBB" to a Color. The colours to draw come from LauncherColours, which uses this.
 fun parseColour(hex: String): Color {
     val rgb = hex.removePrefix("#").toLong(16)
     return Color((0xFF000000L or rgb))
 }
 
 /**
- * One line of text in one of the nine roles. Capitals come from the role. [sizeDp] and
- * [weight] change the role's size or wght for this use only, as the design does for the
- * bold date and the page count.
+ * One line of text in one of the ten roles. Capitals come from the role. [sizeDp], [weight],
+ * [trackingEm] and [lineHeight] change the role's values for this use only, as the design
+ * does for the bold date, the page count and the header clock. The text is in the ink
+ * unless [color] says otherwise.
  */
 @Composable
 fun LText(
     text: String,
     role: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.Black,
+    color: Color = LocalLauncher.current.colours.ink,
     sizeDp: Double? = null,
     weight: Double? = null,
+    trackingEm: Double? = null,
+    lineHeight: Double? = null,
 ) {
     val env = LocalLauncher.current
     BasicText(
         text = if (env.type.caps(role)) text.uppercase() else text,
         modifier = modifier,
-        style = env.type.style(role, sizeDp, weight).copy(color = color),
+        style = env.type.style(role, sizeDp, weight, trackingEm, lineHeight).copy(color = color),
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,

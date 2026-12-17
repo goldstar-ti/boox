@@ -7,11 +7,20 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.tifunction.xo.muxlauncher.eink.Onyx
+import com.tifunction.xo.muxlauncher.eink.refreshModes
+import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -20,64 +29,147 @@ import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
-import com.tifunction.xo.muxlauncher.ui.ruleBottom
-import com.tifunction.xo.muxlauncher.ui.ruleStart
+import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
+import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
+import com.tifunction.xo.muxlauncher.ui.screen.LocalRailPaging
+import com.tifunction.xo.muxlauncher.ui.widgets.tap
 
 /**
- * The rail: a column of square buttons, 3 cells wide, with the screen buttons at the top,
- * the screens in the middle, paging below them and the New note button at the bottom.
- * It stands on the right for a right-handed stylus (look.hand).
- * The buttons do nothing yet. Their actions arrive with the screens they open.
+ * The rail: a column of square buttons, 3 cells wide, with the menus and shortcuts at the
+ * top, the screens in the middle, paging below them and the New note button at the bottom.
+ * It stands on the right for a right-handed stylus (look.hand). It has no rules: the clear
+ * space between the two groups and the black of the selected button are enough to read it.
+ *
+ * The top buttons come from config.yaml rail.top. A menu button opens its list beside the
+ * rail (RailMenuPanel, drawn by LauncherFrame so it lies over the screen); a shortcut button
+ * runs its shortcut. The screen buttons switch screens through [onSelect]. Back and Next
+ * turn the page of the screen's main list, and the count between them is that list's (see
+ * RailPaging). New note opens the New notebook screen, or makes a Quick notebook when the
+ * name builder is off.
  */
 @Composable
-fun Rail(selected: RailScreen, modifier: Modifier = Modifier) {
+fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
     val text = env.settings.text
     val eink = env.settings.launcher.eink
-    // The rule stands on the edge that faces the content: the left edge for a right-hand rail.
-    val rightHanded = env.settings.launcher.look.hand == "right"
+    val rail = env.settings.launcher.rail
+    val shortcuts = env.settings.launcher.shortcuts
+    val paging = LocalRailPaging.current
+    val navigator = LocalNavigator.current
+    val context = LocalContext.current
+    val runner = rememberShortcutRunner()
 
-    Column(modifier.fillMaxSize().then(if (rightHanded) Modifier.ruleStart(env.rulePx) else Modifier)) {
-        RailButton("tune", text.get("rail", "tune"))
-        RailButton("light", text.get("rail", "light"))
-        // This button names the current refresh mode, in the mode's own name.
-        RailButton("regal", text.get("refresh_modes", eink.homeRefresh))
-        RailButton("clean", text.get("rail", "clean"))
+    Column(modifier.fillMaxSize()) {
+        // What the tablet reports: this app's refresh mode and whether the front light is on.
+        // Both are read when the launcher comes back to the front (another app or the Boox
+        // control panel may have changed them) and again a moment after a menu closes, since
+        // the tablet takes a moment to apply a change. Onyx's demo waits 100 ms the same way.
+        val wake = LocalWake.current
+        var mode by remember { mutableStateOf<String?>(null) }
+        var lightOn by remember { mutableStateOf(false) }
+        LaunchedEffect(wake, navigator.menu) {
+            if (navigator.menu == null) delay(150)
+            mode = Onyx.refreshMode()
+            lightOn = Onyx.lightOn(context) == true
+        }
 
-        // The spare space between the groups, closed by a rule like every button.
-        Box(Modifier.weight(1f).fillMaxWidth().ruleBottom(env.rulePx))
+        rail.top.forEachIndexed { index, key ->
+            val menu = rail.menus[key]
+            if (menu != null) {
+                val kinds = menu.items.map { shortcuts.getValue(it).open }.distinct()
+                // A menu of refresh modes shows the mode in use in place of its name. Until the
+                // tablet reports one, or when it reports a mode this launcher has no word for,
+                // it shows eink.home_refresh. A menu of light presets is drawn selected while the light is on.
+                val label = if (kinds == listOf("refresh")) {
+                    text.get("refresh_modes", mode?.takeIf { it in refreshModes } ?: eink.homeRefresh)
+                } else {
+                    text.get("rail_menus", key)
+                }
+                val open = navigator.menu?.first == key
+                RailButton(
+                    icon = menu.icon,
+                    label = label,
+                    selected = open || (kinds == listOf("light") && lightOn),
+                    description = if (open) text.get("rail", "menu_close") else text.get("rail", "menu_open", mapOf("menu" to text.get("rail_menus", key))),
+                    onClick = { navigator.toggleMenu(key, index) },
+                )
+            } else {
+                // checkRail made sure that a key that is not a menu is a shortcut with an icon and a short name.
+                RailButton(
+                    icon = rail.icons.getValue(key),
+                    label = text.get("shortcuts", "${key}_short"),
+                    description = text.get("shortcuts", key),
+                    onClick = {
+                        navigator.closeMenu()
+                        runner.runAndSay(key)
+                    },
+                )
+            }
+        }
 
-        RailButton("home", text.get("mux", "nav_home"), selected = selected == RailScreen.Home)
-        RailButton("today", text.get("mux", "nav_today"), selected = selected == RailScreen.Today)
-        RailButton("diary", text.get("mux", "nav_diary"), selected = selected == RailScreen.Diary)
-        RailButton("back", text.get("rail", "back"), description = text.get("rail", "previous_page"))
-        PageCount(text.get("rail", "page", mapOf("page" to "1", "pages" to "1")))
-        RailButton("next", text.get("rail", "next"), description = text.get("rail", "next_page"))
-        // The accent button is 5 cells tall and has no rule under it.
+        // The spare space between the two groups.
+        Box(Modifier.weight(1f).fillMaxWidth())
+
+        for (screen in RailScreen.entries) {
+            RailButton(
+                icon = screen.icon,
+                label = text.get("mux", screen.textKey),
+                selected = selected == screen,
+                onClick = { onSelect(screen) },
+            )
+        }
+        val listPage = paging.current
+        val wrap = env.settings.launcher.paging.wrap
+        RailButton(
+            "back",
+            text.get("rail", "back"),
+            description = text.get("rail", "previous_page"),
+            onClick = listPage?.let { { paging.turn(-1, wrap) } },
+        )
+        PageCount(text.get("rail", "page", mapOf("page" to "${listPage?.page ?: 1}", "pages" to "${listPage?.pages ?: 1}")))
+        RailButton(
+            "next",
+            text.get("rail", "next"),
+            description = text.get("rail", "next_page"),
+            onClick = listPage?.let { { paging.turn(1, wrap) } },
+        )
+        // The accent button is 5 cells tall.
         RailButton(
             icon = "new",
             label = text.get("rail", "new_note_short"),
             description = text.get("rail", "new_note"),
             heightCells = env.settings.grid.rail.newNote[1],
-            background = env.accent,
-            foreground = Color.White,
-            ruleUnder = false,
+            background = env.colours.accent,
+            foreground = env.colours.onAccent,
+            onClick = {
+                if (env.settings.launcher.notebooks.nameBuilder) {
+                    navigator.open(ExtraScreen.NewNotebook("pen"))
+                } else {
+                    context.startQuickNotebook(env.settings.taxonomy)
+                }
+            },
         )
     }
 }
 
-enum class RailScreen { Home, Today, Diary }
+/** The screens the rail switches between, in rail order, with their icon and text.yaml key. */
+enum class RailScreen(val icon: String, val textKey: String) {
+    Home("home", "nav_home"),
+    Today("today", "nav_today"),
+    Tasks("tasks", "nav_tasks"),
+    Diary("diary", "nav_diary"),
+}
 
 @Composable
-private fun RailButton(
+internal fun RailButton(
     icon: String,
     label: String,
     selected: Boolean = false,
     description: String = label,
     heightCells: Int = LocalLauncher.current.settings.grid.rail.button[1],
-    background: Color = if (selected) Color.Black else Color.White,
-    foreground: Color = if (selected) Color.White else Color.Black,
-    ruleUnder: Boolean = true,
+    background: Color = if (selected) LocalLauncher.current.colours.ink else LocalLauncher.current.colours.paper,
+    foreground: Color = if (selected) LocalLauncher.current.colours.paper else LocalLauncher.current.colours.ink,
+    onClick: (() -> Unit)? = null,
 ) {
     val env = LocalLauncher.current
     val iconPx = env.cellPx * 3 / 2
@@ -87,7 +179,7 @@ private fun RailButton(
             .fillMaxWidth()
             .height(with(LocalDensity.current) { (heightCells * env.cellPx).toDp() })
             .background(background)
-            .then(if (ruleUnder) Modifier.ruleBottom(env.rulePx, Color.Black) else Modifier)
+            .tap(onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
@@ -105,9 +197,7 @@ private fun PageCount(label: String) {
     Box(
         Modifier
             .fillMaxWidth()
-            .height(with(LocalDensity.current) { (env.settings.grid.rail.pageCount[1] * env.cellPx).toDp() })
-            .ruleBottom(env.rulePx)
-            .padding(horizontal = 0.dp),
+            .height(with(LocalDensity.current) { (env.settings.grid.rail.pageCount[1] * env.cellPx).toDp() }),
         contentAlignment = Alignment.Center,
     ) {
         LText(label, role = "label", sizeDp = 13.0)
