@@ -1,0 +1,66 @@
+package com.tifunction.xo.muxlauncher.settings
+
+import com.tifunction.xo.muxlauncher.eink.refreshModes
+import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcons
+
+/** The kinds of shortcut, and the fields each one must have filled in. */
+val shortcutKinds: Map<String, (Shortcut) -> List<String>> = mapOf(
+    "app" to { s -> listOf(s.`package`) },
+    "link" to { s -> listOf(s.`package`, s.link) },
+    "app_shortcut" to { s -> listOf(s.`package`, s.id) },
+    "settings" to { s -> listOf(s.action) },
+    "broadcast" to { s -> listOf(s.`package`, s.receiver, s.action) },
+    "switch" to { s -> listOf(s.setting, s.`package`, s.receiver, s.onAction, s.offAction) },
+    "global_setting" to { s -> listOf(s.setting) },
+    "light" to { s -> listOf(s.preset) },
+    "refresh" to { s -> listOf(s.mode) },
+    "screen" to { s -> listOf(s.screen) },
+)
+
+/** The launcher screens a "screen" shortcut can open. */
+val shortcutScreens = listOf("apps", "pinned")
+
+/**
+ * Checks the shortcuts and the rail's menus as the files load, the same way an unknown key
+ * is caught: a shortcut of a kind the app does not have, a menu row that names no shortcut,
+ * a missing word or a missing icon stops the app at once with the key in the message, not
+ * when the owner first taps that button.
+ */
+fun checkRail(settings: Settings) {
+    val shortcuts = settings.launcher.shortcuts
+    val rail = settings.launcher.rail
+    val text = settings.text
+    val presets = settings.launcher.eink.frontLight.presets
+
+    for ((key, shortcut) in shortcuts) {
+        val at = "launcher.shortcuts.$key"
+        val needs = requireNotNull(shortcutKinds[shortcut.open]) { "$at: open is \"${shortcut.open}\", which is not one of ${shortcutKinds.keys}" }
+        require(needs(shortcut).none { it.isEmpty() }) { "$at: a ${shortcut.open} shortcut is missing one of its fields" }
+        when (shortcut.open) {
+            "light" -> require(shortcut.preset in presets.keys + listOf("custom", "off")) { "$at: \"${shortcut.preset}\" is not a preset under eink.front_light.presets, nor custom nor off" }
+            "refresh" -> require(shortcut.mode in refreshModes) { "$at: \"${shortcut.mode}\" is not one of $refreshModes" }
+            "screen" -> require(shortcut.screen in shortcutScreens) { "$at: \"${shortcut.screen}\" is not one of $shortcutScreens" }
+            "global_setting" -> require(shortcut.fallback.isEmpty() || shortcut.fallback in shortcuts) { "$at: fallback \"${shortcut.fallback}\" is not a shortcut" }
+        }
+        // A refresh shortcut is named by its mode under refresh_modes; every other one by its key.
+        if (shortcut.open != "refresh") require(key in text.keys("shortcuts")) { "text.yaml shortcuts has no words for $key" }
+    }
+    for ((name, preset) in presets) {
+        require(preset.brightness in 0..100 && preset.warmth in 0..100) { "eink.front_light.presets.$name: brightness and warmth go from 0 to 100" }
+    }
+    for ((key, menu) in rail.menus) {
+        require(key !in shortcuts) { "launcher.rail.menus.$key has the same key as a shortcut" }
+        require(key in text.keys("rail_menus")) { "text.yaml rail_menus has no words for $key" }
+        require(menu.icon in ChromeIcons.tabler) { "launcher.rail.menus.$key: no icon called ${menu.icon}" }
+        require(menu.items.isNotEmpty()) { "launcher.rail.menus.$key has no items" }
+        for (item in menu.items) require(item in shortcuts) { "launcher.rail.menus.$key: \"$item\" is not a shortcut" }
+    }
+    for (key in rail.top) {
+        if (key in rail.menus) continue
+        require(key in shortcuts) { "launcher.rail.top: \"$key\" is neither a menu nor a shortcut" }
+        val icon = requireNotNull(rail.icons[key]) { "launcher.rail.icons has no icon for $key, which stands on the rail" }
+        require(icon in ChromeIcons.tabler) { "launcher.rail.icons.$key: no icon called $icon" }
+        require("${key}_short" in text.keys("shortcuts")) { "text.yaml shortcuts has no ${key}_short, the short name for the rail" }
+    }
+    require(rail.menuWidth > 0 && rail.menuRow > 0) { "launcher.rail: menu_width and menu_row must be more than 0" }
+}

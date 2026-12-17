@@ -194,7 +194,7 @@ class HomeScreenTest {
         text.get("header", "battery_current", mapOf("ma" to "-212"))
         text.get("header", "storage_free", mapOf("free" to "41"))
         text.get("header", "storage_total", mapOf("total" to "64"))
-        for (key in listOf("tune", "light", "light_on", "light_off", "clean", "clean_long", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
+        for (key in listOf("menu_close", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
             text.get("rail", key)
         }
         text.get("rail", "page", mapOf("page" to "1", "pages" to "1"))
@@ -206,16 +206,17 @@ class HomeScreenTest {
         assertTrue(settings.launcher.diary.writeIn in listOf("launcher", "notes"))
         // The Regal button shows the name of the refresh mode set in config.yaml.
         text.get("refresh_modes", settings.launcher.eink.homeRefresh)
-        // The refresh button steps through these, and reads each one's name out.
-        for (mode in com.tifunction.xo.muxlauncher.eink.refreshModes) {
-            text.get("rail", "refresh_mode", mapOf("mode" to text.get("refresh_modes", mode)))
-        }
+        // The Refresh menu lists these by name.
+        for (mode in com.tifunction.xo.muxlauncher.eink.refreshModes) text.get("refresh_modes", mode)
+        text.get("rail", "menu_open", mapOf("menu" to "Light"))
+        text.get("rail", "shortcut_failed", mapOf("name" to "Claude"))
+        text.get("apps", "pinned_tab")
     }
 
     @Test
     fun everyIconTheScreenUsesExists() {
         val used = listOf(
-            "tune", "light", "regal", "clean", "home", "today", "diary", "back", "next", "new", "search", "battery",
+            "tune", "light", "regal", "apps", "calendar", "microphone", "settings", "spark", "home", "today", "diary", "back", "next", "new", "search", "battery",
             "wifi", "wifinone", "wifioff", "bluetooth", "bluetoothoff",
         )
         assertTrue(ChromeIcons.tabler.keys.containsAll(used))

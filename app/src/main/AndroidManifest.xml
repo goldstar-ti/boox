@@ -15,6 +15,10 @@
          install without asking. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- For the Wireless debugging shortcut, which turns an Android global setting on and off.
+         Android gives this to no ordinary app: it stays refused until it is granted once from
+         a computer (make grant-secure-settings). Until then the shortcut opens Developer options. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- The Onyx SDK's manifest asks for these three (onyxsdk-device). The launcher uses none of what they
          allow, so they are taken out when the manifests are merged. -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" tools:node="remove" />

@@ -13,7 +13,7 @@ class HomeLayout(
     // The search field's width as a share of the screen's width, from config.yaml.
     searchShare: Double,
 ) {
-    private val columns = if (landscape) grid.landscape.columns else grid.portrait.columns
+    val columns = if (landscape) grid.landscape.columns else grid.portrait.columns
 
     // The first row the app may use. The rows above it are kept clear for the system bar.
     val firstRow = grid.systemBarRows + 1

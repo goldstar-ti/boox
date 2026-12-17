@@ -11,12 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.tifunction.xo.muxlauncher.eink.Onyx
-import com.tifunction.xo.muxlauncher.eink.nextRefreshMode
 import com.tifunction.xo.muxlauncher.eink.refreshModes
 import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
 import kotlinx.coroutines.delay
@@ -40,74 +38,78 @@ import com.tifunction.xo.muxlauncher.ui.screen.LocalRailPaging
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
 
 /**
- * The rail: a column of square buttons, 3 cells wide, with the screen buttons at the top,
- * the screens in the middle, paging below them and the New note button at the bottom.
+ * The rail: a column of square buttons, 3 cells wide, with the menus and shortcuts at the
+ * top, the screens in the middle, paging below them and the New note button at the bottom.
  * It stands on the right for a right-handed stylus (look.hand).
- * The screen buttons switch screens through [onSelect]. Back and Next turn the page of the
- * screen's main list, and the count between them is that list's (see RailPaging). New note
- * opens the New notebook screen, or makes a Quick notebook when the name builder is off.
- * Light, the refresh mode and Clean call the Onyx SDK (eink/Onyx.kt): Light turns the front
- * light on or off and is drawn selected while it is on, the refresh mode button steps this
- * app through the modes and names the one in use, and Clean does one full refresh.
- * Tune does nothing yet.
+ *
+ * The top buttons come from config.yaml rail.top. A menu button opens its list beside the
+ * rail (RailMenuPanel, drawn by LauncherFrame so it lies over the screen); a shortcut button
+ * runs its shortcut. The screen buttons switch screens through [onSelect]. Back and Next
+ * turn the page of the screen's main list, and the count between them is that list's (see
+ * RailPaging). New note opens the New notebook screen, or makes a Quick notebook when the
+ * name builder is off.
  */
 @Composable
 fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
     val text = env.settings.text
     val eink = env.settings.launcher.eink
+    val rail = env.settings.launcher.rail
+    val shortcuts = env.settings.launcher.shortcuts
     val paging = LocalRailPaging.current
     val navigator = LocalNavigator.current
     val context = LocalContext.current
+    val runner = rememberShortcutRunner()
     // The rule stands on the edge that faces the content: the left edge for a right-hand rail.
     val rightHanded = env.settings.launcher.look.hand == "right"
 
     Column(modifier.fillMaxSize().then(if (rightHanded) Modifier.ruleStart(env.rulePx, env.colours.ink) else Modifier)) {
         // What the tablet reports: this app's refresh mode and whether the front light is on.
         // Both are read when the launcher comes back to the front (another app or the Boox
-        // control panel may have changed them) and again a moment after a tap here, since
+        // control panel may have changed them) and again a moment after a menu closes, since
         // the tablet takes a moment to apply a change. Onyx's demo waits 100 ms the same way.
         val wake = LocalWake.current
         var mode by remember { mutableStateOf<String?>(null) }
         var lightOn by remember { mutableStateOf(false) }
-        var taps by remember { mutableIntStateOf(0) }
-        LaunchedEffect(wake, taps) {
-            if (taps > 0) delay(150)
+        LaunchedEffect(wake, navigator.menu) {
+            if (navigator.menu == null) delay(150)
             mode = Onyx.refreshMode()
             lightOn = Onyx.lightOn(context) == true
         }
 
-        RailButton("tune", text.get("rail", "tune"))
-        // config.yaml eink.front_light.show_in_rail: false leaves the button out.
-        if (eink.frontLight.showInRail) {
-            RailButton(
-                "light",
-                text.get("rail", "light"),
-                selected = lightOn,
-                description = text.get("rail", if (lightOn) "light_off" else "light_on"),
-                onClick = {
-                    Onyx.toggleLight(context)
-                    // Show the change at once; the read after the tap puts it right if the tablet said no.
-                    lightOn = !lightOn
-                    taps += 1
-                },
-            )
+        rail.top.forEachIndexed { index, key ->
+            val menu = rail.menus[key]
+            if (menu != null) {
+                val kinds = menu.items.map { shortcuts.getValue(it).open }.distinct()
+                // A menu of refresh modes shows the mode in use in place of its name. Until the
+                // tablet reports one, or when it reports a mode this launcher has no word for,
+                // it shows eink.home_refresh. A menu of light presets is drawn selected while the light is on.
+                val label = if (kinds == listOf("refresh")) {
+                    text.get("refresh_modes", mode?.takeIf { it in refreshModes } ?: eink.homeRefresh)
+                } else {
+                    text.get("rail_menus", key)
+                }
+                val open = navigator.menu?.first == key
+                RailButton(
+                    icon = menu.icon,
+                    label = label,
+                    selected = open || (kinds == listOf("light") && lightOn),
+                    description = if (open) text.get("rail", "menu_close") else text.get("rail", "menu_open", mapOf("menu" to text.get("rail_menus", key))),
+                    onClick = { navigator.toggleMenu(key, index) },
+                )
+            } else {
+                // checkRail made sure that a key that is not a menu is a shortcut with an icon and a short name.
+                RailButton(
+                    icon = rail.icons.getValue(key),
+                    label = text.get("shortcuts", "${key}_short"),
+                    description = text.get("shortcuts", key),
+                    onClick = {
+                        navigator.closeMenu()
+                        runner.runAndSay(key)
+                    },
+                )
+            }
         }
-        // This button names the refresh mode in use. Until the tablet reports one, or when the
-        // tablet reports a mode this launcher has no word for, it shows eink.home_refresh.
-        val shown = mode?.takeIf { it in refreshModes } ?: eink.homeRefresh
-        RailButton(
-            "regal",
-            text.get("refresh_modes", shown),
-            description = text.get("rail", "refresh_mode", mapOf("mode" to text.get("refresh_modes", shown))),
-            onClick = {
-                val next = nextRefreshMode(mode)
-                Onyx.setRefreshMode(next)
-                mode = next
-                taps += 1
-            },
-        )
-        RailButton("clean", text.get("rail", "clean"), description = text.get("rail", "clean_long"), onClick = { Onyx.clean() })
 
         // The spare space between the groups, closed by a rule like every button.
         Box(Modifier.weight(1f).fillMaxWidth().ruleBottom(env.rulePx, env.colours.ink))
@@ -164,7 +166,7 @@ enum class RailScreen(val icon: String, val textKey: String) {
 }
 
 @Composable
-private fun RailButton(
+internal fun RailButton(
     icon: String,
     label: String,
     selected: Boolean = false,

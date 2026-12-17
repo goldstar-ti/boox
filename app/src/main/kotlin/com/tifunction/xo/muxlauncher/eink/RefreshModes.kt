@@ -11,3 +11,10 @@ fun nextRefreshMode(current: String?): String {
     val index = refreshModes.indexOf(current)
     return refreshModes[(index + 1) % refreshModes.size]
 }
+
+/**
+ * The step of a light for [percent] of its range, where [max] is the highest step the tablet
+ * allows. Out-of-range percentages are pulled in, so a slip in config.yaml cannot ask for a
+ * step the light does not have.
+ */
+fun lightIndex(percent: Int, max: Int): Int = (percent.coerceIn(0, 100) * max + 50) / 100

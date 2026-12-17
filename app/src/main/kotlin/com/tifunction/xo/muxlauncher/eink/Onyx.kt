@@ -15,7 +15,8 @@ import com.onyx.android.sdk.device.Device
  * The calls into the Onyx SDK (onyxsdk-device), kept in one file so the rest of the app
  * never imports the SDK. Each call copies Onyx's demo app (github.com/onyx-intl/OnyxAndroidDemo):
  * EpdDemoActivity for the full refresh, RefreshModeDemoActivity for the refresh mode and
- * FrontLightFactory with its light models for the front light.
+ * FrontLightFactory with its light models for the front light. Setting a brightness is not in
+ * the demo; those calls were read from the SDK's own classes.
  *
  * The SDK works by reflection on Boox's own additions to Android, so on another device, or
  * after a firmware change, a call can fail in ways the compiler cannot see. Every call here
@@ -46,17 +47,49 @@ object Onyx {
     }
 
     /**
-     * Turns the front light off if any part of it is on, and on if not. A tablet with a warm
-     * and a cold light has two parts; both go together. Each part comes back at the
-     * brightness it had, which the tablet remembers.
+     * Sets the front light to [brightness] and [warmth], each from 0 to 100, and turns it on.
+     * How that maps to the tablet's lights depends on the kind it has: one with a brightness
+     * and a colour temperature takes the two as they are; one with a warm and a cold light
+     * shares the brightness between them by the warmth; one with a single light takes the
+     * brightness alone. The SDK's setIndex takes a step from 0 to getMaxIndex, read from its
+     * classes (BaseBrightnessProvider and the CTM providers).
      */
-    fun toggleLight(context: Context) {
+    fun setLight(context: Context, brightness: Int, warmth: Int) {
+        safely(Unit) {
+            when (BrightnessController.getBrightnessType(context)) {
+                BrightnessType.CTM -> {
+                    setPart(context, BaseDevice.LIGHT_TYPE_CTM_TEMPERATURE, warmth)
+                    setPart(context, BaseDevice.LIGHT_TYPE_CTM_BRIGHTNESS, brightness)
+                }
+                BrightnessType.WARM_AND_COLD -> {
+                    setPart(context, BaseDevice.LIGHT_TYPE_CTM_WARM, brightness * warmth / 100)
+                    setPart(context, BaseDevice.LIGHT_TYPE_CTM_COLD, brightness * (100 - warmth) / 100)
+                }
+                BrightnessType.FL -> setPart(context, BaseDevice.LIGHT_TYPE_FL, brightness)
+                else -> Unit
+            }
+            // Setting a value may leave the light off on some firmware, so open what is still dark.
+            val lights = lights(context)
+            if (lights.none { it.isLightOn }) lights.forEach { it.open() }
+        }
+    }
+
+    /** Turns the front light on at the values the tablet last had. Does nothing if it is on. */
+    fun lightsOn(context: Context) {
         safely(Unit) {
             val lights = lights(context)
-            val lit = lights.filter { it.isLightOn }
-            // toggle() is the call the demo uses. Toggle the lit parts to turn all off, or every part to turn all on.
-            (if (lit.isNotEmpty()) lit else lights).forEach { it.toggle() }
+            if (lights.none { it.isLightOn }) lights.forEach { it.open() }
         }
+    }
+
+    /** Turns every part of the front light off. */
+    fun lightsOff(context: Context) {
+        safely(Unit) { lights(context).filter { it.isLightOn }.forEach { it.close() } }
+    }
+
+    private fun setPart(context: Context, type: Int, percent: Int) {
+        val part = BrightnessController.getBrightnessProvider(context, type) ?: return
+        part.setIndex(lightIndex(percent, part.maxIndex))
     }
 
     // The parts of the front light this tablet has, by the kind of light the SDK reports.

@@ -397,6 +397,34 @@ What changed against C2:
 - Home in landscape gained a Device panel under the apps (sample), and shows 12 notebooks per page with larger thumbnails.
 - These boards have no chrome scale tweak, since the cell fixes every size. Text scale still applies.
 
+### Rail menus and shortcuts (17 Dec 2026)
+
+The owner took Tune, Light and Clean off the rail (Tune and Clean are on the Boox toolbar) and asked for menus, a Calendar memo button, Claude and Duet, and buttons for wireless debugging, Shizuku and the NaviBall.
+
+The top of the rail is now a list in `config.yaml` (`launcher.rail.top`). An entry is a menu or a shortcut.
+
+- A shortcut (`launcher.shortcuts`) is one thing to do: open an app or one of its screens, open a link in an app, run one of an app's own shortcuts, open an Android settings screen, send an action to an app, flip a switch another app owns, turn an Android global setting on or off, set a front light preset, set the refresh mode, or open a launcher screen. The comment above `shortcuts` in `config.yaml` lists the kinds.
+- A menu (`launcher.rail.menus`) is an icon and a list of shortcuts. A tap on its button opens the list beside the rail, level with the button; a tap on a row runs it and closes the list; a tap anywhere else, or Back, closes it. A row that is on (a switch, the refresh mode in use, Off while the light is off) is drawn black.
+- Words are in `text.yaml` under `rail_menus` and `shortcuts`. Loading stops on a menu row that is not a shortcut, a kind the app does not have, a missing word or a missing icon.
+
+As shipped: Light (Bright, Soft, Custom, Off), Refresh (the five modes; the button shows the one in use), Memo, Claude (open, New chat, Artifacts, Code, Usage), Duet (open, Text Claude, Talk to Claude), Apps (Pinned apps, All apps) and Tools (Wireless debugging, Start Shizuku, Open Shizuku, NaviBall, Developer options). The apps screen has a Pinned tab.
+
+Where each value came from. None was guessed; each was read on the tablet on 17 Dec 2026 and can change with an update.
+
+| Shortcut | Read from |
+|---|---|
+| Calendar memo | The launcher activity of the Boox calendar app, `com.onyx.mail`. |
+| Claude links | The paths the Claude app's manifest says it opens: `/new`, `/artifacts`, `/code`, `/settings/usage`. Neither Claude nor Duet lets another app list chats. |
+| Duet's Text Claude and Talk to Claude | The app's own shortcut ids (`dumpsys shortcut`). Android opens these only for the Home app, so until the launcher holds that role they open Duet. |
+| NaviBall | An exported receiver of `com.onyx.floatingbutton` with the actions `enable` and `disable`; its state is the global setting `floating_button_status_key`. Tried with `adb`: both work. |
+| Start Shizuku | An exported receiver of the Shizuku app with a start action. Not tried. |
+| Wireless debugging | The global setting `adb_wifi_enabled`. Writing it needs `WRITE_SECURE_SETTINGS`, granted once with `make grant-secure-settings`. Without the grant the row opens Developer options. |
+| Developer options | Android's documented settings action. |
+
+Front light. Bright and Soft are the launcher's own presets (`eink.front_light.presets`, a brightness and a warmth from 0 to 100), set through the SDK's `setIndex` and `getMaxIndex`, read from the SDK's classes. They are not the values behind Bright and Soft in the Boox control centre, which the SDK does not expose. Custom turns the light on at what the tablet last had.
+
+Not built: the EinkWise panel's own choices (HD, Speed, Smooth, the colour modes, high contrast). The SDK lets an app set its own refresh mode, which the Refresh menu does; how those five modes line up with HD, Speed and Smooth is not known, and no way to open or drive EinkWise from another app has been found yet. A screen that lists every app's openable activities, as Activity Launcher does, is not built either: a shortcut to one is added by hand in `config.yaml`.
+
 ### App groups
 
 Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (installed by the owner) and System (settings, keyboards, launchers). A group is a title row with its name, a count and an arrow, followed by app rows. The title row opens the group in full. Landscape stacks the three groups in the apps column above the Device panel. Portrait puts Boox on the left and Apps over System on the right. Group rules, hand-picked members and rows per orientation are in `yaml/config.yaml` under `apps.groups`. App names on the boards are placeholders.

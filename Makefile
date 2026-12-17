@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help push push-mux-local
+.PHONY: help push push-mux-local grant-secure-settings
 
 help:## this help message
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) \
@@ -16,3 +16,6 @@ push: ## build app, push to boox, start app on boox
 
 push-mux-local: ## copy local/mux.local.yaml to the launcher on boox, restart app
 	scripts/push-mux-local.sh
+
+grant-secure-settings: ## let the launcher turn wireless debugging on and off (once per install)
+	scripts/grant-secure-settings.sh

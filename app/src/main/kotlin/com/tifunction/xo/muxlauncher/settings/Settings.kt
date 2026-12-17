@@ -41,6 +41,7 @@ object SettingsParser {
             taxonomy = taxonomy.taxonomy,
         )
         checkColours(settings)
+        checkRail(settings)
         return settings
     }
 

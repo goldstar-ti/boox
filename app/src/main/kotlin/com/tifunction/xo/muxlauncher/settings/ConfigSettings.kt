@@ -33,6 +33,8 @@ data class LauncherConfig(
     val diary: DiaryConfig,
     val apps: AppsConfig,
     val mux: MuxConfig,
+    val shortcuts: Map<String, Shortcut>,
+    val rail: RailMenus,
 )
 
 @Serializable
@@ -191,8 +193,57 @@ data class EinkConfig(
 
 @Serializable
 data class FrontLightConfig(
-    val showInRail: Boolean,
     val remember: Boolean,
+    // The Light menu's presets by name (bright, soft).
+    val presets: Map<String, LightPreset>,
+)
+
+/** A front light setting: [brightness] and [warmth] from 0 to 100, as a share of what the tablet allows. */
+@Serializable
+data class LightPreset(
+    val brightness: Int,
+    val warmth: Int,
+)
+
+/**
+ * One thing a rail button or a menu row can do. [open] names the kind (see config.yaml,
+ * "shortcuts") and the other fields are the ones that kind reads; the rest stay empty.
+ * One class with optional fields keeps the YAML a flat list a person can edit, where a
+ * class per kind would need a type tag on every entry.
+ */
+@Serializable
+data class Shortcut(
+    val open: String,
+    // "package" is a Kotlin keyword, so the name is in backticks. The YAML key is package.
+    val `package`: String = "",
+    val activity: String = "",
+    val link: String = "",
+    val id: String = "",
+    val action: String = "",
+    val receiver: String = "",
+    val setting: String = "",
+    val onAction: String = "",
+    val offAction: String = "",
+    val fallback: String = "",
+    val preset: String = "",
+    val mode: String = "",
+    val screen: String = "",
+)
+
+/** The top of the rail: the buttons in order, the icon of a shortcut that stands there, and the menus. */
+@Serializable
+data class RailMenus(
+    val top: List<String>,
+    val menuWidth: Int,
+    val menuRow: Int,
+    val icons: Map<String, String> = emptyMap(),
+    val menus: Map<String, RailMenu>,
+)
+
+@Serializable
+data class RailMenu(
+    val icon: String,
+    val items: List<String>,
 )
 
 @Serializable

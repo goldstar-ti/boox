@@ -17,6 +17,7 @@ import com.tifunction.xo.muxlauncher.ui.home.FramedHeaderLayout
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
 import com.tifunction.xo.muxlauncher.ui.home.LightHeader
 import com.tifunction.xo.muxlauncher.ui.home.Rail
+import com.tifunction.xo.muxlauncher.ui.home.RailMenuPanel
 import com.tifunction.xo.muxlauncher.ui.home.RailScreen
 import com.tifunction.xo.muxlauncher.ui.home.headerRunKeys
 import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
@@ -121,6 +122,9 @@ fun LauncherFrame(
             )
 
             content(area)
+
+            // The open rail menu, last so that it is drawn over the screen.
+            RailMenuPanel(railColumn = layout.railColumn, railFirstRow = layout.firstRow, columns = layout.columns, lastRow = rows)
         }
     }
 }

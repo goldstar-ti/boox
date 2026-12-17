@@ -36,14 +36,13 @@ fun ChromeIcon(
     modifier: Modifier = Modifier,
 ) {
     val icons = LocalLauncher.current.settings.launcher.icons
-    val phosphor = icons.set == "phosphor"
-    val path = remember(name, phosphor, icons.phosphorWeight) {
-        val data = if (phosphor) {
-            val weight = icons.phosphorWeight.takeIf { it in ChromeIcons.phosphor } ?: "regular"
-            ChromeIcons.phosphor.getValue(weight)[name]
-        } else {
-            ChromeIcons.tabler[name]
-        } ?: error("No icon called $name in ChromeIcons")
+    // An icon the Phosphor maps do not hold (one drawn for this launcher) is drawn from its
+    // stroke path in either set, so a new icon needs one path, not four.
+    val weight = icons.phosphorWeight.takeIf { it in ChromeIcons.phosphor } ?: "regular"
+    val phosphor = icons.set == "phosphor" && name in ChromeIcons.phosphor.getValue(weight)
+    val path = remember(name, phosphor, weight) {
+        val data = (if (phosphor) ChromeIcons.phosphor.getValue(weight)[name] else ChromeIcons.tabler[name])
+            ?: error("No icon called $name in ChromeIcons")
         PathParser().parsePathString(data).toPath()
     }
     val sizeDp = with(LocalDensity.current) { sizePx.toDp() }

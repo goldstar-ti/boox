@@ -235,8 +235,85 @@ launcher:
     animations: false
     colour: "accent_only"      # none | accent_only | icons. Kaleido colour is 150 ppi and muted. none draws every swatch as a neutral grey
     front_light:
-      show_in_rail: true
       remember: true
+      # The Light menu on the rail. Each is a brightness and a warmth from 0 to 100, as a
+      # share of the most the tablet's light allows. These are the launcher's own values,
+      # not the ones behind Bright and Soft in the Boox control centre; change them to taste.
+      # Custom is not listed: it turns the light on at whatever the tablet last had.
+      presets:
+        bright: { brightness: 70, warmth: 20 }
+        soft: { brightness: 30, warmth: 60 }
+
+  # ------------------------------------------------------------------ shortcuts
+  # Things a rail button or a rail menu row can do, by key. The words shown for each are in
+  # text.yaml under shortcuts, by the same key. "open" says what kind it is:
+  #   app           open an app by package, or one of its screens by activity. Only a screen
+  #                 the app lets other apps open (exported) can be opened.
+  #   link          open a web address in the app named by package
+  #   app_shortcut  one of the app's own shortcuts (the ones a long press on its icon
+  #                 shows), by id. Works only while this launcher is the Home app; until then it opens the app.
+  #   settings      open an Android settings screen by its action
+  #   broadcast     send an action to one receiver of an app
+  #   switch        a setting another app owns: reads "setting" to see if it is on, then
+  #                 sends on_action or off_action to the receiver
+  #   global_setting  turns an Android global setting on or off. Needs a permission granted
+  #                 once from a computer (make grant-secure-settings); without it, runs "fallback"
+  #   light         a front light preset (eink.front_light.presets), or custom, or off
+  #   refresh       sets this app's refresh mode
+  #   screen        a launcher screen: apps (every app) or pinned (the pinned apps)
+  # Every package, activity, action and id below was read from the app's own manifest or
+  # shortcut list on the tablet (17 Dec 2026), not guessed. A firmware or app update can change them.
+  shortcuts:
+    calendar_memo: { open: "app", package: "com.onyx.mail", activity: "com.onyx.mail.calendar.ui.CalendarActivity" }
+    claude_open: { open: "app", package: "com.anthropic.claude" }
+    claude_new: { open: "link", package: "com.anthropic.claude", link: "https://claude.ai/new" }
+    claude_artifacts: { open: "link", package: "com.anthropic.claude", link: "https://claude.ai/artifacts" }
+    claude_code: { open: "link", package: "com.anthropic.claude", link: "https://claude.ai/code" }
+    claude_usage: { open: "link", package: "com.anthropic.claude", link: "https://claude.ai/settings/usage" }
+    duet_open: { open: "app", package: "com.anthropic.aibo" }
+    duet_text: { open: "app_shortcut", package: "com.anthropic.aibo", id: "aibo.quick-action.text" }
+    duet_talk: { open: "app_shortcut", package: "com.anthropic.aibo", id: "aibo.quick-action.talk" }
+    apps_pinned: { open: "screen", screen: "pinned" }
+    apps_all: { open: "screen", screen: "apps" }
+    light_bright: { open: "light", preset: "bright" }
+    light_soft: { open: "light", preset: "soft" }
+    light_custom: { open: "light", preset: "custom" }
+    light_off: { open: "light", preset: "off" }
+    refresh_normal: { open: "refresh", mode: "normal" }
+    refresh_fast_quality: { open: "refresh", mode: "fast_quality" }
+    refresh_regal: { open: "refresh", mode: "regal" }
+    refresh_fast: { open: "refresh", mode: "fast" }
+    refresh_fast_x: { open: "refresh", mode: "fast_x" }
+    developer_options: { open: "settings", action: "android.settings.APPLICATION_DEVELOPMENT_SETTINGS" }
+    wireless_debugging: { open: "global_setting", setting: "adb_wifi_enabled", fallback: "developer_options" }
+    shizuku: { open: "app", package: "af.shizuku.plus.api" }
+    shizuku_start: { open: "broadcast", package: "af.shizuku.plus.api", receiver: "af.shizuku.manager.receiver.ManualStartReceiver", action: "af.shizuku.plus.api.START" }
+    naviball:
+      open: "switch"
+      setting: "floating_button_status_key"
+      package: "com.onyx.floatingbutton"
+      receiver: "com.onyx.floatingbutton.util.EnableFloatingButtonReceiver"
+      on_action: "com.onyx.floatingbutton.enable"
+      off_action: "com.onyx.floatingbutton.disable"
+
+  # ------------------------------------------------------------------ rail
+  # The buttons at the top of the rail, in order. Each is a menu from "menus" below, or a
+  # shortcut from "shortcuts" above (which then needs an icon here under "icons").
+  # A menu opens a list beside its button; a row runs a shortcut and closes the list.
+  # The screens, paging and New note buttons under them are fixed.
+  # Room: each button is 3 cells. Landscape has room for 9 here, portrait for 16.
+  rail:
+    top: ["light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools"]
+    menu_width: 12             # cells
+    menu_row: 2                # cells a row of a menu is tall
+    icons: { calendar_memo: "calendar" }
+    menus:
+      light: { icon: "light", items: ["light_bright", "light_soft", "light_custom", "light_off"] }
+      refresh: { icon: "regal", items: ["refresh_normal", "refresh_fast_quality", "refresh_regal", "refresh_fast", "refresh_fast_x"] }
+      claude: { icon: "spark", items: ["claude_open", "claude_new", "claude_artifacts", "claude_code", "claude_usage"] }
+      duet: { icon: "microphone", items: ["duet_open", "duet_text", "duet_talk"] }
+      apps: { icon: "apps", items: ["apps_pinned", "apps_all"] }
+      tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options"] }
 
   # ------------------------------------------------------------------ pen
   pen:

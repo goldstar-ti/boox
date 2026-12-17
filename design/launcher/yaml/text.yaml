@@ -225,6 +225,7 @@ launcher:
   apps:
     title: "Pinned apps"
     all: "All apps"
+    pinned_tab: "Pinned"                            # the tab that shows the pinned apps
     # C3: app groups. Group names live in config.yaml under apps.groups.
     group_count: "{count}"                          # 12
     group_open: "Open {group}"                      # read out for the title row
@@ -358,17 +359,47 @@ launcher:
     add: "Add"
     edit_canvas: "Edit canvas"
 
+  # The rail's menus (config.yaml rail.menus), by key. Keep each short: the rail is 3 cells wide.
+  rail_menus:
+    light: "Light"
+    refresh: "Refresh"
+    claude: "Claude"
+    duet: "Duet"
+    apps: "Apps"
+    tools: "Tools"
+
+  # What each shortcut is called (config.yaml shortcuts), by key. "short" names are for a
+  # shortcut that stands on the rail itself. A refresh shortcut is named under refresh_modes.
+  shortcuts:
+    calendar_memo: "Calendar memo"
+    calendar_memo_short: "Memo"
+    claude_open: "Open Claude"
+    claude_new: "New chat"
+    claude_artifacts: "Artifacts"
+    claude_code: "Code"
+    claude_usage: "Usage"
+    duet_open: "Open Duet"
+    duet_text: "Text Claude"
+    duet_talk: "Talk to Claude"
+    apps_pinned: "Pinned apps"
+    apps_all: "All apps"
+    light_bright: "Bright"
+    light_soft: "Soft"
+    light_custom: "Custom"
+    light_off: "Off"
+    developer_options: "Developer options"
+    wireless_debugging: "Wireless debugging"
+    shizuku: "Open Shizuku"
+    shizuku_start: "Start Shizuku"
+    naviball: "NaviBall"
+    on_mark: "on"                                   # after a switch that is on
+
   rail:
     label: "Launcher"
-    tune: "Tune"                                    # opens the e-ink settings sheet
-    light: "Light"                                  # front light
-    regal: "Regal"                                  # current refresh mode. Shows the mode's own name.
-    clean: "Clean"                                  # full refresh to clear ghosting
-    # What a screen reader says for the three e-ink buttons.
-    light_on: "Turn the front light on"
-    light_off: "Turn the front light off"
-    refresh_mode: "Refresh mode: {mode}. Tap for the next mode"
-    clean_long: "Refresh the whole screen"
+    # What a screen reader says for a rail menu button, and what is shown when a shortcut cannot run.
+    menu_open: "Open the {menu} menu"
+    menu_close: "Close the menu"
+    shortcut_failed: "{name} could not be opened."
     files: "Files"
     μx: "μx"
     apps: "Apps"
@@ -386,8 +417,8 @@ launcher:
   refresh_modes:
     # Names the launcher shows for each refresh mode. The left side is fixed.
     # The first five are the modes an app can set for itself, named as the Onyx SDK names them
-    # (NORMAL, FAST_QUALITY, REGAL, FAST, FAST_X). The rail button steps through them in this
-    # order. The Boox E-Ink Centre may use other words for the same modes; change the right
+    # (NORMAL, FAST_QUALITY, REGAL, FAST, FAST_X). The Refresh menu on the rail lists them, and
+    # its button shows the one in use. The Boox E-Ink Centre may use other words for the same modes; change the right
     # side to match once they are compared on the tablet. Keep each short: the rail is 3 cells wide.
     normal: "Normal"                                # good quality, for reading text
     fast_quality: "Quality"                         # slight ghosting, for skimming
