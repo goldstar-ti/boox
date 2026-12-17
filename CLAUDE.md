@@ -89,10 +89,10 @@ For board text, YAML comments, docs, commit messages and replies to the owner:
 
 The full account, feature by feature, is in `design/launcher/STATUS.md`. In short, on 17 Dec 2026:
 
-- Built and installed on the tablet (build `e4b644b`, 17 Dec 14:54): the cell grid and the nine type roles; the header (the framed header is the default, `header.style: framed`; `light` is the band drawn on 15 Dec); the rail with Home, Today, Tasks and Diary, and its paging; the Notebooks view; New notebook; the app groups and All apps; Today, Tasks and Diary on μx data, with ticking; Home's μx widgets; the header search; the colour system; the Onyx SDK calls on the rail (`eink/Onyx.kt`); and the diary page written with the pen (`ui/diary/InkView.kt`).
-- Seen by the owner: Home, Today, Tasks, Diary and New notebook in both orientations (screenshots of 16 Dec). Not yet tried on the tablet: the search, paging by rail, keys and swipe, pinning, the group layouts, ticking a task against the real server, the refresh mode button, the pen page and the colour change. STATUS.md lists every check.
+- Built and installed on the tablet (build `65dc45f`, 17 Dec 15:17): the cell grid and the nine type roles; the header (the framed header is the default, `header.style: framed`; `light` is the band drawn on 15 Dec); the rail with Home, Today, Tasks and Diary, and its paging; the Notebooks view; New notebook; the app groups and All apps; Today, Tasks and Diary on μx data, with ticking; Home's μx widgets; the header search; the colour system; the Onyx SDK calls on the rail (`eink/Onyx.kt`); and the diary page written with the pen (`ui/diary/InkView.kt`).
+- Seen by the owner: Home, Today, Tasks, Diary and New notebook in both orientations (screenshots of 16 Dec). Not yet tried on the tablet: the search, paging by rail, keys and swipe, pinning, the group layouts, ticking a task against the real server, the rail menus, the pen page and the colour change. STATUS.md lists every check, and where each feature is in the code.
 - Built and installed on 17 Dec at 15:17, not tried: the top of the rail is `launcher.rail.top` in `config.yaml`, a list of menus (`rail.menus`) and shortcuts (`launcher.shortcuts`): Light presets, Refresh modes, Calendar memo, Claude, Duet, Apps and Tools (wireless debugging, Shizuku, NaviBall, Developer options). Tune, Light and Clean are gone. `settings/RailCheck.kt` checks the lists as the files load. "Rail menus and shortcuts" in the design README says where every package and action was read from. Wireless debugging needs `make grant-secure-settings` once per install.
-- In progress on 17 Dec: a read and write API for the launcher is written in Mux and not deployed; the launcher still reads the old routes.
+- In progress on 17 Dec: a read and write API for the launcher is written in Mux and not deployed; the launcher still reads the old routes. Also open: whether the launcher can read or write the Boox calendar memo's strokes, and a Claude page.
 - Stopped before any code: the Settings and appearance module (scope agreed on 16 Dec; see STATUS.md).
 - Parked by the owner: clock ghosting and accent colours on the panel.
 
@@ -102,6 +102,8 @@ Facts a later chat needs:
 - The Mux address, routes, cookie name and any access token live in `mux.local.yaml` on the tablet only: fill `local/mux.local.yaml` (git-ignored, shape in `scripts/mux.local.example.yaml`) and run `make push-mux-local`. A new key in that file makes an older launcher refuse it, so install first (`make push`), then `make push-mux-local`.
 - An access gateway stands in front of Mux. The tablet gets past it with the Cloudflare VPN app on; a service token in `mux.local.yaml` is the way in without the VPN.
 - The Onyx SDK (`onyxsdk-device` 1.3.7, `onyxsdk-pen` 1.5.9 with `onyxsdk-base`) comes from Boox's own Maven server over plain HTTP; `settings.gradle.kts` limits that server to the SDK's group and `mmkv`. Every SDK call is copied from Onyx's demo, or read from the SDK's classes (setting a light's brightness), and fails softly. The manifest removes the permissions the SDK's libraries ask for and keeps `allowBackup` false.
+- Mux sign-in makes one attempt per tap and never retries, since three wrong passwords lock the account.
+- `LauncherApp.kt` calls `hiddenapibypass` at start, as Onyx's demo does. The SDK needs it.
 - The diary pages written in the launcher are plain-text files in the app's own folder: Notes cannot open them and removing the app deletes them.
 - `taxonomy.yaml` ships inside the app, so entries typed on New notebook are kept in the app's preferences.
 - Many settings are loaded and not read yet. STATUS.md lists them.
@@ -110,10 +112,10 @@ Facts a later chat needs:
 
 Steps 1 to 6 and step 8 are done (14 to 16 Dec 2026). STATUS.md has the detail and the full list of what is left.
 
-- Step 7, started 16 Dec: Today, Tasks and Diary, ticking a task, Home's μx widgets. Next: the tablet pass in both orientations, then switching the launcher to the Mux API once it is live.
-- Step 9, started 16 Dec: the Onyx SDK. The refresh mode button is built; Tune, Light and Clean leave the rail (owner, 17 Dec). Still waiting: the `eink` refresh settings (a full refresh every so many page turns and on return) and the app icon matcher, which needs the Tabler and Phosphor sets bundled in the app.
+- Step 7, started 16 Dec: Today, Tasks and Diary, ticking a task, Home's μx widgets. The owner has seen the screens in both orientations. Next: try the controls on the tablet, then switch the launcher to the Mux API once it is live.
+- Step 9, started 16 Dec: the Onyx SDK. The refresh modes and light presets are rail menus (17 Dec); Tune, Light and Clean left the rail. Still waiting: the `eink` refresh settings (a full refresh every so many page turns and on return) and the app icon matcher, which needs the Tabler and Phosphor sets bundled in the app.
 - Step 10, started 17 Dec: the diary page written with the pen. Next: try it on the tablet; then, if it works, export to PNG or PDF, more than one page a day, and pressure in the line.
-- Step 11, in progress 17 Dec: the rail changes and the Boox calendar memo.
+- Step 11, 17 Dec: the rail menus and shortcuts are built; try them on the tablet. Still open: the Boox calendar memo's strokes and a Claude page.
 - Step 12: make the launcher the Home app, then test a reboot and the Home button on the Boox taskbar.
 
 Treat this order as a starting point. The owner decides.

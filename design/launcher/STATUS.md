@@ -8,16 +8,16 @@ Each feature is marked with what is known about it on the tablet:
 - **Installed**: it is on the tablet, but nobody has tried it there.
 - **Not installed**: it is in the code only.
 
-The tablet has the build of `e4b644b`, installed on 17 Dec 2026 at 14:54. On the evening of 16 Dec the owner sent screenshots of Home, Today, Tasks, Diary and New notebook in both orientations; those screens count as seen. Controls that need a tap, a key or a setting change have not been tried unless marked.
+The tablet has the build of `65dc45f`, installed on 17 Dec 2026 at 15:17. On the evening of 16 Dec the owner sent screenshots of Home, Today, Tasks, Diary and New notebook in both portrait and landscape; those screens count as seen, as they were then. Controls that need a tap, a key or a setting change have not been tried unless marked.
 
 ## In progress on 17 Dec 2026
 
-These were being built when this file was written, in the afternoon chat of 17 Dec. They are not committed yet.
+From the afternoon chat of 17 Dec.
 
-- **Rail changes, asked for by the owner at 15:05.** Built and installed at 15:17 (see "Rail and paging" under Done). Not built: the EinkWise panel's own choices (HD, Speed, Smooth, the colour modes, high contrast), and a screen that lists an app's openable activities; a shortcut to one is added by hand in `config.yaml`.
+- **Rail changes, asked for by the owner at 15:05.** Built and installed at 15:17 (`65dc45f`; see "Rail and paging" under Done). Not built: the EinkWise panel's own choices (HD, Speed, Smooth, the colour modes, high contrast), and a screen that lists an app's openable activities; a shortcut to one is added by hand in `config.yaml`.
 - **A launcher API in Mux.** The owner decided at 14:58 that the launcher stays Mux's native client on the tablet, rather than a separate Mux app, and asked for a read and write API in Mux. It is written on a branch in Mux's own repository: one snapshot read (the day, the coming days, counts, picks and every list), done, reopen, pick and unpick for an item, and capture to the Inbox. It is not deployed and has never run, because Claude was not allowed to restart Mux. The launcher still reads the old routes. Claude wrote a prompt for a session in the Mux repository that reviews, deploys and tests it. There is no device token: sign-in stays the form and the session cookie.
-- **The Boox calendar memo.** It lives in the Boox calendar app, not in Notes, as one record a day. The launcher can read the records through that app's provider, which needs no permission. Whether the strokes can be read or written is not known yet. If they can, the memo could be the one home for the diary.
-- **A Claude page.** Claude and Claude Duet are both on the tablet. A page could open either app, send them a diary page, a notebook or text, hold pinned links, and later host their widgets and list their notifications. Neither app lets another app read its chats.
+- **The Boox calendar memo.** It lives in the Boox calendar app, not in Notes, as one record a day. The rail's Memo button opens that app. The launcher can read the records through that app's provider, which needs no permission. Whether the strokes can be read or written is not known yet. If they can, the memo could be the one home for the diary.
+- **A Claude page.** The rail has Claude and Duet menus. A full page could also send them a diary page, a notebook or text, host their widgets and list their notifications. Neither app lets another app read its chats. Not built.
 
 ## Done
 
@@ -106,12 +106,29 @@ These were being built when this file was written, in the afternoon chat of 17 D
 - Never guess an intent key or URI: read the documents or the decompiled code (14 Dec).
 - The design README records the device measurements, the Notes routes, the Mux integration as built and the Onyx SDK wiring.
 
+## Where things are in the code
+
+Paths are under `app/src/main/kotlin/com/tifunction/xo/muxlauncher/`.
+
+- **Frame and navigation.** Every screen shares `ui/screen/LauncherFrame.kt`: the header, the rail, and the content area from row 8. Screens the rail has no button for open through `ui/screen/Navigator.kt`; Back closes them. The rail's Back and Next, the volume keys (`paging.volume_keys`) and the swipe (`paging.swipe`) turn the screen's main list through `ui/screen/RailPaging.kt`; `paging.wrap` applies to them and to the view pagers.
+- **Type.** `ui/type/LauncherType.kt`, with the font in `app/src/main/assets/fonts/`.
+- **Header.** `ui/home/HeaderRun.kt` packs the run to the right (a pure, tested function). `ui/home/FramedHeader.kt` is the framed style and `LightHeader.kt` the band. The next, notebook, tasks and sync items come from `ui/home/HeaderSources.kt`; tasks and sync are left out when Mux is off or not set up. With every item built the framed run is too wide, so the rule that drops items from the left after the date drops next in portrait and the notebook in landscape. Wi-Fi uses `ACCESS_WIFI_STATE` and `ACCESS_NETWORK_STATE`, which do not ask the owner. The micro sign's weight is `logo.mu_weight`.
+- **Search.** `search/Search.kt` (tested) and `ui/search/SearchScreen.kt`. Every word must match; a label that starts with the query comes first.
+- **Notebooks.** `ui/home/NotebooksView.kt` and `notes/`. `notebooks.default_tab` picks the first tab.
+- **New notebook.** `ui/newnotebook`. Pen, Text and Infinite in the New group open it; Quick makes a notebook at once, and `name_builder: false` makes every button act like Quick. `notes/NameBuilder.kt` drops unpicked levels and fills `{n:02}` with the next free number in the folder. A notebook is filed in the Notes folder at Area / Topic when that folder exists, and in the root folder when it does not, because the launcher cannot make Notes folders. Typed entries (`allow_new_on_screen`) and Recent names are kept by `notes/NameMemory.kt`. After create can only open Notes, because the only create route opens Notes' own screen.
+- **Apps.** `apps/AppGroups.kt` sorts the apps into the groups in `config.yaml`: members first, then the rules in order, then the rest group. Each group is cut to `rows_portrait` or `rows_landscape`, and `group_order_when_cut` decides what a cut group shows first. `apps/AppOrder.kt` keeps the launcher's own count of apps opened from it, since Android's usage figures need a permission granted by hand. `apps/AppPins.kt` holds pins made by press and hold (`pen.hold_action`, after `pen.hold_ms`). `ui/apps/AppsScreen.kt` is All apps.
+- **μx.** `mux/`. Sign-in makes one attempt per tap and never retries, since three wrong passwords lock the account. Ticking uses the routes under `actions` in `mux.local.yaml`; kinds in `mux.no_tick_kinds` cannot be ticked, and when Mux says no, the view title says why. Without the routes under `today` in `mux.local.yaml`, Day, Tomorrow and Coming are made from the lists instead. `mux.sync_on_wake` and `paging.tasks_per_page` are read. Home's canvas is `ui/home/HomeCanvas.kt`; in landscape it starts right of the apps column (`HomeBody.apps`).
+- **Diary.** `ui/diary`. The pen page is `ui/diary/InkView.kt`; strokes are kept by `ink/Ink.kt` and `ink/InkStore.kt`. `diary.write_in: notes` brings back the Notes thumbnail and Write button, and `diary.notebook_pattern` names the Notes notebooks.
+- **Colour.** `settings/Palette.kt` turns a swatch name into the colour to draw, and `ui/LauncherColours.kt` holds the colours components use. The settings that name a swatch are `colours.ink`, `colours.paper`, `look.accent`, `header.divider_colour` (storm ash), `header.rule_colour` (cloud steel), `grid.overlay_colour` and `logo.ink` in `type.yaml`. Loading stops on a name that is not a swatch. The table and rules are under "Colour" in the design README.
+- **Icons.** `ui/icons/`. `icons.set` picks Tabler or Phosphor; `icons.phosphor_weight` has regular, bold and fill in `tools/icons.json` (thin, light and duotone draw as regular).
+- **Onyx SDK.** `eink/Onyx.kt`, and `LauncherApp.kt` for the start-up calls. Shortcuts run through `shortcuts/ShortcutRunner.kt`; the rail menus are `ui/home/RailMenu.kt`.
+
 ## Left to do
 
 In a suggested order. The owner decides.
 
-1. **Finish the rail changes in progress** (see above), then install and check them.
-2. **Try the 17 Dec build on the tablet**: the refresh mode button and the pen diary page (checks under "Your to-dos").
+1. **Try the 17 Dec build on the tablet**: the rail menus and shortcuts, and the pen diary page (checks under "Your to-dos" and "Rail and paging").
+2. **The calendar memo and the Claude page** (see "In progress").
 3. **Make the launcher the Home app**, then test a reboot and the Home button on the Boox taskbar. Other Boox launchers warn that a firmware update can reset the choice.
 4. **The tablet pass of the 16 Dec work, in both orientations** (checks under "Your to-dos").
 5. **Mux API**: deploy and test it in Mux, then switch the launcher to the snapshot, the item actions and capture. That unblocks a capture field and the Inbox widgets.
@@ -143,7 +160,7 @@ In a suggested order. The owner decides.
     - No arm64-v8a ABI filter yet.
     - The SDK and `mmkv` come over plain HTTP from Boox's server, an accepted risk.
     - The pen SDK took the debug APK from 30 MB to 53 MB.
-16. **Settings loaded and not read**: the keys for the earlier boards (`home.concept`, `home.blocks`, `look.theme`, `look.units_*`, `look.invert_selected`, `type`, `size.chrome_scale`, `status.layout`, `status.date_rows`, `status.clock_refresh`), `home.orientation`, `size.touch_min`, `look.rail_width_dp`, the `eink` refresh keys, `pen.side_button`, `pen.hover_preview`, `notebooks.source`, `notebooks.export_folder`, `notebooks.new_note_template`, `mux.mode`, `mux.panels`, `mux.capture`, `mux.web_contrast`, `mux.offline: hide` and `mux.url`.
+16. **Settings loaded and not read**: the keys for the earlier boards (`home.concept`, `home.blocks`, `look.theme`, `look.units_*`, `look.invert_selected`, `type`, `size.chrome_scale`, `status.layout`, `status.date_rows`, `status.clock_refresh`), `home.orientation`, `size.touch_min`, `look.rail_width_dp`, `eink.full_refresh_every`, `eink.full_refresh_on_return`, `eink.typing_refresh`, `eink.animations`, `pen.side_button`, `pen.hover_preview`, `notebooks.source`, `notebooks.export_folder`, `notebooks.new_note_template`, `mux.mode`, `mux.panels`, `mux.capture`, `mux.web_contrast`, `mux.offline: hide` and `mux.url`.
 
 ## Suggestions for improvement
 
@@ -206,7 +223,7 @@ From the review of the owner's screenshots on 16 Dec, the colour review, the loo
 
 ### On the tablet, in both orientations
 
-- **Refresh mode button**: each mode acts, the five names match the E-Ink Centre's, and the mode survives leaving and returning to the launcher. If a button seems to do nothing, logcat with the tag `Onyx` shows why.
+- **Rail menus**: each Refresh mode acts, the five names match the E-Ink Centre's, and the mode survives leaving and returning to the launcher. Then the other menus, as listed under "Rail and paging". Run `make grant-secure-settings` once first, or Wireless debugging opens Developer options. If an Onyx call seems to do nothing, logcat with the tag `Onyx` shows why.
 - **Diary pen**:
   - the pen writes without lag;
   - the line stays the same after you lift the pen;
@@ -220,7 +237,7 @@ From the review of the owner's screenshots on 16 Dec, the colour review, the loo
 - **New notebook**: make one with Create, then see it under Recent names and tap it; the New row for typing an entry (on the lists' second page).
 - **Tasks**: tick a throwaway task, check it closed in μx, then tap again to reopen it, before ticking a real one.
 - **Colour**: whether carbon ink text (#191919) reads as black, the header slashes, the black accent buttons and the strip under the taskbar; then a grey with `tint_greys: true`.
-- **Today, Tasks and Diary in landscape**, and Diary again now that it holds the pen page.
+- **Diary in both orientations again**, now that it holds the pen page.
 - **Make the launcher the Home app** (Settings > Home app), then reboot, and press the Home button on the Boox taskbar.
 - **Exclude the launcher from App Freeze and background management**, so Home brings back the running launcher and frozen apps do not vanish from its lists.
 - **Delete the "launcher-test" notebook** in Notes, left from the 14 Dec route test.
@@ -292,6 +309,6 @@ Times are AWST.
 | 25675be3 | 16 Dec 17:20 to 22:59 | The rest of the work unattended, adb reconnects, the Cloudflare finding, the install |
 | ada8fbe0 | 16 Dec 22:28 to 23:06 | The colour system, with a three-angle review |
 | 77710297 | 16 Dec 23:08 to 17 Dec 07:24 | Critical review, UI and UX suggestions, Onyx SDK research, the Onyx rail buttons and the pen diary |
-| d8b266f9 | 17 Dec from 14:51 | Mux app or native client, the calendar memo, a Claude page, the Mux API, the rail changes (in progress) |
+| d8b266f9 | 17 Dec from 14:51 | Mux app or native client, the calendar memo, a Claude page, the Mux API, the rail menus and shortcuts (`65dc45f`) |
 
 The claude.ai chats that built the canvas could not be read from here. Their results are in PRs #1, #2, #4, #10 and #11 and in the design README.
