@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
@@ -249,6 +250,55 @@ class MuxStore(private val filesDir: File) {
                 Log.w(TAG, "Tick on $id not sent: ${answer.why}")
                 notice = if (answer.refused) "tick_refused" else "tick_offline"
             }
+        }
+    }
+
+    /** True when mux.local.yaml names the route that makes a new item, and the launcher is signed in. */
+    val canCreate: Boolean
+        get() = local?.actions?.create?.isNotEmpty() == true && status != MuxStatus.SignedOut && status != MuxStatus.NotSetUp
+
+    /** True when mux.local.yaml names the route that adds a line to the Inbox, and the launcher is signed in. */
+    val canCapture: Boolean
+        get() = local?.actions?.capture?.isNotEmpty() == true && status != MuxStatus.SignedOut && status != MuxStatus.NotSetUp
+
+    /**
+     * Makes a task in Mux called [title], due on [due] (or with no date) and picked for today
+     * when [pick] is on. One request, never repeated by itself, so a slow network cannot make
+     * the task twice. A sync follows, so the new task shows in the lists.
+     */
+    suspend fun addTask(title: String, due: LocalDate?, pick: Boolean): AddResult {
+        val local = local ?: return AddResult.Offline
+        if (!canCreate) return AddResult.Offline
+        val fields = newTaskFields(title, due, pick, LocalDate.now(), local.actions.createBody)
+        return afterAdd(send(local) { client, cookie -> client.postJson(local.actions.create, cookie, fields) })
+    }
+
+    /** Adds [text] as a line in Mux's Inbox, to be sorted there later. Like [addTask], one request and then a sync. */
+    suspend fun capture(text: String): AddResult {
+        val local = local ?: return AddResult.Offline
+        if (!canCapture) return AddResult.Offline
+        return afterAdd(send(local) { client, cookie -> client.postJson(local.actions.capture, cookie, mapOf("text" to text.trim())) })
+    }
+
+    // One request with the saved session, off the main thread.
+    private suspend fun send(local: MuxLocal, call: (MuxClient, String) -> MuxAnswer): MuxAnswer = withContext(Dispatchers.IO) {
+        val cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return@withContext MuxAnswer.SignedOut
+        call(MuxClient(local), cookie)
+    }
+
+    private suspend fun afterAdd(answer: MuxAnswer): AddResult = when (answer) {
+        is MuxAnswer.Ok -> {
+            sync()
+            AddResult.Added
+        }
+        MuxAnswer.SignedOut -> {
+            withContext(Dispatchers.IO) { sessionFile.delete() }
+            status = MuxStatus.SignedOut
+            AddResult.SignedOut
+        }
+        is MuxAnswer.Failed -> {
+            Log.w(TAG, "New item not added: ${answer.why}")
+            if (answer.refused) AddResult.Refused(muxDetail(answer.why)) else AddResult.Offline
         }
     }
 

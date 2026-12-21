@@ -277,7 +277,11 @@ launcher:
   #                 once from a computer (make grant-secure-settings); without it, runs "fallback"
   #   light         a front light preset (eink.front_light.presets), or custom, or off
   #   refresh       sets this app's refresh mode
-  #   screen        a launcher screen: apps (every app) or pinned (the pinned apps)
+  #   screen        a launcher screen: apps (every app), pinned (the pinned apps), new_task
+  #                 (a new task in μx), capture (a line for μx's Inbox), new_notebook (the New
+  #                 notebook screen), quick_notebook (a Quick notebook at once) or diary
+  #   calendar_event  the calendar app's own screen for a new event (Android's documented
+  #                 insert route; the owner saves the event there)
   # Every package, activity, action and id below was read from the app's own manifest or
   # shortcut list on the tablet (17 Dec 2026), not guessed. A firmware or app update can change them.
   shortcuts:
@@ -305,6 +309,13 @@ launcher:
     wireless_debugging: { open: "global_setting", setting: "adb_wifi_enabled", fallback: "developer_options" }
     shizuku: { open: "app", package: "af.shizuku.plus.api" }
     shizuku_start: { open: "broadcast", package: "af.shizuku.plus.api", receiver: "af.shizuku.manager.receiver.ManualStartReceiver", action: "af.shizuku.plus.api.START" }
+    # The New menu (21 Dec 2026), which the New button at the foot of the rail opens (rail.new_button).
+    new_task: { open: "screen", screen: "new_task" }
+    capture_inbox: { open: "screen", screen: "capture" }
+    new_notebook: { open: "screen", screen: "new_notebook" }
+    quick_notebook: { open: "screen", screen: "quick_notebook" }
+    new_event: { open: "calendar_event" }
+    diary_page: { open: "screen", screen: "diary" }
     naviball:
       open: "switch"
       setting: "floating_button_status_key"
@@ -344,6 +355,10 @@ launcher:
       duet: { icon: "microphone", items: ["duet_open", "duet_text", "duet_talk"] }
       apps: { icon: "apps", items: ["apps_pinned", "apps_all"] }
       tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options"] }
+      new: { icon: "new", items: ["new_task", "capture_inbox", "new_notebook", "quick_notebook", "new_event", "diary_page"] }
+    # What the New button at the foot of the rail opens: a menu or a shortcut by its key.
+    # "" opens the New notebook screen, as before 21 Dec 2026.
+    new_button: "new"
 
   # ------------------------------------------------------------------ pen
   pen:

@@ -60,7 +60,16 @@ fun rememberShortcutRunner(): RailShortcuts {
     return remember(env.settings, navigator) {
         val launcher = env.settings.launcher
         val runner = ShortcutRunner(context.applicationContext, launcher.shortcuts, launcher.eink.frontLight.presets) { screen ->
-            navigator.open(ExtraScreen.Apps(if (screen == "pinned") ExtraScreen.Apps.PINNED else null))
+            when (screen) {
+                "pinned" -> navigator.open(ExtraScreen.Apps(ExtraScreen.Apps.PINNED))
+                "apps" -> navigator.open(ExtraScreen.Apps(null))
+                "new_task" -> navigator.open(ExtraScreen.NewTask(inbox = false))
+                "capture" -> navigator.open(ExtraScreen.NewTask(inbox = true))
+                "new_notebook" -> navigator.open(ExtraScreen.NewNotebook("pen"))
+                // The Notes app is started from this activity, so it opens over the launcher.
+                "quick_notebook" -> context.startQuickNotebook(env.settings.taxonomy)
+                "diary" -> navigator.go(RailScreen.Diary)
+            }
         }
         RailShortcuts(runner, launcher.shortcuts, { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }, env.settings.text)
     }

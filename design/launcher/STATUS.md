@@ -59,6 +59,7 @@ From the afternoon chat of 17 Dec.
 - Four places: Home, Today, Tasks and Diary, with one shared frame for every screen (`dfcf009`). Seen.
 - Back and Next turn the screen's main list, with a real page count; the volume keys turn the same page; a sideways swipe of three cells turns it when `paging.swipe` is on (`2260719`, `5f05e77`). Installed.
 - New note opens New notebook as Pen, or makes a Quick notebook. Seen.
+- New menu, 21 Dec: the New button at the foot of the rail is labelled New and opens a menu (`launcher.rail.new_button: "new"`; `""` brings back New notebook): Task, Inbox line, Notebook, Quick note, Event and Diary page. Task and Inbox line open the New task screen (`ui/newtask/NewTaskScreen.kt`): a title typed with the keyboard, Task or Inbox, a due day (no date, today, tomorrow, next Monday) and Pick for today; Add sends one request, clears the field for the next one, and says what happened. A task goes to the tracker's own create route as `kind: task`; an Inbox line to the launcher API's capture route. Both routes are new keys under `actions` in `mux.local.yaml` (`create`, `create_body`, `capture`), read in Mux's code over ssh, not guessed. Event opens the calendar app's new event screen with Android's documented insert intent; on the tablet that is Google Calendar. `mux/NewTask.kt` is tested. Installed with `mux.local.yaml` pushed; nothing has been sent to μx, by Claude or the owner.
 - The top of the rail is a list in `config.yaml` (`launcher.rail.top`) of menus and shortcuts, built on 17 Dec in place of Tune, Light, the refresh mode button and Clean. Light (Bright, Soft, Custom, Off), Refresh (the five SDK modes), Memo (the Boox calendar memo), Claude (open, New chat, Artifacts, Code, Usage), Duet (open, Text Claude, Talk to Claude), Apps (Pinned apps, All apps) and Tools (Wireless debugging, Start Shizuku, Open Shizuku, NaviBall, Developer options). A menu opens beside its button; a row runs a shortcut. The apps screen has a Pinned tab. `shortcuts/ShortcutRunner.kt`, `ui/home/RailMenu.kt`, `settings/RailCheck.kt` (tested). The kinds of shortcut and where each value was read from are under "Rail menus and shortcuts" in the design README. Installed, not tried: no menu has been opened on the tablet, by the owner or by Claude. The NaviBall actions were tried with `adb` and work.
 - To check on the tablet: each menu opens beside its button in both orientations and closes on a tap outside; Bright and Soft give a sensible light (their values are the launcher's own, in `eink.front_light.presets`); Start Shizuku starts it; the Claude links land on the right screens; Text Claude and Talk to Claude open Duet only, until the launcher is the Home app. Wireless debugging opens Developer options until `make grant-secure-settings` is run once.
 
@@ -93,7 +94,7 @@ From the afternoon chat of 17 Dec.
 ### Diary
 
 - The Diary screen: today's page on the left, the week's events on the right, a month that marks written days, and Entries (`7c11e53`). Seen in both orientations before the pen page.
-- Writing the page in the launcher with the pen (`e4b644b`, `diary.write_in: launcher`): `TouchHelper` from `onyxsdk-pen` 1.5.9 on a SurfaceView, falling back to ordinary stylus events. Undo, Clear (two taps), Today and Notes; the eraser end takes whole strokes. One plain-text file a day in the app's own folder. Installed, not tried: there are no diary files on the tablet yet.
+- Writing the page in the launcher with the pen (`e4b644b`, `diary.write_in: launcher`): `TouchHelper` from `onyxsdk-pen` 1.5.9 on a SurfaceView, falling back to ordinary stylus events. Undo, Clear (two taps), Today and Notes; the eraser end takes whole strokes. One plain-text file a day in the app's own folder. Tried by the owner on 21 Dec: the pen writes, and Undo and Clear work. Not yet reported: whether the clock still changes while the page is up, lag, and a page read in the other orientation.
 
 ### Colour and icons
 
@@ -229,12 +230,11 @@ From the review of the owner's screenshots on 16 Dec, the colour review, the loo
 ### On the tablet, in both orientations
 
 - **Rail menus**: each Refresh mode acts, the five names match the E-Ink Centre's, and the mode survives leaving and returning to the launcher. Then the other menus, as listed under "Rail and paging". Run `make grant-secure-settings` once first, or Wireless debugging opens Developer options. If an Onyx call seems to do nothing, logcat with the tag `Onyx` shows why.
-- **Diary pen**:
-  - the pen writes without lag;
-  - the line stays the same after you lift the pen;
+- **Diary pen** (writing, Undo and Clear work, 21 Dec):
   - the clock, buttons and rail still update while the page is up;
-  - Undo and Clear show at once;
+  - no lag, and the line stays the same after you lift the pen;
   - a page written in portrait reads properly in landscape.
+- **New menu** (the New button at the foot of the rail): add a throwaway task with a due day and Pick for today, check it in μx and that it shows in the launcher's lists after the sync; add a throwaway Inbox line; then Notebook, Quick note, Event (opens Google Calendar's new event screen) and Diary page. Check the menu sits beside the button in both orientations.
 - **Header**: the last notebook opens on a tap; the sync item; the mAh figure against "Charge counter" in `adb shell dumpsys battery`; turn Wi-Fi and Bluetooth off and on and watch the items follow.
 - **Search**: notebooks on the left, apps on the right; opening a result or Back clears it.
 - **Rail**: Back, Next and the count; the volume keys; a sideways swipe (turn `paging.swipe` on first).

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.net.Uri
 import android.os.Process
+import android.provider.CalendarContract
 import android.provider.Settings
 import android.util.Log
 import com.tifunction.xo.muxlauncher.eink.Onyx
@@ -24,7 +25,7 @@ class ShortcutRunner(
     private val context: Context,
     private val shortcuts: Map<String, Shortcut>,
     private val presets: Map<String, LightPreset>,
-    // Opens a launcher screen by its name in config.yaml (apps, pinned).
+    // Opens a launcher screen by its name in config.yaml (see shortcutScreens in RailCheck.kt).
     private val openScreen: (String) -> Unit,
 ) {
     /** Runs [shortcut]. False when it could not be run. */
@@ -40,6 +41,9 @@ class ShortcutRunner(
             "light" -> light(shortcut.preset)
             "refresh" -> Onyx.setRefreshMode(shortcut.mode)
             "screen" -> openScreen(shortcut.screen)
+            // The calendar app's own new event screen. Android's documented way to add an
+            // event without the permission to write the calendar: the owner saves it there.
+            "calendar_event" -> start(Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI))
             else -> error("No shortcut kind called ${shortcut.open}")
         }
         true

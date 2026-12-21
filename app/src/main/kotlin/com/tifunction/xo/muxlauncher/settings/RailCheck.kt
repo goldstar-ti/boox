@@ -15,13 +15,18 @@ val shortcutKinds: Map<String, (Shortcut) -> List<String>> = mapOf(
     "light" to { s -> listOf(s.preset) },
     "refresh" to { s -> listOf(s.mode) },
     "screen" to { s -> listOf(s.screen) },
+    "calendar_event" to { _ -> emptyList() },
 )
 
 /** Where the rail's first button may start (config.yaml rail.start). */
 val railStarts = listOf("strips", "title")
 
-/** The launcher screens a "screen" shortcut can open. */
-val shortcutScreens = listOf("apps", "pinned")
+/**
+ * The launcher screens a "screen" shortcut can open: all apps, the pinned apps, a new task
+ * in μx, a line for μx's Inbox, the New notebook screen (as a pen notebook), a Quick
+ * notebook made at once, and the Diary screen.
+ */
+val shortcutScreens = listOf("apps", "pinned", "new_task", "capture", "new_notebook", "quick_notebook", "diary")
 
 /**
  * Checks the shortcuts and the rail's menus as the files load, the same way an unknown key
@@ -65,6 +70,10 @@ fun checkRail(settings: Settings) {
         val icon = requireNotNull(rail.icons[key]) { "launcher.rail.icons has no icon for $key, which stands on the rail" }
         require(icon in ChromeIcons.tabler) { "launcher.rail.icons.$key: no icon called $icon" }
         require("${key}_short" in text.keys("shortcuts")) { "text.yaml shortcuts has no ${key}_short, the short name for the rail" }
+    }
+    // The New button at the foot of the rail: a menu, a shortcut, or "" for the New notebook screen.
+    require(rail.newButton.isEmpty() || rail.newButton in rail.menus || rail.newButton in shortcuts) {
+        "launcher.rail.new_button: \"${rail.newButton}\" is neither a menu nor a shortcut"
     }
     require(rail.start in railStarts) { "launcher.rail.start is \"${rail.start}\", which is not one of $railStarts" }
     require(rail.menuWidth > 0 && rail.menuRow > 0 && rail.menuTitle > 0) { "launcher.rail: menu_width, menu_row and menu_title must be more than 0" }

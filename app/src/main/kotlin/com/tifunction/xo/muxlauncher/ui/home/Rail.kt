@@ -44,8 +44,9 @@ import com.tifunction.xo.muxlauncher.ui.widgets.tap
  * rail (RailMenuPanel, drawn by LauncherFrame so it lies over the screen); a shortcut button
  * runs its shortcut. The screen buttons switch screens through [onSelect]. Back and Next
  * turn the page of the screen's main list, and the count between them is that list's (see
- * RailPaging). New note opens the New notebook screen, or makes a Quick notebook when the
- * name builder is off.
+ * RailPaging). New opens what config.yaml rail.new_button names (the New menu: a task, an
+ * Inbox line, a notebook, an event); left empty, it opens the New notebook screen, or makes
+ * a Quick notebook when the name builder is off.
  */
 @Composable
 fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifier = Modifier) {
@@ -136,21 +137,27 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
         // The accent button is 5 cells tall.
         RailButton(
             icon = "new",
-            label = text.get("rail", "new_note_short"),
-            description = text.get("rail", "new_note"),
+            label = text.get("rail", if (rail.newButton.isEmpty()) "new_note_short" else "new_short"),
+            description = text.get("rail", if (rail.newButton.isEmpty()) "new_note" else "new_long"),
             heightCells = env.settings.grid.rail.newNote[1],
             background = env.colours.accent,
             foreground = env.colours.onAccent,
             onClick = {
-                if (env.settings.launcher.notebooks.nameBuilder) {
-                    navigator.open(ExtraScreen.NewNotebook("pen"))
-                } else {
-                    context.startQuickNotebook(env.settings.taxonomy)
+                when {
+                    // The menu opens beside the button: its place is past the last top button,
+                    // and the panel is kept above the screen's last row (menuFirstRow).
+                    rail.newButton in rail.menus -> navigator.toggleMenu(rail.newButton, NEW_BUTTON_PLACE)
+                    rail.newButton.isNotEmpty() -> runner.runAndSay(rail.newButton)
+                    env.settings.launcher.notebooks.nameBuilder -> navigator.open(ExtraScreen.NewNotebook("pen"))
+                    else -> context.startQuickNotebook(env.settings.taxonomy)
                 }
             },
         )
     }
 }
+
+// A place far down the rail, for the New button's menu: the panel then sits at the foot of the screen, beside the button.
+private const val NEW_BUTTON_PLACE = 99
 
 /** The screens the rail switches between, in rail order, with their icon and text.yaml key. */
 enum class RailScreen(val icon: String, val textKey: String) {

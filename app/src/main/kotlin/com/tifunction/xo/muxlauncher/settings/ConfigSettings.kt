@@ -263,6 +263,9 @@ data class RailMenus(
     val menuTitleColour: String,
     val icons: Map<String, String> = emptyMap(),
     val menus: Map<String, RailMenu>,
+    // What the New button at the foot of the rail opens: a menu, a shortcut, or "" for the
+    // New notebook screen (or a Quick notebook when the name builder is off).
+    val newButton: String = "",
 )
 
 @Serializable
