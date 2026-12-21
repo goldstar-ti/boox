@@ -8,7 +8,7 @@ Each feature is marked with what is known about it on the tablet:
 - **Installed**: it is on the tablet, but nobody has tried it there.
 - **Not installed**: it is in the code only.
 
-The tablet has the build of `65dc45f`, installed on 17 Dec 2026 at 15:17. On the evening of 16 Dec the owner sent screenshots of Home, Today, Tasks, Diary and New notebook in both portrait and landscape; those screens count as seen, as they were then. Controls that need a tap, a key or a setting change have not been tried unless marked.
+The tablet has the build of `29bcdba`, installed by the owner with `make push` on 21 Dec 2026 at 09:04, with the secure-settings grant given the same morning. On the evening of 16 Dec the owner sent screenshots of Home, Today, Tasks, Diary and New notebook in both portrait and landscape; those screens count as seen, as they were then. Controls that need a tap, a key or a setting change have not been tried unless marked.
 
 ## In progress on 17 Dec 2026
 
