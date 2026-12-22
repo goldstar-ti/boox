@@ -93,7 +93,7 @@ fun Widget(
     // The border goes down each side and along the bottom, inside the widget's own cells, over
     // the rows so a row's own background does not hide it. A black strip closes the top; with
     // an open header or none the border closes it too.
-    val edged = look.border?.let { modifier.ruleEdges(it, ink, top = look.header != "strip") } ?: modifier
+    val edged = look.border?.let { modifier.ruleEdges(it, look.borderColour ?: ink, top = look.header != "strip") } ?: modifier
     Column(edged) {
         WidgetHeader(title, right, look, onStrip)
 

@@ -63,6 +63,9 @@ class Navigator {
     /** True while the dashboard on screen is being edited. */
     var editing by mutableStateOf(false)
 
+    /** True while the dashboard is edited full screen, with no header and no rail. Kept until the launcher restarts. */
+    var editFullScreen by mutableStateOf(false)
+
     /** The dashboard the Boards screen shows, by id. Empty shows the first. */
     var board by mutableStateOf("")
 

@@ -85,10 +85,10 @@ data class DashboardConfig(
     val style: DashboardStyleConfig,
     val lineWidths: List<Int>,
     val insets: List<Double>,
-    val paddings: List<Double>,
     val panel: DashboardPanelConfig,
     val widgets: Map<String, WidgetSizeConfig>,
     val pageWide: Int,
+    val dateLines: DateLinesConfig,
     val timeline: TimelineConfig,
     // The μx list each D board widget shows unless its own List option says otherwise, by widget kind.
     val lists: Map<String, String>,
@@ -98,6 +98,16 @@ data class DashboardConfig(
     // What each status button runs (wifi, bluetooth, light): a rail menu or a shortcut, by key.
     val statusButtons: Map<String, String>,
     val wheel: WheelConfig,
+)
+
+/** The Date widget's own lines: how many, the type roles and weights offered, and the lines a new one starts with. */
+@Serializable
+data class DateLinesConfig(
+    val max: Int,
+    val roles: Map<String, Double>,
+    val fill: Double,
+    val weights: List<Int>,
+    val start: List<com.tifunction.xo.muxlauncher.dashboard.DateLine>,
 )
 
 /**
@@ -136,6 +146,7 @@ data class DashboardPanelConfig(
 @Serializable
 data class ControlsConfig(
     val opacity: SliderConfig,
+    val padding: SliderConfig,
 )
 
 // A slider's range, the step it lands on, and how far minus and plus move it.
@@ -374,6 +385,8 @@ data class FrontLightConfig(
     val remember: Boolean,
     // The Light menu's presets by name (bright, soft).
     val presets: Map<String, LightPreset>,
+    // How far, in points of 0 to 100, the tablet's brightness and warmth may be from a preset for the Light button to name it.
+    val matchWithin: Int,
 )
 
 /** A front light setting: [brightness] and [warmth] from 0 to 100, as a share of what the tablet allows. */

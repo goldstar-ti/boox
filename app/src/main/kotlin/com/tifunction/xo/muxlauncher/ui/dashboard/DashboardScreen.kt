@@ -28,6 +28,7 @@ import com.tifunction.xo.muxlauncher.dashboard.homePlacements
 import com.tifunction.xo.muxlauncher.pattern.patternLook
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.ui.LText
+import com.tifunction.xo.muxlauncher.ui.ruleEdges
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.CellGrid
 import com.tifunction.xo.muxlauncher.ui.grid.cell
@@ -42,6 +43,7 @@ import com.tifunction.xo.muxlauncher.ui.widgets.TabButton
 import com.tifunction.xo.muxlauncher.ui.widgets.pickerCells
 import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.longPress
+import com.tifunction.xo.muxlauncher.ui.widgets.swatchColour
 import com.tifunction.xo.muxlauncher.ui.widgets.widgetLook
 
 /**
@@ -198,7 +200,10 @@ fun DashboardBody(dashboard: Dashboard, area: ScreenArea, home: Boolean, preset:
     val shown = drawable(placements, Area(area.columns, area.rows)) { minSize(settings, it) }
 
     // The dashboard's background pattern, drawn first so everything lies over it.
+    // The dashboard's colour lies under its pattern (owner, 22 Dec 2026).
     val background = patternLook(dashboard.background, settings, env.cellPx, underText = false, onInk = false)
+    val fill = swatchColour(dashboard.fill, settings)
+    fill?.let { Box(Modifier.cell(area.firstColumn, area.firstRow, area.columns, area.rows).background(it)) }
     DashboardBackground(area, background)
 
     // Press and hold an empty cell to edit. Drawn first, so the widgets lie over it and keep their own taps.
@@ -232,13 +237,19 @@ fun DashboardBody(dashboard: Dashboard, area: ScreenArea, home: Boolean, preset:
                     // Tone ink: the widget's cells are filled with ink, and the widget is drawn with
                     // ink and paper swapped, a cell in from each side when it is wide enough to spare them.
                     .then(if (ink) Modifier.background(env.colours.ink) else Modifier)
+                    // The colour the owner chose behind the widget, over the ink of tone ink.
+                    .then(look.fill?.let { Modifier.background(it) } ?: Modifier)
+                    // Tone ink: the border goes round the ink block, not a cell inside it, in the
+                    // colour chosen for it, else the ink, so by default the block is its own edge.
+                    .then(if (ink && p.widget !in selfFramedKinds) look.border?.let { Modifier.ruleEdges(it, look.borderColour ?: env.colours.ink, top = true) } ?: Modifier else Modifier)
                     .then(if (p.widget in noLongPressKinds) Modifier else Modifier.longPress { navigator.editWidget(p.id) }),
             ) {
                 CellGrid(env.cellPx, Modifier.fillMaxSize(), mirrored = mirrored) {
                     val inset = if (ink && p.width - 2 >= minSize(settings, p.widget).width) 1 else 0
-                    val spot = WidgetSpot(p, 1 + inset, 1, p.width - 2 * inset, p.height, landscape, look, originColumn = column - 1, originRow = row - 1)
-                    CompositionLocalProvider(LocalLauncher provides if (ink) inverted else env, LocalWidgetLook provides look) {
-                        WidgetBackdrop(spot, overBackground = background != null)
+                    val inner = if (ink && p.widget !in selfFramedKinds) look.withoutBorder() else look
+                    val spot = WidgetSpot(p, 1 + inset, 1, p.width - 2 * inset, p.height, landscape, inner, originColumn = column - 1, originRow = row - 1)
+                    CompositionLocalProvider(LocalLauncher provides if (ink) inverted else env, LocalWidgetLook provides inner) {
+                        WidgetBackdrop(spot, overBackground = (background != null || fill != null) && look.fill == null)
                         DashboardWidget(spot)
                     }
                 }

@@ -455,6 +455,8 @@ launcher:
 
   rail:
     label: "Launcher"
+    # The Light button when the light matches no preset: its brightness from 0 to 100.
+    light_level: "{brightness}%"
     # What a screen reader says for a rail menu button, and what is shown when a shortcut cannot run.
     menu_open: "Open the {menu} menu"
     menu_close: "Close the menu"
@@ -510,6 +512,30 @@ launcher:
     bar_add: "Add"
     bar_widget: "Widget"
     bar_board: "Dashboard"
+    fill: "Background"                              # the colour behind a widget or a dashboard
+    border_colour: "Border colour"
+    colour_none: "None"                             # no colour behind it
+    colour_default: "Ink"                           # the border in the launcher's ink
+    # The Date widget's own lines (form "Your lines").
+    date_line: "Line"
+    date_line_add: "Add a line"
+    date_line_remove: "Remove this line"
+    date_format: "Format"
+    date_font: "Font"
+    date_weight: "Weight"
+    date_align: "Align"
+    date_align_start: "Left"
+    date_align_centre: "Centre"
+    date_align_end: "Right"
+    date_colour: "Colour"
+    role_clock: "Clock"
+    role_heading: "Heading"
+    role_numeral: "Numeral"
+    role_title: "Title"
+    role_body: "Body"
+    role_label: "Label"
+    opacity_of: "{name} opacity"
+    bar_full: "Full screen"                         # edits with no header and no rail, or with them again
     bar_done: "Done"
     add_title: "Add a widget"
     no_room: "No room for that widget. Make another smaller first."
@@ -517,6 +543,7 @@ launcher:
     tab_header: "Header"
     tab_lines: "Lines"
     tab_options: "Options"
+    tab_colour: "Colour"
     tab_pattern: "Pattern"
     move: "Move"
     left: "Left"
@@ -556,9 +583,9 @@ launcher:
     delete_sure: "Tap again to delete it"
     full_screen: "Full screen"                      # on the Boards title: hides the header and the rail round this dashboard
     pick_board: "Choose a dashboard"                # what a screen reader says for the picker on the Boards title
-    panel_roll_up: "\u25B2"                         # on the panel's top strip: rolls the panel up to the strip
-    panel_restore: "\u25BC"                         # on a rolled-up panel: brings it back at its size
-    panel_close: "\u2715"                           # on the panel's top strip: closes the panel
+    panel_roll_up: "Roll the panel up"              # what a screen reader says for the up triangle on the panel's top strip
+    panel_restore: "Bring the panel back"           # the down triangle on a rolled-up panel
+    panel_close: "Close the panel"                  # the cross on the panel's top strip
     panel_resize: "Drag to resize the panel"        # what a screen reader says for the square at its corner
     width_name: "Width"
     height_name: "Height"
@@ -593,7 +620,12 @@ launcher:
     scale: "Cells from one mark to the next."
     angle: "Which way the lines run."
     option_list: "The μx list it shows."
-    option_form: "How it is drawn."
+    option_form: "How it is drawn. Your lines: up to four lines you write yourself, each with its own font, weight, colour and alignment."
+    date_line: "Which line to change. Add a line puts a copy of this one under the last."
+    date_format: "Python's strftime codes: %A Monday, %a Mon, %-d 22, %d 22 with a zero, %B December, %b Dec, %-m 12, %Y 2026, %y 26, %H:%M 14:05, %-I 2, %p PM, %V the ISO week, %-j the day of the year, %u the weekday as 1 to 7. Other words are written as they are."
+    date_font: "The type role the line is set in. Its size follows from the role and the widget's height."
+    date_weight: "How heavy the line is, from 300 (light) to 900 (black)."
+    date_colour: "Ink, or a swatch of the colour system and how opaque it is."
     option_align: "Which side the lines stand on."
     option_days: "Which way the days run."
     option_layout: "A row of steps, or a grid."
@@ -603,6 +635,9 @@ launcher:
     option_now: "How the time now is marked."
     option_coming: "The next days' events at the foot."
     option_entries: "A list of the day's items beside it."
+    fill: "The colour behind the widget."
+    border_colour: "The colour of the border line."
+    board_fill: "The colour under the dashboard and its pattern."
     option_tone: "Ink swaps black and white."
     option_apps: "Every app by name, or the pinned apps."
     option_run: "Which way the buttons run."
@@ -686,6 +721,7 @@ launcher:
     form_header: "As the header"
     form_long: "Long"
     form_short: "Short"
+    form_lines: "Your lines"
     form_plain: "Plain"
     form_pill: "Pill"
     align: "Align"

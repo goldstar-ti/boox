@@ -144,7 +144,6 @@ launcher:
     # The choices the widget panel offers on the tablet.
     line_widths: [2, 3, 4, 6, 8]       # device pixels. Never below 2, which reads too light on e-ink
     insets: [0, 0.5, 1, 2]             # cells
-    paddings: [0, 0.5, 1]              # cells
     # The editor's panel (owner, 22 Dec 2026: more room, movable and resizable, tinted). It opens
     # on the side away from the selected widget; drag its title to move it and the black square
     # at its bottom right to resize it. The place it was left in is kept until the launcher restarts.
@@ -196,6 +195,21 @@ launcher:
     # A whole page as a widget is laid out as on the portrait screen, or as on the landscape
     # screen once the widget is at least this many cells wide.
     page_wide: 70
+    # The Date widget's "Your lines" form (owner, 22 Dec 2026): up to max lines, each written with
+    # Python's strftime codes (%A the weekday, %-d the day, %B the month, %V the ISO week, %-j the
+    # day of the year; dashboard/DateFormat.kt lists them all), in a type role and weight from
+    # the lists below, a colour and an alignment. A new widget starts with these lines.
+    date_lines:
+      max: 4
+      # Each type role offered, with its size as a share of the widget's height. The lines are
+      # scaled down together when their shares add up to more than fill.
+      roles: { clock: 1.0, heading: 0.8, numeral: 0.8, title: 0.7, body: 0.5, label: 0.35 }
+      fill: 0.85
+      weights: [300, 400, 500, 700, 900]
+      start:
+        - { format: "%A", role: "title", weight: 900 }
+        - { format: "%-d %B %Y", role: "body", weight: 300 }
+        - { format: "Week %V · Day %-j", role: "label", weight: 700 }
     # The day timelines (the E boards of the header banner canvas).
     timeline:
       first_hour: 6            # the hour the day starts at, 0 to 23
@@ -284,6 +298,12 @@ launcher:
       max: 100                 # per cent
       step: 0.05               # the slider and a typed value land on a multiple of this
       button_step: 1           # how far minus and plus move it
+    # A widget's padding, the cells between its border and what it draws (owner, 22 Dec 2026).
+    padding:
+      min: 0                   # cells
+      max: 10                  # cells
+      step: 0.01
+      button_step: 0.25
 
   # ------------------------------------------------------------------ status
   status:
@@ -432,6 +452,10 @@ launcher:
       presets:
         bright: { brightness: 70, warmth: 20 }
         soft: { brightness: 30, warmth: 60 }
+      # The Light button names the preset the tablet's light matches, each value within this
+      # many points of it; any other setting (one made in the Boox control centre) shows as its
+      # brightness, such as 29%.
+      match_within: 3
 
   # ------------------------------------------------------------------ shortcuts
   # Things a rail button or a rail menu row can do, by key. The words shown for each are in

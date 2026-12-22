@@ -79,12 +79,18 @@ object SettingsParser {
         }
         val t = dashboard.timeline
         require(t.firstHour in 0..23 && t.lastHour in (t.firstHour + 1)..24) { "$at.timeline: first_hour and last_hour must be 0 to 24, first before last" }
+        val lines = dashboard.dateLines
+        require(lines.max in 1..8 && lines.start.size in 1..lines.max) { "$at.date_lines: max must be 1 to 8, and start must list 1 to max lines" }
+        require(lines.roles.isNotEmpty() && lines.roles.values.all { it > 0 } && lines.fill in 0.1..1.0) { "$at.date_lines: each role's share must be above 0, and fill from 0.1 to 1" }
+        require(lines.weights.isNotEmpty() && lines.weights.all { it in 100..1000 }) { "$at.date_lines.weights: each must be from 100 to 1000" }
+        for (line in lines.start) require(line.role in lines.roles) { "$at.date_lines.start: role \"${line.role}\" is not one of roles" }
         val panel = dashboard.panel
         require(panel.minWidth in 8..panel.width && panel.minHeight in 8..panel.height) { "$at.panel: min_width and min_height must be from 8 to width and height" }
         require(panel.row >= 1.5 && panel.gap >= 0 && panel.label >= 4) { "$at.panel: row must be at least 1.5 cells, gap at least 0 and label at least 4" }
         require(panel.tint in 0.0..1.0) { "$at.panel.tint: must be from 0 to 1" }
-        val opacity = controls.opacity
-        require(opacity.min < opacity.max && opacity.step > 0 && opacity.buttonStep > 0) { "launcher.controls.opacity: min must be below max, and step and button_step above 0" }
+        for ((name, slider) in listOf("opacity" to controls.opacity, "padding" to controls.padding)) {
+            require(slider.min < slider.max && slider.step > 0 && slider.buttonStep > 0) { "launcher.controls.$name: min must be below max, and step and button_step above 0" }
+        }
     }
 
     // Pattern settings that would draw nothing, or a pattern the panel could not name, stop the

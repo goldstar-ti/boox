@@ -16,7 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.tifunction.xo.muxlauncher.eink.EinkChoices
+import com.tifunction.xo.muxlauncher.eink.LightReading
 import com.tifunction.xo.muxlauncher.eink.Onyx
+import com.tifunction.xo.muxlauncher.eink.matchingPreset
 import com.tifunction.xo.muxlauncher.eink.refreshModes
 import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
 import kotlinx.coroutines.delay
@@ -95,26 +97,30 @@ fun RailTopButtons(across: Boolean, openMenu: RailMenuOpener) {
     val wake = LocalWake.current
     var mode by remember { mutableStateOf<String?>(null) }
     var lightOn by remember { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(wake, navigator.menu) {
+    var light by remember { mutableStateOf<LightReading?>(null) }
+    // EinkChoices.looked: the window got the focus back, as when the Boox control centre closes.
+    LaunchedEffect(wake, navigator.menu, EinkChoices.looked) {
         if (navigator.menu == null) delay(150)
         mode = Onyx.refreshMode()
         lightOn = Onyx.lightOn(context)
+        light = Onyx.light(context)
     }
 
     rail.top.forEachIndexed { index, key ->
         val menu = rail.menus[key]
         if (menu != null) {
             val kinds = menu.items.map { shortcuts.getValue(it).open }.distinct()
-            // A menu of refresh modes shows the mode in use in place of its name: the one last
-            // chosen from the menu, else the one the tablet reports, else eink.home_refresh.
-            // A menu of light presets shows the preset last chosen while the light is on, and
-            // the Off row's name while it is off; it is drawn selected while the light is on.
+            // A menu of refresh modes shows the mode in use in place of its name: the one the
+            // tablet reports, so the button and the menu's marked row always agree (owner,
+            // 22 Dec 2026), else the one last chosen, else eink.home_refresh.
+            // A menu of light presets shows what the tablet's light is set to (see lightLabel);
+            // it is drawn selected while the light is on.
             val label = when (kinds) {
                 listOf("refresh") -> text.get(
                     "refresh_modes",
-                    EinkChoices.refresh ?: mode?.takeIf { it in refreshModes } ?: eink.homeRefresh,
+                    mode?.takeIf { it in refreshModes } ?: EinkChoices.refresh ?: eink.homeRefresh,
                 )
-                listOf("light") -> lightLabel(menu.items, text.get("rail_menus", key), lightOn) { text.get("shortcuts", it) }
+                listOf("light") -> lightLabel(menu.items, text.get("rail_menus", key), lightOn, light) { text.get("shortcuts", it) }
                 else -> text.get("rail_menus", key)
             }
             val open = navigator.menu?.first == key
@@ -213,20 +219,28 @@ fun RailNavButtons(across: Boolean, openMenu: RailMenuOpener) {
 }
 
 /**
- * The words on the Light button. [items] are the menu's shortcut keys; [off] picks out the one
- * that turns the light off. While the light is off (as the tablet reports) it is that row's name;
- * while it is on, the row last chosen; otherwise the menu's own [name].
+ * The words on the Light button, from what the tablet's light is set to, so a change made in
+ * the Boox control centre shows too (owner, 22 Dec 2026). [items] are the menu's shortcut keys.
+ * While the light is off it is the Off row's name. While it is on, the name of the preset its
+ * brightness and warmth match (within eink.front_light.match_within), else its brightness as
+ * a percentage (text.yaml rail.light_level). When the tablet does not say, the row last chosen,
+ * else the menu's own [name].
  */
 @Composable
-private fun lightLabel(items: List<String>, name: String, lightOn: Boolean?, words: (String) -> String): String {
-    val shortcuts = LocalLauncher.current.settings.launcher.shortcuts
+private fun lightLabel(items: List<String>, name: String, lightOn: Boolean?, light: LightReading?, words: (String) -> String): String {
+    val env = LocalLauncher.current
+    val shortcuts = env.settings.launcher.shortcuts
+    val frontLight = env.settings.launcher.eink.frontLight
     val offKey = items.firstOrNull { shortcuts[it]?.preset == "off" }
     val chosen = EinkChoices.light?.takeIf { it in items }
-    return when {
-        lightOn == false && offKey != null -> words(offKey)
-        chosen != null && chosen != offKey -> words(chosen)
-        else -> name
+    if ((light?.on ?: lightOn) == false && offKey != null) return words(offKey)
+    if (light != null && light.on) {
+        val presets = frontLight.presets.mapValues { (_, p) -> p.brightness to p.warmth }
+        val preset = matchingPreset(light.brightness, light.warmth, presets, frontLight.matchWithin)
+        val key = items.firstOrNull { preset != null && shortcuts[it]?.preset == preset }
+        return if (key != null) words(key) else env.settings.text.get("rail", "light_level", mapOf("brightness" to "${light.brightness}"))
     }
+    return if (chosen != null && chosen != offKey) words(chosen) else name
 }
 
 // A place far down the rail, for the New button's menu: the panel then sits at the foot of the screen, beside the button.

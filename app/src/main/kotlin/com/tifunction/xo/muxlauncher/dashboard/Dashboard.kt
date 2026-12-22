@@ -23,6 +23,8 @@ data class Dashboard(
     val portrait: List<Placement> = emptyList(),
     val landscape: List<Placement> = emptyList(),
     val background: PatternChoice = PatternChoice(),
+    // A colour over the whole dashboard, under its pattern (owner, 22 Dec 2026).
+    val fill: ColourChoice = ColourChoice(),
 ) {
     fun placements(landscape: Boolean): List<Placement> = if (landscape) this.landscape else portrait
 
@@ -48,6 +50,8 @@ data class Placement(
     val title: String = "",
     val options: Map<String, String> = emptyMap(),
     val style: StyleChoice = StyleChoice(),
+    // The Date widget's own lines, for its "lines" form. Empty uses config.yaml dashboard.date_lines.start.
+    val lines: List<DateLine> = emptyList(),
 ) {
     val lastColumn get() = column + width - 1
     val lastRow get() = row + height - 1
@@ -92,6 +96,32 @@ data class StyleChoice(
     val padding: Double? = null,
     val backdrop: PatternChoice = PatternChoice(),
     val headerPattern: PatternChoice = PatternChoice(),
+    // The colour behind the widget, and the colour of its border (owner, 22 Dec 2026).
+    val fill: ColourChoice = ColourChoice(),
+    val borderColour: ColourChoice = ColourChoice(),
+)
+
+/**
+ * One line of the Date widget: [format] in Python's strftime codes, its type [role] and
+ * [weight], its [colour] (none for the ink) and [align] (start, centre or end).
+ */
+@Serializable
+data class DateLine(
+    val format: String = "",
+    val role: String = "title",
+    val weight: Int = 400,
+    val colour: ColourChoice = ColourChoice(),
+    val align: String = "start",
+)
+
+/**
+ * A colour the owner chose: [colour] a swatch name from config.yaml launcher.colours, or empty
+ * for none (a fill) or the default (a border); [opacity] from 0 to 100 per cent, null for 100.
+ */
+@Serializable
+data class ColourChoice(
+    val colour: String = "",
+    val opacity: Double? = null,
 )
 
 /**

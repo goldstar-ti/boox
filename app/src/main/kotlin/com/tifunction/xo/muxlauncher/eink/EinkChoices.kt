@@ -19,4 +19,11 @@ object EinkChoices {
 
     /** The key of the light shortcut last run (such as light_bright), or null before any. */
     var light by mutableStateOf<String?>(null)
+
+    /**
+     * Goes up each time the launcher's window gets the focus back. The Boox control centre is
+     * drawn over the launcher without pausing it, so onResume (LocalWake) does not see it close;
+     * the rail reads the light and the refresh mode again on this as well.
+     */
+    var looked by mutableStateOf(0)
 }

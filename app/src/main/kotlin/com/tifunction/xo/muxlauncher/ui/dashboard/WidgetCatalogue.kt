@@ -141,7 +141,7 @@ private fun ownOptions(kind: String, muxLists: List<String>, listDefaults: Map<S
     "mux_list" -> listOf(WidgetOption("list", muxLists.ifEmpty { listOf("tasks") }))
     in boardListKinds -> listOf(WidgetOption("list", (listOfNotNull(listDefaults[kind]) + muxLists).distinct().ifEmpty { listOf(kind) }))
     "clock" -> listOf(WidgetOption("form", listOf("plain", "pill")))
-    "date" -> listOf(WidgetOption("form", listOf("header", "long", "short")), WidgetOption("align", listOf("start", "end")))
+    "date" -> listOf(WidgetOption("form", listOf("header", "long", "short", "lines")), WidgetOption("align", listOf("start", "end")))
     "habits" -> listOf(WidgetOption("days", listOf("down", "across")))
     "routine" -> listOf(WidgetOption("layout", listOf("row", "grid")))
     "rail_top", "rail_screens", "rail_nav" -> listOf(WidgetOption("run", listOf("down", "across")))
@@ -207,7 +207,7 @@ private fun WidgetFrame(spot: WidgetSpot) {
     WidgetContent(
         WidgetSpot(p, spot.column, spot.row + head, spot.width, spot.height - head, spot.landscape, look, padding, spot.originColumn, spot.originRow),
     )
-    look.border?.let { Box(spot.modifier.ruleEdges(it, env.colours.ink, top = look.header != "strip" || head == 0)) }
+    look.border?.let { Box(spot.modifier.ruleEdges(it, look.borderColour ?: env.colours.ink, top = look.header != "strip" || head == 0)) }
 }
 
 /** What the widget at [spot] draws, inside any frame. */

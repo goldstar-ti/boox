@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import com.tifunction.xo.muxlauncher.dashboard.ColourChoice
 import com.tifunction.xo.muxlauncher.dashboard.Dashboard
 import com.tifunction.xo.muxlauncher.dashboard.PatternChoice
 import com.tifunction.xo.muxlauncher.dashboard.Placement
@@ -273,6 +274,30 @@ private fun KindTile(name: String, look: PatternLook?, picked: Boolean, onClick:
             contentAlignment = Alignment.Center,
         ) {
             LText(name, role = "label", color = if (picked) env.colours.paper else env.colours.ink)
+        }
+    }
+}
+
+/**
+ * A colour setting: [unset] (no colour, or the default) or a swatch, then, once a swatch is
+ * chosen, its opacity from 0 to 100 per cent. For the colour behind a widget or a dashboard and
+ * the colour of a widget's border (owner, 22 Dec 2026).
+ */
+@Composable
+internal fun ColourRows(label: String, help: String, choice: ColourChoice, unset: String, onChange: (ColourChoice) -> Unit) {
+    val text = LocalLauncher.current.settings.text
+    SettingGroup(label, help) {
+        ChoiceButtons(listOf("" to unset), if (choice.colour.isEmpty()) "" else "-") { onChange(ColourChoice()) }
+    }
+    SwatchRows("", choice.colour) { onChange(choice.copy(colour = it)) }
+    if (choice.colour.isNotEmpty()) {
+        SettingGroup(text.get("dashboard", "opacity_of", mapOf("name" to label))) {
+            OpacityControl(
+                value = choice.opacity ?: 100.0,
+                default = 100.0,
+                onChange = { onChange(choice.copy(opacity = it)) },
+                rowHeight = panelRow(),
+            )
         }
     }
 }

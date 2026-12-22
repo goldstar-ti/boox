@@ -22,6 +22,9 @@ import com.onyx.android.sdk.device.Device
  * after a firmware change, a call can fail in ways the compiler cannot see. Every call here
  * is wrapped: a failure is logged and the button does nothing, and the launcher stays up.
  */
+/** The front light as [Onyx.light] reads it: on or off, and its brightness and warmth from 0 to 100. */
+data class LightReading(val on: Boolean, val brightness: Int, val warmth: Int?)
+
 object Onyx {
     private const val TAG = "Onyx"
 
@@ -37,13 +40,46 @@ object Onyx {
 
     /** Sets this app's refresh mode to [name], one of [refreshModes]. Other apps keep theirs. */
     fun setRefreshMode(name: String) {
-        safely(Unit) { Device.currentDevice().setAppScopeRefreshMode(UpdateOption.valueOf(name.uppercase())) }
+        safely(Unit) {
+            val device = Device.currentDevice()
+            val before = device.appScopeRefreshMode
+            device.setAppScopeRefreshMode(UpdateOption.valueOf(name.uppercase()))
+            Log.i(TAG, "Refresh mode asked $name on ${device.javaClass.simpleName}: was $before, now ${device.appScopeRefreshMode}")
+        }
     }
 
     /** True when any front light is on, false when all are off, null when the tablet has none or does not say. */
     fun lightOn(context: Context): Boolean? = safely(null) {
         val lights = lights(context)
         if (lights.isEmpty()) null else lights.any { it.isLightOn }
+    }
+
+    /**
+     * The front light as the tablet has it now: whether it is on, its brightness and, for a
+     * light with a colour temperature or a warm and a cold part, its warmth, each 0 to 100.
+     * Null when the tablet has no light or does not say. The steps are read with the SDK's
+     * getIndex and getMaxIndex (BaseBrightnessProvider), the same steps setLight writes.
+     */
+    fun light(context: Context): LightReading? = safely(null) {
+        fun percent(type: Int): Int? {
+            val part = BrightnessController.getBrightnessProvider(context, type) ?: return null
+            val index = part.index ?: return null
+            return lightPercent(index, part.maxIndex)
+        }
+        val on = lightOn(context) ?: return@safely null
+        when (BrightnessController.getBrightnessType(context)) {
+            BrightnessType.CTM -> percent(BaseDevice.LIGHT_TYPE_CTM_BRIGHTNESS)?.let {
+                LightReading(on, it, percent(BaseDevice.LIGHT_TYPE_CTM_TEMPERATURE))
+            }
+            BrightnessType.WARM_AND_COLD -> {
+                val warm = percent(BaseDevice.LIGHT_TYPE_CTM_WARM) ?: return@safely null
+                val cold = percent(BaseDevice.LIGHT_TYPE_CTM_COLD) ?: return@safely null
+                val total = (warm + cold).coerceAtMost(100)
+                LightReading(on, total, if (warm + cold == 0) null else warm * 100 / (warm + cold))
+            }
+            BrightnessType.FL -> percent(BaseDevice.LIGHT_TYPE_FL)?.let { LightReading(on, it, null) }
+            else -> null
+        }
     }
 
     /**

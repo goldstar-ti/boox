@@ -2,6 +2,8 @@ package com.tifunction.xo.muxlauncher.ui.widgets
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import com.tifunction.xo.muxlauncher.dashboard.ColourChoice
 import com.tifunction.xo.muxlauncher.dashboard.LineChoice
 import com.tifunction.xo.muxlauncher.dashboard.StyleChoice
 import com.tifunction.xo.muxlauncher.pattern.PatternLook
@@ -12,6 +14,7 @@ import com.tifunction.xo.muxlauncher.ui.LauncherRules
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.Rule
 import com.tifunction.xo.muxlauncher.ui.ruleLine
+import com.tifunction.xo.muxlauncher.ui.parseColour
 
 /**
  * How a widget is drawn: its border, its header, its lines and its margins, ready to draw. A
@@ -36,7 +39,13 @@ class WidgetLook(
     // The patterns behind the widget and on its header. Null draws none.
     val backdrop: PatternLook? = null,
     val headerPattern: PatternLook? = null,
+    // The colour of the border, null for the ink; the colour behind the widget, null for none.
+    val borderColour: Color? = null,
+    val fill: Color? = null,
 ) {
+    /** The same look with no border, for a widget whose border is drawn round it from outside. */
+    fun withoutBorder(): WidgetLook = WidgetLook(border = null, header, headerRule, dividers, emptyRows, insetPx, paddingCells, backdrop, headerPattern, borderColour, fill)
+
     /** Cells the header takes at the top: 2 for a strip or an open title, 0 for none. */
     val headerCells: Int get() = if (header == "none") 0 else 2
 
@@ -74,6 +83,8 @@ fun widgetLook(defaults: DashboardStyleConfig, choice: StyleChoice, rules: Launc
         // strip takes the lighter default colour, since a dark one would not show on the ink.
         backdrop = settings?.let { patternLook(choice.backdrop, it, cellPx, underText = true, onInk = false) },
         headerPattern = settings?.let { patternLook(choice.headerPattern, it, cellPx, underText = true, onInk = header == "strip") },
+        borderColour = settings?.let { swatchColour(choice.borderColour, it) },
+        fill = settings?.let { swatchColour(choice.fill, it) },
     )
 }
 
@@ -86,4 +97,10 @@ fun currentWidgetLook(): WidgetLook {
     LocalWidgetLook.current?.let { return it }
     val env = LocalLauncher.current
     return widgetLook(env.settings.launcher.dashboard.style, StyleChoice(), env.rules, env.cellPx)
+}
+
+/** The colour [choice] names at its opacity, or null when it names no swatch. */
+fun swatchColour(choice: ColourChoice, settings: Settings): Color? {
+    if (choice.colour.isEmpty() || !settings.palette.has(choice.colour)) return null
+    return parseColour(settings.palette.hex(choice.colour)).copy(alpha = ((choice.opacity ?: 100.0) / 100.0).coerceIn(0.0, 1.0).toFloat())
 }
