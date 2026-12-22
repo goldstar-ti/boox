@@ -104,6 +104,9 @@ fun minSize(settings: Settings, kind: String): MinSize =
 fun newSize(settings: Settings, kind: String): Pair<Int, Int> =
     settings.launcher.dashboard.widgets[kind]?.size?.let { it[0] to it[1] } ?: (6 to 4)
 
+// The notebooks (20 cells), a clear cell and a column of apps (8 cells), side by side.
+private const val NOTEBOOKS_BESIDE = 29
+
 /** Draws the widget at [spot]. */
 @Composable
 fun DashboardWidget(spot: WidgetSpot) {
@@ -131,7 +134,8 @@ fun DashboardWidget(spot: WidgetSpot) {
         }
         "notebooks" -> {
             // The Notebooks view and the app groups, as on Home: HomeBody places them inside the widget's cells.
-            val body = HomeBody(spot.area)
+            // The apps stand beside the notebooks (as in landscape) only when the widget is wide enough for both: 20 + 1 + 8 cells.
+            val body = HomeBody(spot.area.copy(landscape = spot.landscape && spot.width >= NOTEBOOKS_BESIDE))
             NotebooksView(body)
             HomeApps(body)
         }
@@ -139,10 +143,16 @@ fun DashboardWidget(spot: WidgetSpot) {
         "date" -> DateWidget(spot)
         "header_day_line", "header_type", "header_panel" -> HeaderBanner(spot)
         "timeline" -> TimelineWidget(spot)
-        // A whole page, laid out inside the widget's cells as it is on its own screen.
-        "page_today" -> TodayScreen(spot.area)
-        "page_tasks" -> TasksScreen(spot.area)
-        "page_diary" -> DiaryScreen(spot.area)
+        // A whole page, laid out inside the widget's cells as it is on its own screen: as in
+        // landscape when the widget is wide enough for that layout, otherwise as in portrait.
+        "page_today", "page_tasks", "page_diary" -> {
+            val area = spot.area.copy(landscape = spot.width >= env.settings.launcher.dashboard.pageWide)
+            when (p.widget) {
+                "page_today" -> TodayScreen(area)
+                "page_tasks" -> TasksScreen(area)
+                else -> DiaryScreen(area)
+            }
+        }
         else -> UnknownWidget(spot)
     }
 }

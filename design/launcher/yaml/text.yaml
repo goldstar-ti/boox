@@ -586,3 +586,41 @@ launcher:
     entries: "List"
     entries_off: "Hide"
     entries_on: "Show"
+
+  # The day timelines on dashboards (the E boards of the header banner canvas).
+  timeline:
+    now: "Now {time}"                               # NOW 11:40
+    next: "Next {time} {title}"                     # NEXT 15:00 Courtesy bus
+    next_none: "Nothing more today"
+    channel_events: "Events"
+    channel_duties: "Duties"
+    channel_tasks: "Tasks"
+    channel_overdue: "Overdue"
+    coming: "Coming"
+    hour: "{hour}"                                  # 06, an hour on the line
+    any_time: "Any time"                            # the entries list's heading for items with no time of day
+    entries_more: "+{count} more"                   # the entries list when not every row fits
+    coming_note: "{day} {title}"                    # Wed Dentist, under the Coming dots
+    coming_none: "Nothing coming"
+    overdue_mark: "!"                               # on an overdue or missed item
+
+  # The header banners on dashboards: A day line, B type only, C black panel.
+  header_banner:
+    today: "Today"
+    tomorrow: "Tomorrow"
+    to_come: "{count} to come"
+    events_count: "{count} events"
+    date_long: "{weekday} {day} {month}"             # Thursday 17 December
+    month_year: "{month} {year}"                     # December 2026
+    week_line: "Week {week} \u00b7 day {day_of_year}"   # Week 51 · day 351
+    counts_line: "{open} to do \u00b7 {done} done"     # 0 to do · 0 done
+    label_todo: "To do"
+    label_done: "Done"
+    label_wifi: "Wi-Fi"
+    label_bluetooth: "Bluetooth"
+    label_battery: "Battery"
+    label_next: "Next"
+    label_week: "Week {week}"
+    on: "On"
+    off: "Off"
+    none_next: "Nothing"

@@ -161,8 +161,11 @@ launcher:
       header_panel: { size: [50, 4], min: [24, 4] }
       timeline: { size: [34, 36], min: [12, 10] }
       page_today: { size: [55, 60], min: [50, 30] }
-      page_tasks: { size: [55, 60], min: [40, 20] }
+      page_tasks: { size: [55, 60], min: [50, 20] }
       page_diary: { size: [55, 60], min: [50, 40] }
+    # A whole page as a widget is laid out as on the portrait screen, or as on the landscape
+    # screen once the widget is at least this many cells wide.
+    page_wide: 70
     # The day timelines (the E boards of the header banner canvas).
     timeline:
       first_hour: 6            # the hour the day starts at, 0 to 23

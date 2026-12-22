@@ -56,6 +56,7 @@ data class DashboardConfig(
     val insets: List<Double>,
     val paddings: List<Double>,
     val widgets: Map<String, WidgetSizeConfig>,
+    val pageWide: Int,
     val timeline: TimelineConfig,
 )
 
