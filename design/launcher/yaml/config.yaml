@@ -157,7 +157,7 @@ launcher:
       gap: 0.75                # cells between two settings
       label: 10                # cells, the column with each setting's name and its explanation
       help: true               # an explanation under each setting's name, from text.yaml dashboard_help
-      tint: 0.1                # 0 to 1, the share of ink laid over the panel's paper, so it reads as the editor
+      tint: 0.2                # 0 to 1, the share of ink laid over the panel's paper, so it reads as the editor
     # Every kind of widget: the size a new one takes and the smallest it can be, [width, height] in cells.
     # Its name on the tablet is in text.yaml under dashboard_widgets, by the same key.
     widgets:

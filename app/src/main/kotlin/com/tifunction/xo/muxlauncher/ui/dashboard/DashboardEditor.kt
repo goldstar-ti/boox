@@ -52,6 +52,7 @@ import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
+import com.tifunction.xo.muxlauncher.ui.cornerMarks
 import com.tifunction.xo.muxlauncher.ui.ruleEdges
 import com.tifunction.xo.muxlauncher.ui.ruleTop
 import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
@@ -114,11 +115,17 @@ fun DashboardEditor(
     // Outlines, and the taps and drags on them.
     for (p in placements) {
         val isSelected = p.id == selectedId
-        val outline = if (isSelected) env.rules.group else env.rules.part
+        // The selected widget is marked at its corners, outside it, so its own border shows as it is.
         Box(
             Modifier
                 .cell(col(p.column), row(p.row), p.width, p.height)
-                .ruleEdges(outline, env.colours.ink, top = true)
+                .then(
+                    if (isSelected) {
+                        Modifier.cornerMarks(env.rules.group, env.colours.ink, env.cellPx.toFloat())
+                    } else {
+                        Modifier.ruleEdges(env.rules.part, env.colours.ink, top = true)
+                    },
+                )
                 .pointerInput(p.id) {
                     detectTapGestures(
                         onTap = { selectedId = p.id },
@@ -254,8 +261,15 @@ fun DashboardEditor(
             .ruleEdges(env.rules.frame, env.colours.ink, top = true)
             .pointerInput(Unit) { detectTapGestures { } },
     )
-    // The top strip: drag it to move the panel.
+    // The top strip carries the panel's title: drag it to move the panel.
+    val title = when (panel) {
+        "add" -> text.get("dashboard", "add_title")
+        "widget" -> selected?.let { it.title.ifEmpty { text.get("dashboard_widgets", it.widget) } } ?: ""
+        "board" -> text.get("dashboard", "board_title")
+        else -> ""
+    }
     PanelHandle(
+        title = title,
         modifier = Modifier.cell(place.column, place.row, place.width, 2),
         onDrag = { dc, dr -> panelPreview = room.fit(place.copy(column = place.column + dc * if (mirrored) -1 else 1, row = place.row + dr)) },
         onEnd = {
@@ -367,9 +381,9 @@ data class PanelRoom(val firstColumn: Int, val lastColumn: Int, val firstRow: In
     }
 }
 
-/** The panel's top strip, in ink: the words say it moves the panel. [onDrag] gets the cells moved so far. */
+/** The panel's top strip, in ink, with the panel's title on it. [onDrag] gets the cells moved so far. */
 @Composable
-private fun PanelHandle(modifier: Modifier, onDrag: (Int, Int) -> Unit, onEnd: () -> Unit) {
+private fun PanelHandle(title: String, modifier: Modifier, onDrag: (Int, Int) -> Unit, onEnd: () -> Unit) {
     val env = LocalLauncher.current
     Box(
         modifier
@@ -389,7 +403,7 @@ private fun PanelHandle(modifier: Modifier, onDrag: (Int, Int) -> Unit, onEnd: (
             .padding(horizontal = cellsDp(0.5)),
         contentAlignment = Alignment.CenterStart,
     ) {
-        LText(env.settings.text.get("dashboard", "panel_move"), role = "label", color = env.colours.paper)
+        LText(title, role = "label", color = env.colours.paper)
     }
 }
 
@@ -404,7 +418,6 @@ internal fun PanelTitle(words: String) {
 /** Every kind of widget, one a row. A tap adds one in the first place it fits. */
 @Composable
 private fun AddPanel(text: TextCatalogue, onAdd: (String) -> Unit) {
-    PanelTitle(text.get("dashboard", "add_title"))
     for (kind in widgetKinds) {
         PanelButton(text.get("dashboard_widgets", kind), onClick = { onAdd(kind) })
     }
@@ -439,7 +452,7 @@ internal fun SettingGroup(label: String, help: String = "", content: @Composable
     Row(Modifier.fillMaxWidth().padding(bottom = cellsDp(config.gap)), verticalAlignment = Alignment.Top) {
         Column(Modifier.width(cellsDp(config.label)).padding(end = cellsDp(0.5), top = cellsDp(0.25))) {
             if (label.isNotEmpty()) LText(label, role = "label")
-            if (help.isNotEmpty()) LText(help, role = "meta", modifier = Modifier.padding(top = cellsDp(0.2)))
+            if (help.isNotEmpty()) LText(help, role = "meta", modifier = Modifier.padding(top = cellsDp(0.2)), maxLines = 4)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cellsDp(0.25))) { content() }
     }
@@ -522,7 +535,6 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
     val style = p.style
     fun restyle(change: StyleChoice) = onChange(p.copy(style = change))
 
-    PanelTitle(p.title.ifEmpty { text.get("dashboard_widgets", p.widget) })
     val tabs = buildList {
         add("place"); add("header"); add("lines")
         if (widgetOptions(p.widget, emptyList()).isNotEmpty()) add("options")
@@ -641,7 +653,6 @@ private fun LineRows(label: String, help: String, choice: LineChoice, drawn: com
 @Composable
 private fun BoardPanel(dashboard: Dashboard, home: Boolean, onChange: (Dashboard) -> Unit, onReset: () -> Unit, onDelete: () -> Unit) {
     val text = LocalLauncher.current.settings.text
-    PanelTitle(text.get("dashboard", "board_title"))
     Spacer(Modifier.height(cellsDp(0.5)))
     TextRow(text.get("dashboard", "name"), dashboard.name, "", helpFor("name")) { onChange(dashboard.copy(name = it)) }
     ChoiceRow(
