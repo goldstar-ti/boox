@@ -158,7 +158,9 @@ class MainActivity : ComponentActivity() {
      */
     private fun hideSystemBars() {
         if (settings?.launcher?.immersive?.systemBars != true) return
-        val controller = window.insetsController ?: return
+        // window.insetsController throws before the window has its view (as in onCreate, before
+        // setContent), so ask the view: reading decorView makes it if it is not there yet.
+        val controller = window.decorView.windowInsetsController ?: return
         controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(android.view.WindowInsets.Type.systemBars())
     }
