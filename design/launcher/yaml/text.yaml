@@ -436,6 +436,16 @@ launcher:
     new_event: "Event"                              # the calendar app's new event screen
     diary_page: "Diary page"                        # the Diary screen, to write today's page
     edit_dashboard: "Edit dashboard"                # edit the dashboard on screen, or Home
+    # The control wheel and the status buttons of the D boards (22 Dec 2026).
+    files_app: "Files"
+    files_app_short: "Files"
+    browser_app: "Browser"
+    browser_app_short: "Web"
+    calendar_app: "Calendar"
+    calendar_app_short: "Cal"
+    apps_all_short: "Apps"
+    wifi_panel: "Wi-Fi"
+    bluetooth_settings: "Bluetooth"
     on_mark: "•"                                    # at the right of a menu row that is on: a switch that is on, the refresh mode in use
 
   rail:
@@ -535,6 +545,7 @@ launcher:
     chrome_full: "Header and rail"
     chrome_none: "Full screen"
     home_reset: "Start again from the first Home"
+    preset_reset: "Start again from the preset"     # a dashboard that came with the launcher, such as D1
     delete: "Delete this dashboard"
     delete_sure: "Tap again to delete it"
 
@@ -555,6 +566,16 @@ launcher:
     page_today: "Page: Today"
     page_tasks: "Page: Tasks"
     page_diary: "Page: Diary"
+    capture: "Capture to Inbox"
+    status: "Status buttons"
+    tasks_due: "Tasks due today"
+    waiting: "Waiting"
+    important_dates: "Important dates"
+    habits: "Habits this week"
+    routine: "Routine"
+    wheel: "Control wheel"
+    notebook_strip: "Notebooks strip"
+    panel: "Blank panel"
 
   # A widget's own options: the option's name, then each value as option_value.
   dashboard_options:
@@ -586,6 +607,82 @@ launcher:
     entries: "List"
     entries_off: "Hide"
     entries_on: "Show"
+    tone: "Tone"
+    tone_paper: "Paper"
+    tone_ink: "Ink"
+    form_header: "As the header"
+    form_long: "Long"
+    form_short: "Short"
+    form_plain: "Plain"
+    form_pill: "Pill"
+    align: "Align"
+    align_start: "Left"
+    align_end: "Right"
+    days: "Days"
+    days_down: "Down"
+    days_across: "Across"
+    layout: "Layout"
+    layout_row: "Row"
+    layout_grid: "Grid"
+
+  # The widgets of the D boards (22 Dec 2026): full-screen dashboards with a control wheel.
+  board_widgets:
+    # The presets, by dashboard id: the names they start with.
+    preset_d1: "D1 Dashboard"
+    preset_d2: "D2 Mirrored"
+    preset_d3: "D3 Day across"
+    preset_d4: "D4 Black column"
+    preset_d4b: "D4 Black column, tweaked"
+    preset_d5: "D5 Controls on top"
+    preset_d6: "D6 List cards"
+    preset_d6b: "D6 List cards, tweaked"
+    date_long: "{day} {month} {year}"              # 18 December 2026, under the weekday
+    date_short: "{day} {month}"                    # 18 Dec
+    week_line: "Week {week} \u00b7 Day {day_of_year}"   # WEEK 51 · DAY 352, in capitals by its role
+    tasks_due_title: "Tasks due today"
+    waiting_title: "Waiting"
+    important_title: "Important dates"
+    habits_title: "Habits this week"
+    routine_title: "Routine"
+    capture_prompt: "Capture to Inbox"
+    capture_off: "Capture is not set up in μx."
+    search: "Search"
+    wifi: "Wi-Fi"
+    bluetooth: "Bluetooth"
+    light: "Light"
+    count: "{count}"                                # 4, in the circle beside a widget's title
+    age_days: "{days} d"                            # 2 d, how long an item has waited
+    age_none: ""                                    # an item with no waiting date
+    due_date: "{weekday} {day} {month}"             # Mon 21 Dec
+    due_date_time: "{weekday} {day} {month}, {time}"   # Mon 21 Dec, 08:00
+    no_date: "No date"
+    no_tasks_due: "Nothing due today."
+    no_waiting: "Nothing waiting."
+    no_dates: "No dates in this list."
+    checkins_not_set_up: "Check-ins are not set up in μx."
+    no_checkins: "No check-ins today."
+    habits_not_set_up: "Habits are not set up in μx."
+    no_habits: "No habits yet."
+    checkin_open: "Check in"                        # in the round button of a check-in not done yet
+    checkin_done_at: "done {time}"                  # under a check-in done today
+    checkin_due_at: "at {time}"                     # under one with a time
+    checkin_due: "due"                              # under one with no time
+    checkin_progress: "{done} of {count}"           # 2 of 3, a check-in that counts towards a goal
+    timer: "Timer"
+    timer_length: "{minutes} min"                   # 25 min, under the timer before it starts
+    timer_left: "{minutes} min left"
+    timer_done: "Done"
+    timer_start: "Start the timer"
+    timer_stop: "Stop the timer"
+    notebooks: "Notebooks"
+    notebooks_count: "{number} of {count}"          # 3 of 11, the notebook framed in the strip
+    notebook_open: "Open"
+    notebook_new: "New"
+    notebooks_none: "No notebooks."
+    wheel_chrome_short: "Header"                    # the wheel button that shows the header and the rail
+    wheel_new_short: "New"
+    previous: "Previous"
+    next: "Next"
 
   # The day timelines on dashboards (the E boards of the header banner canvas).
   timeline:
@@ -596,6 +693,7 @@ launcher:
     channel_duties: "Duties"
     channel_tasks: "Tasks"
     channel_overdue: "Overdue"
+    channel_head: "{name} {count}"                  # the head of a line on the E0 and E1 forms, on an ink pill, with the count of its items
     coming: "Coming"
     hour: "{hour}"                                  # 06, an hour on the line
     any_time: "Any time"                            # the entries list's heading for items with no time of day

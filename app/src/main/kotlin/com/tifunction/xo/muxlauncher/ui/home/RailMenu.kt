@@ -70,6 +70,7 @@ fun rememberShortcutRunner(): RailShortcuts {
                 "quick_notebook" -> context.startQuickNotebook(env.settings.taxonomy)
                 "edit_dashboard" -> navigator.edit()
                 "diary" -> navigator.go(RailScreen.Diary)
+                "search" -> navigator.startSearch()
             }
         }
         RailShortcuts(runner, launcher.shortcuts, { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }, env.settings.text)
@@ -109,14 +110,22 @@ fun RailMenuPanel(railColumn: Int, railFirstRow: Int, columns: Int, lastRow: Int
             .semantics { contentDescription = text.get("rail", "menu_close") },
     )
 
-    val buttonRow = railFirstRow + index * env.settings.grid.rail.button[1]
     val rows = rail.menuTitle + menu.items.size * rail.menuRow
+    // A menu opened off the rail (the control wheel) starts at the cell it was given, moved in
+    // as far as it must be to stay on the screen. One opened by the rail stands beside its button.
+    val at = navigator.menuAt
+    val panelColumn = at?.first?.coerceIn(1, maxOf(1, columns - rail.menuWidth + 1)) ?: (railColumn - rail.menuWidth)
+    val panelRow = if (at != null) {
+        menuFirstRow(at.second, rows, 1, lastRow)
+    } else {
+        menuFirstRow(railFirstRow + index * env.settings.grid.rail.button[1], rows, railFirstRow, lastRow)
+    }
     // The words start this far in from the panel's left edge, in a row that is on or off alike.
     val inset = cellsDp(0.25)
     val textStart = cellsDp(0.75)
     Column(
         Modifier
-            .cell(railColumn - rail.menuWidth, menuFirstRow(buttonRow, rows, railFirstRow, lastRow), rail.menuWidth, rows)
+            .cell(panelColumn, panelRow, rail.menuWidth, rows)
             .background(env.colours.ink)
             .ruleBox(env.rules.frame, env.colours.ink),
     ) {

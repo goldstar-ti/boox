@@ -1,5 +1,6 @@
 package com.tifunction.xo.muxlauncher.ui.dashboard
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,34 +46,82 @@ internal fun Modifier.widgetBorder(spot: WidgetSpot): Modifier {
     return spot.look.border?.let { this.ruleEdges(it, env.colours.ink, top = true) } ?: this
 }
 
-/** The time, as large as the widget is tall, in the header clock's weight. */
+/**
+ * The time, as large as the widget is tall, in the header clock's weight. The Form option
+ * "pill" sets it in paper on an ink pill that fills the widget, as the D boards draw it.
+ */
 @Composable
 fun ClockWidget(spot: WidgetSpot) {
     val env = LocalLauncher.current
     val header = env.settings.launcher.header
     val now = rememberNow().value
     val time = env.settings.text.get("header", "clock", mapOf("hour" to "%02d".format(now.hour), "minute" to "%02d".format(now.minute)))
-    Box(spot.modifier.widgetBorder(spot), contentAlignment = Alignment.Center) {
+    val pill = spot.option("form") == "pill"
+    val box = if (pill) spot.modifier.background(env.colours.ink, PillShape) else spot.modifier.widgetBorder(spot)
+    Box(box, contentAlignment = Alignment.Center) {
         LText(
             time,
             role = "clock",
-            sizeDp = minOf(typeDp(spot.height, 0.62), typeDp(spot.width, 0.36)),
+            color = if (pill) env.colours.paper else env.colours.ink,
+            sizeDp = if (pill) minOf(typeDp(spot.height, 0.74), typeDp(spot.width, 0.3)) else minOf(typeDp(spot.height, 0.62), typeDp(spot.width, 0.36)),
             weight = header.clockWeight.toDouble(),
             trackingEm = header.clockTracking,
         )
     }
 }
 
-/** The weekday and date in bold over the week and the day of the year, as the header's date item writes them. */
+/**
+ * The date. Form "header": the weekday and date in bold over the week and the day of the
+ * year, as the header's date item writes them. "long" and "short": the D boards' date, the
+ * weekday large over the date (18 December 2026, or 18 Dec) and, in long, the week and the day
+ * of the year in small capitals. Align puts the lines on the left or the right.
+ */
 @Composable
 fun DateWidget(spot: WidgetSpot) {
     val env = LocalLauncher.current
     val text = env.settings.text
     val today = rememberNow().value.toLocalDate()
+    val week = today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+    val form = spot.option("form")
+    if (form == "long" || form == "short") {
+        val end = spot.option("align") == "end"
+        val month = today.month.getDisplayName(if (form == "long") TextStyle.FULL else TextStyle.SHORT, Locale.ENGLISH)
+        val values = mapOf("day" to "${today.dayOfMonth}", "month" to month, "year" to "${today.year}")
+        Column(
+            spot.modifier.widgetBorder(spot),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = if (end) Alignment.End else Alignment.Start,
+        ) {
+            LText(
+                today.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH),
+                role = "title",
+                sizeDp = minOf(typeDp(spot.height, if (form == "long") 0.42 else 0.5), typeDp(spot.width, 0.17)),
+                weight = 900.0,
+                lineHeight = 1.0,
+            )
+            LText(
+                text.get("board_widgets", if (form == "long") "date_long" else "date_short", values),
+                role = "body",
+                sizeDp = minOf(typeDp(spot.height, if (form == "long") 0.25 else 0.32), typeDp(spot.width, 0.09)),
+                weight = 300.0,
+                lineHeight = 1.15,
+            )
+            if (form == "long") {
+                LText(
+                    text.get("board_widgets", "week_line", mapOf("week" to "$week", "day_of_year" to "${today.dayOfYear}")),
+                    role = "label",
+                    sizeDp = minOf(typeDp(spot.height, 0.115), typeDp(spot.width, 0.045)),
+                    weight = 800.0,
+                    lineHeight = 1.6,
+                )
+            }
+        }
+        return
+    }
     val line = text.get(
         "header",
         "week_day_line",
-        mapOf("week" to "${today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)}", "day_of_year" to "${today.dayOfYear}"),
+        mapOf("week" to "$week", "day_of_year" to "${today.dayOfYear}"),
     )
     Column(
         spot.modifier.widgetBorder(spot),

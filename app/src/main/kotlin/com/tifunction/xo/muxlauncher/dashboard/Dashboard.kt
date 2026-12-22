@@ -92,6 +92,8 @@ data class StyleChoice(
 @Serializable
 data class DashboardSet(
     val dashboards: List<Dashboard> = emptyList(),
+    // The ids of the presets (BoardPresets.kt) already added once, so one the owner deletes stays deleted.
+    val seeded: List<String> = emptyList(),
 ) {
     fun find(id: String): Dashboard? = dashboards.firstOrNull { it.id == id }
 

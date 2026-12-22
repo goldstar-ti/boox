@@ -98,4 +98,19 @@ class RailCheckTest {
         // Taller than the screen: starts at the top.
         assertEquals(3, menuFirstRow(buttonRow = 9, menuRows = 80, firstRow = 3, lastRow = 55))
     }
+
+    // The control wheel's slots, the status buttons, the week's first day and the timer are checked as the files load.
+    @Test
+    fun aWheelSlotThatNamesNothingStopsTheLoad() {
+        val broken = read("config.yaml").replace("\"calendar_memo\", \"\", \"claude\"]", "\"calendar_memo\", \"\", \"nothing_at_all\"]")
+        val error = assertThrows(IllegalArgumentException::class.java) { parse(config = broken) }
+        assertTrue(error.message!!, error.message!!.contains("nothing_at_all"))
+    }
+
+    @Test
+    fun aWeekStartThatIsNotMondayOrSundayStopsTheLoad() {
+        val broken = read("config.yaml").replace("week_start: \"monday\"", "week_start: \"friday\"")
+        val error = assertThrows(IllegalArgumentException::class.java) { parse(config = broken) }
+        assertTrue(error.message!!, error.message!!.contains("friday"))
+    }
 }

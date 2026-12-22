@@ -475,6 +475,16 @@ The owner asked for dashboards built on the tablet from widgets, for the compone
 
 `launcher.immersive.system_bars`, on by default, hides the status bar and the Boox taskbar with the platform's insets controller; a swipe in from the edge shows them for a moment over the screen. The grid then has every row: 80 in portrait and 60 in landscape, with no rows kept clear at the top. With the bars shown the rail in landscape no longer has room for the Boards button.
 
+### The D boards as dashboards (22 Dec 2026)
+
+The eight D boards are preset dashboards, full screen (`chrome: none`) and laid out on the whole grid: 60 x 80 cells in portrait and 80 x 60 in landscape. One board pixel is taken as one dp, so a board's 31 px cell is one cell. The presets are written in Kotlin (`dashboard/BoardPresets.kt`), as Home's is, because they are layouts and not settings; a unit test checks that every widget fits, keeps its smallest size and overlaps no other. The Boox system bar strip at the foot of each board is not part of the dashboard.
+
+- Each preset is added to Boards once. A preset the owner deletes is not added again; "Start again from the preset" puts back the preset's layout for the orientation on screen.
+- The D boards' parts are widgets that any dashboard can use: Clock (Pill form), Date (Long and Short forms), Capture, Status, Tasks due, Waiting, Important dates, Habits, Routine, Control wheel, Notebooks strip, Panel, and the day timeline in its E0 and E1 forms, whose line heads are pills with counts.
+- The black column of D4 is the Tone option, which every widget has: on ink, a widget draws paper on ink, one cell in from its edges when it is wide enough. A blank Panel fills the gaps, since widgets may not overlap.
+- The control wheel's buttons are set in `config.yaml` under `launcher.dashboard.wheel`: `ring` (clockwise from `start_angle`), `bar` (the diagonal) and `ends` (the two larger buttons). A slot is a screen, a rail menu, a shortcut, one of back, next, page, new or chrome, or empty. A dashboard with a wheel has no corner arrow; the wheel's Chrome button shows the header and rail. A menu opened from the wheel stands beside the button.
+- The μx widgets read lists by key (`launcher.dashboard.lists`) and the check-ins from the `checkins` routes of `mux.local.yaml`. With no data a widget says so in words from `text.yaml`; it never shows sample content.
+
 ### App groups
 
 Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (installed by the owner) and System (settings, keyboards, launchers). A group is a title row with its name, a count and an arrow, followed by app rows. The title row opens the group in full. Landscape stacks the three groups in the apps column above the Device panel. Portrait puts Boox on the left and Apps over System on the right. Group rules, hand-picked members and rows per orientation are in `yaml/config.yaml` under `apps.groups`. App names on the boards are placeholders.

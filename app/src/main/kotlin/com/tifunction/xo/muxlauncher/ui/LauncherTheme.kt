@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.settings.Settings
@@ -32,6 +33,9 @@ class LauncherEnv(
 ) {
     // Device pixels in the frame's rule, for a component that keeps its content clear of its own frame.
     val rulePx: Int get() = rules.frame.widthPx
+
+    /** The same, with ink and paper swapped: for a widget drawn on ink (see LauncherColours.inverted). */
+    fun inverted(): LauncherEnv = LauncherEnv(settings, type, cellPx, rules, colours.inverted())
 }
 
 val LocalLauncher = staticCompositionLocalOf<LauncherEnv> {
@@ -89,12 +93,17 @@ fun LText(
     weight: Double? = null,
     trackingEm: Double? = null,
     lineHeight: Double? = null,
+    // A line through the words, for a task that is done.
+    struck: Boolean = false,
 ) {
     val env = LocalLauncher.current
     BasicText(
         text = if (env.type.caps(role)) text.uppercase() else text,
         modifier = modifier,
-        style = env.type.style(role, sizeDp, weight, trackingEm, lineHeight).copy(color = color),
+        style = env.type.style(role, sizeDp, weight, trackingEm, lineHeight).copy(
+            color = color,
+            textDecoration = if (struck) TextDecoration.LineThrough else null,
+        ),
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,

@@ -43,6 +43,8 @@ class MuxStore(private val filesDir: File) {
     private val syncedFile = File(folder, "synced")
     private val dayFile = File(folder, "today-day.json")
     private val comingFile = File(folder, "today-coming.json")
+    private val checkinsFile = File(folder, "checkins-today.json")
+    private val habitsFile = File(folder, "checkins-habits.json")
 
     val lists = mutableStateMapOf<String, List<MuxItem>>()
 
@@ -52,6 +54,14 @@ class MuxStore(private val filesDir: File) {
 
     /** The coming days from Mux's Today module, or null like [day]. */
     var coming by mutableStateOf<MuxComing?>(null)
+        private set
+
+    /** The day's check-ins, or null when mux.local.yaml has no check-ins today route or nothing has synced. */
+    var checkins by mutableStateOf<MuxCheckins?>(null)
+        private set
+
+    /** The habits of the last weeks, or null like [checkins]. */
+    var habits by mutableStateOf<MuxHabits?>(null)
         private set
     var status by mutableStateOf(MuxStatus.NotSetUp)
         private set
@@ -96,10 +106,19 @@ class MuxStore(private val filesDir: File) {
                 comingFile.takeIf { routes?.coming?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxComing(it.readText()) }.getOrNull() },
             )
         }
+        val (savedCheckins, savedHabits) = withContext(Dispatchers.IO) {
+            val routes = read?.checkins
+            Pair(
+                checkinsFile.takeIf { routes?.today?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxCheckins(it.readText()) }.getOrNull() },
+                habitsFile.takeIf { routes?.habits?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxHabits(it.readText()) }.getOrNull() },
+            )
+        }
         local = read
         lists.putAll(saved)
         day = savedDay
         coming = savedComing
+        checkins = savedCheckins
+        habits = savedHabits
         syncedAt = synced?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
         status = when {
             read == null -> MuxStatus.NotSetUp
@@ -136,16 +155,29 @@ class MuxStore(private val filesDir: File) {
                     }
                 }
             }
-            // Mux's Today module, read like a list and saved the same way.
+            // Mux's Today module and its check-ins, each read like a list and saved the same way.
             var fetchedDay: MuxDay? = null
             var fetchedComing: MuxComing? = null
-            for ((path, file) in listOf(local.today.day to dayFile, local.today.coming to comingFile)) {
+            var fetchedCheckins: MuxCheckins? = null
+            var fetchedHabits: MuxHabits? = null
+            val routes = listOf(
+                local.today.day to dayFile,
+                local.today.coming to comingFile,
+                local.checkins.today to checkinsFile,
+                local.checkins.habits to habitsFile,
+            )
+            for ((path, file) in routes) {
                 if (path.isEmpty()) continue
                 when (val answer = client.get(path, cookie)) {
                     is MuxAnswer.Ok -> {
                         answer.newCookie?.let { cookie = it; sessionFile.writeText(it) }
                         val parsed = runCatching {
-                            if (file == dayFile) fetchedDay = parseMuxDay(answer.body) else fetchedComing = parseMuxComing(answer.body)
+                            when (file) {
+                                dayFile -> fetchedDay = parseMuxDay(answer.body)
+                                comingFile -> fetchedComing = parseMuxComing(answer.body)
+                                checkinsFile -> fetchedCheckins = parseMuxCheckins(answer.body)
+                                else -> fetchedHabits = parseMuxHabits(answer.body)
+                            }
                         }
                         if (parsed.isFailure) {
                             Log.w(TAG, "Today route $path did not parse: ${parsed.exceptionOrNull()}")
@@ -161,7 +193,7 @@ class MuxStore(private val filesDir: File) {
                 }
             }
             syncedFile.writeText(System.currentTimeMillis().toString())
-            SyncResult.Synced(fetched, fetchedDay, fetchedComing)
+            SyncResult.Synced(fetched, fetchedDay, fetchedComing, fetchedCheckins, fetchedHabits)
         }
 
         when (result) {
@@ -169,6 +201,8 @@ class MuxStore(private val filesDir: File) {
                 lists.putAll(result.lists)
                 result.day?.let { day = it }
                 result.coming?.let { coming = it }
+                result.checkins?.let { checkins = it }
+                result.habits?.let { habits = it }
                 notice = null
                 syncedAt = LocalDateTime.now()
                 status = MuxStatus.Synced
@@ -302,14 +336,42 @@ class MuxStore(private val filesDir: File) {
         }
     }
 
-    /** The list for [key], or null when mux.local.yaml does not name it. */
+    /** True when mux.local.yaml names the check-ins route the routine widget reads. */
+    val checkinsSetUp: Boolean get() = local?.checkins?.today?.isNotEmpty() == true
+
+    /** True when mux.local.yaml names the habits route. */
+    val habitsSetUp: Boolean get() = local?.checkins?.habits?.isNotEmpty() == true
+
+    /**
+     * The address of [card]'s page in Mux, to open in the browser: its own page, or the
+     * check-ins page of mux.local.yaml for one with none yet. Null when there is neither.
+     * The card's path is resolved against Mux's address as a browser resolves a link, so a
+     * path from the server's root and one under Mux's base path both come out right.
+     */
+    fun checkinAddress(card: CheckinCard): String? {
+        val local = local ?: return null
+        val path = card.url.ifEmpty { local.checkins.page }
+        if (path.isEmpty()) return null
+        return runCatching { java.net.URL(java.net.URL(local.url + "/"), path).toString() }.getOrNull()
+    }
+
+    /** True when mux.local.yaml names the list [key]. */
+    fun hasList(key: String): Boolean = local?.lists?.containsKey(key) == true
+
     /** The keys of every list mux.local.yaml names, for the dashboard's choice of list. Empty when μx is not set up. */
     val listKeys: List<String> get() = local?.lists?.keys?.toList().orEmpty()
 
+    /** The list for [key], or null when mux.local.yaml does not name it. */
     fun list(key: String): List<MuxItem>? = if (local?.lists?.containsKey(key) == true) lists[key].orEmpty() else null
 
     private sealed interface SyncResult {
-        data class Synced(val lists: Map<String, List<MuxItem>>, val day: MuxDay?, val coming: MuxComing?) : SyncResult
+        data class Synced(
+            val lists: Map<String, List<MuxItem>>,
+            val day: MuxDay?,
+            val coming: MuxComing?,
+            val checkins: MuxCheckins?,
+            val habits: MuxHabits?,
+        ) : SyncResult
         data object SignedOut : SyncResult
         data object Failed : SyncResult
     }

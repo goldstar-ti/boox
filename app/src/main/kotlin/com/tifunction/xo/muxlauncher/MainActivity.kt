@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import com.tifunction.xo.muxlauncher.apps.AppPins
@@ -24,6 +25,7 @@ import com.tifunction.xo.muxlauncher.mux.MuxStore
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.loadSettings
 import com.tifunction.xo.muxlauncher.dashboard.DashboardStore
+import com.tifunction.xo.muxlauncher.dashboard.hasWheel
 import com.tifunction.xo.muxlauncher.ui.dashboard.BoardsScreen
 import com.tifunction.xo.muxlauncher.ui.dashboard.HomeDashboard
 import com.tifunction.xo.muxlauncher.ui.dashboard.dashboardOnScreen
@@ -83,6 +85,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             LauncherTheme(settings) {
+                // The dashboards the launcher comes with (the D boards), added once to Boards.
+                remember { DashboardStore.seed(applicationContext) { settings.text.get("board_widgets", "preset_$it") } }
                 // Read the saved lists once, then sync on each wake and every sync_minutes after it.
                 LaunchedEffect(Unit) { mux.open() }
                 // Keyed on whether a sync can run, so signing in starts one at once.
@@ -109,12 +113,15 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize().background(LocalLauncher.current.colours.paper).then(bars)) {
                         // A dashboard may hide the header and the rail (its chrome "none") until the arrow in its corner shows them.
                         val onScreen = dashboardOnScreen(DashboardStore.all(applicationContext), navigator, settings)
-                        val chrome = onScreen?.chrome != "none" || navigator.chromeShown || navigator.editing
+                        // A screen opened from it (the Inbox line, all apps) and a search bring the header and the rail back, as the way out.
+                        val chrome = onScreen?.chrome != "none" || navigator.chromeShown || navigator.editing ||
+                            navigator.extra != null || navigator.query.isNotBlank()
                         LauncherFrame(
                             selected = navigator.screen,
                             onSelect = { navigator.go(it) },
                             chrome = chrome,
                             onShowChrome = { navigator.chromeShown = true },
+                            chromeArrow = { landscape -> onScreen?.let { !hasWheel(it.placements(landscape)) } ?: true },
                         ) { area ->
                             // A search in the header shows its results in place of the screen.
                             if (navigator.query.isNotBlank()) {
@@ -127,7 +134,7 @@ class MainActivity : ComponentActivity() {
                                 is ExtraScreen.NewTask -> NewTaskScreen(area, extra.inbox)
                                 null -> when (navigator.screen) {
                                     RailScreen.Home -> if (settings.launcher.dashboard.home) HomeDashboard(area) else HomeScreen(area)
-                                    RailScreen.Boards -> BoardsScreen(area)
+                                    RailScreen.Boards -> BoardsScreen(area, fullScreen = !chrome)
                                     RailScreen.Tasks -> TasksScreen(area)
                                     RailScreen.Today -> TodayScreen(area)
                                     RailScreen.Diary -> DiaryScreen(area)

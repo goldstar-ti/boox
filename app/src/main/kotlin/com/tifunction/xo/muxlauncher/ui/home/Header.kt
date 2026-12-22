@@ -19,10 +19,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
@@ -433,6 +436,15 @@ fun SearchField(modifier: Modifier = Modifier) {
     // Back clears the search: the keyboard goes with it.
     val cleared = query.isEmpty()
     LaunchedEffect(cleared) { if (cleared) focus.clearFocus() }
+    // A search button elsewhere (the capture widget, a shortcut) asks for the field: it takes the keyboard.
+    val requester = remember { FocusRequester() }
+    val request = navigator.searchRequest
+    // requestFocus throws if the field is not yet placed; the request then waits for the next tap.
+    LaunchedEffect(request) {
+        if (request > 0) {
+            runCatching { requester.requestFocus() }
+        }
+    }
     val iconPx = with(LocalDensity.current) { env.settings.launcher.icons.size.dp.roundToPx() }
 
     Box(modifier) {
@@ -455,7 +467,7 @@ fun SearchField(modifier: Modifier = Modifier) {
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
                 textStyle = env.type.style("body").copy(color = env.colours.ink),
                 cursorBrush = SolidColor(env.colours.ink),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).focusRequester(requester),
             )
         }
     }

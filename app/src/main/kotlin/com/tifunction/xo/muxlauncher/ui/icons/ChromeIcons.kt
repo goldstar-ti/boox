@@ -8,6 +8,9 @@ package com.tifunction.xo.muxlauncher.ui.icons
 // add it to CHROME in tools/match_icons.py, run the matcher, then copy its path here.
 // The key is the name the design uses (config.yaml, icons.chrome).
 object ChromeIcons {
+    /** The icons drawn for this launcher with no Phosphor shape: drawn as strokes in either set. */
+    val strokeOnly: Set<String> = setOf("spark", "memo", "globe", "check", "play", "pencil")
+
     val tabler: Map<String, String> = mapOf(
         "tune" to "M12 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 6l8 0 M16 6l4 0 M6 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 12l2 0 M10 12l10 0 M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 18l11 0 M19 18l1 0",   // adjustments-horizontal
         "light" to "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7",   // sun
@@ -35,6 +38,12 @@ object ChromeIcons {
         "wifinone" to "M12 18l.01 0",   // wifi-0
         "wifioff" to "M12 18l.01 0 M9.172 15.172a4 4 0 0 1 5.656 0 M6.343 12.343a7.963 7.963 0 0 1 3.864 -2.14m4.163 .155a7.965 7.965 0 0 1 3.287 2 M3.515 9.515a12 12 0 0 1 3.544 -2.455m3.101 -.92a12 12 0 0 1 10.325 3.374 M3 3l18 18",   // wifi-off
         "bluetooth" to "M7 8l10 8l-5 4l0 -16l5 4l-10 8",   // bluetooth
+        // The D boards (22 Dec 2026): Tabler paths as the boards draw them. They have no Phosphor shape, so they are drawn as strokes in either set.
+        "memo" to "M14 3v4a1 1 0 0 0 1 1h4 M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2 M9 9l1 0 M9 13l6 0 M9 17l6 0",   // file-text
+        "globe" to "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M3.6 9h16.8 M3.6 15h16.8 M11.5 3a17 17 0 0 0 0 18 M12.5 3a17 17 0 0 1 0 18",   // world
+        "check" to "M5 12l5 5l10 -10",   // check
+        "play" to "M7 4v16l13 -8z",   // player-play
+        "pencil" to "M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4 M13.5 6.5l4 4",   // pencil
         "bluetoothoff" to "M3 3l18 18 M16.438 16.45l-4.438 3.55v-8m0 -4v-4l5 4l-2.776 2.22m-2.222 1.779l-5 4",   // bluetooth-off
     )
 

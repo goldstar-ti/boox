@@ -79,6 +79,8 @@ class Tag(
     val background: Tone?,
     val padX: Float,
     val strike: Boolean,
+    // Drawn on a pill (round ends) instead of a plain block: the heads of the E0 and E1 lines.
+    val pill: Boolean = false,
 )
 
 private class Area(val l: Float, val t: Float, val r: Float, val b: Float)
@@ -96,6 +98,8 @@ class TimelineWords(
     val comingNote: (String, String) -> String,
     val comingNone: String,
     val bang: String,
+    // The head of a line with its count, "Overdue 3"; the name alone where no words are given.
+    val head: (String, Int) -> String = { name, _ -> name },
 )
 
 /** The widget's options, as the panel writes them. */
@@ -184,8 +188,10 @@ class Scene(
         maxWidth: Float = w,
         clamp: Boolean = false,
         force: Boolean = false,
+        pill: Boolean = false,
     ): Boolean {
-        val padX = if (background != null) 0.2f * u else 0f
+        // A pill's round ends need more room each side than a block's square ones.
+        val padX = if (background == null) 0f else if (pill) 0.5f * u else 0.2f * u
         val padY = if (background != null) 0.05f * u else 0f
         // The room the drawing leaves on the side the text grows towards.
         val room = when {
@@ -204,7 +210,7 @@ class Scene(
             if (!free(left, top, left + tw, top + th)) return false
         }
         take(left, top, left + tw, top + th)
-        tags.add(Tag(shown, left + ax * tw, top + ay * th, ax, ay, size, role, weight, tone, background, padX, strike))
+        tags.add(Tag(shown, left + ax * tw, top + ay * th, ax, ay, size, role, weight, tone, background, padX, strike, pill))
         return true
     }
 
@@ -478,7 +484,11 @@ private fun channels(p: Plane, day: TimelineDay, o: TimelineOptions, words: Time
     val chipSize = SMALL * u
     val labelSize = LABEL * u
     val hourSize = SMALL * u
-    val chipWords = names.map { words.channel(it) }
+    // Each head carries its count, as on the E0 and E1 boards: the overdue tasks, or the items on that line.
+    val chipWords = names.map { name ->
+        val count = if (name == "overdue") day.overdue.size else day.items.count { it.channel == name }
+        words.head(words.channel(name), count)
+    }
 
     // Where the lines run: from aMin to aMax along, from bMin to bMax across, one lane for each line.
     val aMin: Float
@@ -491,7 +501,7 @@ private fun channels(p: Plane, day: TimelineDay, o: TimelineOptions, words: Time
         bMin = p.x0 + 1.9f * u
         bMax = p.x1 - 0.2f * u
     } else {
-        val chipLength = min(chipWords.maxOf { sc.textWidth(it, chipSize, "label") } + 0.8f * u, p.w * 0.3f)
+        val chipLength = min(chipWords.maxOf { sc.textWidth(it, chipSize, "label") } + 1.4f * u, p.w * 0.3f)
         aMin = p.x0 + chipLength + 0.3f * u
         aMax = p.x1 - 0.8f * u
         bMin = p.y0 + 1.1f * u
@@ -516,9 +526,9 @@ private fun channels(p: Plane, day: TimelineDay, o: TimelineOptions, words: Time
         }
         // The channel's name: above a vertical line, at the start of a horizontal one.
         if (p.vertical) {
-            sc.text(chipWords[i], centre(i), p.y0 + 0.7f * u, 0.5f, 0.5f, chipSize, "label", tone = Tone.Paper, background = Tone.Ink, maxWidth = lane - 0.2f * u)
+            sc.text(chipWords[i], centre(i), p.y0 + 0.7f * u, 0.5f, 0.5f, chipSize, "label", tone = Tone.Paper, background = Tone.Ink, maxWidth = lane - 0.2f * u, pill = true)
         } else {
-            sc.text(chipWords[i], p.x0, centre(i), 0f, 0.5f, chipSize, "label", tone = Tone.Paper, background = Tone.Ink, maxWidth = aMin - p.x0 - 0.2f * u)
+            sc.text(chipWords[i], p.x0, centre(i), 0f, 0.5f, chipSize, "label", tone = Tone.Paper, background = Tone.Ink, maxWidth = aMin - p.x0 - 0.2f * u, pill = true)
         }
     }
 

@@ -10,7 +10,7 @@ class ChromeIconsTest {
     fun everyIconIsDrawnInEveryPhosphorWeight() {
         for ((weight, icons) in ChromeIcons.phosphor) {
             // "spark" was drawn for this launcher as strokes and has no Phosphor shape; ChromeIcon draws it as strokes in either set.
-            assertEquals("Phosphor $weight", ChromeIcons.tabler.keys - "spark", icons.keys)
+            assertEquals("Phosphor $weight", ChromeIcons.tabler.keys - ChromeIcons.strokeOnly, icons.keys)
         }
         assertEquals(setOf("regular", "bold", "fill"), ChromeIcons.phosphor.keys)
     }

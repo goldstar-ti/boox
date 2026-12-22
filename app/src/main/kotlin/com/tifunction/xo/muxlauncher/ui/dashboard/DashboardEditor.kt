@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.tifunction.xo.muxlauncher.dashboard.Area
 import com.tifunction.xo.muxlauncher.dashboard.Dashboard
+import com.tifunction.xo.muxlauncher.dashboard.boardPreset
 import com.tifunction.xo.muxlauncher.dashboard.LineChoice
 import com.tifunction.xo.muxlauncher.dashboard.Placement
 import com.tifunction.xo.muxlauncher.dashboard.StyleChoice
@@ -409,7 +410,7 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
             PanelButton(text.get("dashboard", "look_reset")) { restyle(StyleChoice()) }
         }
         "options" -> {
-            for (option in widgetOptions(p.widget, muxListKeys())) {
+            for (option in widgetOptions(p.widget, muxListKeys(), env.settings.launcher.dashboard.lists)) {
                 ChoiceRow(
                     text.get("dashboard_options", option.key),
                     option.values.map { it to optionWords(text, option.key, it) },
@@ -458,6 +459,8 @@ private fun BoardPanel(dashboard: Dashboard, home: Boolean, onChange: (Dashboard
     if (home) {
         PanelButton(text.get("dashboard", "home_reset"), onClick = onReset)
     } else {
+        // A dashboard the launcher came with (a D board) can go back to its first layout, in this orientation.
+        if (boardPreset(dashboard.id) != null) PanelButton(text.get("dashboard", "preset_reset"), onClick = onReset)
         var sure by remember { mutableStateOf(false) }
         PanelButton(text.get("dashboard", if (sure) "delete_sure" else "delete")) { if (sure) onDelete() else sure = true }
     }
