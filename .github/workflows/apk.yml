@@ -1,0 +1,68 @@
+# Builds the launcher on every push and puts the APK where the tablet can download it.
+#
+# The owner tests on the tablet away from the computer, so each push runs the unit tests,
+# builds the debug APK and attaches it to a release named after the branch, "apk-<branch>".
+# The release is replaced on every push, so its download link stays the same:
+#   https://github.com/goldstar-ti/boox/releases/tag/apk-<branch>
+#
+# The APK is signed with the same debug key as the builds made on the owner's computer
+# (the repository secret DEBUG_KEYSTORE_B64, a base64 copy of ~/.android/debug.keystore).
+# Android refuses to install an update signed with a different key, and removing the app
+# first would delete the diary pages kept in its folder.
+name: Build APK
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install the Android platform the app compiles against
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      - name: Use the owner's debug key
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_B64" ]; then
+            echo "::warning::DEBUG_KEYSTORE_B64 is not set. This APK will not install over the tablet's copy."
+          else
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          fi
+
+      - name: Test and build
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Publish the APK to the branch's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="apk-${BRANCH//\//-}"
+          short="$(git rev-parse --short HEAD)"
+          apk="muxlauncher-${tag#apk-}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          notes="Debug build of ${short} on ${BRANCH}, $(date -u '+%d %b %Y %H:%M') UTC. Open this page on the tablet and tap the APK to install."
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" "$apk" --prerelease --target "$GITHUB_SHA" \
+            --title "Launcher APK, ${BRANCH}" --notes "$notes"

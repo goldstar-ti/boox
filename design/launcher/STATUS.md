@@ -36,6 +36,8 @@ From the afternoon chat of 17 Dec.
 
 ### Project, build and tools (steps 2 and 3, 15 Dec)
 
+- 22 Dec: every push builds the APK on GitHub (`.github/workflows/apk.yml`) after the unit tests and puts it in the prerelease `apk-<branch>`, signed with the owner's debug key so it installs over the tablet's copy. The owner installs from the release page on the tablet.
+
 - Android project with one Compose Home activity, package `com.tifunction.xo.muxlauncher` (PR #5).
 - All four YAML files load into typed classes, strictly, with tests that read the shipped files (PRs #7 and #8). The tests run again whenever a YAML file changes.
 - `scripts/run-on-tablet.sh` tests, builds, installs and opens the app, and prints the crash if it stops (PR #12). It finds the tablet over USB or wireless debugging, says plainly when the install does not finish, and asks "Cloudflare tunnel disabled?" when the tablet is missing.
