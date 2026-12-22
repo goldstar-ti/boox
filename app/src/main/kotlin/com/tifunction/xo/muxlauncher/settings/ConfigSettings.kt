@@ -19,6 +19,7 @@ data class ConfigFile(
 @Serializable
 data class LauncherConfig(
     val home: HomeConfig,
+    val immersive: ImmersiveConfig,
     val look: LookConfig,
     val colours: ColoursConfig,
     val type: TypeChoiceConfig,
@@ -43,6 +44,12 @@ data class HomeConfig(
     val concept: String,
     val orientation: String,
     val blocks: List<String>,
+)
+
+// Full screen: whether the launcher hides Android's status bar and the Boox taskbar.
+@Serializable
+data class ImmersiveConfig(
+    val systemBars: Boolean,
 )
 
 @Serializable

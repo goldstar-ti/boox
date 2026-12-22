@@ -24,6 +24,12 @@ From the afternoon chat of 17 Dec.
 - **The Boox calendar memo.** It lives in the Boox calendar app, not in Notes, as one record a day. The rail's Memo button opens that app. The launcher can read the records through that app's provider, which needs no permission. Whether the strokes can be read or written is not known yet. If they can, the memo could be the one home for the diary.
 - **A Claude page.** The rail has Claude and Duet menus. A full page could also send them a diary page, a notebook or text, host their widgets and list their notifications. Neither app lets another app read its chats. Not built.
 
+## In progress on 22 Dec 2026
+
+The owner asked for dashboards they build on the tablet from widgets, for the components on the "Boox launcher header banner directions" canvas (headers A, B and C, the day timelines E0 to E6, the D dashboards) and the existing screens as resizable widgets, each widget with its own border, header, divider lines, line thickness and margins, and for an immersive launcher. Answers of 22 Dec: immersive means both hiding the system bars and letting a dashboard hide the header and rail; dashboards are edited on the tablet; Home becomes a dashboard and more dashboards are on the rail. The owner installs from the GitHub release `apk-dashboards`, not over adb.
+
+- **Full screen.** `launcher.immersive.system_bars` in `config.yaml`, on by default: the status bar and the Boox taskbar are hidden with the platform's insets controller, a swipe in from the edge shows them over the screen for a moment, and the grid takes every row (80 in portrait, 60 in landscape) with no rows kept clear at the top. `MainActivity.hideSystemBars`, `LauncherFrame`. Not tried on the tablet: whether the Boox taskbar obeys the controller (the Onyx SDK names two calls of its own, not used).
+
 ## Done
 
 ### Device checks (step 1, 14 Dec, PR #3)

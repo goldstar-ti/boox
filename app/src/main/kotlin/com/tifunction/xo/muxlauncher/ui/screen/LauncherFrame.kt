@@ -75,7 +75,9 @@ fun LauncherFrame(
     BoxWithConstraints(Modifier.fillMaxSize().background(env.colours.paper)) {
         // Wider than tall means landscape: 80 x 60 cells instead of 60 x 80.
         val landscape = constraints.maxWidth > constraints.maxHeight
-        val layout = HomeLayout(landscape, settings.grid, settings.launcher.header.searchWidth)
+        // In full screen no status bar covers the top rows, so none are kept clear.
+        val grid = if (settings.launcher.immersive.systemBars) settings.grid.copy(systemBarRows = 0) else settings.grid
+        val layout = HomeLayout(landscape, grid, settings.launcher.header.searchWidth)
         // Rows the screen really has. The Boox taskbar takes a few rows off the bottom.
         val rows = constraints.maxHeight / env.cellPx
 

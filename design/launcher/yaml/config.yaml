@@ -16,6 +16,15 @@ launcher:
     # Blocks on the home page, top to bottom. Remove one to hide it.
     blocks: ["notebooks", "apps", "mux_day", "mux_tasks"]
 
+  # ------------------------------------------------------------------ immersive
+  # The owner asked on 22 Dec 2026 for the launcher to run full screen.
+  immersive:
+    # true hides Android's status bar and the Boox taskbar while the launcher is open. A swipe in
+    # from the top or bottom edge shows them for a moment, over the screen. The grid then has every
+    # row, 80 in portrait and 60 in landscape, and grid.system_bar_rows is not kept clear.
+    # false keeps both bars, and the grid stands between them (75 and 55 rows).
+    system_bars: true
+
   # ------------------------------------------------------------------ look
   look:
     theme: "timetable"         # timetable | glm

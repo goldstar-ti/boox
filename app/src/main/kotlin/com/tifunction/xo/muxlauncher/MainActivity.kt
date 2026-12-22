@@ -3,6 +3,7 @@ package com.tifunction.xo.muxlauncher
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.WindowInsetsController
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -72,6 +73,7 @@ class MainActivity : ComponentActivity() {
         // key named in the error, instead of failing later on some screen.
         val settings = loadSettings(applicationContext)
         this.settings = settings
+        hideSystemBars()
         // Read the apps pinned by hand now, so the first drawing does not have to.
         AppPins.held(applicationContext)
 
@@ -97,7 +99,10 @@ class MainActivity : ComponentActivity() {
 
                     // The Boox taskbar along the bottom is a system bar. The grid starts above it.
                     // The paper goes under the taskbar's strip too, before the padding keeps the grid above it.
-                    Box(Modifier.fillMaxSize().background(LocalLauncher.current.colours.paper).windowInsetsPadding(WindowInsets.navigationBars)) {
+                    // In full screen (immersive.system_bars) the taskbar is hidden and the grid takes the whole screen;
+                    // a taskbar called up by a swipe lies over the screen for a moment and moves nothing.
+                    val bars = if (settings.launcher.immersive.systemBars) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                    Box(Modifier.fillMaxSize().background(LocalLauncher.current.colours.paper).then(bars)) {
                         LauncherFrame(selected = navigator.screen, onSelect = { navigator.go(it) }) { area ->
                             // A search in the header shows its results in place of the screen.
                             if (navigator.query.isNotBlank()) {
@@ -125,6 +130,24 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         wake.intValue += 1
+    }
+
+    // Android shows the bars again after some dialogs and after another app; hide them each time the launcher has the screen.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
+    }
+
+    /**
+     * config.yaml immersive.system_bars: hides the status bar and the Boox taskbar. A swipe in
+     * from the edge shows them for a moment over the screen. The platform's own controller is
+     * used, since the app runs on Android 16 only and needs no compatibility library for it.
+     */
+    private fun hideSystemBars() {
+        if (settings?.launcher?.immersive?.systemBars != true) return
+        val controller = window.insetsController ?: return
+        controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(android.view.WindowInsets.Type.systemBars())
     }
 
     // The Home key, pressed while the launcher is already open, brings Home back.
