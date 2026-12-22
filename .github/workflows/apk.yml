@@ -27,7 +27,16 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository names its objects with SHA-256, which actions/checkout cannot fetch,
+      # so the commit is fetched by hand into a SHA-256 repository.
+      - name: Check out the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
 
       - uses: actions/setup-java@v4
         with:
@@ -64,5 +73,5 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "$apk"
           notes="Debug build of ${short} on ${BRANCH}, $(date -u '+%d %b %Y %H:%M') UTC. Open this page on the tablet and tap the APK to install."
           gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" "$apk" --prerelease --target "$GITHUB_SHA" \
+          gh release create "$tag" "$apk" --prerelease --target "$BRANCH" \
             --title "Launcher APK, ${BRANCH}" --notes "$notes"
