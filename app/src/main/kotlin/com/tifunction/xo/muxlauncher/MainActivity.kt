@@ -23,6 +23,10 @@ import com.tifunction.xo.muxlauncher.mux.MuxStatus
 import com.tifunction.xo.muxlauncher.mux.MuxStore
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.loadSettings
+import com.tifunction.xo.muxlauncher.dashboard.DashboardStore
+import com.tifunction.xo.muxlauncher.ui.dashboard.BoardsScreen
+import com.tifunction.xo.muxlauncher.ui.dashboard.HomeDashboard
+import com.tifunction.xo.muxlauncher.ui.dashboard.dashboardOnScreen
 import com.tifunction.xo.muxlauncher.ui.diary.DiaryScreen
 import com.tifunction.xo.muxlauncher.ui.tasks.TasksScreen
 import com.tifunction.xo.muxlauncher.ui.today.TodayScreen
@@ -103,7 +107,15 @@ class MainActivity : ComponentActivity() {
                     // a taskbar called up by a swipe lies over the screen for a moment and moves nothing.
                     val bars = if (settings.launcher.immersive.systemBars) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
                     Box(Modifier.fillMaxSize().background(LocalLauncher.current.colours.paper).then(bars)) {
-                        LauncherFrame(selected = navigator.screen, onSelect = { navigator.go(it) }) { area ->
+                        // A dashboard may hide the header and the rail (its chrome "none") until the arrow in its corner shows them.
+                        val onScreen = dashboardOnScreen(DashboardStore.all(applicationContext), navigator, settings)
+                        val chrome = onScreen?.chrome != "none" || navigator.chromeShown || navigator.editing
+                        LauncherFrame(
+                            selected = navigator.screen,
+                            onSelect = { navigator.go(it) },
+                            chrome = chrome,
+                            onShowChrome = { navigator.chromeShown = true },
+                        ) { area ->
                             // A search in the header shows its results in place of the screen.
                             if (navigator.query.isNotBlank()) {
                                 SearchScreen(area, navigator.query)
@@ -114,7 +126,8 @@ class MainActivity : ComponentActivity() {
                                 is ExtraScreen.NewNotebook -> NewNotebookScreen(area, extra.kind)
                                 is ExtraScreen.NewTask -> NewTaskScreen(area, extra.inbox)
                                 null -> when (navigator.screen) {
-                                    RailScreen.Home -> HomeScreen(area)
+                                    RailScreen.Home -> if (settings.launcher.dashboard.home) HomeDashboard(area) else HomeScreen(area)
+                                    RailScreen.Boards -> BoardsScreen(area)
                                     RailScreen.Tasks -> TasksScreen(area)
                                     RailScreen.Today -> TodayScreen(area)
                                     RailScreen.Diary -> DiaryScreen(area)

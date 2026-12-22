@@ -165,6 +165,7 @@ enum class RailScreen(val icon: String, val textKey: String) {
     Today("today", "nav_today"),
     Tasks("tasks", "nav_tasks"),
     Diary("diary", "nav_diary"),
+    Boards("dashboard", "nav_boards"),
 }
 
 @Composable

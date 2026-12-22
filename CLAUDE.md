@@ -7,7 +7,7 @@ The app is in `app/`. The design is in `design/launcher/`: a canvas of artboards
 ## Read first
 
 - `design/launcher/README.md` is the source of truth for the design. It covers the decisions, the cell grid, the type roles, the fonts catalogue, the device notes and the open questions.
-- `design/launcher/yaml/` holds what the app reads at run time: `text.yaml` (every string), `config.yaml` (every setting), `type.yaml` (type roles, logo, font catalogue rules) and `taxonomy.yaml` (notebook naming).
+- `design/launcher/yaml/` holds what the app reads at run time: `text.yaml` (every string), `config.yaml` (every setting, including the dashboard presets' look and the widget sizes), `type.yaml` (type roles, logo, font catalogue rules) and `taxonomy.yaml` (notebook naming).
 - `design/launcher/project/` holds the artboards as published. The C3 boards are the current design. Pages before C3 are history.
 - `design/launcher/STATUS.md` is where the work stands in full: what is done and what the owner has seen on the tablet, what is in progress, what is left, suggestions, parked items and the owner's to-dos.
 
@@ -98,7 +98,7 @@ The full account, feature by feature, is in `design/launcher/STATUS.md`. In shor
 - Built and installed on 17 Dec at 16:54, for the owner to judge: the five kinds of line, the rail without strokes and level with the widgets' strips, and no rule between two views. The owner liked the first look and asked for the framed header to run to the screen's right edge, over the rail, with no slashes between items and a search field that is a magnifying glass alone (no stroke, no words), on the line of the Wi-Fi and Bluetooth icons. That is built too.
 - Built and installed on 17 Dec at 17:06, for the owner to compare: `launcher.rail.start` in `config.yaml`. `strips` (the default) keeps the rail level with the widgets' strips and runs the view title's words, such as "Synced 12:03. Saved copy.", to the screen's right edge; `title` raises the rail one row so Light is level with the title's text. Change the value and `make push` to switch.
 - Built and installed on 17 Dec at 17:50, for the owner to judge: the rail menus are an ink panel with paper words, 22 dp at weight 500 (the Menu type role), a grey title such as "REFRESH MODE", no rules between rows, and the row that is on drawn on paper with a dot. The owner chose mock-up 4 of five.
-- In progress on 22 Dec, branch `dashboards`: full screen (`launcher.immersive.system_bars`, on by default) is built; dashboards of configurable widgets are being built. See STATUS.md.
+- In progress on 22 Dec, branch `dashboards`: full screen (`launcher.immersive.system_bars`, on by default) is built; dashboards of configurable widgets are built (Home is a dashboard, the rail has Boards, editing on the tablet; `dashboard/`, `ui/dashboard/`, `launcher.dashboard` in `config.yaml`); the header banner and timeline widgets are next. See STATUS.md.
 - In progress on 17 Dec: a read and write API for the launcher is written in Mux and not deployed; the launcher still reads the old routes. Also open: whether the launcher can read or write the Boox calendar memo's strokes, and a Claude page.
 - Stopped before any code: the Settings and appearance module (scope agreed on 16 Dec; see STATUS.md).
 - Parked by the owner: clock ghosting and accent colours on the panel.

@@ -119,12 +119,20 @@ class HomeScreenTest {
         assertEquals(listOf(1, 1), weightedHeights(8, listOf(10, 1)))
     }
 
+    // The top buttons, the screens, Back, the page count, Next and New, from the rail's first row
+    // to the screen's last. In full screen (immersive.system_bars) landscape has 60 rows and none
+    // kept clear at the top; with the bars shown it has 55, which the Boards button no longer fits.
     @Test
     fun railFitsInLandscape() {
         val rail = settings.grid.rail
-        // Four screen buttons, four top buttons, back, the page count, next and New note.
-        val cells = (4 + RailScreen.entries.size + 2) * rail.button[1] + rail.pageCount[1] + rail.newNote[1]
-        assertTrue(cells <= 55 - settings.grid.systemBarRows)
+        val cells = (settings.launcher.rail.top.size + RailScreen.entries.size + 2) * rail.button[1] + rail.pageCount[1] + rail.newNote[1]
+        val immersive = settings.launcher.immersive.systemBars
+        val grid = if (immersive) settings.grid.copy(systemBarRows = 0) else settings.grid
+        val layout = HomeLayout(landscape = true, grid = grid, searchShare = settings.launcher.header.searchWidth)
+        val framed = settings.launcher.header.style == "framed"
+        val railRow = com.tifunction.xo.muxlauncher.ui.screen.railFirstRow(settings.launcher.rail.start, layout.contentRow(framed, settings.launcher.header.frameRows))
+        val rows = if (immersive) 60 else 55
+        assertTrue("the rail needs $cells rows and has ${rows - railRow + 1}", cells <= rows - railRow + 1)
     }
 
     // The "C3 Header as chosen" boards, with Wi-Fi and Bluetooth narrowed to 3-cell icons.

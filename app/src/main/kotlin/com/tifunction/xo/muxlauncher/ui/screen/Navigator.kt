@@ -46,6 +46,24 @@ class Navigator {
     var menu by mutableStateOf<Pair<String, Int>?>(null)
         private set
 
+    /** True while the dashboard on screen is being edited. */
+    var editing by mutableStateOf(false)
+
+    /** The dashboard the Boards screen shows, by id. Empty shows the first. */
+    var board by mutableStateOf("")
+
+    /** True when a dashboard that hides the header and the rail has been asked to show them, until the next screen. */
+    var chromeShown by mutableStateOf(false)
+
+    /** Starts editing the dashboard on screen. From a screen that is not a dashboard, edits Home. */
+    fun edit() {
+        if (screen != RailScreen.Home && screen != RailScreen.Boards) screen = RailScreen.Home
+        extra = null
+        query = ""
+        menu = null
+        editing = true
+    }
+
     /** A tap on a rail menu button: opens that menu, or closes it if it is the one open. */
     fun toggleMenu(key: String, index: Int) {
         menu = if (menu?.first == key) null else key to index
@@ -61,6 +79,8 @@ class Navigator {
         extra = null
         query = ""
         menu = null
+        editing = false
+        chromeShown = false
     }
 
     fun open(to: ExtraScreen) {
@@ -69,17 +89,19 @@ class Navigator {
         menu = null
     }
 
-    /** Back closes an open rail menu first, then clears a search, then closes an extra screen, then returns to Home. */
+    /** Back closes an open rail menu first, then ends editing, then hides a header shown over a full-screen dashboard, then clears a search, then closes an extra screen, then returns to Home. */
     fun back() {
         when {
             menu != null -> menu = null
+            editing -> editing = false
+            chromeShown -> chromeShown = false
             query.isNotEmpty() -> query = ""
             extra != null -> extra = null
             else -> screen = RailScreen.Home
         }
     }
 
-    val canGoBack: Boolean get() = menu != null || query.isNotEmpty() || extra != null || screen != RailScreen.Home
+    val canGoBack: Boolean get() = menu != null || editing || chromeShown || query.isNotEmpty() || extra != null || screen != RailScreen.Home
 }
 
 val LocalNavigator = staticCompositionLocalOf<Navigator> { error("Navigator is missing above this component") }

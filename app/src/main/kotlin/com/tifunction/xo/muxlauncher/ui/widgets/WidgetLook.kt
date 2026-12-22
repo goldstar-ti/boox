@@ -1,0 +1,75 @@
+package com.tifunction.xo.muxlauncher.ui.widgets
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.tifunction.xo.muxlauncher.dashboard.LineChoice
+import com.tifunction.xo.muxlauncher.dashboard.StyleChoice
+import com.tifunction.xo.muxlauncher.settings.DashboardStyleConfig
+import com.tifunction.xo.muxlauncher.ui.LauncherRules
+import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.Rule
+import com.tifunction.xo.muxlauncher.ui.ruleLine
+
+/**
+ * How a widget is drawn: its border, its header, its lines and its margins, ready to draw. A
+ * null line is not drawn.
+ *
+ * Every widget reads this from [LocalWidgetLook]. A widget on a dashboard gets the look the owner
+ * chose for it; every other widget gets the default from config.yaml launcher.dashboard.style,
+ * which is the look the launcher always had. That is why a widget's own code never changes when
+ * the owner restyles it: the look comes from around it, as a CompositionLocal.
+ */
+class WidgetLook(
+    val border: Rule?,
+    // strip, open or none.
+    val header: String,
+    val headerRule: Rule?,
+    val dividers: Rule?,
+    val emptyRows: Rule?,
+    // Device pixels between the border and the ends of the lines.
+    val insetPx: Float,
+    // Cells between the border and the words.
+    val paddingCells: Double,
+) {
+    /** Cells the header takes at the top: 2 for a strip or an open title, 0 for none. */
+    val headerCells: Int get() = if (header == "none") 0 else 2
+
+    /** Rows of 2 cells that fit in a widget [heightCells] tall, under its header. */
+    fun rowsIn(heightCells: Int): Int = maxOf(0, (heightCells - headerCells) / 2)
+}
+
+/**
+ * The look for [choice] over [defaults]: each line is the kind of line the default names, with
+ * the owner's changes of type and width laid over it.
+ */
+fun widgetLook(defaults: DashboardStyleConfig, choice: StyleChoice, rules: LauncherRules, cellPx: Int): WidgetLook {
+    fun line(kind: String, change: LineChoice): Rule? {
+        if (change.show == false) return null
+        val base = rules.named(kind)
+        if (change.line == null && change.width == null) return base
+        val type = change.line?.let(::ruleLine) ?: base.line
+        // A dashed or dotted line chosen in place of a solid one takes the pitch of the empty rows: dots every half cell.
+        val pitch = if (base.pitchPx > 0f) base.pitchPx else rules.empty.pitchPx.takeIf { it > 0f } ?: (cellPx / 2f)
+        return Rule(widthPx = change.width ?: base.widthPx, line = type, pitchPx = pitch)
+    }
+    return WidgetLook(
+        border = line(defaults.border, choice.border),
+        header = choice.header ?: defaults.header,
+        headerRule = line(defaults.headerRule, choice.headerRule),
+        dividers = line(defaults.dividers, choice.dividers),
+        emptyRows = line(defaults.emptyRows, choice.emptyRows),
+        insetPx = ((choice.inset ?: defaults.inset) * cellPx).toFloat(),
+        paddingCells = choice.padding ?: defaults.padding,
+    )
+}
+
+/** The look of the widgets inside it. Null means the default from config.yaml. */
+val LocalWidgetLook = staticCompositionLocalOf<WidgetLook?> { null }
+
+/** The look a widget is drawn with here. */
+@Composable
+fun currentWidgetLook(): WidgetLook {
+    LocalWidgetLook.current?.let { return it }
+    val env = LocalLauncher.current
+    return widgetLook(env.settings.launcher.dashboard.style, StyleChoice(), env.rules, env.cellPx)
+}

@@ -17,17 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.ruleBox
+import com.tifunction.xo.muxlauncher.ui.ruleEdges
 import com.tifunction.xo.muxlauncher.ui.ruleTop
 
+// The look below (border, header, lines and margins) comes from LocalWidgetLook (WidgetLook.kt):
+// the default is this board look; a widget on a dashboard takes the owner's choices.
+//
 // A widget, as the C3 boards draw it (widget() and ROW in tools/build_boards.py): a black
 // strip 2 cells tall with the title in white, then rows of 2 cells, each with a rule along
 // its top: the light row rule over a row that holds something, and the dotted empty rule
@@ -79,56 +81,72 @@ fun Widget(
     onStrip: (() -> Unit)? = null,
 ) {
     val env = LocalLauncher.current
-    val rule = env.rulePx.toFloat()
+    val look = currentWidgetLook()
     val ink = env.colours.ink
     val rowHeight = cellsDp(2)
+    val padding = cellsDp(look.paddingCells)
 
-    Column(
-        modifier.drawWithContent {
-            drawContent()
-            // Down each side and along the bottom, inside the widget's own cells. Drawn over
-            // the rows, so a row's own background does not hide them.
-            drawRect(ink, Offset.Zero, Size(rule, size.height))
-            drawRect(ink, Offset(size.width - rule, 0f), Size(rule, size.height))
-            drawRect(ink, Offset(0f, size.height - rule), Size(size.width, rule))
-        },
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(rowHeight)
-                .background(env.colours.ink)
-                .tap(onStrip)
-                .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            LText(title, role = "subheading", color = env.colours.paper, modifier = Modifier.weight(1f))
-            if (right.isNotEmpty()) LText(right, role = "subheading", color = env.colours.paper)
+    // The border goes down each side and along the bottom, inside the widget's own cells, over
+    // the rows so a row's own background does not hide it. A black strip closes the top; with
+    // an open header or none the border closes it too.
+    val edged = look.border?.let { modifier.ruleEdges(it, ink, top = look.header != "strip") } ?: modifier
+    Column(edged) {
+        when (look.header) {
+            "strip" -> Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(rowHeight)
+                    .background(env.colours.ink)
+                    .tap(onStrip)
+                    .padding(horizontal = padding.coerceAtLeast(4.dp)),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                LText(title, role = "subheading", color = env.colours.paper, modifier = Modifier.weight(1f))
+                if (right.isNotEmpty()) LText(right, role = "subheading", color = env.colours.paper)
+            }
+            "open" -> Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(rowHeight)
+                    .then(look.headerRule?.let { Modifier.ruleBottom(it, ink) } ?: Modifier)
+                    .tap(onStrip)
+                    .padding(horizontal = padding.coerceAtLeast(4.dp)),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                LText(title, role = "subheading", modifier = Modifier.weight(1f))
+                if (right.isNotEmpty()) LText(right, role = "subheading")
+            }
+            // No header: nothing to tap to turn a page, so a widget with more than one page shows its first.
+            else -> {}
         }
 
         for (index in 0 until rowCount) {
             val row = rows.getOrNull(index)
+            // With no header, the first row's top line would lie on the border; it is left off.
+            val first = index == 0 && look.header != "strip"
             when {
-                row != null -> WidgetRowView(row, kind, Modifier.fillMaxWidth().height(rowHeight))
-                index == 0 && empty != null -> WidgetRowView(WidgetRow(empty), RowKind.Pair, Modifier.fillMaxWidth().height(rowHeight))
-                else -> BlankRow(Modifier.fillMaxWidth().height(rowHeight))
+                row != null -> WidgetRowView(row, kind, look, lineOff = first, Modifier.fillMaxWidth().height(rowHeight))
+                index == 0 && empty != null -> WidgetRowView(WidgetRow(empty), RowKind.Pair, look, lineOff = first, Modifier.fillMaxWidth().height(rowHeight))
+                else -> BlankRow(look, lineOff = first, Modifier.fillMaxWidth().height(rowHeight))
             }
         }
     }
 }
 
 @Composable
-private fun WidgetRowView(row: WidgetRow, kind: RowKind, modifier: Modifier) {
+private fun WidgetRowView(row: WidgetRow, kind: RowKind, look: WidgetLook, lineOff: Boolean, modifier: Modifier) {
     val env = LocalLauncher.current
     val ink = if (row.inverted) env.colours.paper else env.colours.ink
     val paper = if (row.inverted) env.colours.ink else env.colours.paper
+    val line = look.dividers?.takeUnless { lineOff }
     Row(
         modifier
             .background(paper)
-            .ruleTop(env.rules.row, env.colours.ink)
+            .then(line?.let { Modifier.ruleTop(it, env.colours.ink, look.insetPx) } ?: Modifier)
             .tap(row.onClick)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = cellsDp(look.paddingCells)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -147,9 +165,10 @@ private fun WidgetRowView(row: WidgetRow, kind: RowKind, modifier: Modifier) {
 }
 
 @Composable
-private fun BlankRow(modifier: Modifier) {
+private fun BlankRow(look: WidgetLook, lineOff: Boolean, modifier: Modifier) {
     val env = LocalLauncher.current
-    Box(modifier.ruleTop(env.rules.empty, env.colours.ink))
+    val line = look.emptyRows?.takeUnless { lineOff }
+    Box(modifier.then(line?.let { Modifier.ruleTop(it, env.colours.ink, look.insetPx) } ?: Modifier))
 }
 
 // A box of one cell with a rule round it, filled when the task is done.

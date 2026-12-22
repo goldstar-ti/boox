@@ -42,13 +42,26 @@ class LauncherRules(config: RulesConfig, cellPx: Int) {
     /** Between the parts of one box or control. */
     val part = rule(config.part, cellPx)
 
+    /** A kind by its name in config.yaml (frame, group, row, empty or part), as a widget's style names one. */
+    fun named(name: String): Rule = when (name) {
+        "frame" -> frame
+        "group" -> group
+        "row" -> row
+        "empty" -> empty
+        "part" -> part
+        else -> error("No kind of line is called \"$name\"")
+    }
+
     // SettingsParser has checked the line's name, so valueOf cannot fail here.
     private fun rule(config: RuleConfig, cellPx: Int) = Rule(
         widthPx = config.width,
-        line = RuleLine.valueOf(config.line.replaceFirstChar { it.uppercase() }),
+        line = ruleLine(config.line),
         pitchPx = (config.pitch * cellPx).toFloat(),
     )
 }
+
+/** "solid", "dashed" or "dots", as config.yaml writes a line type, to the [RuleLine] that draws it. */
+fun ruleLine(name: String): RuleLine = RuleLine.valueOf(name.replaceFirstChar { it.uppercase() })
 
 /**
  * Draws [rule] as a band [length] long with its top left corner at [start], across the
@@ -77,9 +90,23 @@ private fun DrawScope.drawRule(rule: Rule, color: Color, start: Offset, length: 
     }
 }
 
-/** A rule along the top edge. */
-fun Modifier.ruleTop(rule: Rule, color: Color): Modifier = drawBehind {
-    drawRule(rule, color, Offset.Zero, size.width, upright = false)
+/** A rule along the top edge, [insetPx] short of each end (a widget's margin between its border and its lines). */
+fun Modifier.ruleTop(rule: Rule, color: Color, insetPx: Float = 0f): Modifier = drawBehind {
+    drawRule(rule, color, Offset(insetPx, 0f), (size.width - 2 * insetPx).coerceAtLeast(0f), upright = false)
+}
+
+/**
+ * The edge of a box drawn over its content: down each side and along the bottom, and along
+ * the top too when [top] is true. A widget whose black strip stands on top leaves the top
+ * off, since the strip already closes the box.
+ */
+fun Modifier.ruleEdges(rule: Rule, color: Color, top: Boolean): Modifier = drawWithContent {
+    drawContent()
+    val w = rule.widthPx.toFloat()
+    if (top) drawRule(rule, color, Offset.Zero, size.width, upright = false)
+    drawRule(rule, color, Offset(0f, size.height - w), size.width, upright = false)
+    drawRule(rule, color, Offset.Zero, size.height, upright = true)
+    drawRule(rule, color, Offset(size.width - w, 0f), size.height, upright = true)
 }
 
 /** A rule along the bottom edge. */

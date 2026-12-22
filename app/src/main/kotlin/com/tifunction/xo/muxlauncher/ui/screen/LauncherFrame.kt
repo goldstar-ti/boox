@@ -1,6 +1,9 @@
 package com.tifunction.xo.muxlauncher.ui.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import com.tifunction.xo.muxlauncher.ui.widgets.ArrowButton
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.abs
@@ -67,6 +70,8 @@ val LocalWake = compositionLocalOf { 0 }
 fun LauncherFrame(
     selected: RailScreen,
     onSelect: (RailScreen) -> Unit,
+    chrome: Boolean = true,
+    onShowChrome: () -> Unit = {},
     content: @Composable (ScreenArea) -> Unit,
 ) {
     val env = LocalLauncher.current
@@ -95,7 +100,10 @@ fun LauncherFrame(
         }
 
         val railStart = settings.launcher.rail.start
-        val area = ScreenArea(
+        val area = if (!chrome) {
+            // A dashboard that fills the screen: no header, no rail, every cell.
+            ScreenArea(landscape = landscape, firstColumn = 1, lastColumn = layout.columns, firstRow = 1, lastRow = rows)
+        } else ScreenArea(
             landscape = landscape,
             firstColumn = layout.bandFirstColumn,
             lastColumn = layout.bandLastColumn,
@@ -130,6 +138,14 @@ fun LauncherFrame(
             mirrored = settings.launcher.look.hand == "left",
             overlay = if (settings.grid.showOverlay) env.colours.overlay else null,
         ) {
+            if (!chrome) {
+                content(area)
+                // The way back to the header and the rail: a small arrow in the top corner on the rail's side, over the dashboard.
+                Box(Modifier.cell(layout.columns - 1, 1, 2, 2).background(env.colours.paper), contentAlignment = Alignment.Center) {
+                    ArrowButton("prev", settings.text.get("dashboard", "show_chrome"), onShowChrome)
+                }
+                return@CellGrid
+            }
             if (framed) {
                 FramedHeader(frame, run, showClock = "clock" in keys)
             } else {

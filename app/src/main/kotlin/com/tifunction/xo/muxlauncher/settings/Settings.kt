@@ -19,6 +19,9 @@ class Settings(
 /** The line types a rule in config.yaml may name. */
 val ruleLines = listOf("solid", "dashed", "dots")
 
+/** What may stand at the top of a widget: a black strip, an open title over a rule, or nothing. */
+val widgetHeaders = listOf("strip", "open", "none")
+
 object SettingsParser {
     // strictMode makes an unknown key an error. A key the classes do not know about means the
     // YAML and the Kotlin have drifted apart, and it is better to hear that at once.
@@ -45,8 +48,27 @@ object SettingsParser {
         )
         checkColours(settings)
         checkRules(settings.launcher.rules)
+        checkDashboard(settings.launcher.dashboard)
         checkRail(settings)
         return settings
+    }
+
+    // Dashboard settings that would draw nothing sensible stop the app as the files load.
+    private fun checkDashboard(dashboard: DashboardConfig) {
+        val at = "launcher.dashboard"
+        val kinds = listOf("frame", "group", "row", "empty", "part")
+        val style = dashboard.style
+        for ((name, kind) in listOf("border" to style.border, "header_rule" to style.headerRule, "dividers" to style.dividers, "empty_rows" to style.emptyRows)) {
+            require(kind in kinds) { "$at.style.$name: \"$kind\" is not one of $kinds" }
+        }
+        require(style.header in widgetHeaders) { "$at.style.header: \"${style.header}\" is not one of $widgetHeaders" }
+        require(dashboard.lineWidths.isNotEmpty() && dashboard.lineWidths.all { it in 2..8 }) { "$at.line_widths: each must be from 2 to 8" }
+        for ((key, size) in dashboard.widgets) {
+            require(size.size.size == 2 && size.min.size == 2) { "$at.widgets.$key: size and min are each [width, height]" }
+            require(size.min.all { it >= 1 } && size.size[0] >= size.min[0] && size.size[1] >= size.min[1]) { "$at.widgets.$key: size must be at least min" }
+        }
+        val t = dashboard.timeline
+        require(t.firstHour in 0..23 && t.lastHour in (t.firstHour + 1)..24) { "$at.timeline: first_hour and last_hour must be 0 to 24, first before last" }
     }
 
     // A line type the launcher cannot draw, or a dashed or dotted line with no pitch, stops

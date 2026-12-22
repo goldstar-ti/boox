@@ -24,9 +24,9 @@ val railStarts = listOf("strips", "title")
 /**
  * The launcher screens a "screen" shortcut can open: all apps, the pinned apps, a new task
  * in μx, a line for μx's Inbox, the New notebook screen (as a pen notebook), a Quick
- * notebook made at once, and the Diary screen.
+ * notebook made at once, the Diary screen, and editing the dashboard on screen (Home from any other screen).
  */
-val shortcutScreens = listOf("apps", "pinned", "new_task", "capture", "new_notebook", "quick_notebook", "diary")
+val shortcutScreens = listOf("apps", "pinned", "new_task", "capture", "new_notebook", "quick_notebook", "diary", "edit_dashboard")
 
 /**
  * Checks the shortcuts and the rail's menus as the files load, the same way an unknown key
