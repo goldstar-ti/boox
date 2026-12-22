@@ -49,7 +49,7 @@ The owner asked for dashboards they build on the tablet from widgets, for the co
 
 ### Project, build and tools (steps 2 and 3, 15 Dec)
 
-- 22 Dec: every push builds the APK on GitHub (`.github/workflows/apk.yml`) after the unit tests and puts it in the prerelease `apk-<branch>`, signed with the owner's debug key so it installs over the tablet's copy. The owner installs from the release page on the tablet.
+- 22 Dec: every push builds the APK on GitHub (`.github/workflows/apk.yml`) after the unit tests and puts it in the prerelease `apk-<branch>`, signed with the owner's debug key so it installs over the tablet's copy. The owner installs from the release page on the tablet. The first builds (22 Dec) were signed with a key GitHub's build tools made, not the owner's, because they read the key from `ANDROID_USER_HOME` and not `~/.android`; the tablet refused them as updates. The workflow now sets `ANDROID_USER_HOME` to the folder it writes the key to, and stops if the APK's certificate is not the owner's (`DEBUG_KEY_SHA256`) or the secret is missing. Over wireless debugging adb copies about 0.3 MB a second, so `make push` takes some four minutes for the 54 MB APK, and adb can list the tablet a second time as `adb-653f09af-<random> (2)._adb-tls-connect._tcp`; `scripts/find-tablet.sh` reads names with a space.
 
 - Android project with one Compose Home activity, package `com.tifunction.xo.muxlauncher` (PR #5).
 - All four YAML files load into typed classes, strictly, with tests that read the shipped files (PRs #7 and #8). The tests run again whenever a YAML file changes.
