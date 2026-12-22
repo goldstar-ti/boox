@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.tifunction.xo.muxlauncher.settings.SliderConfig
 import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
+import com.tifunction.xo.muxlauncher.ui.widgets.tap
 import com.tifunction.xo.muxlauncher.ui.widgets.SliderControl
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -252,10 +253,13 @@ fun DashboardEditor(
     var panelPreview by remember { mutableStateOf<PanelPlace?>(null) }
     val keep = { next: PanelPlace -> navigator.editorPanel = room.fit(next).let { listOf(it.column, it.row, it.width, it.height) } }
 
+    // Rolled up, the panel is its top strip alone; the arrow on the strip brings it back at its size.
+    var rolled by remember { mutableStateOf(false) }
+    val shownHeight = if (rolled) 2 else place.height
     // Taps on the panel's own space go nowhere, so they never reach the widgets under it.
     Box(
         Modifier
-            .cell(place.column, place.row, place.width, place.height)
+            .cell(place.column, place.row, place.width, shownHeight)
             .background(env.colours.paper)
             .background(env.colours.ink.copy(alpha = config.tint.toFloat()))
             .ruleEdges(env.rules.frame, env.colours.ink, top = true)
@@ -270,6 +274,9 @@ fun DashboardEditor(
     }
     PanelHandle(
         title = title,
+        rolled = rolled,
+        onRoll = { rolled = !rolled },
+        onClose = { panel = "" },
         modifier = Modifier.cell(place.column, place.row, place.width, 2),
         onDrag = { dc, dr -> panelPreview = room.fit(place.copy(column = place.column + dc * if (mirrored) -1 else 1, row = place.row + dr)) },
         onEnd = {
@@ -277,7 +284,7 @@ fun DashboardEditor(
             panelPreview = null
         },
     )
-    Column(
+    if (!rolled) Column(
         Modifier
             .cell(place.column, place.row + 2, place.width, place.height - 2)
             .clipToBounds()
@@ -331,7 +338,7 @@ fun DashboardEditor(
         }
     }
     // The square at the bottom right: drag it to resize the panel.
-    Box(
+    if (!rolled) Box(
         Modifier
             .cell(place.column + place.width - 2, place.row + place.height - 2, 2, 2)
             .background(env.colours.ink)
@@ -357,7 +364,7 @@ fun DashboardEditor(
     )
     // Where the panel will land while it is dragged.
     panelPreview?.let { next ->
-        Box(Modifier.cell(next.column, next.row, next.width, next.height).ruleEdges(env.rules.group, env.colours.ink, top = true))
+        Box(Modifier.cell(next.column, next.row, next.width, if (rolled) 2 else next.height).ruleEdges(env.rules.group, env.colours.ink, top = true))
     }
 }
 
@@ -381,11 +388,24 @@ data class PanelRoom(val firstColumn: Int, val lastColumn: Int, val firstRow: In
     }
 }
 
-/** The panel's top strip, in ink, with the panel's title on it. [onDrag] gets the cells moved so far. */
+/**
+ * The panel's top strip, in ink: the panel's title, then a triangle that rolls the panel up to
+ * this strip (pointing down when rolled up, to bring it back) and a cross that closes it.
+ * [onDrag] gets the cells moved so far.
+ */
 @Composable
-private fun PanelHandle(title: String, modifier: Modifier, onDrag: (Int, Int) -> Unit, onEnd: () -> Unit) {
+private fun PanelHandle(
+    title: String,
+    rolled: Boolean,
+    onRoll: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier,
+    onDrag: (Int, Int) -> Unit,
+    onEnd: () -> Unit,
+) {
     val env = LocalLauncher.current
-    Box(
+    val text = env.settings.text
+    Row(
         modifier
             .background(env.colours.ink)
             .pointerInput(Unit) {
@@ -400,10 +420,18 @@ private fun PanelHandle(title: String, modifier: Modifier, onDrag: (Int, Int) ->
                     onDrag((travel.x / env.cellPx).roundToInt(), (travel.y / env.cellPx).roundToInt())
                 }
             }
-            .padding(horizontal = cellsDp(0.5)),
-        contentAlignment = Alignment.CenterStart,
+            .padding(start = cellsDp(0.5)),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        LText(title, role = "label", color = env.colours.paper)
+        LText(title, role = "label", color = env.colours.paper, modifier = Modifier.weight(1f))
+        for ((glyph, action) in listOf(
+            text.get("dashboard", if (rolled) "panel_restore" else "panel_roll_up") to onRoll,
+            text.get("dashboard", "panel_close") to onClose,
+        )) {
+            Box(Modifier.width(cellsDp(2)).fillMaxHeight().tap(action), contentAlignment = Alignment.Center) {
+                LText(glyph, role = "menu", color = env.colours.paper)
+            }
+        }
     }
 }
 

@@ -550,6 +550,9 @@ launcher:
     delete: "Delete this dashboard"
     delete_sure: "Tap again to delete it"
     full_screen: "Full screen"                      # on the Boards title: hides the header and the rail round this dashboard
+    panel_roll_up: "\u25B2"                         # on the panel's top strip: rolls the panel up to the strip
+    panel_restore: "\u25BC"                         # on a rolled-up panel: brings it back at its size
+    panel_close: "\u2715"                           # on the panel's top strip: closes the panel
     panel_resize: "Drag to resize the panel"        # what a screen reader says for the square at its corner
     width_name: "Width"
     height_name: "Height"
