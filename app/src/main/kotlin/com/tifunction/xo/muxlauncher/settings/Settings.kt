@@ -1,5 +1,7 @@
 package com.tifunction.xo.muxlauncher.settings
 
+import com.tifunction.xo.muxlauncher.logo.Svg
+import com.tifunction.xo.muxlauncher.logo.SvgAllow
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlNamingStrategy
@@ -57,6 +59,7 @@ object SettingsParser {
         checkDashboard(settings.launcher.dashboard)
         checkPatterns(settings)
         checkRail(settings)
+        checkLogoEditor(settings)
         return settings
     }
 
@@ -147,6 +150,38 @@ object SettingsParser {
         )
         for ((key, name) in named) {
             require(settings.palette.has(name)) { "$key is \"$name\", which is not a swatch under launcher.colours in config.yaml" }
+        }
+    }
+
+    // The logo editor's limits must make sense, its start shapes must be SVG the editor keeps,
+    // and every name it shows must have words in text.yaml.
+    private fun checkLogoEditor(settings: Settings) {
+        val at = "launcher.logo_editor"
+        val e = settings.launcher.logoEditor
+        val g = e.guards
+        require(g.gapStop >= 0 && g.gapWarn > g.gapStop) { "$at.guards: gap_warn must be above gap_stop, and gap_stop 0 or more" }
+        require(g.angleWarn in 0.0..45.0) { "$at.guards.angle_warn: must be from 0 to 45" }
+        require(g.contrastMark in 1.0..21.0 && g.contrastMu in 1.0..21.0) { "$at.guards: a contrast ratio is from 1 to 21" }
+        require(e.undoSteps >= 1) { "$at.undo_steps: must be 1 or more" }
+        require(e.snap in 0.0..8.0 && e.nudge > 0 && e.nudge <= 8) { "$at: snap is from 0 to 8, nudge above 0 and at most 8" }
+        require(e.sizeStep > 0 && e.sizeStep <= 8 && e.percentStep in 1..50) { "$at: size_step is above 0 and at most 8, percent_step from 1 to 50" }
+        require(e.importMaxKb in 1..1024) { "$at.import_max_kb: must be from 1 to 1024" }
+        require(e.thickenMax in 0.0..8.0) { "$at.thicken_max: must be from 0 to 8" }
+        require(e.penTolerance > 0) { "$at.pen_tolerance: must be above 0" }
+        require(settings.palette.has(e.shapeFill)) { "$at.shape_fill is \"${e.shapeFill}\", which is not a swatch under launcher.colours" }
+        require(e.lineWidth > 0 && e.lineWidth <= 30) { "$at.line_width: must be above 0 and at most 30" }
+        require(e.shapeOpacity in 0..100) { "$at.shape_opacity: must be from 0 to 100" }
+        val words = settings.text.keys("logo_editor")
+        for ((name, cells) in e.sizes) {
+            require(cells > 0) { "$at.sizes.$name: must be above 0" }
+            require("size_$name" in words) { "$at.sizes.$name has no words: add size_$name under logo_editor in text.yaml" }
+        }
+        for ((name, svg) in e.startShapes) {
+            val el = runCatching { Svg.parse(svg) }.getOrNull()?.singleOrNull()
+            require(el != null && SvgAllow.clean(el) == el && el.children.isEmpty()) {
+                "$at.start_shapes.$name: must be one SVG shape element the editor keeps"
+            }
+            require("start_$name" in words) { "$at.start_shapes.$name has no words: add start_$name under logo_editor in text.yaml" }
         }
     }
 }

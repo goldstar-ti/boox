@@ -39,6 +39,35 @@ data class LauncherConfig(
     val mux: MuxConfig,
     val shortcuts: Map<String, Shortcut>,
     val rail: RailMenus,
+    val logoEditor: LogoEditorConfig,
+)
+
+// The logo editor (22 Dec 2026). What each key means is written beside it in config.yaml.
+@Serializable
+data class LogoEditorConfig(
+    val guards: LogoGuardsConfig,
+    val undoSteps: Int,
+    val snap: Double,
+    val nudge: Double,
+    val sizeStep: Double,
+    val percentStep: Int,
+    val importMaxKb: Int,
+    val thickenMax: Double,
+    val penTolerance: Double,
+    val shapeFill: String,
+    val shapeOpacity: Int,
+    val lineWidth: Double,
+    val sizes: Map<String, Double>,
+    val startShapes: Map<String, String>,
+)
+
+@Serializable
+data class LogoGuardsConfig(
+    val gapWarn: Double,
+    val gapStop: Double,
+    val angleWarn: Double,
+    val contrastMark: Double,
+    val contrastMu: Double,
 )
 
 @Serializable

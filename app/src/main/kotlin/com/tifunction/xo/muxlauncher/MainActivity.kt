@@ -38,6 +38,7 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.home.HomeScreen
 import com.tifunction.xo.muxlauncher.ui.home.RailScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LauncherFrame
+import com.tifunction.xo.muxlauncher.ui.logo.LogoEditorScreen
 import com.tifunction.xo.muxlauncher.ui.newtask.NewTaskScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
 import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
@@ -114,14 +115,17 @@ class MainActivity : ComponentActivity() {
                         // A dashboard may hide the header and the rail (its chrome "none") until the arrow in its corner shows them.
                         val onScreen = dashboardOnScreen(DashboardStore.all(applicationContext), navigator, settings)
                         // A screen opened from it (the Inbox line, all apps) and a search bring the header and the rail back, as the way out.
-                        val chrome = onScreen?.chrome != "none" || navigator.chromeShown || navigator.editing ||
-                            navigator.extra != null || navigator.query.isNotBlank()
+                        // The logo editor takes the whole screen: no header, no rail, and no corner arrow.
+                        val logoEditor = navigator.extra == ExtraScreen.Logo
+                        val chrome = !logoEditor && (onScreen?.chrome != "none" || navigator.chromeShown || navigator.editing ||
+                            navigator.extra != null || navigator.query.isNotBlank())
                         LauncherFrame(
                             selected = navigator.screen,
                             onSelect = { navigator.go(it) },
                             chrome = chrome,
                             onShowChrome = { navigator.chromeShown = true },
                             chromeArrow = { landscape -> onScreen?.let { !hasWheel(it.placements(landscape)) } ?: true },
+                            cornerArrow = !logoEditor,
                         ) { area ->
                             // A search in the header shows its results in place of the screen.
                             if (navigator.query.isNotBlank()) {
@@ -132,6 +136,7 @@ class MainActivity : ComponentActivity() {
                                 is ExtraScreen.Apps -> AppsScreen(area, extra.group)
                                 is ExtraScreen.NewNotebook -> NewNotebookScreen(area, extra.kind)
                                 is ExtraScreen.NewTask -> NewTaskScreen(area, extra.inbox)
+                                ExtraScreen.Logo -> LogoEditorScreen(area, onClose = { navigator.back() })
                                 null -> when (navigator.screen) {
                                     RailScreen.Home -> if (settings.launcher.dashboard.home) HomeDashboard(area) else HomeScreen(area)
                                     RailScreen.Boards -> BoardsScreen(area, fullScreen = !chrome)

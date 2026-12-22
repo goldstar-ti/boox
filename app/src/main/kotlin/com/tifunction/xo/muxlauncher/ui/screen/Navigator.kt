@@ -21,6 +21,9 @@ sealed interface ExtraScreen {
 
     /** A new task in μx, or a line for its Inbox when [inbox] is true. */
     data class NewTask(val inbox: Boolean) : ExtraScreen
+
+    /** The logo editor. It takes the whole screen, with no header and no rail. */
+    data object Logo : ExtraScreen
 }
 
 /**

@@ -75,6 +75,8 @@ fun LauncherFrame(
     // Whether a full-screen dashboard has the corner arrow, by orientation (true for landscape).
     // A dashboard with a control wheel has none: the wheel has its own way back to the header.
     chromeArrow: (Boolean) -> Boolean = { true },
+    // Off for a screen that fills the screen and has its own way out, such as the logo editor.
+    cornerArrow: Boolean = true,
     content: @Composable (ScreenArea) -> Unit,
 ) {
     val env = LocalLauncher.current
@@ -143,6 +145,7 @@ fun LauncherFrame(
         ) {
             if (!chrome) {
                 content(area)
+                if (!cornerArrow) return@CellGrid
                 // The way back to the header and the rail: a small arrow in the top corner on the rail's side, over the dashboard.
                 if (chromeArrow(landscape)) {
                     Box(Modifier.cell(layout.columns - 1, 1, 2, 2).background(env.colours.paper), contentAlignment = Alignment.Center) {

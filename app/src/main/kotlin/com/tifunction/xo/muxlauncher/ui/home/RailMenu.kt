@@ -69,6 +69,7 @@ fun rememberShortcutRunner(): RailShortcuts {
                 // The Notes app is started from this activity, so it opens over the launcher.
                 "quick_notebook" -> context.startQuickNotebook(env.settings.taxonomy)
                 "edit_dashboard" -> navigator.edit()
+                "edit_logo" -> navigator.open(ExtraScreen.Logo)
                 "diary" -> navigator.go(RailScreen.Diary)
                 "search" -> navigator.startSearch()
             }

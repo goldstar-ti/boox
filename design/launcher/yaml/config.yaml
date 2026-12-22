@@ -421,8 +421,9 @@ launcher:
   #   refresh       sets this app's refresh mode
   #   screen        a launcher screen: apps (every app), pinned (the pinned apps), new_task
   #                 (a new task in μx), capture (a line for μx's Inbox), new_notebook (the New
-  #                 notebook screen), quick_notebook (a Quick notebook at once), diary, or
-  #                 search (shows the header with the search field and the keyboard)
+  #                 notebook screen), quick_notebook (a Quick notebook at once), diary,
+  #                 edit_dashboard (edit the dashboard on screen), edit_logo (the logo
+  #                 editor) or search (shows the header with the search field and the keyboard)
   #   calendar_event  the calendar app's own screen for a new event (Android's documented
   #                 insert route; the owner saves the event there)
   #   app_category  the default app of a kind Android names (category), such as the browser
@@ -469,6 +470,7 @@ launcher:
     calendar_app: { open: "app_category", category: "android.intent.category.APP_CALENDAR" }
     wifi_panel: { open: "settings", action: "android.settings.panel.action.WIFI" }
     bluetooth_settings: { open: "settings", action: "android.settings.BLUETOOTH_SETTINGS" }
+    edit_logo: { open: "screen", screen: "edit_logo" }   # the logo editor (logo_editor below)
     naviball:
       open: "switch"
       setting: "floating_button_status_key"
@@ -507,7 +509,7 @@ launcher:
       claude: { icon: "spark", items: ["claude_open", "claude_new", "claude_artifacts", "claude_code", "claude_usage"] }
       duet: { icon: "microphone", items: ["duet_open", "duet_text", "duet_talk"] }
       apps: { icon: "apps", items: ["apps_pinned", "apps_all"] }
-      tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options"] }
+      tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options", "edit_logo"] }
       new: { icon: "new", items: ["new_task", "capture_inbox", "new_notebook", "quick_notebook", "new_event", "diary_page", "edit_dashboard"] }
     # What the New button at the foot of the rail opens: a menu or a shortcut by its key.
     # "" opens the New notebook screen, as before 21 Dec 2026.
@@ -592,6 +594,47 @@ launcher:
     # Kinds of item whose tick box does nothing, because a mis-tap would close a whole
     # container. Close those in μx.
     no_tick_kinds: ["project", "goal", "milestone"]
+
+  # ------------------------------------------------------------------ logo_editor
+  # The logo editor (22 Dec 2026), opened from the Tools menu on the rail (shortcut edit_logo).
+  # Ported from μx's logo editor. The versions are kept in logo.json in the app's own folder;
+  # the identity is never stored, it is built from the code and type.yaml (logo.mu_weight).
+  # Every length is in units of the logo's 64 unit grid.
+  logo_editor:
+    # The checks run on every change. A stop keeps a version from going live until it is fixed;
+    # a warning asks first. These are μx's limits.
+    guards:
+      gap_warn: 5.2            # a gap between the through line and a held line under this warns: it closes in a 16 px tab
+      gap_stop: 0.5            # a gap of this or less stops
+      angle_warn: 15           # degrees the through line may lean off 45 before it warns
+      contrast_mark: 3.0       # the least contrast ratio of each part of the x against the tile
+      contrast_mu: 4.5         # the least contrast ratio of the micro sign against the tile
+    undo_steps: 100            # changes Undo can take back while the editor is open
+    snap: 0.5                  # a dragged point or shape lands on a multiple of this; 0 keeps two decimals
+    nudge: 0.1                 # how far the minus and plus buttons move a point or the micro sign
+    size_step: 0.5             # how far minus and plus change a line width, a corner or the thickening
+    percent_step: 5            # how far minus and plus change an opacity, the micro sign's size or the tile's corners, in per cent
+    import_max_kb: 64          # the largest SVG file Import reads, as μx
+    thicken_max: 3.0           # the heaviest the micro sign may be made. μx allows 1.5; the header's identity uses 1.6
+    pen_tolerance: 0.3         # how closely a path drawn with the pen or a finger is kept: smaller keeps more points
+    shape_fill: "fjord_blue"   # the fill a new shape starts with: a swatch from colours
+    shape_opacity: 25          # per cent, the new shape's fill opacity
+    line_width: 2              # the width a new line or path drawn on the background starts with
+    # The sizes preview: the header at type.yaml logo.height_cells, then these, in cells tall.
+    # Each name's words are in text.yaml under logo_editor as size_<name>.
+    sizes: { rail: 3, icon: 1 }
+    # The shapes under Start from on the Background tab, as μx has them: one SVG element each on
+    # the 64 grid, with no colour (a new shape takes shape_fill). Each name's words are in
+    # text.yaml under logo_editor as start_<name>.
+    start_shapes:
+      rounded: '<rect x="4" y="4" width="56" height="56" rx="12"/>'
+      pill: '<rect x="2" y="18" width="60" height="28" rx="14"/>'
+      circle: '<circle cx="32" cy="32" r="29"/>'
+      square: '<rect x="4" y="4" width="56" height="56"/>'
+      hexagon: '<polygon points="32,3 57.11,17.5 57.11,46.5 32,61 6.89,46.5 6.89,17.5"/>'
+      shield: '<path d="M32 3 L58 12 V30 C58 46 46 56 32 61 C18 56 6 46 6 30 V12 Z"/>'
+      star: '<polygon points="32,3 39.1,22.2 59.6,23 43.5,35.8 49,55.5 32,44.2 15,55.5 20.5,35.8 4.4,23 24.9,22.2"/>'
+      bubble: '<path d="M10 6 H54 A6 6 0 0 1 60 12 V42 A6 6 0 0 1 54 48 H26 L14 59 V48 H10 A6 6 0 0 1 4 42 V12 A6 6 0 0 1 10 6 Z"/>'
 
 # C3: the cell grid. One cell is 31 device pixels on the 1860 x 2480 panel (density 300), which is 16.53 dp.
 # Every component is placed by column, row, width and height in cells, with its strokes inside those cells.

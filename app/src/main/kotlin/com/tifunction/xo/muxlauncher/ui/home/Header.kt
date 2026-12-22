@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
-import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
+import com.tifunction.xo.muxlauncher.ui.logo.LogoGround
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
 import com.tifunction.xo.muxlauncher.ui.status.rememberBatteryReading
 import com.tifunction.xo.muxlauncher.ui.status.rememberBluetoothOn
@@ -104,11 +104,7 @@ fun HeaderLogo(modifier: Modifier = Modifier) {
     val env = LocalLauncher.current
     val logo = env.settings.type.logo
     Box(modifier, contentAlignment = Alignment.TopStart) {
-        MuxLogo(
-            heightPx = (logo.heightCells * env.cellPx).toInt(),
-            colours = logoColours(),
-            muWeight = logo.muWeight.toFloat(),
-        )
+        MuxLogo(heightPx = (logo.heightCells * env.cellPx).toInt(), ground = LogoGround.PAPER)
     }
 }
 
@@ -470,17 +466,6 @@ fun SearchField(modifier: Modifier = Modifier) {
                 modifier = Modifier.weight(1f).focusRequester(requester),
             )
         }
-    }
-}
-
-@Composable
-private fun logoColours(): LogoColours {
-    val env = LocalLauncher.current
-    val logo = env.settings.type.logo
-    return if (logo.colour == "full") {
-        env.colours.logoFull
-    } else {
-        LogoColours.ink(env.colours.logoInk)
     }
 }
 

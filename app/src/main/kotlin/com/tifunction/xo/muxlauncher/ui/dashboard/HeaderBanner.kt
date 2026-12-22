@@ -28,7 +28,7 @@ import com.tifunction.xo.muxlauncher.ui.home.clockValues
 import com.tifunction.xo.muxlauncher.ui.home.nextUp
 import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 import com.tifunction.xo.muxlauncher.ui.home.taskCounts
-import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
+import com.tifunction.xo.muxlauncher.ui.logo.LogoGround
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.ruleStart
@@ -300,7 +300,7 @@ private fun PanelBanner(spot: WidgetSpot, facts: BannerFacts) {
     }
     val logoCells = 5
     Box(Modifier.cell(spot.column, spot.row, logoCells, minOf(4, spot.height)).padding(cellsDp(0.5)), contentAlignment = Alignment.Center) {
-        MuxLogo(heightPx = (minOf(logo.heightCells, minOf(4, spot.height) - 1.0) * env.cellPx).toInt(), colours = LogoColours.ink(paper), muWeight = logo.muWeight.toFloat())
+        MuxLogo(heightPx = (minOf(logo.heightCells, minOf(4, spot.height) - 1.0) * env.cellPx).toInt(), ground = LogoGround.INK)
     }
 
     if (spot.height < TALL_CELLS) {
