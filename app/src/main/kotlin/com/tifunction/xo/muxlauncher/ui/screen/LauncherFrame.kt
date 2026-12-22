@@ -144,10 +144,24 @@ fun LauncherFrame(
             overlay = if (settings.grid.showOverlay) env.colours.overlay else null,
         ) {
             if (!chrome) {
-                content(area)
-                if (!cornerArrow) return@CellGrid
+                if (!cornerArrow) {
+                    content(area)
+                    return@CellGrid
+                }
+                // The rail from the μx logo widget's menu: pinned, the dashboard stops a cell
+                // short of it; shown, it lies over the dashboard's right edge.
+                val navigator = LocalNavigator.current
+                val railOn = navigator.railPinned || navigator.railShown
+                content(if (navigator.railPinned) area.copy(lastColumn = layout.bandLastColumn) else area)
+                if (railOn) {
+                    Rail(
+                        selected = selected,
+                        onSelect = onSelect,
+                        modifier = Modifier.cell(layout.railColumn, 1, layout.railWidth, rows).background(env.colours.paper),
+                    )
+                }
                 // The way back to the header and the rail: a small arrow in the top corner on the rail's side, over the dashboard.
-                if (chromeArrow(landscape)) {
+                if (!railOn && chromeArrow(landscape)) {
                     Box(Modifier.cell(layout.columns - 1, 1, 2, 2).background(env.colours.paper), contentAlignment = Alignment.Center) {
                         ArrowButton("prev", settings.text.get("dashboard", "show_chrome"), onShowChrome)
                     }

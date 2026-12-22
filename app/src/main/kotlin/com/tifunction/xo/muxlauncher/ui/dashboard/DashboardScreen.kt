@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -33,7 +36,10 @@ import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
 import com.tifunction.xo.muxlauncher.ui.screen.Navigator
 import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
 import com.tifunction.xo.muxlauncher.ui.widgets.LocalWidgetLook
+import com.tifunction.xo.muxlauncher.ui.widgets.PickerButton
+import com.tifunction.xo.muxlauncher.ui.widgets.PickerList
 import com.tifunction.xo.muxlauncher.ui.widgets.TabButton
+import com.tifunction.xo.muxlauncher.ui.widgets.pickerCells
 import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.longPress
 import com.tifunction.xo.muxlauncher.ui.widgets.widgetLook
@@ -97,14 +103,31 @@ fun BoardsScreen(area: ScreenArea, fullScreen: Boolean = false) {
     val buttons = 21
     val titleWidth = (area.columns - buttons - 1).coerceAtLeast(6)
     val turn = { by: Int -> if (all.isNotEmpty()) navigator.board = all[(index + by + all.size) % all.size].id }
+    // The picker: every dashboard by name, wide enough for the longest name (owner, 22 Dec 2026).
+    // The pager and the count stand after it.
+    val names = all.map { it.name }
+    var picking by remember { mutableStateOf(false) }
+    val pickerWidth = if (current != null) pickerCells(names).coerceAtMost(titleWidth - 8) else 0
+    if (current != null) {
+        PickerButton(
+            name = current.name,
+            open = picking,
+            description = text.get("dashboard", "pick_board"),
+            column = area.firstColumn,
+            row = area.firstRow,
+            width = pickerWidth,
+            onClick = { picking = !picking },
+        )
+    }
+    val titleStart = area.firstColumn + if (current != null) pickerWidth + 1 else 0
     ViewTitle(
-        title = current?.name ?: text.get("dashboard", "boards_title"),
+        title = if (current != null) "" else text.get("dashboard", "boards_title"),
         right = if (all.size > 1) text.get("dashboard", "board_count", mapOf("number" to "${index + 1}", "count" to "${all.size}")) else "",
         previousLabel = text.get("dashboard", "previous_board"),
         nextLabel = text.get("dashboard", "next_board"),
         onPrevious = if (all.size > 1) ({ turn(-1) }) else null,
         onNext = if (all.size > 1) ({ turn(1) }) else null,
-        modifier = Modifier.cell(area.firstColumn, area.firstRow, titleWidth, 2),
+        modifier = Modifier.cell(titleStart, area.firstRow, titleWidth - (titleStart - area.firstColumn), 2),
     )
     if (current != null) {
         // Full screen hides the header and the rail round this dashboard; the arrow in its corner
@@ -142,6 +165,22 @@ fun BoardsScreen(area: ScreenArea, fullScreen: Boolean = false) {
         return
     }
     DashboardBody(current, body, home = false, preset = preset)
+    if (picking) {
+        PickerList(
+            names = names,
+            chosen = index,
+            column = area.firstColumn,
+            row = area.firstRow + 2,
+            width = pickerWidth,
+            screenColumns = area.lastColumn,
+            screenRows = area.lastRow,
+            onPick = {
+                navigator.board = all[it].id
+                picking = false
+            },
+            onClose = { picking = false },
+        )
+    }
 }
 
 /**

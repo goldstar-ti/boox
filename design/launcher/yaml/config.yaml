@@ -187,6 +187,12 @@ launcher:
       wheel: { size: [19, 19], min: [15, 15] }
       notebook_strip: { size: [36, 10], min: [24, 8] }
       panel: { size: [6, 6], min: [1, 1] }
+      # The μx logo, which opens the rail menu, the rail's three parts and the app list (22 Dec 2026).
+      logo: { size: [8, 4], min: [3, 2] }
+      rail_top: { size: [3, 24], min: [3, 3] }       # the rail's menus and shortcuts (rail.top)
+      rail_screens: { size: [3, 15], min: [3, 3] }   # Home, Today, Tasks, Diary and Boards
+      rail_nav: { size: [3, 14], min: [3, 3] }       # Back, the page count, Next and New
+      app_list: { size: [28, 30], min: [14, 6] }
     # A whole page as a widget is laid out as on the portrait screen, or as on the landscape
     # screen once the widget is at least this many cells wide.
     page_wide: 70
@@ -495,6 +501,12 @@ launcher:
     wifi_panel: { open: "settings", action: "android.settings.panel.action.WIFI" }
     bluetooth_settings: { open: "settings", action: "android.settings.BLUETOOTH_SETTINGS" }
     edit_logo: { open: "screen", screen: "edit_logo" }   # the logo editor (logo_editor below)
+    # The rail over a full-screen dashboard, from the μx logo widget's menu (22 Dec 2026). Pin
+    # keeps it beside the dashboard, Show lays it over the dashboard until the next screen or
+    # Back, Hide takes it away.
+    rail_pin: { open: "screen", screen: "rail_pin" }
+    rail_show: { open: "screen", screen: "rail_show" }
+    rail_hide: { open: "screen", screen: "rail_hide" }
     naviball:
       open: "switch"
       setting: "floating_button_status_key"
@@ -534,6 +546,7 @@ launcher:
       duet: { icon: "microphone", items: ["duet_open", "duet_text", "duet_talk"] }
       apps: { icon: "apps", items: ["apps_pinned", "apps_all"] }
       tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options", "edit_logo"] }
+      rail_mode: { icon: "dashboard", items: ["rail_pin", "rail_show", "rail_hide"] }   # opened by the μx logo widget
       new: { icon: "new", items: ["new_task", "capture_inbox", "new_notebook", "quick_notebook", "new_event", "diary_page", "edit_dashboard"] }
     # What the New button at the foot of the rail opens: a menu or a shortcut by its key.
     # "" opens the New notebook screen, as before 21 Dec 2026.

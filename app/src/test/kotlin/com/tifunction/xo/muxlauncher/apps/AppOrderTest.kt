@@ -61,4 +61,17 @@ class AppOrderTest {
     fun pinnedByHandComeAfterTheConfigListOnce() {
         assertEquals(listOf("a", "b", "c"), allPinned(listOf("a", "b"), listOf("b", "c")))
     }
+
+    @Test
+    fun anAppIsListedUnderItsFirstLetterInCapitals() {
+        assertEquals("B", appLetter("books"))
+        assertEquals("#", appLetter("2048"))
+        assertEquals("#", appLetter(""))
+    }
+
+    @Test
+    fun aLetterIsMarkedWhereItStartsAndAtTheTopOfEachColumn() {
+        val labels = listOf("Atlas", "Alarm", "Books", "Bread", "Bus", "Clock")
+        assertEquals(listOf("A", null, "B", "B", null, "C"), letterMarks(labels, perColumn = 3))
+    }
 }

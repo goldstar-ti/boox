@@ -392,6 +392,7 @@ launcher:
     duet: "Duet"
     apps: "Apps"
     tools: "Tools"
+    rail_mode: "Rail"
     new: "New"
 
   # The title at the top of each open rail menu, by the menu's key. Drawn in capitals.
@@ -402,6 +403,7 @@ launcher:
     duet: "Duet"
     apps: "Apps"
     tools: "Tools"
+    rail_mode: "Rail"
     new: "New"
 
   # What each shortcut is called (config.yaml shortcuts), by key. "short" names are for a
@@ -446,6 +448,9 @@ launcher:
     wifi_panel: "Wi-Fi"
     bluetooth_settings: "Bluetooth"
     edit_logo: "Edit the logo"                      # the logo editor
+    rail_pin: "Pin the rail"                        # beside a full-screen dashboard
+    rail_show: "Show the rail"                      # over a full-screen dashboard, until Back
+    rail_hide: "Hide the rail"
     on_mark: "•"                                    # at the right of a menu row that is on: a switch that is on, the refresh mode in use
 
   rail:
@@ -550,6 +555,7 @@ launcher:
     delete: "Delete this dashboard"
     delete_sure: "Tap again to delete it"
     full_screen: "Full screen"                      # on the Boards title: hides the header and the rail round this dashboard
+    pick_board: "Choose a dashboard"                # what a screen reader says for the picker on the Boards title
     panel_roll_up: "\u25B2"                         # on the panel's top strip: rolls the panel up to the strip
     panel_restore: "\u25BC"                         # on a rolled-up panel: brings it back at its size
     panel_close: "\u2715"                           # on the panel's top strip: closes the panel
@@ -598,9 +604,12 @@ launcher:
     option_coming: "The next days' events at the foot."
     option_entries: "A list of the day's items beside it."
     option_tone: "Ink swaps black and white."
+    option_apps: "Every app by name, or the pinned apps."
+    option_run: "Which way the buttons run."
 
   # Controls the panels share: the slider for opacities and sizes.
   controls:
+    picker_open: "\u25BE"                          # the down triangle at the right of a picker
     minus: "\u2212"
     plus: "+"
     reset: "Reset"
@@ -635,6 +644,11 @@ launcher:
     wheel: "Control wheel"
     notebook_strip: "Notebooks strip"
     panel: "Blank panel"
+    logo: "μx logo"
+    rail_top: "Rail: menus"
+    rail_screens: "Rail: screens"
+    rail_nav: "Rail: pages and New"
+    app_list: "App list"
 
   # A widget's own options: the option's name, then each value as option_value.
   dashboard_options:
@@ -683,6 +697,12 @@ launcher:
     layout: "Layout"
     layout_row: "Row"
     layout_grid: "Grid"
+    apps: "Apps"
+    apps_all: "All"
+    apps_pinned: "Pinned"
+    run: "Direction"
+    run_down: "Down"
+    run_across: "Across"
 
   # The widgets of the D boards (22 Dec 2026): full-screen dashboards with a control wheel.
   board_widgets:

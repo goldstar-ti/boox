@@ -91,6 +91,8 @@ val widgetKinds = listOf(
     // The D boards (22 Dec 2026).
     "capture", "status", "tasks_due", "waiting", "important_dates",
     "habits", "routine", "wheel", "notebook_strip", "panel",
+    // The logo, the rail's parts and the app list (22 Dec 2026).
+    "logo", "rail_top", "rail_screens", "rail_nav", "app_list",
 )
 
 /**
@@ -103,7 +105,7 @@ val selfFramedKinds = setOf("mux_list", "day", "tomorrow", "coming", "timeline")
 val rowKinds = setOf("mux_list", "day", "tomorrow", "coming")
 
 /** The kinds laid out cell by cell or as a whole page, which have no padding to set. */
-val unpaddedKinds = setOf("notebooks", "page_today", "page_tasks", "page_diary", "header_day_line", "header_type", "header_panel", "wheel")
+val unpaddedKinds = setOf("notebooks", "page_today", "page_tasks", "page_diary", "header_day_line", "header_type", "header_panel", "wheel", "rail_top", "rail_screens", "rail_nav", "app_list")
 
 /** The kinds a press held on them does not open the editor for: the diary page, where the pen may rest. */
 val noLongPressKinds = setOf("page_diary")
@@ -142,6 +144,8 @@ private fun ownOptions(kind: String, muxLists: List<String>, listDefaults: Map<S
     "date" -> listOf(WidgetOption("form", listOf("header", "long", "short")), WidgetOption("align", listOf("start", "end")))
     "habits" -> listOf(WidgetOption("days", listOf("down", "across")))
     "routine" -> listOf(WidgetOption("layout", listOf("row", "grid")))
+    "rail_top", "rail_screens", "rail_nav" -> listOf(WidgetOption("run", listOf("down", "across")))
+    "app_list" -> listOf(WidgetOption("apps", listOf("all", "pinned")))
     "view_title" -> listOf(WidgetOption("right", listOf("sync", "date", "none")))
     "timeline" -> listOf(
         WidgetOption("form", timelineForms),
@@ -250,6 +254,11 @@ private fun WidgetContent(spot: WidgetSpot) {
         "wheel" -> ControlWheel(spot)
         "notebook_strip" -> NotebookStripWidget(spot)
         "panel" -> PanelWidget(spot)
+        "logo" -> LogoWidget(spot)
+        "rail_top" -> RailWidget(spot, "top")
+        "rail_screens" -> RailWidget(spot, "screens")
+        "rail_nav" -> RailWidget(spot, "nav")
+        "app_list" -> AppListWidget(spot)
         "header_day_line", "header_type", "header_panel" -> HeaderBanner(spot)
         "timeline" -> TimelineWidget(spot)
         // A whole page, laid out inside the widget's cells as it is on its own screen: as in

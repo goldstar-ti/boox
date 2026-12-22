@@ -72,6 +72,9 @@ fun rememberShortcutRunner(): RailShortcuts {
                 "edit_logo" -> navigator.open(ExtraScreen.Logo)
                 "diary" -> navigator.go(RailScreen.Diary)
                 "search" -> navigator.startSearch()
+                "rail_pin" -> navigator.railMode("pin")
+                "rail_show" -> navigator.railMode("show")
+                "rail_hide" -> navigator.railMode("hide")
             }
         }
         RailShortcuts(runner, launcher.shortcuts, { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }, env.settings.text)
@@ -144,7 +147,14 @@ fun RailMenuPanel(railColumn: Int, railFirstRow: Int, columns: Int, lastRow: Int
         for (item in menu.items) {
             val shortcut = shortcuts.getValue(item)
             // Read each time the menu opens: another app may have changed it.
-            val on = remember(item) { runner.isOn(item) } == true
+            val read = remember(item) { runner.isOn(item) } == true
+            // The rail's own rows say which is in force: pinned, shown, or neither.
+            val on = when (shortcut.screen.takeIf { shortcut.open == "screen" }) {
+                "rail_pin" -> navigator.railPinned
+                "rail_show" -> navigator.railShown
+                "rail_hide" -> !navigator.railPinned && !navigator.railShown
+                else -> read
+            }
             val words = if (on) env.colours.ink else env.colours.paper
             Box(
                 Modifier

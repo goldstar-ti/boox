@@ -71,3 +71,19 @@ object AppUses {
         prefs.edit().putString(key, "${count + 1},${System.currentTimeMillis()}").apply()
     }
 }
+
+/** The letter an app is listed under: the first letter of its label in capitals, or "#" for a label that starts with anything else. */
+fun appLetter(label: String): String {
+    val first = label.trim().firstOrNull() ?: return "#"
+    return if (first.isLetter()) first.uppercaseChar().toString() else "#"
+}
+
+/**
+ * The letter beside each of [labels], listed down columns of [perColumn]: the letter where a new
+ * letter starts and at the top of each column (so a column that starts partway through a letter
+ * still says which), null elsewhere. Pure, for the tests.
+ */
+fun letterMarks(labels: List<String>, perColumn: Int): List<String?> = labels.mapIndexed { index, label ->
+    val letter = appLetter(label)
+    if (index % perColumn == 0 || appLetter(labels[index - 1]) != letter) letter else null
+}
