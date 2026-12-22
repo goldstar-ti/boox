@@ -33,6 +33,7 @@ import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.settings.TextCatalogue
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.pattern.patternBehind
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.status.rememberNow
 import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
@@ -84,7 +85,7 @@ fun TimelineWidget(spot: WidgetSpot) {
         // The same two headers as every widget: a black strip with paper words, or open words over a rule.
         when (look.header) {
             "strip" -> Row(
-                Modifier.fillMaxWidth().height(cellsDp(2)).background(ink).padding(horizontal = padding.coerceAtLeast(4.dp)),
+                Modifier.fillMaxWidth().height(cellsDp(2)).background(ink).patternBehind(look.headerPattern).padding(horizontal = padding.coerceAtLeast(4.dp)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 LText(title, role = "subheading", color = paper)
@@ -93,6 +94,7 @@ fun TimelineWidget(spot: WidgetSpot) {
                 Modifier
                     .fillMaxWidth()
                     .height(cellsDp(2))
+                    .patternBehind(look.headerPattern)
                     .then(look.headerRule?.let { Modifier.ruleBottom(it, ink) } ?: Modifier)
                     .padding(horizontal = padding.coerceAtLeast(4.dp)),
                 verticalAlignment = Alignment.CenterVertically,

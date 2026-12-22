@@ -22,6 +22,12 @@ val ruleLines = listOf("solid", "dashed", "dots")
 /** What may stand at the top of a widget: a black strip, an open title over a rule, or nothing. */
 val widgetHeaders = listOf("strip", "open", "none")
 
+/** The background patterns the launcher can draw (pattern/Pattern.kt), by GeoPattern's names. */
+val patternKinds = listOf("plusSigns", "xes", "sineWaves", "hexagons", "triangles", "squares", "diamonds", "chevrons", "lines", "dots")
+
+/** The directions the lines pattern can run in. */
+val patternAngles = listOf("horizontal", "vertical", "rising", "falling")
+
 object SettingsParser {
     // strictMode makes an unknown key an error. A key the classes do not know about means the
     // YAML and the Kotlin have drifted apart, and it is better to hear that at once.
@@ -49,6 +55,7 @@ object SettingsParser {
         checkColours(settings)
         checkRules(settings.launcher.rules)
         checkDashboard(settings.launcher.dashboard)
+        checkPatterns(settings)
         checkRail(settings)
         return settings
     }
@@ -69,6 +76,33 @@ object SettingsParser {
         }
         val t = dashboard.timeline
         require(t.firstHour in 0..23 && t.lastHour in (t.firstHour + 1)..24) { "$at.timeline: first_hour and last_hour must be 0 to 24, first before last" }
+    }
+
+    // Pattern settings that would draw nothing, or a pattern the panel could not name, stop the
+    // app as the files load, with the key in the message.
+    private fun checkPatterns(settings: Settings) {
+        val at = "launcher.patterns"
+        val p = settings.launcher.patterns
+        require(p.kinds.isNotEmpty()) { "$at.kinds: list at least one kind" }
+        for (kind in p.kinds) {
+            require(kind in patternKinds) { "$at.kinds: \"$kind\" is not one of $patternKinds" }
+            require("kind_$kind" in settings.text.keys("patterns")) { "text.yaml launcher.patterns has no kind_$kind" }
+        }
+        for ((key, name) in mapOf("colour" to p.colour, "colour_on_ink" to p.colourOnInk)) {
+            require(settings.palette.has(name)) { "$at.$key is \"$name\", which is not a swatch under launcher.colours in config.yaml" }
+        }
+        val share = 0.0..1.0
+        require(p.strengths.isNotEmpty() && p.strengths.all { it > 0 && it in share }) { "$at.strengths: each must be above 0 and at most 1" }
+        require(p.strength in p.strengths) { "$at.strength: ${p.strength} is not one of strengths" }
+        require(p.textCap > 0 && p.textCap in share) { "$at.text_cap: must be above 0 and at most 1" }
+        require(p.strengths.any { it <= p.textCap }) { "$at.strengths: at least one must be at or below text_cap, for patterns behind words" }
+        require(p.previewStrength > 0 && p.previewStrength in share) { "$at.preview_strength: must be above 0 and at most 1" }
+        require(p.scales.isNotEmpty() && p.scales.all { it > 0 }) { "$at.scales: each must be above 0 cells" }
+        require(p.scale in p.scales) { "$at.scale: ${p.scale} is not one of scales" }
+        require(p.angles.isNotEmpty() && p.angles.all { it in patternAngles }) { "$at.angles: each must be one of $patternAngles" }
+        require(p.angle in p.angles) { "$at.angle: \"${p.angle}\" is not one of angles" }
+        require(p.linePx in 2..8) { "$at.line_px: ${p.linePx} is not from 2 to 8" }
+        require(p.dotPx >= 2) { "$at.dot_px: ${p.dotPx} is below 2" }
     }
 
     // A line type the launcher cannot draw, or a dashed or dotted line with no pitch, stops

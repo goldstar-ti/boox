@@ -4,7 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.tifunction.xo.muxlauncher.dashboard.LineChoice
 import com.tifunction.xo.muxlauncher.dashboard.StyleChoice
+import com.tifunction.xo.muxlauncher.pattern.PatternLook
+import com.tifunction.xo.muxlauncher.pattern.patternLook
 import com.tifunction.xo.muxlauncher.settings.DashboardStyleConfig
+import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.ui.LauncherRules
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.Rule
@@ -30,6 +33,9 @@ class WidgetLook(
     val insetPx: Float,
     // Cells between the border and the words.
     val paddingCells: Double,
+    // The patterns behind the widget and on its header. Null draws none.
+    val backdrop: PatternLook? = null,
+    val headerPattern: PatternLook? = null,
 ) {
     /** Cells the header takes at the top: 2 for a strip or an open title, 0 for none. */
     val headerCells: Int get() = if (header == "none") 0 else 2
@@ -40,9 +46,10 @@ class WidgetLook(
 
 /**
  * The look for [choice] over [defaults]: each line is the kind of line the default names, with
- * the owner's changes of type and width laid over it.
+ * the owner's changes of type and width laid over it. With [settings] the owner's background
+ * patterns are read too; without, the widget has none.
  */
-fun widgetLook(defaults: DashboardStyleConfig, choice: StyleChoice, rules: LauncherRules, cellPx: Int): WidgetLook {
+fun widgetLook(defaults: DashboardStyleConfig, choice: StyleChoice, rules: LauncherRules, cellPx: Int, settings: Settings? = null): WidgetLook {
     fun line(kind: String, change: LineChoice): Rule? {
         if (change.show == false) return null
         val base = rules.named(kind)
@@ -52,14 +59,19 @@ fun widgetLook(defaults: DashboardStyleConfig, choice: StyleChoice, rules: Launc
         val pitch = if (base.pitchPx > 0f) base.pitchPx else rules.empty.pitchPx.takeIf { it > 0f } ?: (cellPx / 2f)
         return Rule(widthPx = change.width ?: base.widthPx, line = type, pitchPx = pitch)
     }
+    val header = choice.header ?: defaults.header
     return WidgetLook(
         border = line(defaults.border, choice.border),
-        header = choice.header ?: defaults.header,
+        header = header,
         headerRule = line(defaults.headerRule, choice.headerRule),
         dividers = line(defaults.dividers, choice.dividers),
         emptyRows = line(defaults.emptyRows, choice.emptyRows),
         insetPx = ((choice.inset ?: defaults.inset) * cellPx).toFloat(),
         paddingCells = choice.padding ?: defaults.padding,
+        // Both lie behind words, so both are kept at text_cap or lighter. A pattern on the black
+        // strip takes the lighter default colour, since a dark one would not show on the ink.
+        backdrop = settings?.let { patternLook(choice.backdrop, it, cellPx, underText = true, onInk = false) },
+        headerPattern = settings?.let { patternLook(choice.headerPattern, it, cellPx, underText = true, onInk = header == "strip") },
     )
 }
 

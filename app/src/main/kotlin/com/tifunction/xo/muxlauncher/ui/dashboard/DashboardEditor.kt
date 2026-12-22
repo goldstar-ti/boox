@@ -269,7 +269,7 @@ fun DashboardEditor(
 }
 
 @Composable
-private fun PanelTitle(words: String) {
+internal fun PanelTitle(words: String) {
     val env = LocalLauncher.current
     Box(Modifier.fillMaxWidth().height(cellsDp(2)).ruleBottom(env.rules.row, env.colours.ink), contentAlignment = Alignment.CenterStart) {
         LText(words, role = "heading")
@@ -293,7 +293,7 @@ private fun PanelButton(label: String, onClick: () -> Unit) {
 
 /** A setting with its values side by side: the one in use is black. */
 @Composable
-private fun ChoiceRow(label: String, values: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
+internal fun ChoiceRow(label: String, values: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().height(cellsDp(2)), verticalAlignment = Alignment.CenterVertically) {
         LText(label, role = "label", modifier = Modifier.width(cellsDp(7)))
         for ((value, words) in values) {
@@ -334,7 +334,7 @@ private fun TextRow(label: String, value: String, hint: String, onValue: (String
     }
 }
 
-/** The selected widget's panel, in four tabs: its place and size, its header, its lines, and its own options. */
+/** The selected widget's panel, in tabs: its place and size, its header, its lines, its own options, and its patterns. */
 @Composable
 private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onChange: (Placement) -> Unit, onRemove: () -> Unit) {
     val env = LocalLauncher.current
@@ -350,6 +350,7 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
     val tabs = buildList {
         add("place"); add("header"); add("lines")
         if (widgetOptions(p.widget, emptyList()).isNotEmpty()) add("options")
+        add("pattern")
     }
     Row(Modifier.fillMaxWidth().height(cellsDp(2))) {
         for (key in tabs) {
@@ -418,11 +419,12 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
                 ) { onChange(p.copy(options = p.options + (option.key to it))) }
             }
         }
+        "pattern" -> WidgetPatternTab(p, look, onChange)
     }
 }
 
 /** "0.5" for half a cell, "1" for one: how the panel writes a number of cells. */
-private fun cellsWords(cells: Double): String = if (cells == cells.toInt().toDouble()) "${cells.toInt()}" else "$cells"
+internal fun cellsWords(cells: Double): String = if (cells == cells.toInt().toDouble()) "${cells.toInt()}" else "$cells"
 
 /** A value's words from text.yaml dashboard_options, or the value itself (a μx list's key is shown by its name). */
 private fun optionWords(text: TextCatalogue, option: String, value: String): String = when {
@@ -445,7 +447,7 @@ private fun LineRows(label: String, choice: LineChoice, drawn: com.tifunction.xo
     ChoiceRow("", env.settings.launcher.dashboard.lineWidths.map { "$it" to "$it" }, "${drawn.widthPx}") { onChange(choice.copy(width = it.toInt())) }
 }
 
-/** The dashboard's panel: its name, whether it keeps the header and the rail, and starting again or deleting it. */
+/** The dashboard's panel: its name, whether it keeps the header and the rail, starting again or deleting it, and its background pattern. */
 @Composable
 private fun BoardPanel(dashboard: Dashboard, home: Boolean, onChange: (Dashboard) -> Unit, onReset: () -> Unit, onDelete: () -> Unit) {
     val text = LocalLauncher.current.settings.text
@@ -464,4 +466,5 @@ private fun BoardPanel(dashboard: Dashboard, home: Boolean, onChange: (Dashboard
         var sure by remember { mutableStateOf(false) }
         PanelButton(text.get("dashboard", if (sure) "delete_sure" else "delete")) { if (sure) onDelete() else sure = true }
     }
+    BoardPatternRows(dashboard, onChange)
 }

@@ -26,6 +26,7 @@ data class LauncherConfig(
     val size: SizeConfig,
     val rules: RulesConfig,
     val dashboard: DashboardConfig,
+    val patterns: PatternsConfig,
     val status: StatusConfig,
     val header: HeaderConfig,
     val icons: IconsConfig,
@@ -110,6 +111,29 @@ data class TimelineConfig(
     // A line of the timeline to the sources whose entries go on it.
     val channels: Map<String, List<String>>,
     val comingDays: Int,
+)
+
+// Background patterns: the kinds offered, the steps the panels offer, and the defaults.
+// What each key means is written beside it in config.yaml.
+@Serializable
+data class PatternsConfig(
+    val kinds: List<String>,
+    // Swatch names from colours.
+    val colour: String,
+    val colourOnInk: String,
+    // Shares from 0 to 1.
+    val strengths: List<Double>,
+    val strength: Double,
+    val textCap: Double,
+    // Cells from one sign or line to the next.
+    val scales: List<Double>,
+    val scale: Double,
+    val angles: List<String>,
+    val angle: String,
+    // Device pixels.
+    val linePx: Int,
+    val dotPx: Int,
+    val previewStrength: Double,
 )
 
 // Full screen: whether the launcher hides Android's status bar and the Boox taskbar.
