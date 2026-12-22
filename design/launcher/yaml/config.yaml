@@ -145,6 +145,19 @@ launcher:
     line_widths: [2, 3, 4, 6, 8]       # device pixels. Never below 2, which reads too light on e-ink
     insets: [0, 0.5, 1, 2]             # cells
     paddings: [0, 0.5, 1]              # cells
+    # The editor's panel (owner, 22 Dec 2026: more room, movable and resizable, tinted). It opens
+    # on the side away from the selected widget; drag its title to move it and the black square
+    # at its bottom right to resize it. The place it was left in is kept until the launcher restarts.
+    panel:
+      width: 32                # cells, the width it opens at
+      height: 44               # cells, the height it opens at. Never taller than the screen
+      min_width: 24            # cells, the narrowest it can be made
+      min_height: 16           # cells, the shortest it can be made
+      row: 2.5                 # cells, the height of a row of buttons
+      gap: 0.75                # cells between two settings
+      label: 10                # cells, the column with each setting's name and its explanation
+      help: true               # an explanation under each setting's name, from text.yaml dashboard_help
+      tint: 0.1                # 0 to 1, the share of ink laid over the panel's paper, so it reads as the editor
     # Every kind of widget: the size a new one takes and the smallest it can be, [width, height] in cells.
     # Its name on the tablet is in text.yaml under dashboard_widgets, by the same key.
     widgets:
@@ -239,11 +252,11 @@ launcher:
     colour: "storm_ash"            # a swatch: the pattern's colour on paper until the owner picks one
     colour_on_ink: "silver_steel"  # a swatch: the colour on a widget's black strip, where a dark one would not show
     # How strong the pattern is: the share of its colour laid over what is under it, 0 to 1.
-    strengths: [0.1, 0.2, 0.3, 0.4, 0.6, 0.8]
+    # The panel sets it with the opacity control (controls.opacity), as a percentage.
     strength: 0.3
     # The most a pattern behind words is drawn at (a widget and its header), so the words stay
-    # easy to read. The panel offers no step above it there. A dashboard's background has no
-    # words over it and may take every step.
+    # easy to read. The control still goes to 100; a stronger value is drawn at this, and the
+    # panel's explanation says so. A dashboard's background has no words over it and is not held back.
     text_cap: 0.4
     # Cells from one sign or line to the next. 2 cells is 5 mm on the panel.
     scales: [1, 2, 3, 4, 6]
@@ -254,6 +267,17 @@ launcher:
     line_px: 2                     # device pixels: the width of every line. 2 is the least the panel shows well
     dot_px: 6                      # device pixels: the width of a dot
     preview_strength: 0.6          # the strength of the small previews in the panel, so each kind is clear
+
+  # ------------------------------------------------------------------ controls
+  # Controls shared by the panels.
+  controls:
+    # Every opacity setting (a pattern's strength, the logo editor's opacities): a slider with
+    # minus and plus, a box to type the value, and Reset, which is grey while the value is the default.
+    opacity:
+      min: 0                   # per cent
+      max: 100                 # per cent
+      step: 0.05               # the slider and a typed value land on a multiple of this
+      button_step: 1           # how far minus and plus move it
 
   # ------------------------------------------------------------------ status
   status:

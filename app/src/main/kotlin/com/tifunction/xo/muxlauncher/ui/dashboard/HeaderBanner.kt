@@ -65,9 +65,8 @@ fun HeaderBanner(spot: WidgetSpot) {
         "header_panel" -> PanelBanner(spot, facts)
         else -> DayLineBanner(spot, facts)
     }
-    // A banner has its own rules, so the default border is not drawn round it; a border the
-    // owner turns on in the widget's panel is.
-    if (spot.placement.style.border.show == true) Box(spot.modifier.widgetBorder(spot))
+    // A banner has its own rules, so it starts with no border (styleDefaults); a border the owner
+    // turns on in the widget's panel is drawn by WidgetFrame.
 }
 
 /** What the banners show, read once for the three. */

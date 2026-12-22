@@ -50,9 +50,11 @@ class WidgetLook(
  * patterns are read too; without, the widget has none.
  */
 fun widgetLook(defaults: DashboardStyleConfig, choice: StyleChoice, rules: LauncherRules, cellPx: Int, settings: Settings? = null): WidgetLook {
+    // A default of "" draws no line until the owner shows one, which then starts as the frame rule.
     fun line(kind: String, change: LineChoice): Rule? {
         if (change.show == false) return null
-        val base = rules.named(kind)
+        if (kind.isEmpty() && change.show != true) return null
+        val base = rules.named(kind.ifEmpty { "frame" })
         if (change.line == null && change.width == null) return base
         val type = change.line?.let(::ruleLine) ?: base.line
         // A dashed or dotted line chosen in place of a solid one takes the pitch of the empty rows: dots every half cell.

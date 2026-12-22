@@ -48,7 +48,7 @@ class RailShortcuts(
 
     fun runAndSay(key: String) {
         val shortcut = shortcuts.getValue(key)
-        if (!runner.run(shortcut)) say(text.get("rail", "shortcut_failed", mapOf("name" to shortcutLabel(text, key, shortcut))))
+        if (!runner.run(key, shortcut)) say(text.get("rail", "shortcut_failed", mapOf("name" to shortcutLabel(text, key, shortcut))))
     }
 }
 

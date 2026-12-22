@@ -57,7 +57,7 @@ fun ClockWidget(spot: WidgetSpot) {
     val now = rememberNow().value
     val time = env.settings.text.get("header", "clock", mapOf("hour" to "%02d".format(now.hour), "minute" to "%02d".format(now.minute)))
     val pill = spot.option("form") == "pill"
-    val box = if (pill) spot.modifier.background(env.colours.ink, PillShape) else spot.modifier.widgetBorder(spot)
+    val box = if (pill) spot.modifier.background(env.colours.ink, PillShape) else spot.modifier
     Box(box, contentAlignment = Alignment.Center) {
         LText(
             time,
@@ -88,7 +88,7 @@ fun DateWidget(spot: WidgetSpot) {
         val month = today.month.getDisplayName(if (form == "long") TextStyle.FULL else TextStyle.SHORT, Locale.ENGLISH)
         val values = mapOf("day" to "${today.dayOfMonth}", "month" to month, "year" to "${today.year}")
         Column(
-            spot.modifier.widgetBorder(spot),
+            spot.modifier,
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = if (end) Alignment.End else Alignment.Start,
         ) {
@@ -124,7 +124,7 @@ fun DateWidget(spot: WidgetSpot) {
         mapOf("week" to "$week", "day_of_year" to "${today.dayOfYear}"),
     )
     Column(
-        spot.modifier.widgetBorder(spot),
+        spot.modifier,
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

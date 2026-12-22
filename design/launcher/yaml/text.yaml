@@ -549,6 +549,62 @@ launcher:
     preset_reset: "Start again from the preset"     # a dashboard that came with the launcher, such as D1
     delete: "Delete this dashboard"
     delete_sure: "Tap again to delete it"
+    full_screen: "Full screen"                      # on the Boards title: hides the header and the rail round this dashboard
+    panel_move: "Drag here to move"                 # the editor panel's top strip
+    panel_resize: "Drag to resize the panel"        # what a screen reader says for the square at its corner
+    width_name: "Width"
+    height_name: "Height"
+    arrow_up: "\u2191"                              # the four arrows of Move, laid out as on a keyboard
+    arrow_left: "\u2190"
+    arrow_down: "\u2193"
+    arrow_right: "\u2192"
+    move_up: "Move up one cell"
+    move_left: "Move left one cell"
+    move_down: "Move down one cell"
+    move_right: "Move right one cell"
+
+  # What each setting of the editor's panels does, under its name (config.yaml dashboard.panel.help).
+  # Keep each to two short lines: the column is 10 cells wide. Options are option_ and their key.
+  dashboard_help:
+    move: "One cell at a time, where there is room."
+    width: "In cells. It stops where another widget is."
+    height: "In cells. It stops where another widget is."
+    header: "Strip: white on black. Open: black over a line."
+    title: "Leave empty for the widget's own name."
+    header_rule: "The line under an open header."
+    border: "The line round the widget."
+    dividers: "The line over each row that holds something."
+    empty_rows: "The line over each empty row."
+    inset: "Cells between the border and the ends of the lines."
+    padding: "Cells between the border and the words."
+    name: "Shown on the Boards title."
+    chrome: "Full screen hides the header and the rail."
+    pattern_where: "Behind the whole widget, or on its header."
+    strength: "How dark the pattern is, in per cent."
+    strength_under_text: "How dark, in per cent. Behind words it stops at {cap}."
+    scale: "Cells from one mark to the next."
+    angle: "Which way the lines run."
+    option_list: "The μx list it shows."
+    option_form: "How it is drawn."
+    option_align: "Which side the lines stand on."
+    option_days: "Which way the days run."
+    option_layout: "A row of steps, or a grid."
+    option_right: "What the right of the title shows."
+    option_orientation: "Which way the day runs."
+    option_labels: "Words before or after the line."
+    option_now: "How the time now is marked."
+    option_coming: "The next days' events at the foot."
+    option_entries: "A list of the day's items beside it."
+    option_tone: "Ink swaps black and white."
+
+  # Controls the panels share: the slider for opacities and sizes.
+  controls:
+    minus: "\u2212"
+    plus: "+"
+    reset: "Reset"
+    percent: "%"
+    cells: ""                                       # after a width or height; empty writes nothing
+    slider: "{name} {value}"                        # what a screen reader says for a slider
 
   # The kinds of widget, as the Add list names them.
   dashboard_widgets:

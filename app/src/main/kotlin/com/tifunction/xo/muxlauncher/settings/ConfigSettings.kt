@@ -40,6 +40,7 @@ data class LauncherConfig(
     val shortcuts: Map<String, Shortcut>,
     val rail: RailMenus,
     val logoEditor: LogoEditorConfig,
+    val controls: ControlsConfig,
 )
 
 // The logo editor (22 Dec 2026). What each key means is written beside it in config.yaml.
@@ -85,6 +86,7 @@ data class DashboardConfig(
     val lineWidths: List<Int>,
     val insets: List<Double>,
     val paddings: List<Double>,
+    val panel: DashboardPanelConfig,
     val widgets: Map<String, WidgetSizeConfig>,
     val pageWide: Int,
     val timeline: TimelineConfig,
@@ -112,6 +114,37 @@ data class WheelConfig(
     val ends: List<String>,
     // The icon of a shortcut in the wheel, by its key. A shortcut on the rail may use rail.icons instead.
     val icons: Map<String, String>,
+)
+
+// The editor's panel: the size it opens at and the least it can be made, in cells; the height
+// of a row of buttons, the gap between settings and the width of the names' column, in cells;
+// whether each setting has its explanation; and the share of ink over its paper.
+@Serializable
+data class DashboardPanelConfig(
+    val width: Int,
+    val height: Int,
+    val minWidth: Int,
+    val minHeight: Int,
+    val row: Double,
+    val gap: Double,
+    val label: Double,
+    val help: Boolean,
+    val tint: Double,
+)
+
+// Controls the panels share.
+@Serializable
+data class ControlsConfig(
+    val opacity: SliderConfig,
+)
+
+// A slider's range, the step it lands on, and how far minus and plus move it.
+@Serializable
+data class SliderConfig(
+    val min: Double,
+    val max: Double,
+    val step: Double,
+    val buttonStep: Double,
 )
 
 // The look a widget starts with. Each line is a kind under launcher.rules, by name.
@@ -151,7 +184,6 @@ data class PatternsConfig(
     val colour: String,
     val colourOnInk: String,
     // Shares from 0 to 1.
-    val strengths: List<Double>,
     val strength: Double,
     val textCap: Double,
     // Cells from one sign or line to the next.

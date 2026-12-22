@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.tifunction.xo.muxlauncher.eink.EinkChoices
 import com.tifunction.xo.muxlauncher.eink.Onyx
 import com.tifunction.xo.muxlauncher.eink.refreshModes
 import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
@@ -67,30 +68,34 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
         // the tablet takes a moment to apply a change. Onyx's demo waits 100 ms the same way.
         val wake = LocalWake.current
         var mode by remember { mutableStateOf<String?>(null) }
-        var lightOn by remember { mutableStateOf(false) }
+        var lightOn by remember { mutableStateOf<Boolean?>(null) }
         LaunchedEffect(wake, navigator.menu) {
             if (navigator.menu == null) delay(150)
             mode = Onyx.refreshMode()
-            lightOn = Onyx.lightOn(context) == true
+            lightOn = Onyx.lightOn(context)
         }
 
         rail.top.forEachIndexed { index, key ->
             val menu = rail.menus[key]
             if (menu != null) {
                 val kinds = menu.items.map { shortcuts.getValue(it).open }.distinct()
-                // A menu of refresh modes shows the mode in use in place of its name. Until the
-                // tablet reports one, or when it reports a mode this launcher has no word for,
-                // it shows eink.home_refresh. A menu of light presets is drawn selected while the light is on.
-                val label = if (kinds == listOf("refresh")) {
-                    text.get("refresh_modes", mode?.takeIf { it in refreshModes } ?: eink.homeRefresh)
-                } else {
-                    text.get("rail_menus", key)
+                // A menu of refresh modes shows the mode in use in place of its name: the one last
+                // chosen from the menu, else the one the tablet reports, else eink.home_refresh.
+                // A menu of light presets shows the preset last chosen while the light is on, and
+                // the Off row's name while it is off; it is drawn selected while the light is on.
+                val label = when (kinds) {
+                    listOf("refresh") -> text.get(
+                        "refresh_modes",
+                        EinkChoices.refresh ?: mode?.takeIf { it in refreshModes } ?: eink.homeRefresh,
+                    )
+                    listOf("light") -> lightLabel(menu.items, text.get("rail_menus", key), lightOn) { text.get("shortcuts", it) }
+                    else -> text.get("rail_menus", key)
                 }
                 val open = navigator.menu?.first == key
                 RailButton(
                     icon = menu.icon,
                     label = label,
-                    selected = open || (kinds == listOf("light") && lightOn),
+                    selected = open || (kinds == listOf("light") && lightOn == true),
                     description = if (open) text.get("rail", "menu_close") else text.get("rail", "menu_open", mapOf("menu" to text.get("rail_menus", key))),
                     onClick = { navigator.toggleMenu(key, index) },
                 )
@@ -153,6 +158,23 @@ fun Rail(selected: RailScreen, onSelect: (RailScreen) -> Unit, modifier: Modifie
                 }
             },
         )
+    }
+}
+
+/**
+ * The words on the Light button. [items] are the menu's shortcut keys; [off] picks out the one
+ * that turns the light off. While the light is off (as the tablet reports) it is that row's name;
+ * while it is on, the row last chosen; otherwise the menu's own [name].
+ */
+@Composable
+private fun lightLabel(items: List<String>, name: String, lightOn: Boolean?, words: (String) -> String): String {
+    val shortcuts = LocalLauncher.current.settings.launcher.shortcuts
+    val offKey = items.firstOrNull { shortcuts[it]?.preset == "off" }
+    val chosen = EinkChoices.light?.takeIf { it in items }
+    return when {
+        lightOn == false && offKey != null -> words(offKey)
+        chosen != null && chosen != offKey -> words(chosen)
+        else -> name
     }
 }
 

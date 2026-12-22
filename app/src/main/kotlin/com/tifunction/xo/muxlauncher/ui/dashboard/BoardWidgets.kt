@@ -122,7 +122,7 @@ fun StatusWidget(spot: WidgetSpot) {
 
     val diameter = cellsDp(spot.height)
     // A menu opens under the widget, from its left edge.
-    val tap = { key: String? -> key?.let { { run(it, spot.column, spot.row + spot.height) } } }
+    val tap = { key: String? -> key?.let { { run(it, spot.screenColumn, spot.screenRow + spot.height) } } }
     Row(spot.modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(cellsDp(0.5))) {
         RoundButton(
             icon = when {

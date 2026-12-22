@@ -201,7 +201,7 @@ class PatternTest {
     fun theShippedPatternSettingsOfferEveryKind() {
         val config = settings.launcher.patterns
         assertEquals(patternKinds.toSet(), config.kinds.toSet())
-        assertTrue(config.strengths.any { it <= config.textCap })
+        assertTrue(config.strength in 0.0..1.0)
         assertTrue(config.linePx >= 2)
     }
 
@@ -219,13 +219,13 @@ class PatternTest {
     }
 
     @Test
-    fun aDefaultStrengthThatIsNotAStepIsAnError() {
+    fun aDefaultStrengthAboveOneIsAnError() {
         val original = read("config.yaml")
-        val withTypo = original.replace("    strength: 0.3\n", "    strength: 0.35\n")
+        val withTypo = original.replace("    strength: 0.3\n", "    strength: 3\n")
         assertTrue("the test's replace found nothing to change", withTypo != original)
         try {
             SettingsParser.parse(read("text.yaml"), withTypo, read("type.yaml"), read("taxonomy.yaml"))
-            fail("a strength the panel does not offer should throw")
+            fail("a strength above 1 should throw")
         } catch (expected: IllegalArgumentException) {
             assertTrue(expected.message!!.contains("launcher.patterns.strength"))
         }

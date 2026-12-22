@@ -69,8 +69,29 @@ class Navigator {
     /** True when a dashboard that hides the header and the rail has been asked to show them, until the next screen. */
     var chromeShown by mutableStateOf(false)
 
+    /** The widget, by id, the editor opens with selected and its panel open. Null opens it with none. */
+    var editTarget by mutableStateOf<String?>(null)
+        private set
+
+    /**
+     * Where the editor's panel was left on the screen's grid, as column, row, width and height in
+     * cells, so it opens there again until the launcher restarts. Null opens it at its default place.
+     */
+    var editorPanel by mutableStateOf<List<Int>?>(null)
+
+    /** The widget the editor should open with, taken once: a later Edit opens with none. */
+    fun takeEditTarget(): String? = editTarget.also { editTarget = null }
+
+    /** A long press on a widget: edits its dashboard with that widget selected and its panel open. */
+    fun editWidget(id: String) {
+        closeMenu()
+        editTarget = id
+        editing = true
+    }
+
     /** Starts editing the dashboard on screen. From a screen that is not a dashboard, edits Home. */
     fun edit() {
+        editTarget = null
         if (screen != RailScreen.Home && screen != RailScreen.Boards) screen = RailScreen.Home
         extra = null
         query = ""

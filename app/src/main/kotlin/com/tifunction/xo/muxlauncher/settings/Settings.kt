@@ -56,7 +56,7 @@ object SettingsParser {
         )
         checkColours(settings)
         checkRules(settings.launcher.rules)
-        checkDashboard(settings.launcher.dashboard)
+        checkDashboard(settings.launcher.dashboard, settings.launcher.controls)
         checkPatterns(settings)
         checkRail(settings)
         checkLogoEditor(settings)
@@ -64,7 +64,7 @@ object SettingsParser {
     }
 
     // Dashboard settings that would draw nothing sensible stop the app as the files load.
-    private fun checkDashboard(dashboard: DashboardConfig) {
+    private fun checkDashboard(dashboard: DashboardConfig, controls: ControlsConfig) {
         val at = "launcher.dashboard"
         val kinds = listOf("frame", "group", "row", "empty", "part")
         val style = dashboard.style
@@ -79,6 +79,12 @@ object SettingsParser {
         }
         val t = dashboard.timeline
         require(t.firstHour in 0..23 && t.lastHour in (t.firstHour + 1)..24) { "$at.timeline: first_hour and last_hour must be 0 to 24, first before last" }
+        val panel = dashboard.panel
+        require(panel.minWidth in 8..panel.width && panel.minHeight in 8..panel.height) { "$at.panel: min_width and min_height must be from 8 to width and height" }
+        require(panel.row >= 1.5 && panel.gap >= 0 && panel.label >= 4) { "$at.panel: row must be at least 1.5 cells, gap at least 0 and label at least 4" }
+        require(panel.tint in 0.0..1.0) { "$at.panel.tint: must be from 0 to 1" }
+        val opacity = controls.opacity
+        require(opacity.min < opacity.max && opacity.step > 0 && opacity.buttonStep > 0) { "launcher.controls.opacity: min must be below max, and step and button_step above 0" }
     }
 
     // Pattern settings that would draw nothing, or a pattern the panel could not name, stop the
@@ -95,10 +101,8 @@ object SettingsParser {
             require(settings.palette.has(name)) { "$at.$key is \"$name\", which is not a swatch under launcher.colours in config.yaml" }
         }
         val share = 0.0..1.0
-        require(p.strengths.isNotEmpty() && p.strengths.all { it > 0 && it in share }) { "$at.strengths: each must be above 0 and at most 1" }
-        require(p.strength in p.strengths) { "$at.strength: ${p.strength} is not one of strengths" }
+        require(p.strength in share) { "$at.strength: must be from 0 to 1" }
         require(p.textCap > 0 && p.textCap in share) { "$at.text_cap: must be above 0 and at most 1" }
-        require(p.strengths.any { it <= p.textCap }) { "$at.strengths: at least one must be at or below text_cap, for patterns behind words" }
         require(p.previewStrength > 0 && p.previewStrength in share) { "$at.preview_strength: must be above 0 and at most 1" }
         require(p.scales.isNotEmpty() && p.scales.all { it > 0 }) { "$at.scales: each must be above 0 cells" }
         require(p.scale in p.scales) { "$at.scale: ${p.scale} is not one of scales" }

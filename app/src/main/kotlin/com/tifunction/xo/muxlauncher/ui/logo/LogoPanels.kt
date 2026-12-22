@@ -280,7 +280,7 @@ private fun applyPaint(state: LogoEditorState, target: PaintTarget, paint: Paint
         PaintTarget.PART_FILL, PaintTarget.PART_STROKE -> {
             val part = d.x.part(state.part)
             val old = if (target == PaintTarget.PART_FILL) part.fill else part.stroke
-            val p = paint?.copy(opacity = old?.opacity ?: 100)
+            val p = paint?.copy(opacity = old?.opacity ?: 100.0)
             val next = if (target == PaintTarget.PART_FILL) part.copy(fill = p) else part.copy(stroke = p)
             state.changeDesign(d.copy(x = d.x.withPart(state.part, next)))
         }

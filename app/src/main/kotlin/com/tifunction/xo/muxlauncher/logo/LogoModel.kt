@@ -37,7 +37,8 @@ data class Paint(
     val token: String? = null,
     val swatch: String? = null,
     val hex: String? = null,
-    val opacity: Int = 100,
+    // Per cent, from 0 to 100, in steps as fine as config.yaml controls.opacity.step.
+    val opacity: Double = 100.0,
 ) {
     companion object {
         fun token(name: String) = Paint(token = name)
@@ -85,7 +86,7 @@ data class Shadow(
     val dx: Double = 0.0,
     val dy: Double = 0.38,
     val blur: Double = 0.57,
-    val paint: Paint = Paint(hex = "#000000", opacity = 20),
+    val paint: Paint = Paint(hex = "#000000", opacity = 20.0),
 )
 
 /**

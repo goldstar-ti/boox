@@ -28,7 +28,6 @@ import com.tifunction.xo.muxlauncher.dashboard.Placement
 import com.tifunction.xo.muxlauncher.pattern.PatternLook
 import com.tifunction.xo.muxlauncher.pattern.patternLook
 import com.tifunction.xo.muxlauncher.pattern.patternScale
-import com.tifunction.xo.muxlauncher.pattern.patternStrength
 import com.tifunction.xo.muxlauncher.pattern.patternSwatch
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
@@ -37,7 +36,9 @@ import com.tifunction.xo.muxlauncher.ui.parseColour
 import com.tifunction.xo.muxlauncher.ui.pattern.patternBehind
 import com.tifunction.xo.muxlauncher.ui.ruleBox
 import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
+import com.tifunction.xo.muxlauncher.ui.widgets.OpacityControl
 import com.tifunction.xo.muxlauncher.ui.widgets.TabButton
+import com.tifunction.xo.muxlauncher.ui.widgets.snapToStep
 import com.tifunction.xo.muxlauncher.ui.widgets.WidgetLook
 import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
@@ -83,6 +84,7 @@ internal fun WidgetPatternTab(p: Placement, look: WidgetLook, onChange: (Placeme
             text.get("patterns", "where"),
             listOf("backdrop", "header").map { it to text.get("patterns", "where_$it") },
             target,
+            helpFor("pattern_where"),
         ) { where = it }
     }
     if (target == "header") {
@@ -115,17 +117,22 @@ private fun PatternRows(choice: PatternChoice, underText: Boolean, onInk: Boolea
     val text = env.settings.text
     val config = env.settings.launcher.patterns
 
-    val strengths = config.strengths.filter { !underText || it <= config.textCap }
-    ChoiceRow(
-        text.get("patterns", "strength"),
-        strengths.map { percentWords(it) to text.get("patterns", "strength_value", mapOf("percent" to percentWords(it))) },
-        percentWords(patternStrength(choice, config, underText)),
-    ) { picked -> onChange(choice.copy(strength = strengths.first { percentWords(it) == picked })) }
+    // The strength as an opacity, 0 to 100 per cent. Behind words it is drawn no stronger than
+    // text_cap, which the explanation says; the value set is kept as it is.
+    SettingGroup(text.get("patterns", "strength"), helpFor(if (underText) "strength_under_text" else "strength")) {
+        OpacityControl(
+            value = ((choice.strength ?: config.strength) * 100).let { snapToStep(it, 0.0, 100.0, env.settings.launcher.controls.opacity.step) },
+            default = config.strength * 100,
+            onChange = { onChange(choice.copy(strength = it / 100)) },
+            rowHeight = panelRow(),
+        )
+    }
 
     ChoiceRow(
         text.get("patterns", "scale"),
         config.scales.map { cellsWords(it) to cellsWords(it) },
         cellsWords(patternScale(choice, config)),
+        helpFor("scale"),
     ) { picked -> onChange(choice.copy(scale = config.scales.first { cellsWords(it) == picked })) }
 
     if (choice.kind == "lines") {
@@ -133,6 +140,7 @@ private fun PatternRows(choice: PatternChoice, underText: Boolean, onInk: Boolea
             text.get("patterns", "angle"),
             config.angles.map { it to text.get("patterns", "angle_$it") },
             choice.angle.takeIf { it in config.angles } ?: config.angle,
+            helpFor("angle"),
         ) { onChange(choice.copy(angle = it)) }
     }
 
@@ -141,8 +149,6 @@ private fun PatternRows(choice: PatternChoice, underText: Boolean, onInk: Boolea
     KindGrid(choice, underText, onInk) { onChange(choice.copy(kind = it)) }
 }
 
-/** "30" for 0.3: a strength as a whole percent. */
-private fun percentWords(share: Double): String = "${(share * 100).roundToInt()}"
 
 // Swatches a row of the colour picker holds. Twenty swatches make two rows.
 private const val SWATCHES_A_ROW = 10
@@ -158,7 +164,7 @@ private fun SwatchRows(label: String, chosen: String, onPick: (String) -> Unit) 
     val names = (colours.greys.keys + colours.accents.keys).toList()
     names.chunked(SWATCHES_A_ROW).forEachIndexed { index, row ->
         Row(Modifier.fillMaxWidth().height(cellsDp(2)), verticalAlignment = Alignment.CenterVertically) {
-            LText(if (index == 0) label else "", role = "label", modifier = Modifier.width(cellsDp(7)))
+            LText(if (index == 0) label else "", role = "label", modifier = Modifier.width(cellsDp(env.settings.launcher.dashboard.panel.label)))
             for (name in row) {
                 val picked = name == chosen
                 Box(

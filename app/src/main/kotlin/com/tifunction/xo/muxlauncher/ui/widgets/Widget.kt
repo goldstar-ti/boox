@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,45 +89,13 @@ fun Widget(
     val look = currentWidgetLook()
     val ink = env.colours.ink
     val rowHeight = cellsDp(2)
-    val padding = cellsDp(look.paddingCells)
 
     // The border goes down each side and along the bottom, inside the widget's own cells, over
     // the rows so a row's own background does not hide it. A black strip closes the top; with
     // an open header or none the border closes it too.
     val edged = look.border?.let { modifier.ruleEdges(it, ink, top = look.header != "strip") } ?: modifier
     Column(edged) {
-        when (look.header) {
-            "strip" -> Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(rowHeight)
-                    .background(env.colours.ink)
-                    .patternBehind(look.headerPattern)
-                    .tap(onStrip)
-                    .padding(horizontal = padding.coerceAtLeast(4.dp)),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                LText(title, role = "subheading", color = env.colours.paper, modifier = Modifier.weight(1f))
-                if (right.isNotEmpty()) LText(right, role = "subheading", color = env.colours.paper)
-            }
-            "open" -> Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(rowHeight)
-                    .patternBehind(look.headerPattern)
-                    .then(look.headerRule?.let { Modifier.ruleBottom(it, ink) } ?: Modifier)
-                    .tap(onStrip)
-                    .padding(horizontal = padding.coerceAtLeast(4.dp)),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                LText(title, role = "subheading", modifier = Modifier.weight(1f))
-                if (right.isNotEmpty()) LText(right, role = "subheading")
-            }
-            // No header: nothing to tap to turn a page, so a widget with more than one page shows its first.
-            else -> {}
-        }
+        WidgetHeader(title, right, look, onStrip)
 
         for (index in 0 until rowCount) {
             val row = rows.getOrNull(index)
@@ -133,6 +105,76 @@ fun Widget(
                 row != null -> WidgetRowView(row, kind, look, lineOff = first, Modifier.fillMaxWidth().height(rowHeight))
                 index == 0 && empty != null -> WidgetRowView(WidgetRow(empty), RowKind.Pair, look, lineOff = first, Modifier.fillMaxWidth().height(rowHeight))
                 else -> BlankRow(look, lineOff = first, Modifier.fillMaxWidth().height(rowHeight))
+            }
+        }
+    }
+}
+
+/**
+ * A widget's header as its look asks: a black strip 2 cells tall with the title in paper, the
+ * title in ink over the header rule ("open"), or nothing ("none"). [right] is written at the
+ * right. A tap on it calls [onTap]. Every widget that has a title draws it with this.
+ */
+@Composable
+fun WidgetHeader(title: String, right: String, look: WidgetLook, onTap: (() -> Unit)? = null, modifier: Modifier = Modifier.fillMaxWidth().height(cellsDp(2))) {
+    val env = LocalLauncher.current
+    val ink = env.colours.ink
+    val padding = cellsDp(look.paddingCells)
+    when (look.header) {
+        "strip" -> Row(
+            modifier
+                .background(env.colours.ink)
+                .patternBehind(look.headerPattern)
+                .tap(onTap)
+                .padding(horizontal = padding.coerceAtLeast(4.dp)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            LText(title, role = "subheading", color = env.colours.paper, modifier = Modifier.weight(1f))
+            if (right.isNotEmpty()) LText(right, role = "subheading", color = env.colours.paper)
+        }
+        "open" -> Row(
+            modifier
+                .patternBehind(look.headerPattern)
+                .then(look.headerRule?.let { Modifier.ruleBottom(it, ink) } ?: Modifier)
+                .tap(onTap)
+                .padding(horizontal = padding.coerceAtLeast(4.dp)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            LText(title, role = "subheading", modifier = Modifier.weight(1f))
+            if (right.isNotEmpty()) LText(right, role = "subheading")
+        }
+        // No header: nothing to tap to turn a page, so a widget with more than one page shows its first.
+        else -> {}
+    }
+}
+
+/**
+ * A press held on what this modifies calls [onLongPress], even where a child takes taps of its
+ * own (a row, a button). It watches the pointer before the children do (the Initial pass) and
+ * takes nothing from them until the press has been held long enough; it then takes the rest of
+ * the press, so lifting the pen does not also tap the child under it. A press that moves more
+ * than the touch slop, or lifts early, is left to the children.
+ */
+fun Modifier.longPress(onLongPress: () -> Unit): Modifier = pointerInput(onLongPress) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+            while (true) {
+                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                if (!change.pressed) break
+                if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+            }
+            true
+        }
+        if (ended == null) {
+            onLongPress()
+            // Take the rest of the press from the children.
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                event.changes.forEach { it.consume() }
+                if (event.changes.none { it.pressed }) break
             }
         }
     }

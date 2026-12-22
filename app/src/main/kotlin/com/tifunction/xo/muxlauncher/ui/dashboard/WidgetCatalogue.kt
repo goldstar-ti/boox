@@ -1,6 +1,14 @@
 package com.tifunction.xo.muxlauncher.ui.dashboard
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.tifunction.xo.muxlauncher.settings.DashboardStyleConfig
+import com.tifunction.xo.muxlauncher.ui.ruleEdges
+import com.tifunction.xo.muxlauncher.ui.widgets.WidgetHeader
+import com.tifunction.xo.muxlauncher.ui.widgets.cellsDp
 import androidx.compose.ui.Modifier
 import com.tifunction.xo.muxlauncher.calendar.rememberEvents
 import com.tifunction.xo.muxlauncher.dashboard.MinSize
@@ -38,9 +46,19 @@ class WidgetSpot(
     val height: Int,
     val landscape: Boolean,
     val look: WidgetLook,
+    // The space between the widget's frame and what it draws, for a widget drawn in WidgetFrame.
+    val padding: Dp = 0.dp,
+    // Cells from the screen's grid to the grid the widget is drawn on (its own, from 1 at its
+    // top left), so a widget that opens a menu beside itself can say where that is on the screen.
+    val originColumn: Int = 0,
+    val originRow: Int = 0,
 ) {
-    /** The widget's cells on the screen's grid, for a widget that is one component. */
-    val modifier: Modifier get() = Modifier.cell(column, row, width, height)
+    /** The widget's cells on its grid, for a widget that is one component. */
+    val modifier: Modifier get() = Modifier.cell(column, row, width, height).padding(padding)
+
+    /** The column and row of the screen's grid that [column] and [row] of the widget's grid stand on. */
+    val screenColumn: Int get() = column + originColumn
+    val screenRow: Int get() = row + originRow
 
     /** The widget's cells as a screen area, for a widget that places several components itself. */
     val area: ScreenArea
@@ -74,6 +92,33 @@ val widgetKinds = listOf(
     "capture", "status", "tasks_due", "waiting", "important_dates",
     "habits", "routine", "wheel", "notebook_strip", "panel",
 )
+
+/**
+ * The kinds that draw their own header and border from the look (Widget.kt and the timeline).
+ * Every other kind is drawn inside WidgetFrame, which draws them for it.
+ */
+val selfFramedKinds = setOf("mux_list", "day", "tomorrow", "coming", "timeline")
+
+/** The kinds made of rows of 2 cells, which have row lines, empty rows and a margin to set. */
+val rowKinds = setOf("mux_list", "day", "tomorrow", "coming")
+
+/** The kinds laid out cell by cell or as a whole page, which have no padding to set. */
+val unpaddedKinds = setOf("notebooks", "page_today", "page_tasks", "page_diary", "header_day_line", "header_type", "header_panel", "wheel")
+
+/** The kinds a press held on them does not open the editor for: the diary page, where the pen may rest. */
+val noLongPressKinds = setOf("page_diary")
+
+/**
+ * The look [kind] starts with. A widget drawn in WidgetFrame (the clock, the date, the D board
+ * widgets, the banners) was designed with no header and no padding, so it starts with none; the
+ * clock and the date keep the default border, the others start with none. The owner can turn
+ * each on in the widget's panel. A self-framed widget starts with config.yaml's dashboard.style.
+ */
+fun styleDefaults(kind: String, style: DashboardStyleConfig): DashboardStyleConfig = when (kind) {
+    in selfFramedKinds -> style
+    "clock", "date" -> style.copy(header = "none", padding = 0.0)
+    else -> style.copy(header = "none", padding = 0.0, border = "")
+}
 
 /** The kinds that show one μx list, chosen by the List option or by config.yaml dashboard.lists. */
 val boardListKinds = listOf("tasks_due", "waiting", "important_dates")
@@ -126,9 +171,44 @@ fun newSize(settings: Settings, kind: String): Pair<Int, Int> =
 // The notebooks (20 cells), a clear cell and a column of apps (8 cells), side by side.
 private const val NOTEBOOKS_BESIDE = 29
 
-/** Draws the widget at [spot]. */
+/**
+ * Draws the widget at [spot]. A kind that does not draw its own header and border is drawn in
+ * WidgetFrame, so every setting of the widget's panel shows on it as soon as it is changed.
+ */
 @Composable
 fun DashboardWidget(spot: WidgetSpot) {
+    if (spot.placement.widget in selfFramedKinds) WidgetContent(spot) else WidgetFrame(spot)
+}
+
+/**
+ * The header, border and padding the look asks for, round a widget that does not draw its own.
+ * The header takes the top 2 cells (when the widget is taller than that), the widget the cells
+ * under it, inset by the padding; the border is drawn last, over both.
+ */
+@Composable
+private fun WidgetFrame(spot: WidgetSpot) {
+    val env = LocalLauncher.current
+    val look = spot.look
+    val p = spot.placement
+    val head = if (look.header != "none" && spot.height > look.headerCells) look.headerCells else 0
+    if (head > 0) {
+        WidgetHeader(
+            title = spot.title(env.settings.text.get("dashboard_widgets", p.widget)),
+            right = "",
+            look = look,
+            modifier = Modifier.cell(spot.column, spot.row, spot.width, head),
+        )
+    }
+    val padding = if (p.widget in unpaddedKinds) 0.dp else cellsDp(look.paddingCells)
+    WidgetContent(
+        WidgetSpot(p, spot.column, spot.row + head, spot.width, spot.height - head, spot.landscape, look, padding, spot.originColumn, spot.originRow),
+    )
+    look.border?.let { Box(spot.modifier.ruleEdges(it, env.colours.ink, top = look.header != "strip" || head == 0)) }
+}
+
+/** What the widget at [spot] draws, inside any frame. */
+@Composable
+private fun WidgetContent(spot: WidgetSpot) {
     val env = LocalLauncher.current
     val text = env.settings.text
     val today = rememberNow().value.toLocalDate()

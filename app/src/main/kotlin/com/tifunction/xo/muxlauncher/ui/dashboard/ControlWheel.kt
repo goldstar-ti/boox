@@ -142,7 +142,7 @@ fun ControlWheel(spot: WidgetSpot) {
         // A menu opens beside the button that opened it: [x] and [y] are the button's right
         // edge and top in the widget, turned into the screen's cells.
         fun cellOf(x: Dp, y: Dp): Pair<Int, Int> = with(density) {
-            spot.column + floor(x.toPx() / env.cellPx).toInt() to spot.row + floor(y.toPx() / env.cellPx).toInt()
+            spot.screenColumn + floor(x.toPx() / env.cellPx).toInt() to spot.screenRow + floor(y.toPx() / env.cellPx).toInt()
         }
 
         @Composable

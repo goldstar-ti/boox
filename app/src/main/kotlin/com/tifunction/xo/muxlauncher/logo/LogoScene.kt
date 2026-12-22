@@ -39,7 +39,7 @@ class PaintResolver(val inks: LogoInks, private val swatch: (String) -> String?,
     /** The paint's colour and its opacity from 0 to 1, or null for no paint. */
     fun resolve(paint: Paint?): Pair<String, Double>? {
         if (paint == null) return null
-        val alpha = paint.opacity.coerceIn(0, 100) / 100.0
+        val alpha = paint.opacity.coerceIn(0.0, 100.0) / 100.0
         val hex = when {
             paint.token != null -> when (paint.token) {
                 LogoTokens.THROUGH -> inks.through

@@ -1,5 +1,8 @@
 package com.tifunction.xo.muxlauncher.ui.logo
 
+import com.tifunction.xo.muxlauncher.ui.widgets.sliderWords
+import com.tifunction.xo.muxlauncher.ui.widgets.snapToStep
+import com.tifunction.xo.muxlauncher.ui.widgets.OpacityControl
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -103,9 +106,8 @@ fun XPanel(state: LogoEditorState, perRow: Int) {
         PaintRow(le("fill"), paintColour(state, part.fill), paintWords(part.fill)) { if (state.editable) state.picking = PaintTarget.PART_FILL }
     }
     PaintRow(le("stroke"), paintColour(state, part.stroke), paintWords(part.stroke)) { if (state.editable) state.picking = PaintTarget.PART_STROKE }
-    val opacity = (part.stroke ?: part.fill)?.opacity ?: 100
-    StepperRow(le("opacity"), opacity.toDouble(), editor.percentStep.toDouble(), 0.0, 100.0, minus, plus) { v ->
-        val o = v.toInt()
+    val opacity = (part.stroke ?: part.fill)?.opacity ?: 100.0
+    OpacityRow(le("opacity"), opacity) { o ->
         setPart(part.copy(fill = part.fill?.copy(opacity = o), stroke = part.stroke?.copy(opacity = o)))
     }
 }
@@ -126,9 +128,7 @@ fun MuPanel(state: LogoEditorState) {
     StepperRow(le("mu_dx"), mu.dx, editor.nudge, -8.0, 8.0, minus, plus) { set(mu.copy(dx = it)) }
     StepperRow(le("mu_dy"), mu.dy, editor.nudge, -8.0, 8.0, minus, plus) { set(mu.copy(dy = it)) }
     PaintRow(le("paint_mu"), paintColour(state, mu.paint), paintWords(mu.paint)) { if (state.editable) state.picking = PaintTarget.MU }
-    StepperRow(le("opacity"), mu.paint.opacity.toDouble(), editor.percentStep.toDouble(), 0.0, 100.0, minus, plus) {
-        set(mu.copy(paint = mu.paint.copy(opacity = it.toInt())))
-    }
+    OpacityRow(le("opacity"), mu.paint.opacity) { set(mu.copy(paint = mu.paint.copy(opacity = it))) }
     ToggleRow(le("shadow"), mu.shadow.on, le("on"), le("off")) { set(mu.copy(shadow = mu.shadow.copy(on = it))) }
     if (mu.shadow.on) {
         StepperRow(le("shadow_dx"), mu.shadow.dx, editor.nudge, -3.0, 3.0, minus, plus) { set(mu.copy(shadow = mu.shadow.copy(dx = it))) }
@@ -156,9 +156,7 @@ fun TilePanel(state: LogoEditorState) {
         }
     }
     PaintRow(le("paint_tile"), paintColour(state, tile.paint), paintWords(tile.paint)) { if (state.editable) state.picking = PaintTarget.TILE }
-    StepperRow(le("opacity"), tile.paint.opacity.toDouble(), editor.percentStep.toDouble(), 0.0, 100.0, minus, plus) {
-        state.changeDesign(d.copy(tile = tile.copy(paint = tile.paint.copy(opacity = it.toInt()))))
-    }
+    OpacityRow(le("opacity"), tile.paint.opacity) { state.changeDesign(d.copy(tile = tile.copy(paint = tile.paint.copy(opacity = it)))) }
     ToggleRow(le("clip"), d.background.clip, le("on"), le("off")) {
         state.changeDesign(d.copy(background = d.background.copy(clip = it)))
     }
@@ -262,7 +260,7 @@ private fun BackgroundColours(state: LogoEditorState, nodes: List<SvgEl>, sel: S
     PaintRow(le("fill"), fill?.let { parseColour(resolver.svgColour(it)) }, if (fill == null) le("paint_none") else null) {
         if (sel.isNotEmpty() && state.editable) state.picking = PaintTarget.BG_FILL
     }
-    StepperRow(le("fill_opacity"), percent("fill-opacity"), editor.percentStep.toDouble(), 0.0, 100.0, minus, plus) { set("fill-opacity", num2(it / 100)) }
+    OpacityRow(le("fill_opacity"), percent("fill-opacity")) { set("fill-opacity", num4(it / 100)) }
     PaintRow(le("stroke"), stroke?.let { parseColour(resolver.svgColour(it)) }, if (stroke == null) le("paint_none") else null) {
         if (sel.isNotEmpty() && state.editable) state.picking = PaintTarget.BG_STROKE
     }
@@ -274,11 +272,25 @@ private fun BackgroundColours(state: LogoEditorState, nodes: List<SvgEl>, sel: S
         if (w > 0 && stroke == null) next = BackgroundEdit.setAttr(next, sel, "stroke", state.swatchHex(settings.launcher.colours.ink))
         state.changeBackground(next)
     }
-    StepperRow(le("stroke_opacity"), percent("stroke-opacity"), editor.percentStep.toDouble(), 0.0, 100.0, minus, plus) { set("stroke-opacity", num2(it / 100)) }
-    StepperRow(le("opacity"), percent("opacity"), editor.percentStep.toDouble(), 0.0, 100.0, minus, plus) { set("opacity", num2(it / 100)) }
+    OpacityRow(le("stroke_opacity"), percent("stroke-opacity")) { set("stroke-opacity", num4(it / 100)) }
+    OpacityRow(le("opacity"), percent("opacity")) { set("opacity", num4(it / 100)) }
     Spacer(Modifier.height(cellsDp(1)))
     val d = state.design
     ToggleRow(le("clip"), d.background.clip, le("on"), le("off")) {
         state.changeDesign(d.copy(background = d.background.copy(clip = it)))
     }
 }
+
+/**
+ * An opacity of the logo, in per cent: the shared opacity control (config.yaml controls.opacity)
+ * under its name. Reset goes back to 100, fully opaque. The value is snapped to the control's
+ * step, so one read from a file with more decimals shows as the slider has it.
+ */
+@Composable
+private fun OpacityRow(label: String, percent: Double, onChange: (Double) -> Unit) {
+    val step = LocalLauncher.current.settings.launcher.controls.opacity.step
+    OpacityControl(snapToStep(percent, 0.0, 100.0, step), default = 100.0, onChange = onChange, rowHeight = cellsDp(ROW_CELLS), label = label)
+}
+
+/** [value] with up to four decimals, for an SVG opacity of a percentage in steps of 0.05. */
+private fun num4(value: Double): String = sliderWords(value)

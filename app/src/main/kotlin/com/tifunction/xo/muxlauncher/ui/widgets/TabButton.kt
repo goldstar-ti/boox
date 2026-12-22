@@ -9,17 +9,21 @@ import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.ruleBox
 
-/** A button of any width and 2 cells, boxed. Ink with paper text when selected. */
+/**
+ * A button of any width and 2 cells, boxed. Ink with paper text when selected. A button that
+ * is not [enabled] stays in its place, drawn in the divider grey, and takes no taps.
+ */
 @Composable
-fun TabButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+fun TabButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true) {
     val env = LocalLauncher.current
+    val ink = if (enabled) env.colours.ink else env.colours.divider
     Box(
         modifier
-            .background(if (selected) env.colours.ink else env.colours.paper)
-            .ruleBox(env.rules.frame, env.colours.ink)
-            .tap(onClick),
+            .background(if (selected) ink else env.colours.paper)
+            .ruleBox(env.rules.frame, ink)
+            .tap(if (enabled) onClick else null),
         contentAlignment = Alignment.Center,
     ) {
-        LText(label, role = "button", color = if (selected) env.colours.paper else env.colours.ink)
+        LText(label, role = "button", color = if (selected) env.colours.paper else ink)
     }
 }
