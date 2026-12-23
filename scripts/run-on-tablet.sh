@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Builds the launcher, installs it on the tablet and opens it.
 #
-# Usage: scripts/run-on-tablet.sh [--test]
-#   --test   run the unit tests before installing
+# Usage: scripts/run-on-tablet.sh [--skip-tests]
+#   --skip-tests   install without running the unit tests first
+#
+# The unit tests run by default. They read the shipped YAML files, so a YAML change the
+# app cannot read stops here, before a build that would crash goes onto the tablet.
 #
 # Run it from WSL, from any folder. It uses the Windows adb.exe, because a Linux adb
 # and the Windows adb server stop each other. Installing does not change which app is
@@ -25,11 +28,11 @@ export JAVA_HOME
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APK="$ROOT/app/build/outputs/apk/debug/app-debug.apk"
 
-run_tests=false
+run_tests=true
 for arg in "$@"; do
     case "$arg" in
-        --test) run_tests=true ;;
-        *) echo "Unknown option: $arg" >&2; echo "Usage: $0 [--test]" >&2; exit 2 ;;
+        --skip-tests) run_tests=false ;;
+        *) echo "Unknown option: $arg" >&2; echo "Usage: $0 [--skip-tests]" >&2; exit 2 ;;
     esac
 done
 
@@ -46,10 +49,15 @@ case "$state" in
     *) fail "tablet $TABLET_SERIAL is not connected. Check the cable and that USB debugging is on." ;;
 esac
 
-echo "Building"
 tasks=(:app:assembleDebug)
-if $run_tests; then tasks+=(:app:testDebugUnitTest); fi
-(cd "$ROOT" && ./gradlew -q "${tasks[@]}")
+if $run_tests; then
+    echo "Testing and building"
+    tasks=(:app:testDebugUnitTest "${tasks[@]}")
+else
+    echo "Building (tests skipped)"
+fi
+(cd "$ROOT" && ./gradlew -q "${tasks[@]}") \
+    || fail "the build or a unit test failed, so nothing was installed. A failing settings test usually means a YAML file has a key the Kotlin classes do not know yet."
 
 # adb.exe is a Windows program, so it needs the APK at a Windows path.
 echo "Installing"
@@ -62,8 +70,18 @@ trap 'rm -f "$temp_apk"' EXIT
 
 echo "Opening the launcher"
 "$ADB" -s "$TABLET_SERIAL" shell input keyevent KEYCODE_WAKEUP
-# Stop the running copy first, so the new build starts fresh.
+# Stop the running copy first, so the new build starts fresh. Clearing the crash log means
+# any crash shown below comes from this start.
 "$ADB" -s "$TABLET_SERIAL" shell am force-stop "$APP_ID"
+"$ADB" -s "$TABLET_SERIAL" logcat -b crash -c
 "$ADB" -s "$TABLET_SERIAL" shell am start -n "$APP_ID/.MainActivity" | tr -d '\r' | tail -1
 
-echo "Done"
+# A crash on start happens within a second or two. If the app is gone, show why.
+sleep 3
+if ! "$ADB" -s "$TABLET_SERIAL" shell pidof "$APP_ID" >/dev/null 2>&1; then
+    echo "Error: the launcher stopped after opening. The crash log says:" >&2
+    "$ADB" -s "$TABLET_SERIAL" logcat -d -b crash | tr -d '\r' | grep -E "Exception|Error|Caused by" | head -10 >&2
+    exit 1
+fi
+
+echo "Done: the launcher is running on the tablet"
