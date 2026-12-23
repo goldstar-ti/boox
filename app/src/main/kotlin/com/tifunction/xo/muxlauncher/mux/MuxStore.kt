@@ -1,0 +1,275 @@
+package com.tifunction.xo.muxlauncher.mux
+
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import java.io.File
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Where the launcher stands with Mux. */
+enum class MuxStatus {
+    /** mux.local.yaml is not on the tablet, so there is nowhere to connect to. */
+    NotSetUp,
+
+    /** Mux wants the owner to sign in. */
+    SignedOut,
+
+    /** The last sync worked. */
+    Synced,
+
+    /** The last sync failed (no network, the gateway said no). The saved copy is shown. */
+    Offline,
+}
+
+/**
+ * The Mux lists the widgets show, and the saved copy of each. Lists are saved in the app's
+ * private files after every sync (config.yaml mux.offline: saved_copy), so the widgets have
+ * something to show with no network and straight after the tablet starts.
+ *
+ * The state is Compose state, so a widget that reads a list redraws when a sync changes it.
+ * It is only changed on the main thread; the network work runs on the IO dispatcher.
+ */
+class MuxStore(private val filesDir: File) {
+    private val folder = File(filesDir, "mux")
+    private val sessionFile = File(folder, "session")
+    private val syncedFile = File(folder, "synced")
+    private val dayFile = File(folder, "today-day.json")
+    private val comingFile = File(folder, "today-coming.json")
+
+    val lists = mutableStateMapOf<String, List<MuxItem>>()
+
+    /** Today from Mux's Today module, or null when mux.local.yaml has no today routes or nothing has synced. */
+    var day by mutableStateOf<MuxDay?>(null)
+        private set
+
+    /** The coming days from Mux's Today module, or null like [day]. */
+    var coming by mutableStateOf<MuxComing?>(null)
+        private set
+    var status by mutableStateOf(MuxStatus.NotSetUp)
+        private set
+    var syncedAt by mutableStateOf<LocalDateTime?>(null)
+        private set
+    var signingIn by mutableStateOf(false)
+        private set
+
+    /**
+     * A line for the owner after a tick did not go through, as a key in text.yaml's mux
+     * group, or null. Shown where the sync time goes, until the next tick or sync.
+     */
+    var notice by mutableStateOf<String?>(null)
+        private set
+
+    // Items with a tick on its way to Mux, so a second tap does not send it twice.
+    private val changing = mutableStateMapOf<Long, Boolean>()
+
+    private var local: MuxLocal? = null
+
+    /** Reads mux.local.yaml and the saved lists. Called once when the launcher starts. */
+    suspend fun open() {
+        val (read, saved, synced) = withContext(Dispatchers.IO) {
+            folder.mkdirs()
+            val read = try {
+                readMuxLocal(filesDir)
+            } catch (e: Exception) {
+                Log.w(TAG, "mux.local.yaml could not be read: $e")
+                null
+            }
+            val saved = read?.lists?.keys.orEmpty().mapNotNull { key ->
+                val file = File(folder, "$key.json")
+                if (!file.exists()) null else runCatching { key to parseMuxPage(file.readText()) }.getOrNull()
+            }
+            val synced = syncedFile.takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull()
+            Triple(read, saved, synced)
+        }
+        val (savedDay, savedComing) = withContext(Dispatchers.IO) {
+            val routes = read?.today
+            Pair(
+                dayFile.takeIf { routes?.day?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxDay(it.readText()) }.getOrNull() },
+                comingFile.takeIf { routes?.coming?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxComing(it.readText()) }.getOrNull() },
+            )
+        }
+        local = read
+        lists.putAll(saved)
+        day = savedDay
+        coming = savedComing
+        syncedAt = synced?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
+        status = when {
+            read == null -> MuxStatus.NotSetUp
+            !sessionFile.exists() -> MuxStatus.SignedOut
+            else -> MuxStatus.Offline
+        }
+    }
+
+    /** Fetches every list mux.local.yaml names. Does nothing until the owner has signed in. */
+    suspend fun sync() {
+        val local = local ?: return
+        if (status == MuxStatus.SignedOut) return
+        val client = MuxClient(local)
+
+        val result = withContext(Dispatchers.IO) {
+            var cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return@withContext SyncResult.SignedOut
+            val fetched = HashMap<String, List<MuxItem>>()
+            for ((key, path) in local.lists) {
+                when (val answer = client.get(fillDates(path, java.time.LocalDate.now()), cookie)) {
+                    is MuxAnswer.Ok -> {
+                        // Mux renews the cookie now and then. Keep the newest one.
+                        answer.newCookie?.let { cookie = it; sessionFile.writeText(it) }
+                        val items = runCatching { parseMuxPage(answer.body) }.getOrElse {
+                            Log.w(TAG, "List $key did not parse: $it")
+                            return@withContext SyncResult.Failed
+                        }
+                        File(folder, "$key.json").writeText(answer.body)
+                        fetched[key] = items
+                    }
+                    MuxAnswer.SignedOut -> return@withContext SyncResult.SignedOut
+                    is MuxAnswer.Failed -> {
+                        Log.w(TAG, "Sync stopped at $key: ${answer.why}")
+                        return@withContext SyncResult.Failed
+                    }
+                }
+            }
+            // Mux's Today module, read like a list and saved the same way.
+            var fetchedDay: MuxDay? = null
+            var fetchedComing: MuxComing? = null
+            for ((path, file) in listOf(local.today.day to dayFile, local.today.coming to comingFile)) {
+                if (path.isEmpty()) continue
+                when (val answer = client.get(path, cookie)) {
+                    is MuxAnswer.Ok -> {
+                        answer.newCookie?.let { cookie = it; sessionFile.writeText(it) }
+                        val parsed = runCatching {
+                            if (file == dayFile) fetchedDay = parseMuxDay(answer.body) else fetchedComing = parseMuxComing(answer.body)
+                        }
+                        if (parsed.isFailure) {
+                            Log.w(TAG, "Today route $path did not parse: ${parsed.exceptionOrNull()}")
+                            return@withContext SyncResult.Failed
+                        }
+                        file.writeText(answer.body)
+                    }
+                    MuxAnswer.SignedOut -> return@withContext SyncResult.SignedOut
+                    is MuxAnswer.Failed -> {
+                        Log.w(TAG, "Sync stopped at $path: ${answer.why}")
+                        return@withContext SyncResult.Failed
+                    }
+                }
+            }
+            syncedFile.writeText(System.currentTimeMillis().toString())
+            SyncResult.Synced(fetched, fetchedDay, fetchedComing)
+        }
+
+        when (result) {
+            is SyncResult.Synced -> {
+                lists.putAll(result.lists)
+                result.day?.let { day = it }
+                result.coming?.let { coming = it }
+                notice = null
+                syncedAt = LocalDateTime.now()
+                status = MuxStatus.Synced
+            }
+            SyncResult.SignedOut -> {
+                withContext(Dispatchers.IO) { sessionFile.delete() }
+                status = MuxStatus.SignedOut
+            }
+            SyncResult.Failed -> status = MuxStatus.Offline
+        }
+    }
+
+    /**
+     * One sign-in attempt, then a sync. Returns false for a wrong name or password, or no
+     * network. Only the cookie is kept: the password is not saved anywhere.
+     */
+    suspend fun signIn(user: String, password: String): SignInResult {
+        val local = local ?: return SignInResult.Unreachable
+        signingIn = true
+        val answer = withContext(Dispatchers.IO) { MuxClient(local).signIn(user, password) }
+        signingIn = false
+        val cookie = when (answer) {
+            is MuxAnswer.Ok -> answer.newCookie ?: return SignInResult.Refused
+            MuxAnswer.SignedOut -> return SignInResult.Refused
+            is MuxAnswer.Failed -> {
+                Log.w(TAG, "Sign-in failed: ${answer.why}")
+                return if (answer.gateway) SignInResult.Gateway else SignInResult.Unreachable
+            }
+        }
+        withContext(Dispatchers.IO) { sessionFile.writeText(cookie) }
+        status = MuxStatus.Offline
+        sync()
+        return SignInResult.Done
+    }
+
+    /** True when mux.local.yaml names the routes that tick a task done and undo it. */
+    val canTick: Boolean
+        get() = local?.actions?.let { it.close.isNotEmpty() && it.reopen.isNotEmpty() } == true &&
+            status != MuxStatus.SignedOut && status != MuxStatus.NotSetUp
+
+    /**
+     * Ticks [item] done, or undoes the tick when [done] is false: one request to Mux, then
+     * every list that holds the item shows the change, then a sync brings the lists up to
+     * date. When Mux says no (the task needs a note or a file, say) the lists are left as
+     * they were and [notice] says why.
+     */
+    suspend fun setDone(item: MuxItem, done: Boolean) {
+        val local = local ?: return
+        val id = item.id ?: return
+        if (!canTick || changing[id] == true) return
+        changing[id] = true
+        notice = null
+        val actions = local.actions
+        val answer = withContext(Dispatchers.IO) {
+            val cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return@withContext MuxAnswer.SignedOut
+            val client = MuxClient(local)
+            if (done) {
+                client.postJson(actions.close.replace("{id}", "$id"), cookie, actions.closeBody)
+            } else {
+                client.postJson(actions.reopen.replace("{id}", "$id"), cookie, emptyMap())
+            }
+        }
+        changing.remove(id)
+        when (answer) {
+            is MuxAnswer.Ok -> {
+                val closedAt = if (done) Instant.now().toString() else null
+                for ((key, items) in lists.toMap()) {
+                    if (items.any { it.id == id }) {
+                        lists[key] = items.map { if (it.id == id) it.copy(closedAt = closedAt, doneToday = done) else it }
+                    }
+                }
+                sync()
+            }
+            MuxAnswer.SignedOut -> {
+                withContext(Dispatchers.IO) { sessionFile.delete() }
+                status = MuxStatus.SignedOut
+            }
+            is MuxAnswer.Failed -> {
+                Log.w(TAG, "Tick on $id not sent: ${answer.why}")
+                notice = if (answer.refused) "tick_refused" else "tick_offline"
+            }
+        }
+    }
+
+    /** The list for [key], or null when mux.local.yaml does not name it. */
+    fun list(key: String): List<MuxItem>? = if (local?.lists?.containsKey(key) == true) lists[key].orEmpty() else null
+
+    private sealed interface SyncResult {
+        data class Synced(val lists: Map<String, List<MuxItem>>, val day: MuxDay?, val coming: MuxComing?) : SyncResult
+        data object SignedOut : SyncResult
+        data object Failed : SyncResult
+    }
+
+    private companion object {
+        const val TAG = "MuxStore"
+    }
+}
+
+/**
+ * How a sign-in ended. Only [Refused] means Mux checked the password and said no; the
+ * other two mean the password never reached Mux, so they do not count towards the lock.
+ */
+enum class SignInResult { Done, Refused, Gateway, Unreachable }
+
+val LocalMux = staticCompositionLocalOf<MuxStore> { error("MuxStore is missing above this component") }

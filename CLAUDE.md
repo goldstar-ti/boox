@@ -2,13 +2,14 @@
 
 A replacement home screen for a Boox Note Air6 C, written in Kotlin. The owner is learning Kotlin in this repo, so say why when you pick a pattern or a library, and keep the code plain.
 
-There is no app code yet. The repo holds the design: a canvas of artboards, the scripts that build them, and the YAML files the app will read.
+The app is in `app/`. The design is in `design/launcher/`: a canvas of artboards, the scripts that build them, and the YAML files the app reads.
 
 ## Read first
 
 - `design/launcher/README.md` is the source of truth for the design. It covers the decisions, the cell grid, the type roles, the fonts catalogue, the device notes and the open questions.
 - `design/launcher/yaml/` holds what the app reads at run time: `text.yaml` (every string), `config.yaml` (every setting), `type.yaml` (type roles, logo, font catalogue rules) and `taxonomy.yaml` (notebook naming).
 - `design/launcher/project/` holds the artboards as published. The C3 boards are the current design. Pages before C3 are history.
+- `design/launcher/STATUS.md` is where the work stands in full: what is done and what the owner has seen on the tablet, what is in progress, what is left, suggestions, parked items and the owner's to-dos.
 
 The canvas is at https://claude.ai/artifact/8DyU7pJ2viHbQ7BayDZVL7 and opens only for the owner. Its slug is `3a7fb1f9-ee13-406e-947d-f6e9011a9c44`.
 
@@ -43,32 +44,34 @@ JAVA_HOME=$HOME/tools/jdk-17.0.21.1+2 ./gradlew :app:assembleDebug :app:testDebu
 Test, build, install on the tablet and open the app in one step. The unit tests run first, so a YAML change the app cannot read stops before it reaches the tablet (`--skip-tests` skips them). After opening, the script checks the app is still running and prints the crash if it is not:
 
 ```bash
-scripts/run-on-tablet.sh
+scripts/run-on-tablet.sh   # or: make push
 ```
 
-It uses the Windows `adb.exe` (serial `653f09af`), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults. Installing does not change the Home role.
+The `Makefile` at the repo root lists its targets with `make` or `make help`. Every target is declared `.PHONY` and has `## ` and a one-line description after it, which `help` reads.
+
+It uses the Windows `adb.exe` (serial `653f09af`; over wireless debugging adb lists it as `adb-653f09af-...._adb-tls-connect._tcp`, and `scripts/find-tablet.sh` accepts either), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults. Installing does not change the Home role.
 
 ## How to work
 
-- Update this file in the same commit as the change, so "Where the work stands" is never stale.
+- Update this file and `design/launcher/STATUS.md` in the same commit as the change, so neither is stale. Keep the detail in STATUS.md and only the summary here.
 - Push after every commit. Open a pull request against `main`.
-- Check once at the start of a chat whether the tablet is connected (`adb devices`). If it is, and a change touches the UI or UX, build the app and install it on the tablet. The owner checks the result on the tablet itself, not in screenshots.
+- Check once at the start of a chat whether the tablet is connected (`adb devices`). If it is not, ask the owner: "Cloudflare tunnel disabled?" The Cloudflare VPN app on the tablet stopped adb from seeing it on 16 Dec 2026. If it is, and a change touches the UI or UX, build the app and install it on the tablet. The owner checks the result on the tablet itself, not in screenshots.
 
 ## Rules that are easy to break
 
 - The artboards are generated. Edit `tools/build_boards.py`, never a `.dc.html` file. A rebuild overwrites them.
 - The owner edits boards by hand on the canvas. Before publishing a board, read the live file and carry any hand edit into the generator. `C2-today-portrait.dc.html` on the canvas has hand edits that the repo copy lacks, so do not publish that file.
 - Publish to the canvas as a patch of the changed files only. `project/ds/` lives on the canvas and is in `.gitignore`. Do not commit it.
-- This repo is public. Mux is a separate web app kept in its own repository. Name it only as "Mux" with general module names. Never write its address, and keep `mux.url` a placeholder. Sample content on boards and in YAML stays generic.
+- This repo is public. Mux is a separate web app kept in its own repository. Name it only as "Mux" with general module names. Every string the app shows writes it "μx", never "Mux" or "mux" (owner's choice of 16 Dec 2026); keys, file names and code keep `mux`. Never write its address, and keep `mux.url` a placeholder. Sample content on boards and in YAML stays generic.
 - No secrets in any file.
-- Every string the app shows comes from `text.yaml`, and every setting from `config.yaml` or `type.yaml`. Do not hard-code either in Kotlin.
+- Every string the app shows comes from `text.yaml`, and every setting from `config.yaml` or `type.yaml`. Do not hard-code either in Kotlin. Colours too: a component takes its colours from `LocalLauncher.current.colours`, never `Color.Black`, `Color.White` or a hex value of its own.
 
 ## Design constraints the app must keep
 
 - Device: 1860 x 2480 pixels, Kaleido 3, Android 16. Artboards are 992 x 1323 in portrait and 1323 x 992 in landscape. Both orientations are designed.
 - Layout is a cell grid: 60 x 80 cells in portrait, 80 x 60 in landscape, one cell 31 device pixels (16.53 dp). Components take whole cells.
 - Nothing scrolls. Lists page. No animation.
-- Black and white first. Rules are 2 device pixels at the least.
+- Black and white first. Rules are 2 device pixels at the least. Every colour is a swatch of the colour system in `config.yaml` (`launcher.colours`), except the logo's identity colours in `type.yaml`. The greys are drawn without their slate tint unless `tint_greys` is on, and `eink.colour: none` draws everything without colour.
 - Notebooks take the most room on Home. The rail is on the right for a right-handed stylus.
 - Text and chrome scale separately.
 - The header was chosen on 15 Dec 2026 from a board the owner drew by hand ("portrait header"). The logo is on the left at 3.5 cells. The date, the items and a large clock are one run packed to the right, standing on the bottom edge of a band 3 cells high, with grey slashes between them and one light rule under the items. There is no black header rule. It is drawn on the two "C3 Header as chosen" boards and specified under "Header, as chosen" in the design README. Its settings are in `config.yaml` under `launcher.header`. The C3 screen boards still draw the earlier header.
@@ -84,24 +87,36 @@ For board text, YAML comments, docs, commit messages and replies to the owner:
 
 ## Where the work stands
 
-Done: the C3 design (Home, Today and plan, Diary and review, New notebook, Type, Fonts, a component sheet), the four YAML files, step 1 (the device checks with `adb`, recorded under "Measured on the device" in the design README), step 2 (the Android project, package `com.tifunction.xo.muxlauncher`) and step 3 (all four YAML files load into typed classes in `app/src/main/kotlin/.../settings`, strict, with unit tests that read the shipped files).
+The full account, feature by feature, is in `design/launcher/STATUS.md`. In short, on 17 Dec 2026:
 
-Step 4 is done for the header and rail: `ui/grid/CellGrid.kt` places components by column, row, width and height in cells, and `ui/home` draws the header (logo, date, clock, battery, search, rule) and the rail in both orientations, on the tablet. The nine type roles are mapped to Roboto Flex variation settings (`ui/type/LauncherType.kt`, font in `app/src/main/assets/fonts/`), which covers step 5. The rail buttons and the search field do nothing yet.
+- Built and installed on the tablet (build `65dc45f`, 17 Dec 15:17): the cell grid and the nine type roles; the header (the framed header is the default, `header.style: framed`; `light` is the band drawn on 15 Dec); the rail with Home, Today, Tasks and Diary, and its paging; the Notebooks view; New notebook; the app groups and All apps; Today, Tasks and Diary on μx data, with ticking; Home's μx widgets; the header search; the colour system; the Onyx SDK calls on the rail (`eink/Onyx.kt`); and the diary page written with the pen (`ui/diary/InkView.kt`).
+- Seen by the owner: Home, Today, Tasks, Diary and New notebook in both orientations (screenshots of 16 Dec). Not yet tried on the tablet: the search, paging by rail, keys and swipe, pinning, the group layouts, ticking a task against the real server, the rail menus, the pen page and the colour change. STATUS.md lists every check, and where each feature is in the code.
+- Built and installed on 17 Dec at 15:17, not tried: the top of the rail is `launcher.rail.top` in `config.yaml`, a list of menus (`rail.menus`) and shortcuts (`launcher.shortcuts`): Light presets, Refresh modes, Calendar memo, Claude, Duet, Apps and Tools (wireless debugging, Shizuku, NaviBall, Developer options). Tune, Light and Clean are gone. `settings/RailCheck.kt` checks the lists as the files load. "Rail menus and shortcuts" in the design README says where every package and action was read from. Wireless debugging needs `make grant-secure-settings` once per install.
+- In progress on 17 Dec: a read and write API for the launcher is written in Mux and not deployed; the launcher still reads the old routes. Also open: whether the launcher can read or write the Boox calendar memo's strokes, and a Claude page.
+- Stopped before any code: the Settings and appearance module (scope agreed on 16 Dec; see STATUS.md).
+- Parked by the owner: clock ghosting and accent colours on the panel.
 
-The header is the band the owner drew on 15 Dec 2026 ("Header, as chosen" in the design README), in both orientations, checked on the tablet. `ui/home/HeaderRun.kt` packs the run to the right with a pure, tested function. The date, storage, Wi-Fi, Bluetooth, battery (with mAh) and clock items are live. Wi-Fi and Bluetooth are drawn as icons, 3 cells wide, and the slash before the clock keeps clear of its digits. On 16 Dec 2026 the owner tightened storage to 5 cells, shortened the week and day to "w" and "d", set the slashes to half opacity, ran the rule under the clock, and made the search field 22% of the screen wide with a light stroke under it in place of a box. The owner then drew a framed header (logo and clock in white on black blocks at the ends of a black frame, search and items on white between them). It is the default, `header.style: framed`, in `ui/home/FramedHeader.kt`; `light` brings back the band. The logo's micro sign is heavier (`logo.mu_weight`). The next event, last notebook, tasks, front light, refresh mode, inbox, timer and sync items have no source yet and are skipped. Wi-Fi uses `ACCESS_WIFI_STATE` and `ACCESS_NETWORK_STATE`, which do not ask the owner. The Bluetooth device count (`header.bluetooth_devices`) is not built.
+Facts a later chat needs:
 
-Not done: the notebooks, apps and Mux widgets on Home, and the app list and notebook routes (step 6). Icons use the Tabler set only; `icons.set: phosphor` is not drawn.
-
-Found while building: a cell is 31 device pixels, not 62 (the docs said 62). The Boox taskbar takes the bottom 126 px, so the grid has 75 rows in portrait and 55 in landscape; the widget rows on the boards need fitting to that. Still untested on the tablet: Home after a reboot, refresh modes, clock ghosting and accent colours. The owner has chosen to leave the last three until later.
+- A cell is 31 device pixels, not 62. The Boox taskbar takes the bottom 126 px, so the grid has 75 rows in portrait and 55 in landscape; the widget rows on the boards still need fitting to that.
+- The Mux address, routes, cookie name and any access token live in `mux.local.yaml` on the tablet only: fill `local/mux.local.yaml` (git-ignored, shape in `scripts/mux.local.example.yaml`) and run `make push-mux-local`. A new key in that file makes an older launcher refuse it, so install first (`make push`), then `make push-mux-local`.
+- An access gateway stands in front of Mux. The tablet gets past it with the Cloudflare VPN app on; a service token in `mux.local.yaml` is the way in without the VPN.
+- The Onyx SDK (`onyxsdk-device` 1.3.7, `onyxsdk-pen` 1.5.9 with `onyxsdk-base`) comes from Boox's own Maven server over plain HTTP; `settings.gradle.kts` limits that server to the SDK's group and `mmkv`. Every SDK call is copied from Onyx's demo, or read from the SDK's classes (setting a light's brightness), and fails softly. The manifest removes the permissions the SDK's libraries ask for and keeps `allowBackup` false.
+- Mux sign-in makes one attempt per tap and never retries, since three wrong passwords lock the account.
+- `LauncherApp.kt` calls `hiddenapibypass` at start, as Onyx's demo does. The SDK needs it.
+- The diary pages written in the launcher are plain-text files in the app's own folder: Notes cannot open them and removing the app deletes them.
+- `taxonomy.yaml` ships inside the app, so entries typed on New notebook are kept in the app's preferences.
+- Many settings are loaded and not read yet. STATUS.md lists them.
 
 ## Suggested order for the app
 
-1. Done on 14 Dec 2026. Settle the device questions with `adb` (see "Open questions to settle on the device" in the design README): the real density and size, whether a third-party app can be the default Home app, and whether the Notes app can be opened or asked to create a notebook from another app.
-2. Done on 15 Dec 2026. Create the Android project at the repo root with one `app` module: a Compose activity that declares the HOME and DEFAULT intent categories, with animations off.
-3. Done on 15 Dec 2026. Load `text.yaml`, `config.yaml`, `type.yaml` and `taxonomy.yaml` into typed Kotlin classes, with a test that the shipped files parse.
-4. Done for the header and rail on 15 Dec 2026. Build the cell grid as a layout that places components by column, row, width and height in cells, and draw the header and rail from the C3 Home board.
-5. Done on 15 Dec 2026, as part of step 4. Map the nine type roles to Roboto Flex variation settings.
-6. Add the app list and app groups, then notebooks through the Boox Notes routes in the design README (list from its content provider, open by ID, create by name and folder).
+Steps 1 to 6 and step 8 are done (14 to 16 Dec 2026). STATUS.md has the detail and the full list of what is left.
+
+- Step 7, started 16 Dec: Today, Tasks and Diary, ticking a task, Home's μx widgets. The owner has seen the screens in both orientations. Next: try the controls on the tablet, then switch the launcher to the Mux API once it is live.
+- Step 9, started 16 Dec: the Onyx SDK. The refresh modes and light presets are rail menus (17 Dec); Tune, Light and Clean left the rail. Still waiting: the `eink` refresh settings (a full refresh every so many page turns and on return) and the app icon matcher, which needs the Tabler and Phosphor sets bundled in the app.
+- Step 10, started 17 Dec: the diary page written with the pen. Next: try it on the tablet; then, if it works, export to PNG or PDF, more than one page a day, and pressure in the line.
+- Step 11, 17 Dec: the rail menus and shortcuts are built; try them on the tablet. Still open: the Boox calendar memo's strokes and a Claude page.
+- Step 12: make the launcher the Home app, then test a reboot and the Home button on the Boox taskbar.
 
 Treat this order as a starting point. The owner decides.
 
@@ -111,5 +126,11 @@ Treat this order as a starting point. The owner decides.
 - Which notes app holds the notebooks, and what Quick opens. The built-in Notes app can be listed, opened and asked to create a notebook, but only through undocumented routes.
 - The layout and order of the app groups (Boox, Apps, System).
 - The real list of pinned apps.
-- Whether Mux can expose a small read-only summary for the launcher's widgets.
+- Whether Mux should give the launcher a device token in place of the session cookie. The launcher API written on 17 Dec keeps the cookie.
 - Whether the Bluetooth item should count connected devices, which needs the Nearby devices permission.
+- Where a day's handwriting lives: the launcher's own page, the Notes notebook, or the Boox calendar memo.
+- Rule thickness: 2 dp, as the app draws `size.rule` now, or 2 device pixels, as this file and the design README say. The owner found the row strokes too heavy.
+- Slate or neutral greys by default. The owner chose slate with a neutral set to compare; the app ships neutral (`tint_greys: false`).
+- Fit Home above the Boox taskbar, as now, or try hiding the taskbar.
+- Where the unused swatches go, if anywhere.
+- Which of the UI and UX suggestions in STATUS.md to build, and in what order.

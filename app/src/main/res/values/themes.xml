@@ -13,6 +13,7 @@
 
     <style name="Theme.Launcher" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowAnimationStyle">@style/Theme.Launcher.Window</item>
+        <!-- Only until the YAML files load: the launcher then paints colours.paper from config.yaml over the whole window. -->
         <item name="android:windowBackground">@android:color/white</item>
         <item name="android:colorBackground">@android:color/white</item>
         <item name="android:windowDisablePreview">true</item>

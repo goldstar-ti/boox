@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -19,8 +17,7 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
-import com.tifunction.xo.muxlauncher.ui.parseColour
-import com.tifunction.xo.muxlauncher.ui.status.rememberNow
+import com.tifunction.xo.muxlauncher.ui.status.rememberClockTime
 
 // The framed header, from the owner's mock-up of 16 Dec 2026. Everything here is placed
 // on the cell grid by the caller, as children of the same CellGrid as the rest of Home:
@@ -41,12 +38,12 @@ fun FramedHeader(frame: FramedHeaderLayout, run: List<Pair<String, Int>>, showCl
 
     // One black box under the whole frame, then the white part on top of it, inset by the
     // frame's line at the top and bottom. The blocks at the ends are what stays black.
-    Box(Modifier.cell(frame.firstColumn, frame.row, frame.lastColumn - frame.firstColumn + 1, frame.rows).background(Color.Black))
+    Box(Modifier.cell(frame.firstColumn, frame.row, frame.lastColumn - frame.firstColumn + 1, frame.rows).background(env.colours.ink))
     Box(
         Modifier
             .cell(frame.panelColumn, frame.row, frame.panelWidth, frame.rows)
             .padding(vertical = header.frameStroke.dp)
-            .background(Color.White),
+            .background(env.colours.paper),
     )
 
     FramedLogo(Modifier.cell(frame.logoColumn, frame.row, frame.logoWidth, frame.rows))
@@ -74,9 +71,9 @@ private fun FramedLogo(modifier: Modifier) {
     val env = LocalLauncher.current
     val logo = env.settings.type.logo
     val colours = if (logo.colour == "full") {
-        LogoColours(parseColour(logo.full.mu), parseColour(logo.full.arms), parseColour(logo.full.bar))
+        env.colours.logoFull
     } else {
-        LogoColours.ink(Color.White)
+        LogoColours.ink(env.colours.paper)
     }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         MuxLogo(
@@ -95,7 +92,7 @@ private fun FramedLogo(modifier: Modifier) {
 private fun FramedClock(modifier: Modifier) {
     val env = LocalLauncher.current
     val header = env.settings.launcher.header
-    val now by rememberNow()
+    val now = rememberClockTime(env.settings.launcher.status.clockUpdate)
     val sizePx = with(LocalDensity.current) { header.clockSize.dp.toPx() }
 
     Layout(
@@ -104,7 +101,7 @@ private fun FramedClock(modifier: Modifier) {
             LText(
                 text = env.settings.text.get("header", "clock", clockValues(now, env.settings.launcher.status.clock24h)),
                 role = "clock",
-                color = Color.White,
+                color = env.colours.paper,
                 sizeDp = header.clockSize,
                 weight = header.clockWeight.toDouble(),
                 trackingEm = header.clockTracking,

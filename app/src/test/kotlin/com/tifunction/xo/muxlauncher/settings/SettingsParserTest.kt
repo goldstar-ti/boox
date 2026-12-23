@@ -117,4 +117,26 @@ class SettingsParserTest {
             assertTrue(expected.message!!.contains("not_a_setting"))
         }
     }
+
+    @Test
+    fun inkStandsOutOnPaper() {
+        // Loading has checked that every colour setting names a swatch. Text must also be easy to
+        // read: 7 to 1 is the highest grade WCAG gives text. Carbon ink on canvas white is about 17.
+        val palette = settings.palette
+        val colours = settings.launcher.colours
+        assertTrue(contrast(palette.hex(colours.ink), palette.hex(colours.paper)) >= 7.0)
+    }
+
+    @Test
+    fun aColourThatIsNotASwatchIsAnError() {
+        val original = read("config.yaml")
+        val withTypo = original.replace("accent: \"carbon_ink\"", "accent: \"carbon_inc\"")
+        assertTrue("the test's replace found nothing to change", withTypo != original)
+        try {
+            SettingsParser.parse(read("text.yaml"), withTypo, read("type.yaml"), read("taxonomy.yaml"))
+            fail("a colour that is not a swatch should throw")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message!!.contains("launcher.look.accent"))
+        }
+    }
 }

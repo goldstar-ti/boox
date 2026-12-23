@@ -1,13 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- For the Wi-Fi item in the header: on or off, and connected or not. Neither asks the
          owner, and neither reads the network's name. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- The Day and week widgets read the calendars the Google account keeps on the tablet.
+         Android asks the owner the first time. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+
+    <!-- The Tasks, Today and Diary screens read μx over the network. Android grants this at
+         install without asking. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- For the Wireless debugging shortcut, which turns an Android global setting on and off.
+         Android gives this to no ordinary app: it stays refused until it is granted once from
+         a computer (make grant-secure-settings). Until then the shortcut opens Developer options. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- The Onyx SDK's manifest asks for these three (onyxsdk-device). The launcher uses none of what they
+         allow, so they are taken out when the manifests are merged. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.BLUETOOTH" tools:node="remove" />
+    <uses-permission android:name="android.permission.DUMP" tools:node="remove" />
+    <!-- The pen SDK (onyxsdk-pen, for the diary page) brings onyxsdk-base, whose manifest asks
+         for these five. The launcher uses none of what they allow. The diary pages are kept
+         in the app's own folder, which needs no storage permission. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+
+    <!-- Boox Notes holds the notebooks. Android 11 and later hide other apps unless the
+         manifest names them, and its notebook list is read from its content provider. -->
+    <queries>
+        <package android:name="com.onyx.android.note" />
+        <!-- The app list: every app with a launcher screen, and the launchers, keyboards and
+             settings app the System group matches on (config.yaml apps.groups). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.view.InputMethod" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
+    </queries>
+
+    <!-- The Onyx SDK's manifest sets allowBackup to true. tools:replace keeps this app's own
+         value, false, so the session cookie and the saved lists are never copied off the tablet. -->
     <application
+        android:name=".LauncherApp"
         android:allowBackup="false"
+        tools:replace="android:allowBackup"
         android:label="@string/app_name"
         android:theme="@style/Theme.Launcher">
 

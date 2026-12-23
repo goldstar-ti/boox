@@ -1,6 +1,9 @@
 package com.tifunction.xo.muxlauncher.ui.grid
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.node.ModifierNodeElement
@@ -27,15 +30,30 @@ class CellPlacement(
  *
  * [mirrored] flips the grid so column 1 is on the right. That is how the rail moves to
  * the left for a left-handed stylus.
+ *
+ * [overlay] is the colour of the cell lines drawn over everything (grid.show_overlay). Null draws none.
  */
 @Composable
 fun CellGrid(
     cellPx: Int,
     modifier: Modifier = Modifier,
     mirrored: Boolean = false,
+    overlay: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    Layout(content = content, modifier = modifier) { measurables, constraints ->
+    // grid.show_overlay in config.yaml: the cells drawn over the screen, as the boards' Grid tweak does.
+    val lines = if (overlay != null) {
+        Modifier.drawWithContent {
+            drawContent()
+            var x = 0f
+            while (x <= size.width) { drawLine(overlay, Offset(x, 0f), Offset(x, size.height)); x += cellPx }
+            var y = 0f
+            while (y <= size.height) { drawLine(overlay, Offset(0f, y), Offset(size.width, y)); y += cellPx }
+        }
+    } else {
+        Modifier
+    }
+    Layout(content = content, modifier = modifier.then(lines)) { measurables, constraints ->
         val gridWidth = constraints.maxWidth
         val gridHeight = constraints.maxHeight
 

@@ -1,34 +1,160 @@
 package com.tifunction.xo.muxlauncher
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
+import com.tifunction.xo.muxlauncher.apps.AppPins
+import com.tifunction.xo.muxlauncher.mux.LocalMux
+import com.tifunction.xo.muxlauncher.mux.MuxStatus
+import com.tifunction.xo.muxlauncher.mux.MuxStore
+import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.loadSettings
+import com.tifunction.xo.muxlauncher.ui.diary.DiaryScreen
+import com.tifunction.xo.muxlauncher.ui.tasks.TasksScreen
+import com.tifunction.xo.muxlauncher.ui.today.TodayScreen
+import kotlinx.coroutines.delay
 import com.tifunction.xo.muxlauncher.ui.LauncherTheme
+import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.home.HomeScreen
+import com.tifunction.xo.muxlauncher.ui.home.RailScreen
+import com.tifunction.xo.muxlauncher.ui.screen.LauncherFrame
+import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
+import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
+import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
+import com.tifunction.xo.muxlauncher.ui.screen.Navigator
+import com.tifunction.xo.muxlauncher.ui.screen.LocalRailPaging
+import com.tifunction.xo.muxlauncher.ui.screen.RailPaging
+import com.tifunction.xo.muxlauncher.ui.apps.AppsScreen
+import com.tifunction.xo.muxlauncher.ui.newnotebook.NewNotebookScreen
+import com.tifunction.xo.muxlauncher.ui.search.SearchScreen
 
 // ComponentActivity is the plain base class Compose needs. We avoid AppCompatActivity
 // because the launcher uses no AppCompat widgets, so it would only add weight.
 class MainActivity : ComponentActivity() {
+
+    // The screen the rail has selected, and any screen open over it (see Navigator).
+    private val navigator = Navigator()
+
+    // Kept for the key handler, which runs outside Compose.
+    private var settings: Settings? = null
+
+    // The Mux lists and their saved copies, made once for the life of the activity.
+    private val mux by lazy { MuxStore(filesDir) }
+
+    // The page the rail's Back and Next turn, and the volume keys with them.
+    private val paging = RailPaging()
+
+    // Goes up each time the launcher comes back to the front (see LocalWake).
+    private val wake = mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Turning the tablet makes a new activity. Keep the screen the owner was on.
+        savedInstanceState?.getString(SCREEN_KEY)?.let { name ->
+            RailScreen.entries.firstOrNull { it.name == name }?.let { navigator.go(it) }
+        }
+
         // Read the YAML files now. A file that does not parse stops the app here, with the
         // key named in the error, instead of failing later on some screen.
         val settings = loadSettings(applicationContext)
+        this.settings = settings
+        // Read the apps pinned by hand now, so the first drawing does not have to.
+        AppPins.held(applicationContext)
 
         setContent {
             LauncherTheme(settings) {
-                // The Boox taskbar along the bottom is a system bar. The grid starts above it.
-                Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
-                    HomeScreen()
+                // Read the saved lists once, then sync on each wake and every sync_minutes after it.
+                LaunchedEffect(Unit) { mux.open() }
+                // Keyed on whether a sync can run, so signing in starts one at once.
+                val canSync = mux.status != MuxStatus.SignedOut && mux.status != MuxStatus.NotSetUp
+                // With mux.sync_on_wake off, coming back to the front does not start a sync; the
+                // timer of sync_minutes still does.
+                val wakeKey = if (settings.launcher.mux.syncOnWake) wake.intValue else 0
+                LaunchedEffect(wakeKey, canSync) {
+                    if (!settings.launcher.mux.enabled) return@LaunchedEffect
+                    while (true) {
+                        mux.sync()
+                        delay(settings.launcher.mux.syncMinutes * 60_000L)
+                    }
+                }
+                CompositionLocalProvider(LocalWake provides wake.intValue, LocalMux provides mux, LocalNavigator provides navigator, LocalRailPaging provides paging) {
+                    // Back closes an extra screen, then returns to Home. On Home it does nothing.
+                    BackHandler(enabled = navigator.canGoBack) { navigator.back() }
+
+                    // The Boox taskbar along the bottom is a system bar. The grid starts above it.
+                    // The paper goes under the taskbar's strip too, before the padding keeps the grid above it.
+                    Box(Modifier.fillMaxSize().background(LocalLauncher.current.colours.paper).windowInsetsPadding(WindowInsets.navigationBars)) {
+                        LauncherFrame(selected = navigator.screen, onSelect = { navigator.go(it) }) { area ->
+                            // A search in the header shows its results in place of the screen.
+                            if (navigator.query.isNotBlank()) {
+                                SearchScreen(area, navigator.query)
+                                return@LauncherFrame
+                            }
+                            when (val extra = navigator.extra) {
+                                is ExtraScreen.Apps -> AppsScreen(area, extra.group)
+                                is ExtraScreen.NewNotebook -> NewNotebookScreen(area, extra.kind)
+                                null -> when (navigator.screen) {
+                                    RailScreen.Home -> HomeScreen(area)
+                                    RailScreen.Tasks -> TasksScreen(area)
+                                    RailScreen.Today -> TodayScreen(area)
+                                    RailScreen.Diary -> DiaryScreen(area)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        wake.intValue += 1
+    }
+
+    // The Home key, pressed while the launcher is already open, brings Home back.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) navigator.go(RailScreen.Home)
+    }
+
+    /**
+     * The volume keys, and the page keys some covers send, turn the page of the screen's main
+     * list when config.yaml paging.volume_keys is on. Down is the next page. With no list
+     * showing, the key goes on to Android and changes the volume as usual.
+     */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val loaded = settings
+        if (loaded != null && loaded.launcher.paging.volumeKeys) {
+            val delta = when (keyCode) {
+                KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> 1
+                KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_PAGE_UP -> -1
+                else -> 0
+            }
+            if (delta != 0 && paging.turn(delta, loaded.launcher.paging.wrap)) return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(SCREEN_KEY, navigator.screen.name)
+    }
+
+    private companion object {
+        const val SCREEN_KEY = "screen"
     }
 }

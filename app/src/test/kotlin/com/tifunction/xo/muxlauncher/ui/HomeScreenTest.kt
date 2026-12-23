@@ -3,7 +3,13 @@ package com.tifunction.xo.muxlauncher.ui
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.SettingsParser
 import com.tifunction.xo.muxlauncher.ui.home.FramedHeaderLayout
+import com.tifunction.xo.muxlauncher.ui.home.HomeBody
+import com.tifunction.xo.muxlauncher.ui.tasks.weightedHeights
+import com.tifunction.xo.muxlauncher.ui.widgets.rowsThatFit
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
+import com.tifunction.xo.muxlauncher.ui.home.RailScreen
+import com.tifunction.xo.muxlauncher.ui.home.TileGrid
+import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
 import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcons
 import java.io.File
@@ -42,6 +48,83 @@ class HomeScreenTest {
         assertEquals(78, layout.railColumn)
         assertEquals(7, layout.searchRow)
         assertEquals(18, layout.searchWidth)
+    }
+
+    // The tablet has 75 rows in portrait and 55 in landscape: the Boox taskbar takes the rest.
+    private fun area(landscape: Boolean): ScreenArea {
+        val layout = HomeLayout(landscape, settings.grid, settings.launcher.header.searchWidth)
+        val framed = settings.launcher.header.style == "framed"
+        return ScreenArea(landscape, layout.bandFirstColumn, layout.bandLastColumn, layout.contentRow(framed, settings.launcher.header.frameRows), if (landscape) 55 else 75)
+    }
+
+    @Test
+    fun contentStartsUnderTheFramedHeader() {
+        assertEquals(8, area(false).firstRow)
+        assertEquals(8, area(true).firstRow)
+    }
+
+    @Test
+    fun notebooksFitInPortrait() {
+        val body = HomeBody(area(false))
+        assertEquals(TileGrid(4, 11), body.tiles)
+        assertTrue(body.newRow + 1 <= 75)
+        assertEquals(56, body.canvasColumn + body.canvasWidth - 1)
+    }
+
+    @Test
+    fun notebooksFitInLandscape() {
+        val body = HomeBody(area(true))
+        assertEquals(TileGrid(4, 10), body.tiles)
+        assertTrue(body.newRow + 1 <= 55)
+    }
+
+    // Each canvas column lies right of the rule, inside the screen, one gutter cell from the next.
+    @Test
+    fun canvasFitsBothWays() {
+        for (landscape in listOf(false, true)) {
+            val body = HomeBody(area(landscape))
+            var left = body.ruleColumn + 1
+            for (column in body.canvas) {
+                assertTrue("column at ${column.column} starts before $left", column.column >= left)
+                left = column.column + column.width + 1
+            }
+            assertEquals(body.area.lastColumn, body.canvas.last().let { it.column + it.width - 1 })
+            for (column in body.canvas) {
+                val heights = weightedHeights(body.area.lastRow - body.canvasRow + 1, column.widgets.map { it.weight })
+                val cells = heights.sumOf { 2 + 2 * it }
+                assertTrue(cells <= body.area.lastRow - body.canvasRow + 1)
+                assertTrue(heights.all { it >= 1 })
+            }
+        }
+    }
+
+    // In landscape the apps column stands between the notebooks and the rule, as on the board.
+    @Test
+    fun appsPlaceFitsBothWays() {
+        val portrait = HomeBody(area(false))
+        assertTrue(portrait.apps.titleRow > portrait.newRow + 1)
+        assertTrue(portrait.apps.lastRow - portrait.apps.firstRow + 1 >= 12)
+        assertTrue(portrait.apps.columns.all { (c, w) -> c + w - 1 < portrait.ruleColumn })
+        val landscape = HomeBody(area(true))
+        assertEquals(31, landscape.ruleColumn)
+        assertEquals(32, landscape.canvasColumn)
+        assertEquals(23 to 8, landscape.apps.columns.single())
+    }
+
+    @Test
+    fun weightedHeightsFollowTheWeights() {
+        val heights = weightedHeights(66, listOf(10, 7, 5))
+        assertEquals(rowsThatFit(66) - 2, heights.sum())
+        assertTrue(heights[0] > heights[1] && heights[1] > heights[2])
+        assertEquals(listOf(1, 1), weightedHeights(8, listOf(10, 1)))
+    }
+
+    @Test
+    fun railFitsInLandscape() {
+        val rail = settings.grid.rail
+        // Four screen buttons, four top buttons, back, the page count, next and New note.
+        val cells = (4 + RailScreen.entries.size + 2) * rail.button[1] + rail.pageCount[1] + rail.newNote[1]
+        assertTrue(cells <= 55 - settings.grid.systemBarRows)
     }
 
     // The "C3 Header as chosen" boards, with Wi-Fi and Bluetooth narrowed to 3-cell icons.
@@ -111,19 +194,29 @@ class HomeScreenTest {
         text.get("header", "battery_current", mapOf("ma" to "-212"))
         text.get("header", "storage_free", mapOf("free" to "41"))
         text.get("header", "storage_total", mapOf("total" to "64"))
-        for (key in listOf("tune", "light", "clean", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
+        for (key in listOf("menu_close", "back", "next", "previous_page", "next_page", "new_note", "new_note_short")) {
             text.get("rail", key)
         }
         text.get("rail", "page", mapOf("page" to "1", "pages" to "1"))
         for (key in listOf("nav_home", "nav_today", "nav_diary")) text.get("mux", key)
+        // The page written on the Diary screen, and the buttons under it.
+        for (key in listOf("todays_page", "not_written", "undo", "clear_page", "clear_page_confirm", "today", "open_in_notes", "written_here")) {
+            text.get("mux", key)
+        }
+        assertTrue(settings.launcher.diary.writeIn in listOf("launcher", "notes"))
         // The Regal button shows the name of the refresh mode set in config.yaml.
         text.get("refresh_modes", settings.launcher.eink.homeRefresh)
+        // The Refresh menu lists these by name.
+        for (mode in com.tifunction.xo.muxlauncher.eink.refreshModes) text.get("refresh_modes", mode)
+        text.get("rail", "menu_open", mapOf("menu" to "Light"))
+        text.get("rail", "shortcut_failed", mapOf("name" to "Claude"))
+        text.get("apps", "pinned_tab")
     }
 
     @Test
     fun everyIconTheScreenUsesExists() {
         val used = listOf(
-            "tune", "light", "regal", "clean", "home", "today", "diary", "back", "next", "new", "search", "battery",
+            "tune", "light", "regal", "apps", "calendar", "microphone", "settings", "spark", "home", "today", "diary", "back", "next", "new", "search", "battery",
             "wifi", "wifinone", "wifioff", "bluetooth", "bluetoothoff",
         )
         assertTrue(ChromeIcons.tabler.keys.containsAll(used))

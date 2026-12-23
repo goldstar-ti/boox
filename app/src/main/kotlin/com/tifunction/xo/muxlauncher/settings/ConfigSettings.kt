@@ -20,6 +20,7 @@ data class ConfigFile(
 data class LauncherConfig(
     val home: HomeConfig,
     val look: LookConfig,
+    val colours: ColoursConfig,
     val type: TypeChoiceConfig,
     val size: SizeConfig,
     val status: StatusConfig,
@@ -29,8 +30,11 @@ data class LauncherConfig(
     val eink: EinkConfig,
     val pen: PenConfig,
     val notebooks: NotebooksConfig,
+    val diary: DiaryConfig,
     val apps: AppsConfig,
     val mux: MuxConfig,
+    val shortcuts: Map<String, Shortcut>,
+    val rail: RailMenus,
 )
 
 @Serializable
@@ -43,12 +47,28 @@ data class HomeConfig(
 @Serializable
 data class LookConfig(
     val theme: String,
+    // A swatch name from colours.
     val accent: String,
     val hand: String,
     val railWidthDp: Int,
     val unitsPortrait: Int,
     val unitsLandscape: Int,
     val invertSelected: Boolean,
+)
+
+// The colour system: twelve greys and eight muted accents, each a swatch with a name.
+// Every colour setting names one of them. Palette (Palette.kt) turns a name into the colour
+// to draw, and SettingsParser checks the names as the files load.
+@Serializable
+data class ColoursConfig(
+    // False draws each grey as the neutral grey of the same lightness.
+    val tintGreys: Boolean,
+    // Swatch names for the two colours most of the launcher is drawn in.
+    val ink: String,
+    val paper: String,
+    // Swatch name to its colour, written "#RRGGBB".
+    val greys: Map<String, String>,
+    val accents: Map<String, String>,
 )
 
 // The `type` section of config.yaml: the families used by the earlier boards.
@@ -102,6 +122,7 @@ data class HeaderConfig(
     val widths: Map<String, Int>,
     val align: String,
     val divider: String,
+    // A swatch name from colours.
     val dividerColour: String,
     // 0 to 1, applied to dividerColour.
     val dividerOpacity: Double,
@@ -112,6 +133,7 @@ data class HeaderConfig(
     val clockWeight: Int,
     val clockTracking: Double,
     val rule: String,
+    // A swatch name from colours, for the rule under the run and the search field's stroke.
     val ruleColour: String,
     val batterySecond: String,
     // The search field's width as a share of the screen's width.
@@ -171,8 +193,57 @@ data class EinkConfig(
 
 @Serializable
 data class FrontLightConfig(
-    val showInRail: Boolean,
     val remember: Boolean,
+    // The Light menu's presets by name (bright, soft).
+    val presets: Map<String, LightPreset>,
+)
+
+/** A front light setting: [brightness] and [warmth] from 0 to 100, as a share of what the tablet allows. */
+@Serializable
+data class LightPreset(
+    val brightness: Int,
+    val warmth: Int,
+)
+
+/**
+ * One thing a rail button or a menu row can do. [open] names the kind (see config.yaml,
+ * "shortcuts") and the other fields are the ones that kind reads; the rest stay empty.
+ * One class with optional fields keeps the YAML a flat list a person can edit, where a
+ * class per kind would need a type tag on every entry.
+ */
+@Serializable
+data class Shortcut(
+    val open: String,
+    // "package" is a Kotlin keyword, so the name is in backticks. The YAML key is package.
+    val `package`: String = "",
+    val activity: String = "",
+    val link: String = "",
+    val id: String = "",
+    val action: String = "",
+    val receiver: String = "",
+    val setting: String = "",
+    val onAction: String = "",
+    val offAction: String = "",
+    val fallback: String = "",
+    val preset: String = "",
+    val mode: String = "",
+    val screen: String = "",
+)
+
+/** The top of the rail: the buttons in order, the icon of a shortcut that stands there, and the menus. */
+@Serializable
+data class RailMenus(
+    val top: List<String>,
+    val menuWidth: Int,
+    val menuRow: Int,
+    val icons: Map<String, String> = emptyMap(),
+    val menus: Map<String, RailMenu>,
+)
+
+@Serializable
+data class RailMenu(
+    val icon: String,
+    val items: List<String>,
 )
 
 @Serializable
@@ -192,6 +263,17 @@ data class NotebooksConfig(
     val newNoteTemplate: String,
     val newGroup: List<String>,
     val nameBuilder: Boolean,
+)
+
+@Serializable
+data class DiaryConfig(
+    val notebookPattern: String,
+    val folder: String,
+    // "launcher" puts a page to write on in the Diary screen; "notes" opens the day's notebook in Boox Notes.
+    val writeIn: String,
+    // The width of the pen's line and of the eraser's path, in device pixels.
+    val penWidth: Double,
+    val eraserWidth: Double,
 )
 
 @Serializable
@@ -235,6 +317,7 @@ data class MuxConfig(
     val panels: List<String>,
     val capture: Boolean,
     val webContrast: Boolean,
+    val noTickKinds: List<String>,
 )
 
 // The cell grid. One cell is cellPx device pixels.
@@ -248,6 +331,8 @@ data class GridConfig(
     val systemBarRows: Int,
     val rail: RailConfig,
     val showOverlay: Boolean,
+    // A swatch name from launcher.colours, for the overlay's lines.
+    val overlayColour: String,
 )
 
 @Serializable

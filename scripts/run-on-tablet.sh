@@ -14,7 +14,7 @@
 # Each of these can be set before the command to override the default:
 #   JAVA_HOME      a JDK 17
 #   ADB            the Windows adb.exe, as a WSL path
-#   TABLET_SERIAL  the tablet's serial, as "adb devices" lists it
+#   TABLET_SERIAL  the tablet's serial, as "adb devices" lists it over USB. Wireless debugging works too
 
 set -euo pipefail
 
@@ -42,12 +42,9 @@ fail() { echo "Error: $*" >&2; exit 1; }
 [ -f "$ADB" ] || fail "no adb.exe at $ADB. Set ADB to the Windows adb.exe."
 
 echo "Checking the tablet is connected"
-state="$("$ADB" -s "$TABLET_SERIAL" get-state 2>/dev/null | tr -d '\r' || true)"
-case "$state" in
-    device) ;;
-    unauthorized) fail "the tablet is connected but has not allowed USB debugging. Tap Allow on the tablet." ;;
-    *) fail "tablet $TABLET_SERIAL is not connected. Check the cable and that USB debugging is on." ;;
-esac
+# shellcheck source=find-tablet.sh
+source "$ROOT/scripts/find-tablet.sh"
+find_tablet
 
 tasks=(:app:assembleDebug)
 if $run_tests; then
@@ -66,7 +63,11 @@ win_temp="$(cmd.exe /c 'echo %TEMP%' 2>/dev/null | tr -d '\r')"
 temp_apk="$(wslpath "$win_temp")/muxlauncher-debug.apk"
 cp "$APK" "$temp_apk"
 trap 'rm -f "$temp_apk"' EXIT
-"$ADB" -s "$TABLET_SERIAL" install -r "$win_temp\\muxlauncher-debug.apk" | tr -d '\r' | tail -1
+installed="$("$ADB" -s "$TABLET_SERIAL" install -r "$win_temp\\muxlauncher-debug.apk" 2>&1 | tr -d '\r' || true)"
+echo "$installed" | tail -1
+# A wireless connection can drop part way through, so say so plainly rather than stop on adb's own words.
+echo "$installed" | grep -q '^Success' \
+    || fail "the install did not finish. If the tablet has left adb devices, the connection dropped: Cloudflare tunnel disabled? Then run this again."
 
 echo "Opening the launcher"
 "$ADB" -s "$TABLET_SERIAL" shell input keyevent KEYCODE_WAKEUP
