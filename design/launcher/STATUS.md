@@ -30,7 +30,10 @@ The design is `docs/superpowers/specs/2026-12-23-mux-parity-design.md`. Mileston
 
 - **0. A way past the access gateway without the VPN app: not started, waiting on the owner.** It needs a Cloudflare API token that may read and edit Access applications, policies and service tokens. The one tried on 23 Dec is for DNS only. Nothing was changed at Cloudflare.
 - **1. Device token, 2. the snapshot, 3. ticks and the Inbox line through the API, 4. the outbox: built, checked by unit tests only.** `mux/MuxSnapshot.kt`, `mux/MuxOutbox.kt`, `mux/MuxStore.kt`; "The launcher API, the device token and the outbox" in the design README says how they work. Never run on the tablet or against the real server. Pick and unpick are not sent yet, because no screen has a control for them.
-- **5. The μx web page screen and 6. the module list: not started.** Step 5 depends on what step 0 finds.
+- **5. The μx web page screen: not started.** It depends on what step 0 finds.
+- **6. The module list: built 24 Dec, checked by unit tests only.** `launcher.mux_modules` in `config.yaml` lists the eight modules in menu order. A native one names the shortcut that opens its screen; those are the rows of the new μx menu, the last button in the rail's top group: Inbox line, Today, Tasks and Diary. Check-ins, routine, reviews and notes are `web` and have no row until step 5 is built. `withModuleRows` fills the menu in as the files load, and `checkMuxModules` (`settings/RailCheck.kt`) stops a mistake there. In landscape the rail now has at most one spare row, so another top button needs one taken off.
+
+Installed on the tablet on 24 Dec at 00:50, before step 6, with `mux.local.yaml` and its `api` block: the launcher opens and does not crash. It is signed out of μx there, so no sync, token or outbox has run yet. adb copied at about 25 KB a second that night, so the APK was downloaded on the tablet from the GitHub release with `curl` (1.6 MB a second), checked by its SHA-256 and installed with `pm install -r`.
 
 To turn it on: `make push`, then `make push-mux-local`, in that order, since an older launcher refuses the new keys. `local/mux.local.yaml` has the `api` block; its `token` is empty, so the session cookie is used until the owner makes a token on μx's Devices page and puts it there.
 

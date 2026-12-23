@@ -37,6 +37,8 @@ data class LauncherConfig(
     val diary: DiaryConfig,
     val apps: AppsConfig,
     val mux: MuxConfig,
+    // The μx modules in menu order, by key, and how the launcher opens each one.
+    val muxModules: Map<String, MuxModule>,
     val shortcuts: Map<String, Shortcut>,
     val rail: RailMenus,
     val logoEditor: LogoEditorConfig,
@@ -466,8 +468,31 @@ data class RailMenus(
 @Serializable
 data class RailMenu(
     val icon: String,
-    val items: List<String>,
+    // The shortcuts in the menu, in order. Left out of a menu whose rows come from mux_modules.
+    val items: List<String> = emptyList(),
+    // True for the μx menu: its rows are the modules of mux_modules, filled in as the files load.
+    val modules: Boolean = false,
 )
+
+/**
+ * One μx module. [open] is native when the launcher has a screen for it, and [shortcut] then
+ * names the shortcut that opens that screen; or web when it has none and waits for the web page screen.
+ */
+@Serializable
+data class MuxModule(
+    val open: String,
+    val shortcut: String = "",
+)
+
+/**
+ * The settings with the rows of the μx menu filled in: the shortcut of each native module, in
+ * the order of mux_modules. It is done once, as the files load, so that the rail, the control
+ * wheel and the checks see an ordinary menu. A web module has no row until its page can open.
+ */
+fun LauncherConfig.withModuleRows(): LauncherConfig {
+    val rows = muxModules.values.filter { it.open == "native" }.map { it.shortcut }
+    return copy(rail = rail.copy(menus = rail.menus.mapValues { (_, menu) -> if (menu.modules) menu.copy(items = rows) else menu }))
+}
 
 @Serializable
 data class PenConfig(

@@ -397,6 +397,7 @@ launcher:
     tools: "Tools"
     rail_mode: "Rail"
     new: "New"
+    mux: "μx"
 
   # The indicators (23 Dec 2026), by key, each with five strings:
   #   name         what the picker calls it
@@ -716,6 +717,7 @@ launcher:
     tools: "Tools"
     rail_mode: "Rail"
     new: "New"
+    mux: "μx"
 
   # What each shortcut is called (config.yaml shortcuts), by key. "short" names are for a
   # shortcut that stands on the rail itself. A refresh shortcut is named under refresh_modes.
@@ -747,6 +749,9 @@ launcher:
     quick_notebook: "Quick note"                    # a Quick notebook, made at once
     new_event: "Event"                              # the calendar app's new event screen
     diary_page: "Diary page"                        # the Diary screen, to write today's page
+    mux_today: "Today"                              # the μx menu's rows
+    mux_tasks: "Tasks"
+    mux_diary: "Diary"
     edit_dashboard: "Edit dashboard"                # edit the dashboard on screen, or Home
     # The control wheel and the status buttons of the D boards (22 Dec 2026).
     files_app: "Files"
