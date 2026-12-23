@@ -682,6 +682,7 @@ launcher:
     # Times. {h} and {m} are whole hours and minutes; the second form is for under an hour.
     duration: "{h} h {m} min"
     duration_minutes: "{m} min"
+    duration_seconds: "{s} s"                       # the screen timeout under a minute
     # What replaces a reading the tablet does not give, and what an indicator that needs a permission says.
     unavailable: "Not reported"
     tap_to_allow: "Tap to allow"

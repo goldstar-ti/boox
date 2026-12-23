@@ -333,7 +333,7 @@ private fun notebookLines(last: Notebook?): ItemLines {
     return ItemLines(last.title, tileMeta(last, LocalDate.now(zone), zone))
 }
 
-private fun hhmm(at: LocalDateTime) = "%02d:%02d".format(at.hour, at.minute)
+internal fun hhmm(at: LocalDateTime) = "%02d:%02d".format(at.hour, at.minute)
 
 // The gap the clock's slash keeps from the clock's first digit.
 private val CLOCK_GAP = 4.dp
@@ -471,7 +471,7 @@ fun SearchField(modifier: Modifier = Modifier) {
 
 // The words and numbers that fill the {placeholders} in the date strings.
 // Day and month names are English whatever the tablet's language is, as on the boards.
-private fun dateValues(now: LocalDateTime): Map<String, String> = mapOf(
+internal fun dateValues(now: LocalDateTime): Map<String, String> = mapOf(
     "weekday" to now.dayOfWeek.shortName(),
     "day" to now.dayOfMonth.toString(),
     "month" to now.month.shortName(),
@@ -488,6 +488,6 @@ internal fun clockValues(now: LocalDateTime, hour24: Boolean): Map<String, Strin
     )
 }
 
-private fun DayOfWeek.shortName() = getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+internal fun DayOfWeek.shortName() = getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
-private fun Month.shortName() = getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+internal fun Month.shortName() = getDisplayName(TextStyle.SHORT, Locale.ENGLISH)

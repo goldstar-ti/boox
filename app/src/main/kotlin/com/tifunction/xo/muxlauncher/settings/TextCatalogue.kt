@@ -23,6 +23,13 @@ class TextCatalogue(private val sections: Map<String, Map<String, String>>) {
         return fillPlaceholders(template, values, "launcher.$section.$key")
     }
 
+    /**
+     * The string at [section] and [key] as written, with its {name} left in. For a template that
+     * a function fills itself (status/IndicatorWords.kt), as it fills the same one more than once.
+     */
+    fun template(section: String, key: String): String =
+        sections[section]?.get(key) ?: throw IllegalArgumentException("text.yaml has no string at launcher.$section.$key")
+
     fun sectionNames(): Set<String> = sections.keys
 
     fun keys(section: String): Set<String> = sections[section]?.keys ?: emptySet()
