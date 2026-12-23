@@ -1,5 +1,7 @@
 package com.tifunction.xo.muxlauncher.ui.home
 
+import com.tifunction.xo.muxlauncher.status.Indicators
+
 /**
  * Works out where each item of the header run starts.
  *
@@ -36,3 +38,20 @@ fun packHeaderRun(
         key to start
     }
 }
+
+// Items that come from μx, left out when μx is off or not set up on this tablet.
+private val MUX_ITEMS = setOf("tasks", "sync")
+
+/**
+ * The keys of the header run that can be drawn: those the indicator catalogue knows (so light
+ * and refresh show, and a key nothing reads is dropped), without the μx items while [muxOn]
+ * is false. status.show off hides the clock and the battery together, and each has its own switch.
+ * Plain Kotlin, so the unit tests can check it.
+ */
+fun headerKeysFor(listed: List<String>, muxOn: Boolean, statusShow: Boolean, clockOn: Boolean, batteryOn: Boolean): List<String> =
+    listed.filter { key ->
+        (key == "clock" || Indicators.spec(key) != null) &&
+            !(key in MUX_ITEMS && !muxOn) &&
+            !(key == "clock" && !(statusShow && clockOn)) &&
+            !(key == "battery" && !(statusShow && batteryOn))
+    }

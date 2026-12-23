@@ -52,6 +52,8 @@ fun FramedHeader(frame: FramedHeaderLayout, run: List<Pair<String, Int>>, showCl
         HeaderItem(
             key = key,
             first = index == 0,
+            column = column,
+            row = frame.row,
             modifier = Modifier.cell(column, frame.row, header.widths.getValue(key), frame.runRows),
         )
     }

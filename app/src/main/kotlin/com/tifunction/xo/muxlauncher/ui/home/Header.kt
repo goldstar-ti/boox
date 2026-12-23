@@ -39,24 +39,19 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcon
 import com.tifunction.xo.muxlauncher.ui.logo.LogoGround
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
-import com.tifunction.xo.muxlauncher.ui.status.rememberBatteryReading
-import com.tifunction.xo.muxlauncher.ui.status.rememberBluetoothOn
 import com.tifunction.xo.muxlauncher.ui.status.rememberClockTime
-import com.tifunction.xo.muxlauncher.ui.status.rememberNow
-import com.tifunction.xo.muxlauncher.ui.status.rememberStorage
-import com.tifunction.xo.muxlauncher.ui.status.rememberWifiReading
+import com.tifunction.xo.muxlauncher.ui.status.IndicatorView
+import com.tifunction.xo.muxlauncher.ui.status.indicatorView
 import androidx.compose.ui.platform.LocalContext
-import com.tifunction.xo.muxlauncher.calendar.CalendarLoad
-import com.tifunction.xo.muxlauncher.calendar.rememberEvents
 import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.mux.MuxStatus
 import com.tifunction.xo.muxlauncher.notes.BooxNotes
 import com.tifunction.xo.muxlauncher.notes.Notebook
+import com.tifunction.xo.muxlauncher.status.IndicatorForm
+import com.tifunction.xo.muxlauncher.status.Indicators
 import com.tifunction.xo.muxlauncher.notes.recentFirst
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
 import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.ZoneId
 import java.time.LocalDateTime
 import java.time.Month
 import java.time.format.TextStyle
@@ -75,27 +70,23 @@ private val DIVIDER_LIFT = 4.dp        // from the band's bottom edge to the bot
 private val CAP_GAP = 3.dp             // from the top of a 16 dp line to the top of its capitals
 private const val LINE = 16.0 / 13.0   // a 16 dp line for 13 dp text
 
-// Items the app can fill now. The others (light, refresh, inbox, timer) wait for their
-// sources and are left out before the run is packed.
-private val BUILT_ITEMS = setOf("date", "next", "notebook", "storage", "wifi", "bluetooth", "battery", "tasks", "sync", "clock")
-
-// Items that come from Mux, left out when Mux is off or not set up on this tablet.
-private val MUX_ITEMS = setOf("tasks", "sync")
-
-/** The keys of the run for this orientation, without items that have no source or are switched off. */
+/**
+ * The keys of the run for this orientation, without items the indicator catalogue does not
+ * know, those that come from μx while μx is off, and the clock and battery when the status
+ * items are switched off. The rules are in [headerKeysFor], which has no Compose in it.
+ */
 @Composable
 fun headerRunKeys(landscape: Boolean): List<String> {
     val launcher = LocalLauncher.current.settings.launcher
     val mux = LocalMux.current
-    val muxOn = launcher.mux.enabled && mux.status != MuxStatus.NotSetUp
     val listed = if (landscape) launcher.header.itemsLandscape else launcher.header.itemsPortrait
-    return listed.filter { key ->
-        key in BUILT_ITEMS &&
-            !(key in MUX_ITEMS && !muxOn) &&
-            // status.show off hides the clock and the battery together.
-            !(key == "clock" && !(launcher.status.show && launcher.status.clock)) &&
-            !(key == "battery" && !(launcher.status.show && launcher.status.battery))
-    }
+    return headerKeysFor(
+        listed = listed,
+        muxOn = launcher.mux.enabled && mux.status != MuxStatus.NotSetUp,
+        statusShow = launcher.status.show,
+        clockOn = launcher.status.clock,
+        batteryOn = launcher.status.battery,
+    )
 }
 
 /** The logo, its top on the band's top edge. Its box is taller than the logo, so it is aligned to the top. */
@@ -108,9 +99,14 @@ fun HeaderLogo(modifier: Modifier = Modifier) {
     }
 }
 
-/** One item of the run, filling its cells. [first] is true for the first item, which has no slash. */
+/**
+ * One item of the run, filling its cells. [first] is true for the first item, which has no slash.
+ * [column] and [row] are the item's top left cell, which a tap on it passes on to a rail menu.
+ * What an item shows comes from the indicator catalogue (indicatorView), the same words and
+ * icons the dashboard widgets use.
+ */
 @Composable
-fun HeaderItem(key: String, first: Boolean, modifier: Modifier = Modifier) {
+fun HeaderItem(key: String, first: Boolean, modifier: Modifier = Modifier, column: Int = 1, row: Int = 1) {
     val header = LocalLauncher.current.settings.launcher.header
     val top = header.align == "top"
     val showDivider = header.divider.isNotEmpty() && (!first || header.dividerBeforeFirst)
@@ -120,16 +116,25 @@ fun HeaderItem(key: String, first: Boolean, modifier: Modifier = Modifier) {
         ClockItem(showDivider, modifier)
         return
     }
-    // The notebook item opens the notebook it names.
+    val spec = Indicators.spec(key) ?: error("The header has no item called $key")
+    val view = indicatorView(key)
+    // The notebook item opens the notebook it names; every other item runs its indicator's tap.
     val context = LocalContext.current
     val last = if (key == "notebook") lastNotebook() else null
-    Box(modifier.fillMaxSize().then(if (last != null) Modifier.tap { context.startSafely(BooxNotes.openIntent(last)) } else Modifier)) {
+    val onTap: (() -> Unit)? = when {
+        key == "notebook" -> last?.let { { context.startSafely(BooxNotes.openIntent(it)) } }
+        else -> view.tap?.let { tap -> { tap(column, row) } }
+    }
+    Box(modifier.fillMaxSize().tap(onTap)) {
         if (showDivider) Divider(top)
-        when (key) {
-            "date" -> TwoLineText(dateLines(), top, flushRight = true)
-            "wifi", "bluetooth" -> IconItem(key, top)
-            "notebook" -> TwoLineText(notebookLines(last), top, flushRight = false)
-            else -> TwoLineText(itemLines(key), top, flushRight = false)
+        when {
+            key == "date" -> TwoLineText(ItemLines(view.line1, view.line2), top, flushRight = true)
+            spec.headerForm == IndicatorForm.ICON -> IconItem(view, top)
+            else -> {
+                // The battery's icon shows only for status.battery_form icon_and_percent.
+                val withIcon = key == "battery" && LocalLauncher.current.settings.launcher.status.batteryForm == "icon_and_percent"
+                TwoLineText(ItemLines(view.line1, view.line2, icon = if (withIcon) view.icon else null), top, flushRight = false)
+            }
         }
     }
 }
@@ -196,29 +201,14 @@ private fun androidx.compose.foundation.layout.BoxScope.TwoLineText(lines: ItemL
 }
 
 /**
- * Wi-Fi and Bluetooth are drawn as an icon, not words. The icon stands where the item text
- * would: 8 dp in from the item's edge, over the height of the text. The words in text.yaml
- * are kept for a screen reader.
+ * An indicator drawn as an icon, not words (Wi-Fi and Bluetooth). The icon stands where the
+ * item text would: 8 dp in from the item's edge, over the height of the text. The indicator's
+ * description is kept for a screen reader. An icon that is off is drawn in the grey of the
+ * header's slashes.
  */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.IconItem(key: String, top: Boolean) {
+private fun androidx.compose.foundation.layout.BoxScope.IconItem(view: IndicatorView, top: Boolean) {
     val env = LocalLauncher.current
-    val text = env.settings.text
-    val (icon, description) = when (key) {
-        "wifi" -> {
-            val wifi = rememberWifiReading()
-            when {
-                !wifi.on -> "wifioff" to text.get("header", "wifi_off")
-                wifi.connected -> "wifi" to text.get("header", "wifi_on") + ", " + text.get("header", "wifi_connected")
-                else -> "wifinone" to text.get("header", "wifi_on") + ", " + text.get("header", "wifi_not_connected")
-            }
-        }
-        else -> {
-            // Null means the tablet has no Bluetooth: draw nothing.
-            val on = rememberBluetoothOn() ?: return
-            if (on) "bluetooth" to text.get("header", "bluetooth_on") else "bluetoothoff" to text.get("header", "bluetooth_off")
-        }
-    }
     val sizeDp = env.settings.launcher.icons.size.dp
     val sizePx = with(LocalDensity.current) { sizeDp.roundToPx() }
     val position = if (top) {
@@ -229,109 +219,15 @@ private fun androidx.compose.foundation.layout.BoxScope.IconItem(key: String, to
     Box(
         position
             .padding(start = TEXT_INSET)
-            .semantics { contentDescription = description },
+            .semantics { contentDescription = view.description },
     ) {
-        ChromeIcon(icon, sizePx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
-    }
-}
-
-@Composable
-private fun dateLines(): ItemLines {
-    val text = LocalLauncher.current.settings.text
-    val now by rememberNow()
-    val values = dateValues(now)
-    return ItemLines(text.get("header", "date_bold", values), text.get("header", "week_day_line", values))
-}
-
-@Composable
-private fun itemLines(key: String): ItemLines {
-    val env = LocalLauncher.current
-    val text = env.settings.text
-    return when (key) {
-        "storage" -> {
-            val storage = rememberStorage()
-            ItemLines(
-                text.get("header", "storage_free", mapOf("free" to storage.freeGb.toString())),
-                text.get("header", "storage_total", mapOf("total" to storage.totalGb.toString())),
-            )
-        }
-        "battery" -> {
-            val battery = rememberBatteryReading() ?: return ItemLines("", "")
-            val second = when (env.settings.launcher.header.batterySecond) {
-                "charge_mah" -> battery.chargeMah?.let {
-                    text.get("header", "battery_charge", mapOf("mah" to "%,d".format(Locale.ENGLISH, it)))
-                }
-                "current_ma" -> battery.currentMa?.let {
-                    text.get("header", "battery_current", mapOf("ma" to "%,d".format(Locale.ENGLISH, it)))
-                }
-                else -> null
-            }
-            // config.yaml status.battery_form: the icon and the percent, the percent alone, or in words.
-            val percent = mapOf("percent" to battery.percent.toString())
-            when (env.settings.launcher.status.batteryForm) {
-                "words" -> ItemLines(text.get("header", "battery_words", percent), second ?: "")
-                "percent" -> ItemLines(text.get("header", "battery", percent), second ?: "")
-                else -> ItemLines(text.get("header", "battery", percent), second ?: "", icon = "battery")
-            }
-        }
-        "next" -> {
-            val now = rememberNow().value
-            val today = now.toLocalDate()
-            val calendar = rememberEvents(today, today)
-            val events = (calendar as? CalendarLoad.Read)?.events.orEmpty()
-            val next = nextUp(events, LocalMux.current.day?.takeIf { it.date == today }?.entries.orEmpty(), now)
-            if (next == null) {
-                ItemLines(text.get("header", "next_none"), text.get("header", "next_none_line"))
-            } else {
-                ItemLines(text.get("header", "next_time", mapOf("time" to hhmm(next.start))), next.title)
-            }
-        }
-        "tasks" -> {
-            val mux = LocalMux.current
-            val today = rememberNow().value.toLocalDate()
-            val day = mux.day?.takeIf { it.date == today }
-            val counts = if (day != null) {
-                taskCounts(day.entries)
-            } else {
-                taskCounts(mux.list("picked").orEmpty(), mux.list("due_today").orEmpty())
-            }
-            ItemLines(
-                text.get("header", "tasks_open", mapOf("count" to "${counts.open}")),
-                text.get("header", "tasks_done", mapOf("count" to "${counts.done}")),
-            )
-        }
-        "sync" -> {
-            val mux = LocalMux.current
-            val today = rememberNow().value.toLocalDate()
-            val first = when (mux.status) {
-                MuxStatus.Synced -> text.get("header", "sync_synced")
-                MuxStatus.SignedOut -> text.get("header", "sync_signed_out")
-                else -> text.get("header", "sync_saved")
-            }
-            val at = mux.syncedAt
-            val second = when {
-                at == null -> text.get("header", "sync_never")
-                at.toLocalDate() == today -> text.get("header", "sync_at_time", mapOf("time" to hhmm(at)))
-                else -> text.get("header", "sync_at_day", mapOf("day" to "${at.dayOfMonth}", "month" to at.month.shortName()))
-            }
-            ItemLines(first, second)
-        }
-        else -> error("The header has no item called $key")
+        ChromeIcon(view.icon, sizePx, env.settings.launcher.icons.tablerStroke, if (view.on) env.colours.ink else env.colours.divider)
     }
 }
 
 /** The notebook changed last in Notes, or null while the list is read or when it cannot be. */
 @Composable
 private fun lastNotebook(): Notebook? = (rememberNotebooks() as? NotebookLoad.Read)?.rows?.let { recentFirst(it).firstOrNull() }
-
-// The last notebook's title in bold, over its pages and when it was changed, as on a tile.
-@Composable
-private fun notebookLines(last: Notebook?): ItemLines {
-    val text = LocalLauncher.current.settings.text
-    if (last == null) return ItemLines(text.get("header", "notebook_none"), "")
-    val zone = ZoneId.systemDefault()
-    return ItemLines(last.title, tileMeta(last, LocalDate.now(zone), zone))
-}
 
 internal fun hhmm(at: LocalDateTime) = "%02d:%02d".format(at.hour, at.minute)
 

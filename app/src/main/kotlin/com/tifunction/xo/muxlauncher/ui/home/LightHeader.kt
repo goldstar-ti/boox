@@ -8,7 +8,11 @@ import com.tifunction.xo.muxlauncher.ui.grid.cell
 // The band the owner drew on 15 Dec 2026: the logo, the run with the clock at its end, the
 // light rule under the run, and the search field under the logo.
 @Composable
-fun LightHeader(layout: HomeLayout, run: List<Pair<String, Int>>) {
+fun LightHeader(layout: HomeLayout, run: List<Pair<String, Int>>) = LightHeader(layout.lightHeader(), run)
+
+/** The same band in the bounds of [layout], which may be a widget's and not the screen's. */
+@Composable
+fun LightHeader(layout: LightHeaderLayout, run: List<Pair<String, Int>>) {
     val header = LocalLauncher.current.settings.launcher.header
 
     HeaderLogo(Modifier.cell(layout.logoColumn, layout.bandRow, layout.logoWidth, layout.logoRows))
@@ -17,6 +21,8 @@ fun LightHeader(layout: HomeLayout, run: List<Pair<String, Int>>) {
         HeaderItem(
             key = key,
             first = index == 0,
+            column = column,
+            row = layout.bandRow,
             modifier = Modifier.cell(column, layout.bandRow, header.widths.getValue(key), layout.bandRows),
         )
     }
