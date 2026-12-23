@@ -16,6 +16,15 @@ launcher:
     # Blocks on the home page, top to bottom. Remove one to hide it.
     blocks: ["notebooks", "apps", "mux_day", "mux_tasks"]
 
+  # ------------------------------------------------------------------ immersive
+  # The owner asked on 22 Dec 2026 for the launcher to run full screen.
+  immersive:
+    # true hides Android's status bar and the Boox taskbar while the launcher is open. A swipe in
+    # from the top or bottom edge shows them for a moment, over the screen. The grid then has every
+    # row, 80 in portrait and 60 in landscape, and grid.system_bar_rows is not kept clear.
+    # false keeps both bars, and the grid stands between them (75 and 55 rows).
+    system_bars: true
+
   # ------------------------------------------------------------------ look
   look:
     theme: "timetable"         # timetable | glm
@@ -112,6 +121,62 @@ launcher:
     row:   { width: 2, line: "solid", pitch: 0 }     # over a row that holds something
     empty: { width: 4, line: "dots", pitch: 0.5 }    # over a row with nothing in it
     part:  { width: 2, line: "dashed", pitch: 0.5 }  # between the parts of one box or control: the New group's buttons, the weeks of the month, the tools under the diary page
+
+  # ------------------------------------------------------------------ dashboard
+  # Dashboards (asked for by the owner on 22 Dec 2026): pages the owner builds on the tablet from
+  # widgets. A widget takes whole cells, can be moved and resized, and has its own look. What the
+  # owner builds is saved on the tablet, in the app's folder (dashboards.json); the presets here
+  # are where a new install starts. Press and hold an empty cell, or Edit on the title, to edit.
+  dashboard:
+    # true makes Home a dashboard. It starts as the Home that was drawn before (notebooks and
+    # apps, then the μx widgets), which can then be edited. false keeps that Home fixed.
+    home: true
+    # The look every widget starts with. A line is one of the five kinds under rules, by name,
+    # so a widget looks like the rest of the launcher until the owner changes it.
+    style:
+      border: "frame"          # the edge of the widget
+      header: "strip"          # strip: a black strip with the title in white | open: the title in black over a rule | none
+      header_rule: "row"       # the rule under an open header
+      dividers: "row"          # the line over each row that holds something
+      empty_rows: "empty"      # the line over each row with nothing in it
+      inset: 0                 # cells between the border and the ends of the lines. 0 runs them to the border
+      padding: 0.5             # cells between the border and the words
+    # The choices the widget panel offers on the tablet.
+    line_widths: [2, 3, 4, 6, 8]       # device pixels. Never below 2, which reads too light on e-ink
+    insets: [0, 0.5, 1, 2]             # cells
+    paddings: [0, 0.5, 1]              # cells
+    # Every kind of widget: the size a new one takes and the smallest it can be, [width, height] in cells.
+    # Its name on the tablet is in text.yaml under dashboard_widgets, by the same key.
+    widgets:
+      view_title: { size: [20, 2], min: [6, 2] }
+      mux_list: { size: [16, 14], min: [8, 4] }
+      day: { size: [14, 20], min: [8, 4] }
+      tomorrow: { size: [14, 12], min: [8, 4] }
+      coming: { size: [14, 12], min: [8, 4] }
+      notebooks: { size: [20, 50], min: [20, 30] }
+      clock: { size: [12, 6], min: [6, 3] }
+      date: { size: [14, 6], min: [8, 3] }
+      header_day_line: { size: [50, 4], min: [24, 4] }
+      header_type: { size: [50, 4], min: [24, 4] }
+      header_panel: { size: [50, 4], min: [24, 4] }
+      timeline: { size: [34, 36], min: [12, 10] }
+      page_today: { size: [55, 60], min: [50, 30] }
+      page_tasks: { size: [55, 60], min: [50, 20] }
+      page_diary: { size: [55, 60], min: [50, 40] }
+    # A whole page as a widget is laid out as on the portrait screen, or as on the landscape
+    # screen once the widget is at least this many cells wide.
+    page_wide: 70
+    # The day timelines (the E boards of the header banner canvas).
+    timeline:
+      first_hour: 6            # the hour the day starts at, 0 to 23
+      last_hour: 24            # the hour it ends at, after first_hour, up to 24
+      # Which entries go on which line. calendar is the tablet's calendar; the others are the
+      # sources of μx's Today entries.
+      channels:
+        events: ["calendar", "appointments"]
+        duties: ["duties"]
+        tasks: ["tasks"]
+      coming_days: 3           # days on the Coming line under a timeline
 
   # ------------------------------------------------------------------ status
   status:
@@ -316,6 +381,7 @@ launcher:
     quick_notebook: { open: "screen", screen: "quick_notebook" }
     new_event: { open: "calendar_event" }
     diary_page: { open: "screen", screen: "diary" }
+    edit_dashboard: { open: "screen", screen: "edit_dashboard" }
     naviball:
       open: "switch"
       setting: "floating_button_status_key"
@@ -355,7 +421,7 @@ launcher:
       duet: { icon: "microphone", items: ["duet_open", "duet_text", "duet_talk"] }
       apps: { icon: "apps", items: ["apps_pinned", "apps_all"] }
       tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options"] }
-      new: { icon: "new", items: ["new_task", "capture_inbox", "new_notebook", "quick_notebook", "new_event", "diary_page"] }
+      new: { icon: "new", items: ["new_task", "capture_inbox", "new_notebook", "quick_notebook", "new_event", "diary_page", "edit_dashboard"] }
     # What the New button at the foot of the rail opens: a menu or a shortcut by its key.
     # "" opens the New notebook screen, as before 21 Dec 2026.
     new_button: "new"

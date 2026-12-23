@@ -60,7 +60,9 @@ fun CellGrid(
         val placed = measurables.map { measurable ->
             val cell = measurable.parentData as? CellPlacement
                 ?: error("Every child of CellGrid needs a Modifier.cell(...)")
-            val size = Constraints.fixed(cell.widthCells * cellPx, cell.heightCells * cellPx)
+            // A component squeezed to no cells (a page drawn in a widget narrower than its
+            // layout) is measured as empty rather than stopping the app.
+            val size = Constraints.fixed(maxOf(0, cell.widthCells) * cellPx, maxOf(0, cell.heightCells) * cellPx)
             cell to measurable.measure(size)
         }
 

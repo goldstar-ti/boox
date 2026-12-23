@@ -3,6 +3,7 @@ package com.tifunction.xo.muxlauncher
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.WindowInsetsController
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -22,6 +23,10 @@ import com.tifunction.xo.muxlauncher.mux.MuxStatus
 import com.tifunction.xo.muxlauncher.mux.MuxStore
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.loadSettings
+import com.tifunction.xo.muxlauncher.dashboard.DashboardStore
+import com.tifunction.xo.muxlauncher.ui.dashboard.BoardsScreen
+import com.tifunction.xo.muxlauncher.ui.dashboard.HomeDashboard
+import com.tifunction.xo.muxlauncher.ui.dashboard.dashboardOnScreen
 import com.tifunction.xo.muxlauncher.ui.diary.DiaryScreen
 import com.tifunction.xo.muxlauncher.ui.tasks.TasksScreen
 import com.tifunction.xo.muxlauncher.ui.today.TodayScreen
@@ -72,6 +77,7 @@ class MainActivity : ComponentActivity() {
         // key named in the error, instead of failing later on some screen.
         val settings = loadSettings(applicationContext)
         this.settings = settings
+        hideSystemBars()
         // Read the apps pinned by hand now, so the first drawing does not have to.
         AppPins.held(applicationContext)
 
@@ -97,8 +103,19 @@ class MainActivity : ComponentActivity() {
 
                     // The Boox taskbar along the bottom is a system bar. The grid starts above it.
                     // The paper goes under the taskbar's strip too, before the padding keeps the grid above it.
-                    Box(Modifier.fillMaxSize().background(LocalLauncher.current.colours.paper).windowInsetsPadding(WindowInsets.navigationBars)) {
-                        LauncherFrame(selected = navigator.screen, onSelect = { navigator.go(it) }) { area ->
+                    // In full screen (immersive.system_bars) the taskbar is hidden and the grid takes the whole screen;
+                    // a taskbar called up by a swipe lies over the screen for a moment and moves nothing.
+                    val bars = if (settings.launcher.immersive.systemBars) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+                    Box(Modifier.fillMaxSize().background(LocalLauncher.current.colours.paper).then(bars)) {
+                        // A dashboard may hide the header and the rail (its chrome "none") until the arrow in its corner shows them.
+                        val onScreen = dashboardOnScreen(DashboardStore.all(applicationContext), navigator, settings)
+                        val chrome = onScreen?.chrome != "none" || navigator.chromeShown || navigator.editing
+                        LauncherFrame(
+                            selected = navigator.screen,
+                            onSelect = { navigator.go(it) },
+                            chrome = chrome,
+                            onShowChrome = { navigator.chromeShown = true },
+                        ) { area ->
                             // A search in the header shows its results in place of the screen.
                             if (navigator.query.isNotBlank()) {
                                 SearchScreen(area, navigator.query)
@@ -109,7 +126,8 @@ class MainActivity : ComponentActivity() {
                                 is ExtraScreen.NewNotebook -> NewNotebookScreen(area, extra.kind)
                                 is ExtraScreen.NewTask -> NewTaskScreen(area, extra.inbox)
                                 null -> when (navigator.screen) {
-                                    RailScreen.Home -> HomeScreen(area)
+                                    RailScreen.Home -> if (settings.launcher.dashboard.home) HomeDashboard(area) else HomeScreen(area)
+                                    RailScreen.Boards -> BoardsScreen(area)
                                     RailScreen.Tasks -> TasksScreen(area)
                                     RailScreen.Today -> TodayScreen(area)
                                     RailScreen.Diary -> DiaryScreen(area)
@@ -125,6 +143,26 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         wake.intValue += 1
+    }
+
+    // Android shows the bars again after some dialogs and after another app; hide them each time the launcher has the screen.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
+    }
+
+    /**
+     * config.yaml immersive.system_bars: hides the status bar and the Boox taskbar. A swipe in
+     * from the edge shows them for a moment over the screen. The platform's own controller is
+     * used, since the app runs on Android 16 only and needs no compatibility library for it.
+     */
+    private fun hideSystemBars() {
+        if (settings?.launcher?.immersive?.systemBars != true) return
+        // window.insetsController throws before the window has its view (as in onCreate, before
+        // setContent), so ask the view: reading decorView makes it if it is not there yet.
+        val controller = window.decorView.windowInsetsController ?: return
+        controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(android.view.WindowInsets.Type.systemBars())
     }
 
     // The Home key, pressed while the launcher is already open, brings Home back.

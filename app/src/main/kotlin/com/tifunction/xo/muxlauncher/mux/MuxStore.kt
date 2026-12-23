@@ -303,6 +303,9 @@ class MuxStore(private val filesDir: File) {
     }
 
     /** The list for [key], or null when mux.local.yaml does not name it. */
+    /** The keys of every list mux.local.yaml names, for the dashboard's choice of list. Empty when μx is not set up. */
+    val listKeys: List<String> get() = local?.lists?.keys?.toList().orEmpty()
+
     fun list(key: String): List<MuxItem>? = if (local?.lists?.containsKey(key) == true) lists[key].orEmpty() else null
 
     private sealed interface SyncResult {

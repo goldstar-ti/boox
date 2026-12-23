@@ -460,6 +460,21 @@ Front light. Bright and Soft are the launcher's own presets (`eink.front_light.p
 
 Not built: the EinkWise panel's own choices (HD, Speed, Smooth, the colour modes, high contrast). The SDK lets an app set its own refresh mode, which the Refresh menu does; how those five modes line up with HD, Speed and Smooth is not known, and no way to open or drive EinkWise from another app has been found yet. A screen that lists every app's openable activities, as Activity Launcher does, is not built either: a shortcut to one is added by hand in `config.yaml`.
 
+### Dashboards and the widget look (22 Dec 2026)
+
+The owner asked for dashboards built on the tablet from widgets, for the components of the "Boox launcher header banner directions" canvas (headers A, B and C; the day timelines of the E boards; the D dashboards), for the existing screens as resizable widgets, and for each widget to have its own border, header, divider lines, line thickness and margins. Answers of 22 Dec: edit on the tablet; Home becomes a dashboard and more dashboards are on the rail (Boards); immersive means both hiding the system bars and letting a dashboard hide the header and rail.
+
+- A dashboard is a set of placements: a widget's kind, its top left cell and its size in cells, counted from the dashboard's own top left, so it keeps its shape when the header is hidden. Portrait and landscape are laid out apart. Widgets take whole cells, stay inside the area and never overlap; a widget has a smallest size (`launcher.dashboard.widgets`).
+- Home starts as the Home drawn before (`HomeBody`), as widgets, so turning it into a dashboard changes nothing on the screen until the owner edits it. "Start again from the first Home" brings that back.
+- The widget look replaces the rule that a component never picks its own line. A component still asks for a kind of line by what it stands for, and the default look (`launcher.dashboard.style`) names those kinds, so nothing changes until the owner changes a widget. On a dashboard the owner may then change, per widget: the border (shown or hidden, solid, dashed or dotted, 2 to 8 pixels), the header (black strip, open title over a rule, or none, and its title), the row lines and the empty rows (each the same three choices), the margin between the border and the ends of the lines (`insets`, in cells: 0 runs them to the border), and the padding of the words. A line is never thinner than 2 pixels.
+- Editing: press and hold an empty cell, Edit on the Boards title, or Edit dashboard in the New menu. Only an outline follows the pen while a widget is moved or resized, so the panel redraws a frame and not the widgets; the widget moves when the pen lifts, and only where it fits. Nothing animates.
+- Whole pages as widgets (Today, Tasks, Diary) are laid out inside the widget's cells as on their own screen; a widget at least `page_wide` cells wide takes the landscape layout.
+- The header banners draw at their 1x form up to 7 cells tall and their 3x form from 8. The day timeline draws the E boards' forms (lines, stack, hours, day line, dial, diagonal, winding) in either direction where a direction applies; its hours and which entries go on which line are under `launcher.dashboard.timeline`.
+
+### Full screen (22 Dec 2026)
+
+`launcher.immersive.system_bars`, on by default, hides the status bar and the Boox taskbar with the platform's insets controller; a swipe in from the edge shows them for a moment over the screen. The grid then has every row: 80 in portrait and 60 in landscape, with no rows kept clear at the top. With the bars shown the rail in landscape no longer has room for the Boards button.
+
 ### App groups
 
 Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (installed by the owner) and System (settings, keyboards, launchers). A group is a title row with its name, a count and an arrow, followed by app rows. The title row opens the group in full. Landscape stacks the three groups in the apps column above the Device panel. Portrait puts Boox on the left and Apps over System on the right. Group rules, hand-picked members and rows per orientation are in `yaml/config.yaml` under `apps.groups`. App names on the boards are placeholders.

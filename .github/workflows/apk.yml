@@ -1,0 +1,98 @@
+# Builds the launcher on every push and puts the APK where the tablet can download it.
+#
+# The owner tests on the tablet away from the computer, so each push runs the unit tests,
+# builds the debug APK and attaches it to a release named after the branch, "apk-<branch>".
+# The release is replaced on every push, so its download link stays the same:
+#   https://github.com/goldstar-ti/boox/releases/tag/apk-<branch>
+#
+# The APK is signed with the same debug key as the builds made on the owner's computer
+# (the repository secret DEBUG_KEYSTORE_B64, a base64 copy of ~/.android/debug.keystore).
+# Android refuses to install an update signed with a different key, and removing the app
+# first would delete the diary pages kept in its folder.
+name: Build APK
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository names its objects with SHA-256, which actions/checkout cannot fetch,
+      # so the commit is fetched by hand into a SHA-256 repository.
+      - name: Check out the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install the Android platform the app compiles against
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+
+      # The Android build tools read their debug key from ANDROID_USER_HOME when it is set, and
+      # on GitHub's machines it is not ~/.android: the first builds were signed with a key the
+      # tools made there, which the tablet refused. So the key is written to a folder of its
+      # own and ANDROID_USER_HOME points at it. With no secret the run stops: an APK signed with
+      # any other key does not install over the tablet's copy.
+      - name: Use the owner's debug key
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          env | grep '^ANDROID' | sort
+          if [ -z "$DEBUG_KEYSTORE_B64" ]; then
+            echo "::error::DEBUG_KEYSTORE_B64 is not set."
+            exit 1
+          fi
+          dir="$RUNNER_TEMP/android-user-home"
+          mkdir -p "$dir"
+          echo "$DEBUG_KEYSTORE_B64" | base64 -d > "$dir/debug.keystore"
+          echo "ANDROID_USER_HOME=$dir" >> "$GITHUB_ENV"
+
+      - name: Test and build
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:assembleDebug
+
+      # The SHA-256 digest of the owner's debug certificate. It is public: Android shows it to
+      # anyone who has the APK. A build signed with another key stops here.
+      - name: Check the APK is signed with the owner's debug key
+        env:
+          DEBUG_KEY_SHA256: a4e15cc47106c2374af389be188758468046e0f3a0fac9ceab07ae1d7650e172
+        run: |
+          digest="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          echo "Signed with $digest"
+          if [ "$digest" != "$DEBUG_KEY_SHA256" ]; then
+            echo "::error::The APK is signed with $digest, not the owner's debug key."
+            exit 1
+          fi
+
+      - name: Publish the APK to the branch's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          tag="apk-${BRANCH//\//-}"
+          short="$(git rev-parse --short HEAD)"
+          apk="muxlauncher-${tag#apk-}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$apk"
+          notes="Debug build of ${short} on ${BRANCH}, $(date -u '+%d %b %Y %H:%M') UTC. Open this page on the tablet and tap the APK to install."
+          gh release delete "$tag" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" "$apk" --prerelease --target "$BRANCH" \
+            --title "Launcher APK, ${BRANCH}" --notes "$notes"

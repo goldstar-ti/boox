@@ -19,11 +19,13 @@ data class ConfigFile(
 @Serializable
 data class LauncherConfig(
     val home: HomeConfig,
+    val immersive: ImmersiveConfig,
     val look: LookConfig,
     val colours: ColoursConfig,
     val type: TypeChoiceConfig,
     val size: SizeConfig,
     val rules: RulesConfig,
+    val dashboard: DashboardConfig,
     val status: StatusConfig,
     val header: HeaderConfig,
     val icons: IconsConfig,
@@ -43,6 +45,53 @@ data class HomeConfig(
     val concept: String,
     val orientation: String,
     val blocks: List<String>,
+)
+
+// Dashboards the owner builds from widgets. What each key means is written beside it in config.yaml.
+@Serializable
+data class DashboardConfig(
+    val home: Boolean,
+    val style: DashboardStyleConfig,
+    val lineWidths: List<Int>,
+    val insets: List<Double>,
+    val paddings: List<Double>,
+    val widgets: Map<String, WidgetSizeConfig>,
+    val pageWide: Int,
+    val timeline: TimelineConfig,
+)
+
+// The look a widget starts with. Each line is a kind under launcher.rules, by name.
+@Serializable
+data class DashboardStyleConfig(
+    val border: String,
+    val header: String,
+    val headerRule: String,
+    val dividers: String,
+    val emptyRows: String,
+    val inset: Double,
+    val padding: Double,
+)
+
+// A kind of widget: the size a new one takes and the smallest it can be, each [width, height] in cells.
+@Serializable
+data class WidgetSizeConfig(
+    val size: List<Int>,
+    val min: List<Int>,
+)
+
+@Serializable
+data class TimelineConfig(
+    val firstHour: Int,
+    val lastHour: Int,
+    // A line of the timeline to the sources whose entries go on it.
+    val channels: Map<String, List<String>>,
+    val comingDays: Int,
+)
+
+// Full screen: whether the launcher hides Android's status bar and the Boox taskbar.
+@Serializable
+data class ImmersiveConfig(
+    val systemBars: Boolean,
 )
 
 @Serializable

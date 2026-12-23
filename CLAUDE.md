@@ -7,7 +7,7 @@ The app is in `app/`. The design is in `design/launcher/`: a canvas of artboards
 ## Read first
 
 - `design/launcher/README.md` is the source of truth for the design. It covers the decisions, the cell grid, the type roles, the fonts catalogue, the device notes and the open questions.
-- `design/launcher/yaml/` holds what the app reads at run time: `text.yaml` (every string), `config.yaml` (every setting), `type.yaml` (type roles, logo, font catalogue rules) and `taxonomy.yaml` (notebook naming).
+- `design/launcher/yaml/` holds what the app reads at run time: `text.yaml` (every string), `config.yaml` (every setting, including the dashboard presets' look and the widget sizes), `type.yaml` (type roles, logo, font catalogue rules) and `taxonomy.yaml` (notebook naming).
 - `design/launcher/project/` holds the artboards as published. The C3 boards are the current design. Pages before C3 are history.
 - `design/launcher/STATUS.md` is where the work stands in full: what is done and what the owner has seen on the tablet, what is in progress, what is left, suggestions, parked items and the owner's to-dos.
 
@@ -49,6 +49,8 @@ scripts/run-on-tablet.sh   # or: make push
 
 The `Makefile` at the repo root lists its targets with `make` or `make help`. Every target is declared `.PHONY` and has `## ` and a one-line description after it, which `help` reads.
 
+Every push runs `.github/workflows/apk.yml`: the unit tests, the debug build, and a prerelease named `apk-<branch>` that holds the APK, replaced on each push, at `https://github.com/goldstar-ti/boox/releases/tag/apk-<branch>`. The owner installs from there on the tablet when away from the computer (22 Dec 2026), so push after every change and check the run is green (`gh run list`). The APK is signed with the owner's debug key (repository secret `DEBUG_KEYSTORE_B64`, the base64 of `~/.android/debug.keystore`; the run stops if the APK's certificate is any other), so it installs over a copy from `make push`; removing the app instead would delete the diary pages.
+
 It uses the Windows `adb.exe` (serial `653f09af`; over wireless debugging adb lists it as `adb-653f09af-...._adb-tls-connect._tcp`, and `scripts/find-tablet.sh` accepts either), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults. Installing does not change the Home role.
 
 ## How to work
@@ -71,7 +73,7 @@ It uses the Windows `adb.exe` (serial `653f09af`; over wireless debugging adb li
 - Device: 1860 x 2480 pixels, Kaleido 3, Android 16. Artboards are 992 x 1323 in portrait and 1323 x 992 in landscape. Both orientations are designed.
 - Layout is a cell grid: 60 x 80 cells in portrait, 80 x 60 in landscape, one cell 31 device pixels (16.53 dp). Components take whole cells.
 - Nothing scrolls. Lists page. No animation.
-- Black and white first. Rules are 2 device pixels at the least. Every line under the header is one of the five kinds in `config.yaml` under `launcher.rules` (group, frame, row, empty, part): a component asks for a kind by what the line stands for and never picks a width or a dash of its own. The rail has no strokes and no rule stands between two views. See "Rules: five kinds of line" in the design README. Every colour is a swatch of the colour system in `config.yaml` (`launcher.colours`), except the logo's identity colours in `type.yaml`. The greys are drawn without their slate tint unless `tint_greys` is on, and `eink.colour: none` draws everything without colour.
+- Black and white first. Rules are 2 device pixels at the least. Every line under the header is one of the five kinds in `config.yaml` under `launcher.rules` (group, frame, row, empty, part): a component asks for a kind by what the line stands for and never picks a width or a dash of its own. A widget reads its border, header, lines and margins from `LocalWidgetLook` (`ui/widgets/WidgetLook.kt`): the default (`launcher.dashboard.style`) names those kinds, and only the owner, in a dashboard's widget panel, changes them per widget (22 Dec 2026). The rail has no strokes and no rule stands between two views. See "Rules: five kinds of line" in the design README. Every colour is a swatch of the colour system in `config.yaml` (`launcher.colours`), except the logo's identity colours in `type.yaml`. The greys are drawn without their slate tint unless `tint_greys` is on, and `eink.colour: none` draws everything without colour.
 - Notebooks take the most room on Home. The rail is on the right for a right-handed stylus.
 - Text and chrome scale separately.
 - The header was chosen on 15 Dec 2026 from a board the owner drew by hand ("portrait header"). The logo is on the left at 3.5 cells. The date, the items and a large clock are one run packed to the right, standing on the bottom edge of a band 3 cells high, with grey slashes between them and one light rule under the items. There is no black header rule. It is drawn on the two "C3 Header as chosen" boards and specified under "Header, as chosen" in the design README. Its settings are in `config.yaml` under `launcher.header`. The C3 screen boards still draw the earlier header.
@@ -96,6 +98,7 @@ The full account, feature by feature, is in `design/launcher/STATUS.md`. In shor
 - Built and installed on 17 Dec at 16:54, for the owner to judge: the five kinds of line, the rail without strokes and level with the widgets' strips, and no rule between two views. The owner liked the first look and asked for the framed header to run to the screen's right edge, over the rail, with no slashes between items and a search field that is a magnifying glass alone (no stroke, no words), on the line of the Wi-Fi and Bluetooth icons. That is built too.
 - Built and installed on 17 Dec at 17:06, for the owner to compare: `launcher.rail.start` in `config.yaml`. `strips` (the default) keeps the rail level with the widgets' strips and runs the view title's words, such as "Synced 12:03. Saved copy.", to the screen's right edge; `title` raises the rail one row so Light is level with the title's text. Change the value and `make push` to switch.
 - Built and installed on 17 Dec at 17:50, for the owner to judge: the rail menus are an ink panel with paper words, 22 dp at weight 500 (the Menu type role), a grey title such as "REFRESH MODE", no rules between rows, and the row that is on drawn on paper with a dot. The owner chose mock-up 4 of five.
+- In progress on 22 Dec, branch `dashboards`: full screen (`launcher.immersive.system_bars`, on by default) is built; dashboards of configurable widgets are built (Home is a dashboard, the rail has Boards, editing on the tablet; `dashboard/`, `ui/dashboard/`, `launcher.dashboard` in `config.yaml`); the header banners A, B and C and the day timeline (seven forms of the E boards, down or across) are widgets too. Nothing of it has been tried on the tablet. See STATUS.md.
 - In progress on 17 Dec: a read and write API for the launcher is written in Mux and not deployed; the launcher still reads the old routes. Also open: whether the launcher can read or write the Boox calendar memo's strokes, and a Claude page.
 - Stopped before any code: the Settings and appearance module (scope agreed on 16 Dec; see STATUS.md).
 - Parked by the owner: clock ghosting and accent colours on the panel.
@@ -125,6 +128,8 @@ Steps 1 to 6 and step 8 are done (14 to 16 Dec 2026). STATUS.md has the detail a
 Treat this order as a starting point. The owner decides.
 
 ## Questions the owner has not answered
+
+- Dashboards (22 Dec): which widgets and layouts to keep; whether the header banners and timelines look right on the panel; whether the Boards button should stay on the rail when the system bars are shown (it does not fit in landscape then).
 
 - The real taxonomy for notebook names: levels, entries, separator and date format.
 - Which notes app holds the notebooks, and what Quick opens. The built-in Notes app can be listed, opened and asked to create a notebook, but only through undocumented routes.
