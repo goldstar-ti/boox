@@ -15,6 +15,8 @@ import com.tifunction.xo.muxlauncher.dashboard.MinSize
 import com.tifunction.xo.muxlauncher.dashboard.Placement
 import com.tifunction.xo.muxlauncher.mux.LocalMux
 import com.tifunction.xo.muxlauncher.settings.Settings
+import com.tifunction.xo.muxlauncher.status.IndicatorForm
+import com.tifunction.xo.muxlauncher.status.Indicators
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.diary.DiaryScreen
 import com.tifunction.xo.muxlauncher.ui.grid.cell
@@ -93,6 +95,8 @@ val widgetKinds = listOf(
     "habits", "routine", "wheel", "notebook_strip", "panel",
     // The logo, the rail's parts and the app list (22 Dec 2026).
     "logo", "rail_top", "rail_screens", "rail_nav", "app_list",
+    // The indicators and the header (23 Dec 2026).
+    "indicator", "indicators", "header",
 )
 
 /**
@@ -105,7 +109,7 @@ val selfFramedKinds = setOf("mux_list", "day", "tomorrow", "coming", "timeline")
 val rowKinds = setOf("mux_list", "day", "tomorrow", "coming")
 
 /** The kinds laid out cell by cell or as a whole page, which have no padding to set. */
-val unpaddedKinds = setOf("notebooks", "page_today", "page_tasks", "page_diary", "header_day_line", "header_type", "header_panel", "wheel", "rail_top", "rail_screens", "rail_nav", "app_list")
+val unpaddedKinds = setOf("notebooks", "page_today", "page_tasks", "page_diary", "header_day_line", "header_type", "header_panel", "wheel", "rail_top", "rail_screens", "rail_nav", "app_list", "header")
 
 /** The kinds a press held on them does not open the editor for: the diary page, where the pen may rest. */
 val noLongPressKinds = setOf("page_diary")
@@ -146,6 +150,18 @@ private fun ownOptions(kind: String, muxLists: List<String>, listDefaults: Map<S
     "routine" -> listOf(WidgetOption("layout", listOf("row", "grid")))
     "rail_top", "rail_screens", "rail_nav" -> listOf(WidgetOption("run", listOf("down", "across")))
     "app_list" -> listOf(WidgetOption("apps", listOf("all", "pinned")))
+    // Every indicator, in the catalogue's order; the panel groups them (DashboardEditor's IndicatorPicker).
+    "indicator" -> listOf(
+        WidgetOption("item", Indicators.all.map { it.key }),
+        WidgetOption("form", listOf("icon", "icon_words", "lines")),
+        WidgetOption("align", listOf("start", "centre", "end")),
+    )
+    "indicators" -> listOf(
+        WidgetOption("form", listOf("header", "icon", "icon_words", "lines")),
+        WidgetOption("run", listOf("across", "down")),
+        WidgetOption("align", listOf("start", "centre", "end")),
+    )
+    "header" -> listOf(WidgetOption("style", listOf("framed", "light")))
     "view_title" -> listOf(WidgetOption("right", listOf("sync", "date", "none")))
     "timeline" -> listOf(
         WidgetOption("form", timelineForms),
@@ -161,8 +177,25 @@ private fun ownOptions(kind: String, muxLists: List<String>, listDefaults: Map<S
 /** The default of [key] for [kind]: the first of its values. */
 fun optionDefault(kind: String, key: String): String = when {
     kind == "view_title" && key == "text" -> ""
+    kind == "indicator" && key == "item" -> "battery"
     else -> widgetOptions(kind, emptyList()).firstOrNull { it.key == key }?.values?.firstOrNull() ?: ""
 }
+
+/**
+ * The default of an option that is not simply the first of its values, or null. Two depend on
+ * something else: the Indicator widget's Form starts as the header draws its indicator, and the
+ * Header widget's Style starts as config.yaml header.style.
+ */
+fun optionStart(settings: Settings, p: Placement, key: String): String? = when {
+    p.widget == "indicator" && key == "form" ->
+        if (Indicators.spec(p.option("item", optionDefault("indicator", "item")))?.headerForm == IndicatorForm.ICON) "icon" else "lines"
+    p.widget == "header" && key == "style" -> settings.launcher.header.style
+    else -> null
+}
+
+/** The value of option [key] on [p]: what the owner chose, else its start, else the first of its values. */
+fun optionValue(settings: Settings, p: Placement, key: String): String =
+    p.options[key] ?: optionStart(settings, p, key) ?: optionDefault(p.widget, key)
 
 /** The smallest size of [kind], from config.yaml launcher.dashboard.widgets. A kind it does not list can be 1 by 1. */
 fun minSize(settings: Settings, kind: String): MinSize =
@@ -259,6 +292,9 @@ private fun WidgetContent(spot: WidgetSpot) {
         "rail_screens" -> RailWidget(spot, "screens")
         "rail_nav" -> RailWidget(spot, "nav")
         "app_list" -> AppListWidget(spot)
+        "indicator" -> IndicatorWidget(spot)
+        "indicators" -> IndicatorsWidget(spot)
+        "header" -> HeaderWidget(spot)
         "header_day_line", "header_type", "header_panel" -> HeaderBanner(spot)
         "timeline" -> TimelineWidget(spot)
         // A whole page, laid out inside the widget's cells as it is on its own screen: as in

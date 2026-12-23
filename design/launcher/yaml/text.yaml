@@ -37,7 +37,6 @@ launcher:
     wifi_not_connected: "not connected"
     bluetooth_on: "Bluetooth on"
     bluetooth_off: "Bluetooth off"
-    bluetooth_connected: "{count} connected"        # 1 connected. Shown only when header.bluetooth_devices is true
     storage_free: "{free} GB free"                  # 41 GB free
     storage_total: "of {total} GB"                  # of 64 GB
     next_time: "Next {time}"                        # Next 09:30, over the event's title
@@ -858,6 +857,13 @@ launcher:
     role_title: "Title"
     role_body: "Body"
     role_label: "Label"
+    # The Indicators widget's run (its Options tab).
+    indicator_slot: "Place in the run"
+    indicator_slot_add: "Add"
+    indicator_group: "Group"
+    indicator_earlier: "Move earlier"
+    indicator_later: "Move later"
+    indicator_remove: "Remove this one"
     opacity_of: "{name} opacity"
     bar_full: "Full screen"                         # edits with no header and no rail, or with them again
     bar_done: "Done"
@@ -965,6 +971,16 @@ launcher:
     option_tone: "Ink swaps black and white."
     option_apps: "Every app by name, or the pinned apps."
     option_run: "Which way the buttons run."
+    option_item: "Which reading the widget shows. Pick its group, then the indicator."
+    option_form_indicator: "An icon, an icon and its words, or two lines. It starts as the header draws it."
+    option_form_indicators: "As the header draws each item (icons for Wi-Fi and Bluetooth), or every item the same."
+    option_run_indicators: "Across takes the widget's width, down its height. Items that do not fit are left out from the first."
+    option_align_indicator: "Which side the icon and words stand on."
+    option_align_indicators: "Across: where the run stands. Down: which side the words stand on."
+    option_style: "Framed: black blocks at the ends. Light: the band with a light rule."
+    indicator_slot: "Which item to change. Add puts another at the end."
+    indicator_group: "The groups of indicators."
+    indicator_move: "Moves this item one place in the run."
 
   # Controls the panels share: the slider for opacities and sizes.
   controls:
@@ -1066,6 +1082,16 @@ launcher:
     run: "Direction"
     run_down: "Down"
     run_across: "Across"
+    item: "Indicator"
+    style: "Style"
+    style_framed: "Framed"
+    style_light: "Light"
+    form_icon: "Icon"
+    form_icon_words: "Icon and words"
+    align_centre: "Centre"
+    # The words of a value that differ for a kind of widget, as option_value_kind.
+    form_lines_indicator: "Two lines"
+    form_lines_indicators: "Two lines"
 
   # The widgets of the D boards (22 Dec 2026): full-screen dashboards with a control wheel.
   board_widgets:

@@ -51,6 +51,8 @@ import com.tifunction.xo.muxlauncher.dashboard.freeId
 import com.tifunction.xo.muxlauncher.dashboard.moved
 import com.tifunction.xo.muxlauncher.dashboard.resized
 import com.tifunction.xo.muxlauncher.settings.TextCatalogue
+import com.tifunction.xo.muxlauncher.status.IndicatorGroup
+import com.tifunction.xo.muxlauncher.status.Indicators
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
@@ -682,14 +684,24 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
         }
         "options" -> {
             for (option in widgetOptions(p.widget, muxListKeys(), env.settings.launcher.dashboard.lists)) {
-                ChoiceRow(
-                    text.get("dashboard_options", option.key),
-                    option.values.map { it to optionWords(text, option.key, it) },
-                    p.option(option.key, option.values.first()),
-                    helpFor("option_${option.key}"),
-                ) { onChange(p.copy(options = p.options + (option.key to it))) }
+                // A help written for this kind of widget comes first; the option's own help is the fallback.
+                val help = helpFor("option_${option.key}_${p.widget}").ifEmpty { helpFor("option_${option.key}") }
+                val chosen = p.options[option.key] ?: optionStart(env.settings, p, option.key) ?: option.values.first()
+                fun pick(value: String) = onChange(p.copy(options = p.options + (option.key to value)))
+                if (p.widget == "indicator" && option.key == "item") {
+                    IndicatorPicker(chosen, help, ::pick)
+                } else {
+                    ChoiceRow(
+                        text.get("dashboard_options", option.key),
+                        option.values.map { it to optionWords(text, p.widget, option.key, it) },
+                        chosen,
+                        help,
+                        ::pick,
+                    )
+                }
             }
             if (p.widget == "date" && p.option("form", "header") == "lines") DateLineRows(p, onChange)
+            if (p.widget == "indicators") IndicatorRows(p, onChange)
         }
         "colour" -> {
             ColourRows(text.get("dashboard", "fill"), helpFor("fill"), style.fill, text.get("dashboard", "colour_none")) { restyle(style.copy(fill = it)) }
@@ -703,8 +715,10 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
 internal fun cellsWords(cells: Double): String = if (cells == cells.toInt().toDouble()) "${cells.toInt()}" else "$cells"
 
 /** A value's words from text.yaml dashboard_options, or the value itself (a μx list's key is shown by its name). */
-private fun optionWords(text: TextCatalogue, option: String, value: String): String = when {
+private fun optionWords(text: TextCatalogue, kind: String, option: String, value: String): String = when {
     option == "list" -> listName(text, value)
+    // Some words differ by kind of widget: "lines" is "Your lines" on the Date widget and "Two lines" on the indicators.
+    "${option}_${value}_$kind" in text.keys("dashboard_options") -> text.get("dashboard_options", "${option}_${value}_$kind")
     "${option}_$value" in text.keys("dashboard_options") -> text.get("dashboard_options", "${option}_$value")
     else -> value
 }
@@ -798,6 +812,92 @@ private fun DateLineRows(p: Placement, onChange: (Placement) -> Unit) {
     if (lines.size > 1) {
         PanelButton(text.get("dashboard", "date_line_remove")) {
             save(lines.filterIndexed { i, _ -> i != index })
+            at = (index - 1).coerceAtLeast(0)
+        }
+    }
+}
+
+// Buttons per row where a long list of choices is laid out in rows (the indicators, their groups and slots).
+private const val CHOICES_PER_ROW = 3
+
+/** Choices in rows of [CHOICES_PER_ROW], the one in use black. A short last row leaves its end empty, so every button is one width. */
+@Composable
+private fun ChoiceGrid(values: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
+    for (row in values.chunked(CHOICES_PER_ROW)) {
+        Row(Modifier.fillMaxWidth().height(panelRow()), horizontalArrangement = Arrangement.spacedBy(cellsDp(0.25))) {
+            for ((value, words) in row) {
+                TabButton(label = words, selected = value == chosen, onClick = { onPick(value) }, modifier = Modifier.weight(1f).fillMaxHeight())
+            }
+            repeat(CHOICES_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+/**
+ * Chooses one indicator from the catalogue: the group first (Time, Power, Network and so on),
+ * then the indicators of that group, so 46 names do not stand in one list. The group opens at
+ * the chosen indicator's.
+ */
+@Composable
+private fun IndicatorPicker(chosen: String, help: String, onPick: (String) -> Unit) {
+    val text = LocalLauncher.current.settings.text
+    var group by remember(chosen) { mutableStateOf(Indicators.spec(chosen)?.group ?: IndicatorGroup.entries.first()) }
+    SettingGroup(text.get("dashboard", "indicator_group"), helpFor("indicator_group")) {
+        ChoiceGrid(IndicatorGroup.entries.map { it.key to text.get("indicator_groups", it.key) }, group.key) { picked ->
+            group = IndicatorGroup.entries.first { it.key == picked }
+        }
+    }
+    SettingGroup(text.get("dashboard_options", "item"), help) {
+        ChoiceGrid(
+            Indicators.all.filter { it.group == group }.map { it.key to text.get("indicators", "${it.key}_name") },
+            chosen,
+            onPick,
+        )
+    }
+}
+
+/**
+ * The Indicators widget's run: which slot to change (or add one), which indicator stands in it,
+ * moving it earlier or later, and removing it. A widget with no run of its own shows
+ * config.yaml's starting run, and the first change copies it into the widget.
+ */
+@Composable
+private fun IndicatorRows(p: Placement, onChange: (Placement) -> Unit) {
+    val text = LocalLauncher.current.settings.text
+    val config = LocalLauncher.current.settings.launcher.dashboard.indicators
+    val items = p.items.ifEmpty { config.start }
+    var at by remember(p.id) { mutableStateOf(0) }
+    val index = at.coerceIn(0, items.size - 1)
+    fun save(list: List<String>) = onChange(p.copy(items = list))
+
+    SettingGroup(text.get("dashboard", "indicator_slot"), helpFor("indicator_slot")) {
+        val picks = items.indices.map { "$it" to "${it + 1}" } + ("add" to text.get("dashboard", "indicator_slot_add"))
+        ChoiceGrid(picks, "$index") { picked ->
+            if (picked == "add") {
+                // The first indicator in catalogue order that the run does not have yet, or the chosen one again.
+                save(items + (Indicators.all.map { it.key }.firstOrNull { it !in items } ?: items[index]))
+                at = items.size
+            } else {
+                at = picked.toInt()
+            }
+        }
+    }
+    IndicatorPicker(items[index], helpFor("option_item")) { picked -> save(items.toMutableList().also { it[index] = picked }) }
+    SettingGroup("", helpFor("indicator_move")) {
+        ChoiceButtons(
+            listOf("earlier" to text.get("dashboard", "indicator_earlier"), "later" to text.get("dashboard", "indicator_later")),
+            "",
+        ) { picked ->
+            val to = if (picked == "earlier") index - 1 else index + 1
+            if (to in items.indices) {
+                save(items.toMutableList().also { it[index] = it[to]; it[to] = items[index] })
+                at = to
+            }
+        }
+    }
+    if (items.size > 1) {
+        PanelButton(text.get("dashboard", "indicator_remove")) {
+            save(items.filterIndexed { i, _ -> i != index })
             at = (index - 1).coerceAtLeast(0)
         }
     }

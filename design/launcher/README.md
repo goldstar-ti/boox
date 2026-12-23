@@ -756,6 +756,43 @@ The owner asked for four changes after seeing the rail without strokes:
 
 What is written about these four points under "Framed header (16 Dec 2026)" describes the header before this.
 
+### Indicators (23 Dec 2026)
+
+The indicators are small readings of the tablet: the header's items and the Indicator and Indicators widgets all show them. There are 46. The catalogue is `status/Indicators.kt` (key, group, icon, the permission it needs, and whether the header draws it as an icon or as two lines); each key's words are in `text.yaml` under `indicators` (name, two lines, short form and a description for a screen reader), the groups' names under `indicator_groups`. One function, `indicatorView(key)` in `ui/status/Indicator.kt`, gives an indicator's icon, words, on or off, and tap, so the header and a widget never disagree. An indicator that is on is drawn in ink; one that is off is drawn in the grey the header uses for the slashes (`header.divider_colour`).
+
+| Group | Keys | Where the value comes from | Permission |
+|---|---|---|---|
+| Time | `clock`, `date`, `next`, `alarm` | the launcher's clock and calendar; `AlarmManager.getNextAlarmClock` | none |
+| μx and notes | `tasks`, `sync`, `inbox`, `notebook` | the μx data the launcher already reads; `inbox` counts the list named `inbox` in `mux.local.yaml`; the last notebook in Notes | none |
+| Power | `battery`, `charging`, `battery_charge`, `battery_current`, `battery_temp`, `battery_voltage`, `battery_health`, `battery_cycles`, `battery_saver` | `ACTION_BATTERY_CHANGED`, `BatteryManager` (charge time, current, cycles), `PowerManager.isPowerSaveMode` | none |
+| Network | `wifi`, `wifi_signal`, `wifi_speed`, `internet`, `vpn`, `metered`, `data_saver`, `airplane`, `ip_address` | `ConnectivityManager` network callbacks, `WifiInfo`, `restrictBackgroundStatus`, `Settings.Global.AIRPLANE_MODE_ON` | none |
+| Network | `wifi_name` | `WifiInfo.getSSID` | precise location, and Location switched on |
+| Bluetooth | `bluetooth` | `BluetoothAdapter` state | none (its second line is left blank without Nearby devices) |
+| Bluetooth | `bluetooth_devices` | devices connected through the A2DP and headset profiles | Nearby devices (`BLUETOOTH_CONNECT`) |
+| Sound | `dnd`, `ringer`, `volume`, `headphones` | `NotificationManager.currentInterruptionFilter`, `AudioManager` | none |
+| Screen | `light`, `refresh`, `rotation_lock`, `screen_timeout` | the Onyx calls the rail uses, `Settings.System` | none |
+| Device | `storage`, `memory`, `uptime`, `location`, `keyboard`, `usb_debugging`, `wireless_debugging`, `system` | `StatFs`, `ActivityManager.getMemoryInfo`, `SystemClock`, `LocationManager`, `InputManager`, `Settings.Global`, `Build` | none |
+| Notifications | `notifications` | `status/NotificationCounter.kt`, a notification listener | Notification access |
+
+**Granting a permission.** An indicator whose permission is missing shows its icon and "Tap to allow".
+
+- Nearby devices and Location: tap the indicator and choose Allow. For the Wi-Fi name, Location must also be switched on; with the permission held and Location off, a tap opens Location settings.
+- Notification access: tap the indicator. It opens Settings > Notification access, where the launcher is switched on. Until then the indicator says "Not reported".
+
+**Taps.** `launcher.indicators.taps` in `config.yaml` names what a tap on each indicator runs: a rail menu (Light and Refresh open theirs) or a shortcut under `launcher.shortcuts` (Android's own settings screens, the calendar's alarms and so on). An indicator that is not listed does nothing. `settings/IndicatorCheck.kt` stops the load on a key that is not in the catalogue, a missing width or words, or a tap that runs nothing.
+
+**Once a minute.** No indicator redraws the panel more than once a minute. A state that changes (Bluetooth, Wi-Fi on or off, Aeroplane mode, Data saver, the ringer) is read from the broadcast or callback that announces it; a value that drifts (current, temperature, signal, memory, storage, uptime, the notification count) is read once a minute. Wi-Fi signal is a level from 0 to 4, split at the dBm figures under `launcher.indicators.signal_dbm`, so a small change in the raw figure does not redraw it.
+
+**Widths.** Every indicator has a width under `launcher.header.widths`: 3 cells for an icon, 5 for short words, 6 to 9 for longer ones. `header.items_portrait` and `items_landscape` may name any key; a list too wide for the band loses items from the left, after the date. `header.bluetooth_devices` is gone: Bluetooth devices is its own indicator.
+
+**Three widgets** (on the dashboard editor's Add list):
+
+- *Indicator*: one indicator. Options: Indicator (the group first, then the indicator; it starts as Battery), Form (icon; icon and words; two lines, which starts as the header draws that indicator) and Align (left, centre, right). Its smallest size is 2 by 2 cells.
+- *Indicators*: a run of indicators. Options: Form (as the header, or every item as an icon, icon and words, or two lines), Direction (across or down) and Align. The Options tab also lists the run's slots: pick one, change its indicator, move it earlier or later, remove it, or add one. A new widget starts with `launcher.dashboard.indicators.start`. An item takes `icon_cells` across (or `icon_rows` down) as an icon, and as words its header width, but at least `words_cells` across (`words_rows` down). Items that do not fit are left out from the first, as the header drops its items (`packHeaderRun`).
+- *Header*: the real header, framed or light (Style; it starts as `header.style`), drawn by the same code as the screen's header inside the widget's cells. It has no padding to set. Its search field takes the keyboard as the screen's does.
+
+Not tried on the tablet. A rail menu opened from an item of a Header widget may open a few cells off, since the header does not know where the widget stands on the screen.
+
 ### Fonts: variable families by type
 
 The Fonts screen (`C3-fonts.dc.html`, reached from the Family row on the Type screen) picks the family for a role, a group of roles or all of them.

@@ -244,8 +244,15 @@ launcher:
       bluetooth: "bluetooth_settings"
       light: "light"
     # The Indicators widget (23 Dec 2026): the run a new one starts with, by indicator key, in order.
+    # An item drawn as an icon takes icon_cells across or icon_rows down. An item drawn with words
+    # is as wide across as its header.widths entry, but at least words_cells (an icon item's header
+    # width is too narrow for words), and takes words_rows down.
     indicators:
       start: ["wifi", "bluetooth", "battery", "light", "refresh", "storage"]
+      icon_cells: 3
+      icon_rows: 2
+      words_cells: 6
+      words_rows: 3
     # The control wheel of the D boards: the rail drawn as a round cluster. Each slot names
     # what its button runs, read in this order:
     #   ""                       no button in that place
@@ -431,7 +438,6 @@ launcher:
     # and what is typed: no box, no stroke and no words in it. light puts it under the logo, framed puts it
     # in the frame after the logo, on the line of the Wi-Fi and Bluetooth icons.
     search_width: 0.22
-    bluetooth_devices: false   # true shows how many devices are connected, and asks for the Nearby devices permission
 
   # ------------------------------------------------------------------ icons
   icons:

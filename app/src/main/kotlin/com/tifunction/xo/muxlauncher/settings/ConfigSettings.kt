@@ -57,6 +57,12 @@ data class IndicatorsConfig(
 @Serializable
 data class DashboardIndicatorsConfig(
     val start: List<String>,
+    // Cells an item takes in a run drawn as icons, across (width) and down (rows).
+    val iconCells: Int,
+    val iconRows: Int,
+    // Cells an item takes when drawn with words: at least this wide across, this many rows down.
+    val wordsCells: Int,
+    val wordsRows: Int,
 )
 
 // The logo editor (22 Dec 2026). What each key means is written beside it in config.yaml.
@@ -344,7 +350,6 @@ data class HeaderConfig(
     val batterySecond: String,
     // The search field's width as a share of the screen's width.
     val searchWidth: Double,
-    val bluetoothDevices: Boolean,
 )
 
 @Serializable
