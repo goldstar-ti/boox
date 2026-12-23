@@ -44,6 +44,9 @@ class ShortcutRunner(
             // The calendar app's own new event screen. Android's documented way to add an
             // event without the permission to write the calendar: the owner saves it there.
             "calendar_event" -> start(Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI))
+            // The app Android has as the default of a kind, such as the browser: the documented
+            // selector intent, so no package is named and the owner's own choice opens.
+            "app_category" -> start(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, shortcut.category))
             else -> error("No shortcut kind called ${shortcut.open}")
         }
         true

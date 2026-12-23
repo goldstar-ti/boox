@@ -1,10 +1,12 @@
 package com.tifunction.xo.muxlauncher.ui.dashboard
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -15,6 +17,7 @@ import com.tifunction.xo.muxlauncher.dashboard.DashboardSet
 import com.tifunction.xo.muxlauncher.dashboard.DashboardStore
 import com.tifunction.xo.muxlauncher.dashboard.HOME_DASHBOARD
 import com.tifunction.xo.muxlauncher.dashboard.Placement
+import com.tifunction.xo.muxlauncher.dashboard.boardPreset
 import com.tifunction.xo.muxlauncher.dashboard.drawable
 import com.tifunction.xo.muxlauncher.dashboard.freeId
 import com.tifunction.xo.muxlauncher.dashboard.homePlacements
@@ -62,7 +65,7 @@ fun HomeDashboard(area: ScreenArea) {
  * dashboard's name, arrows to the one before and after, Edit and New.
  */
 @Composable
-fun BoardsScreen(area: ScreenArea) {
+fun BoardsScreen(area: ScreenArea, fullScreen: Boolean = false) {
     val env = LocalLauncher.current
     val text = env.settings.text
     val context = LocalContext.current
@@ -70,6 +73,12 @@ fun BoardsScreen(area: ScreenArea) {
     val all = boards(DashboardStore.all(context))
     val index = all.indexOfFirst { it.id == navigator.board }.coerceAtLeast(0)
     val current = all.getOrNull(index)
+    // A dashboard drawn full screen has the whole grid, with no title over it.
+    val preset = { at: ScreenArea -> current?.let { boardPreset(it.id) }?.let { if (at.landscape) it.landscape else it.portrait }.orEmpty() }
+    if (fullScreen && current != null) {
+        DashboardBody(current, area, home = false, preset = preset)
+        return
+    }
 
     val newBoard = {
         val set = DashboardStore.all(context)
@@ -115,7 +124,7 @@ fun BoardsScreen(area: ScreenArea) {
         }
         return
     }
-    DashboardBody(current, body, home = false, preset = { emptyList() })
+    DashboardBody(current, body, home = false, preset = preset)
 }
 
 /**
@@ -146,19 +155,23 @@ fun DashboardBody(dashboard: Dashboard, area: ScreenArea, home: Boolean, preset:
     }
 
     val defaults = settings.launcher.dashboard.style
+    val inverted = remember(env) { env.inverted() }
     for (p in shown) {
         key(p.id) {
             val look = widgetLook(defaults, p.style, env.rules, env.cellPx)
-            val spot = WidgetSpot(
-                placement = p,
-                column = area.firstColumn + p.column - 1,
-                row = area.firstRow + p.row - 1,
-                width = p.width,
-                height = p.height,
-                landscape = landscape,
-                look = look,
-            )
-            CompositionLocalProvider(LocalWidgetLook provides look) { DashboardWidget(spot) }
+            val column = area.firstColumn + p.column - 1
+            val row = area.firstRow + p.row - 1
+            if (p.option("tone", "paper") == "ink") {
+                // Tone ink: the widget's cells are filled with ink, and the widget is drawn with
+                // ink and paper swapped, a cell in from each side when it is wide enough to spare them.
+                Box(Modifier.cell(column, row, p.width, p.height).background(env.colours.ink))
+                val inset = if (p.width - 2 >= minSize(settings, p.widget).width) 1 else 0
+                val spot = WidgetSpot(p, column + inset, row, p.width - 2 * inset, p.height, landscape, look)
+                CompositionLocalProvider(LocalLauncher provides inverted, LocalWidgetLook provides look) { DashboardWidget(spot) }
+            } else {
+                val spot = WidgetSpot(p, column, row, p.width, p.height, landscape, look)
+                CompositionLocalProvider(LocalWidgetLook provides look) { DashboardWidget(spot) }
+            }
         }
     }
 

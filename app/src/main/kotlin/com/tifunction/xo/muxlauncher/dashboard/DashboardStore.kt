@@ -50,6 +50,13 @@ object DashboardStore {
 
     fun put(context: Context, dashboard: Dashboard) = save(context, all(context).put(dashboard))
 
+    /** Adds the presets of BoardPresets.kt the owner has never had, named by [name], and saves when that changes anything. */
+    fun seed(context: Context, name: (String) -> String) {
+        val set = all(context)
+        val seeded = seedPresets(set, name)
+        if (seeded != set) save(context, seeded)
+    }
+
     private fun read(context: Context): DashboardSet {
         val file = File(context.filesDir, FILE)
         if (!file.exists()) return DashboardSet()

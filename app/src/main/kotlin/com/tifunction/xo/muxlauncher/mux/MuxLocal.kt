@@ -27,6 +27,20 @@ data class MuxLocal(
     val actions: MuxActions = MuxActions(),
     // The routes of Mux's Today module. Left out, Today is made from the lists above.
     val today: MuxTodayRoutes = MuxTodayRoutes(),
+    // The routes of Mux's check-ins. Left out, the routine and habits widgets say they are not set up.
+    val checkins: MuxCheckinRoutes = MuxCheckinRoutes(),
+)
+
+/**
+ * Mux's check-ins: [today] gives the day's check-in cards, [habits] a few weeks of check-ins
+ * (or of one set of chips) for the habits widget, and [page] is the check-ins page opened in
+ * the browser for a check-in that has no page of its own yet. Each is a path, like the lists.
+ */
+@Serializable
+data class MuxCheckinRoutes(
+    val today: String = "",
+    val habits: String = "",
+    val page: String = "",
 )
 
 /**

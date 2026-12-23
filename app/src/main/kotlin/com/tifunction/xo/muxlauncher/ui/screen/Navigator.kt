@@ -46,6 +46,17 @@ class Navigator {
     var menu by mutableStateOf<Pair<String, Int>?>(null)
         private set
 
+    /**
+     * Where the open menu stands when a button off the rail opened it (the control wheel): the
+     * screen's cell the panel starts at, as column and row. Null when the rail opened it.
+     */
+    var menuAt by mutableStateOf<Pair<Int, Int>?>(null)
+        private set
+
+    /** Goes up each time something asks for the header's search field, which then takes the keyboard. */
+    var searchRequest by mutableStateOf(0)
+        private set
+
     /** True while the dashboard on screen is being edited. */
     var editing by mutableStateOf(false)
 
@@ -60,17 +71,37 @@ class Navigator {
         if (screen != RailScreen.Home && screen != RailScreen.Boards) screen = RailScreen.Home
         extra = null
         query = ""
-        menu = null
+        closeMenu()
         editing = true
     }
 
     /** A tap on a rail menu button: opens that menu, or closes it if it is the one open. */
     fun toggleMenu(key: String, index: Int) {
         menu = if (menu?.first == key) null else key to index
+        menuAt = null
+    }
+
+    /** A tap on a menu button off the rail: opens the menu with its top left at [column], [row] of the screen, or closes it. */
+    fun toggleMenuAt(key: String, column: Int, row: Int) {
+        if (menu?.first == key) {
+            closeMenu()
+        } else {
+            menu = key to 0
+            menuAt = column to row
+        }
     }
 
     fun closeMenu() {
         menu = null
+        menuAt = null
+    }
+
+    /** Shows the header over a full-screen dashboard and puts the keyboard in its search field. */
+    fun startSearch() {
+        closeMenu()
+        extra = null
+        chromeShown = true
+        searchRequest += 1
     }
 
     /** A rail button: go to that screen, closing any extra screen. */
@@ -78,7 +109,7 @@ class Navigator {
         screen = to
         extra = null
         query = ""
-        menu = null
+        closeMenu()
         editing = false
         chromeShown = false
     }
@@ -86,13 +117,13 @@ class Navigator {
     fun open(to: ExtraScreen) {
         extra = to
         query = ""
-        menu = null
+        closeMenu()
     }
 
     /** Back closes an open rail menu first, then ends editing, then hides a header shown over a full-screen dashboard, then clears a search, then closes an extra screen, then returns to Home. */
     fun back() {
         when {
-            menu != null -> menu = null
+            menu != null -> closeMenu()
             editing -> editing = false
             chromeShown -> chromeShown = false
             query.isNotEmpty() -> query = ""

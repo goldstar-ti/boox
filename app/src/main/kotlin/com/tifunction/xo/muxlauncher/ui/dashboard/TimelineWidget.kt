@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -138,6 +139,7 @@ private fun timelineWords(text: TextCatalogue): TimelineWords {
         coming = text.get("timeline", "coming"),
         comingNote = { day, title -> text.get("timeline", "coming_note", mapOf("day" to day, "title" to title)) },
         comingNone = text.get("timeline", "coming_none"),
+        head = { name, count -> text.get("timeline", "channel_head", mapOf("name" to name, "count" to "$count")) },
         bang = text.get("timeline", "overdue_mark"),
     )
 }
@@ -219,7 +221,7 @@ private fun PlacedLabel(tag: Tag, density: Float, colour: (Tone) -> Color) {
             } else {
                 Modifier
             }
-            val back = tag.background?.let { Modifier.background(colour(it)) } ?: Modifier
+            val back = tag.background?.let { Modifier.background(colour(it), if (tag.pill) PillShape else RectangleShape) } ?: Modifier
             LText(
                 tag.text,
                 role = tag.role,

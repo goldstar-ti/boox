@@ -17,6 +17,11 @@ data class MuxItem(
     @SerialName("planned_on") val plannedOn: String? = null,
     @SerialName("closed_at") val closedAt: String? = null,
     @SerialName("done_today") val doneToday: Boolean = false,
+    // The time of day the item is due, "08:00:00", or null. Shown by the Important dates widget.
+    @SerialName("due_time") val dueTime: String? = null,
+    // Who or what a waiting item waits on, and the day it started waiting, "2026-12-16".
+    @SerialName("waiting_on") val waitingOn: String? = null,
+    @SerialName("waiting_since") val waitingSince: String? = null,
 )
 
 /** A page of a list, as Mux sends it. */

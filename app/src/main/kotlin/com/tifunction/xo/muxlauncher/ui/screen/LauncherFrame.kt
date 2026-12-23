@@ -72,6 +72,9 @@ fun LauncherFrame(
     onSelect: (RailScreen) -> Unit,
     chrome: Boolean = true,
     onShowChrome: () -> Unit = {},
+    // Whether a full-screen dashboard has the corner arrow, by orientation (true for landscape).
+    // A dashboard with a control wheel has none: the wheel has its own way back to the header.
+    chromeArrow: (Boolean) -> Boolean = { true },
     content: @Composable (ScreenArea) -> Unit,
 ) {
     val env = LocalLauncher.current
@@ -141,9 +144,13 @@ fun LauncherFrame(
             if (!chrome) {
                 content(area)
                 // The way back to the header and the rail: a small arrow in the top corner on the rail's side, over the dashboard.
-                Box(Modifier.cell(layout.columns - 1, 1, 2, 2).background(env.colours.paper), contentAlignment = Alignment.Center) {
-                    ArrowButton("prev", settings.text.get("dashboard", "show_chrome"), onShowChrome)
+                if (chromeArrow(landscape)) {
+                    Box(Modifier.cell(layout.columns - 1, 1, 2, 2).background(env.colours.paper), contentAlignment = Alignment.Center) {
+                        ArrowButton("prev", settings.text.get("dashboard", "show_chrome"), onShowChrome)
+                    }
                 }
+                // A menu the control wheel opened, over the dashboard.
+                RailMenuPanel(railColumn = layout.railColumn, railFirstRow = 1, columns = layout.columns, lastRow = rows)
                 return@CellGrid
             }
             if (framed) {

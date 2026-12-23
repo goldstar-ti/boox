@@ -1,5 +1,7 @@
 package com.tifunction.xo.muxlauncher.settings
 
+import com.tifunction.xo.muxlauncher.dashboard.WheelSlot
+import com.tifunction.xo.muxlauncher.dashboard.wheelSlot
 import com.tifunction.xo.muxlauncher.eink.refreshModes
 import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcons
 
@@ -16,6 +18,7 @@ val shortcutKinds: Map<String, (Shortcut) -> List<String>> = mapOf(
     "refresh" to { s -> listOf(s.mode) },
     "screen" to { s -> listOf(s.screen) },
     "calendar_event" to { _ -> emptyList() },
+    "app_category" to { s -> listOf(s.category) },
 )
 
 /** Where the rail's first button may start (config.yaml rail.start). */
@@ -24,9 +27,10 @@ val railStarts = listOf("strips", "title")
 /**
  * The launcher screens a "screen" shortcut can open: all apps, the pinned apps, a new task
  * in μx, a line for μx's Inbox, the New notebook screen (as a pen notebook), a Quick
- * notebook made at once, the Diary screen, and editing the dashboard on screen (Home from any other screen).
+ * notebook made at once, the Diary screen, editing the dashboard on screen (Home from any other
+ * screen), and the header's search field (shown over a full-screen dashboard, ready to type in).
  */
-val shortcutScreens = listOf("apps", "pinned", "new_task", "capture", "new_notebook", "quick_notebook", "diary", "edit_dashboard")
+val shortcutScreens = listOf("apps", "pinned", "new_task", "capture", "new_notebook", "quick_notebook", "diary", "edit_dashboard", "search")
 
 /**
  * Checks the shortcuts and the rail's menus as the files load, the same way an unknown key
@@ -77,4 +81,41 @@ fun checkRail(settings: Settings) {
     }
     require(rail.start in railStarts) { "launcher.rail.start is \"${rail.start}\", which is not one of $railStarts" }
     require(rail.menuWidth > 0 && rail.menuRow > 0 && rail.menuTitle > 0) { "launcher.rail: menu_width, menu_row and menu_title must be more than 0" }
+    checkBoardWidgets(settings)
+}
+
+/** The first days a week can start on, for the habits widget (config.yaml dashboard.week_start). */
+val weekStarts = listOf("monday", "sunday")
+
+/**
+ * Checks the settings of the D boards' widgets as the files load: every slot of the control
+ * wheel names something the launcher has, a shortcut in it has an icon and a short name, and
+ * each status button names a menu or a shortcut.
+ */
+fun checkBoardWidgets(settings: Settings) {
+    val dashboard = settings.launcher.dashboard
+    val rail = settings.launcher.rail
+    val shortcuts = settings.launcher.shortcuts
+    val text = settings.text
+    val wheel = dashboard.wheel
+    val at = "launcher.dashboard"
+    require(wheel.ends.size == 2) { "$at.wheel.ends: give two keys, the upper left end and the lower right end" }
+    require(wheel.ring.isNotEmpty()) { "$at.wheel.ring is empty" }
+    for ((part, keys) in listOf("ring" to wheel.ring, "bar" to wheel.bar, "ends" to wheel.ends)) {
+        for (key in keys) {
+            val slot = requireNotNull(wheelSlot(key, rail.menus.keys, shortcuts.keys)) {
+                "$at.wheel.$part: \"$key\" is not a screen, a menu, a shortcut nor one of back, next, page, new, chrome"
+            }
+            if (slot is WheelSlot.Shortcut) {
+                val icon = requireNotNull(wheel.icons[key] ?: rail.icons[key]) { "$at.wheel.icons has no icon for $key, which stands in the wheel" }
+                require(icon in ChromeIcons.tabler) { "$at.wheel.icons.$key: no icon called $icon" }
+                require("${key}_short" in text.keys("shortcuts")) { "text.yaml shortcuts has no ${key}_short, the short name for the wheel" }
+            }
+        }
+    }
+    for ((name, key) in dashboard.statusButtons) {
+        require(key in rail.menus || key in shortcuts) { "$at.status_buttons.$name: \"$key\" is neither a menu nor a shortcut" }
+    }
+    require(dashboard.weekStart in weekStarts) { "$at.week_start: \"${dashboard.weekStart}\" is not one of $weekStarts" }
+    require(dashboard.timerMinutes in 1..240) { "$at.timer_minutes: from 1 to 240" }
 }

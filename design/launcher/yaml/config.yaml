@@ -163,6 +163,17 @@ launcher:
       page_today: { size: [55, 60], min: [50, 30] }
       page_tasks: { size: [55, 60], min: [50, 20] }
       page_diary: { size: [55, 60], min: [50, 40] }
+      # The widgets of the D boards (22 Dec 2026).
+      capture: { size: [18, 3], min: [10, 3] }
+      status: { size: [18, 3], min: [12, 2] }
+      tasks_due: { size: [19, 15], min: [10, 6] }
+      waiting: { size: [19, 10], min: [10, 5] }
+      important_dates: { size: [19, 7], min: [10, 4] }
+      habits: { size: [12, 10], min: [8, 5] }
+      routine: { size: [21, 8], min: [12, 6] }
+      wheel: { size: [19, 19], min: [15, 15] }
+      notebook_strip: { size: [36, 10], min: [24, 8] }
+      panel: { size: [6, 6], min: [1, 1] }
     # A whole page as a widget is laid out as on the portrait screen, or as on the landscape
     # screen once the widget is at least this many cells wide.
     page_wide: 70
@@ -177,6 +188,43 @@ launcher:
         duties: ["duties"]
         tasks: ["tasks"]
       coming_days: 3           # days on the Coming line under a timeline
+    # The μx lists the D boards' widgets show, by their key under lists in mux.local.yaml.
+    # The List option on a widget's panel takes the place of these for that widget.
+    # μx has no list of important dates of its own: name one in mux.local.yaml under this key
+    # (a saved view of the items to remember, say) and the Important dates widget shows it.
+    lists:
+      tasks_due: "due_today"
+      waiting: "waiting"
+      important_dates: "important_dates"
+    # The habits widget: the day its week starts on.
+    week_start: "monday"       # monday | sunday
+    # The routine widget's timer: how long it runs. It counts down in whole minutes, no faster.
+    timer_minutes: 25
+    # What a tap on each status button runs: a menu under rail.menus, or a shortcut, by its key.
+    # The Wi-Fi and Bluetooth shortcuts open Android's own panels (documented actions).
+    status_buttons:
+      wifi: "wifi_panel"
+      bluetooth: "bluetooth_settings"
+      light: "light"
+    # The control wheel of the D boards: the rail drawn as a round cluster. Each slot names
+    # what its button runs, read in this order:
+    #   ""                       no button in that place
+    #   home, today, tasks, diary, boards   that screen, as the rail's buttons
+    #   back, next, page         turn the page of the screen's main list, or show its count, as the rail
+    #   new                      what the rail's New button opens (rail.new_button)
+    #   chrome                   shows the header and the rail over a full-screen dashboard
+    #   a menu under rail.menus  opens the menu beside the button
+    #   a shortcut               runs it; it needs an icon under icons here or under rail.icons
+    # ring: the buttons around the edge, clockwise from start_angle (degrees clockwise from
+    # the right-hand side). Every slot takes an equal share of the circle.
+    # bar: the round buttons along the diagonal bar, from its lower left end to its upper right.
+    # ends: the two larger buttons at the bar's ends, upper left then lower right.
+    wheel:
+      ring: ["duet", "tools", "diary", "tasks", "today", "home", "next", "page", "back", "chrome", "refresh", "light", "calendar_memo", "", "claude"]
+      start_angle: 0
+      bar: ["", "files_app", "browser_app", "calendar_app"]
+      ends: ["apps_all", "new"]
+      icons: { calendar_memo: "memo", files_app: "files", browser_app: "globe", calendar_app: "calendar", apps_all: "apps" }
 
   # ------------------------------------------------------------------ status
   status:
@@ -344,9 +392,11 @@ launcher:
   #   refresh       sets this app's refresh mode
   #   screen        a launcher screen: apps (every app), pinned (the pinned apps), new_task
   #                 (a new task in μx), capture (a line for μx's Inbox), new_notebook (the New
-  #                 notebook screen), quick_notebook (a Quick notebook at once) or diary
+  #                 notebook screen), quick_notebook (a Quick notebook at once), diary, or
+  #                 search (shows the header with the search field and the keyboard)
   #   calendar_event  the calendar app's own screen for a new event (Android's documented
   #                 insert route; the owner saves the event there)
+  #   app_category  the default app of a kind Android names (category), such as the browser
   # Every package, activity, action and id below was read from the app's own manifest or
   # shortcut list on the tablet (17 Dec 2026), not guessed. A firmware or app update can change them.
   shortcuts:
@@ -382,6 +432,14 @@ launcher:
     new_event: { open: "calendar_event" }
     diary_page: { open: "screen", screen: "diary" }
     edit_dashboard: { open: "screen", screen: "edit_dashboard" }
+    # The control wheel and the status buttons of the D boards (22 Dec 2026). app_category opens
+    # the app Android has as the default for that kind (Intent.makeMainSelectorActivity), so
+    # no package is named. Android has no such kind for a reader, so the wheel's reader place is empty.
+    files_app: { open: "app_category", category: "android.intent.category.APP_FILES" }
+    browser_app: { open: "app_category", category: "android.intent.category.APP_BROWSER" }
+    calendar_app: { open: "app_category", category: "android.intent.category.APP_CALENDAR" }
+    wifi_panel: { open: "settings", action: "android.settings.panel.action.WIFI" }
+    bluetooth_settings: { open: "settings", action: "android.settings.BLUETOOTH_SETTINGS" }
     naviball:
       open: "switch"
       setting: "floating_button_status_key"

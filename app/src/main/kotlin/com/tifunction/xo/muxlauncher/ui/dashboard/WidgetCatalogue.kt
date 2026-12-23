@@ -70,14 +70,33 @@ val widgetKinds = listOf(
     "header_day_line", "header_type", "header_panel",
     "clock", "date", "view_title", "notebooks",
     "page_today", "page_tasks", "page_diary",
+    // The D boards (22 Dec 2026).
+    "capture", "status", "tasks_due", "waiting", "important_dates",
+    "habits", "routine", "wheel", "notebook_strip", "panel",
 )
+
+/** The kinds that show one μx list, chosen by the List option or by config.yaml dashboard.lists. */
+val boardListKinds = listOf("tasks_due", "waiting", "important_dates")
 
 /** The timeline's forms, the E boards of the header banner canvas: E0 and E1 (channels), E3 (stack), E5 (grid), E2 (dial), E4 (diagonal), E6 (winding), and the A header's day line. */
 val timelineForms = listOf("channels", "stack", "grid", "line", "dial", "diagonal", "winding")
 
-/** The options of [kind]. A μx list's choices are the lists mux.local.yaml names, passed in as [muxLists]. */
-fun widgetOptions(kind: String, muxLists: List<String>): List<WidgetOption> = when (kind) {
+/**
+ * The options of [kind]. A μx list's choices are the lists mux.local.yaml names, passed in as
+ * [muxLists]; for a D board card the list config.yaml dashboard.lists gives its kind
+ * ([listDefaults]) comes first, as its default. Every kind also has Tone: paper, or ink, which
+ * sets the widget on ink with its ink and paper swapped (the D4 board's black column).
+ */
+fun widgetOptions(kind: String, muxLists: List<String>, listDefaults: Map<String, String> = emptyMap()): List<WidgetOption> =
+    ownOptions(kind, muxLists, listDefaults) + WidgetOption("tone", listOf("paper", "ink"))
+
+private fun ownOptions(kind: String, muxLists: List<String>, listDefaults: Map<String, String>): List<WidgetOption> = when (kind) {
     "mux_list" -> listOf(WidgetOption("list", muxLists.ifEmpty { listOf("tasks") }))
+    in boardListKinds -> listOf(WidgetOption("list", (listOfNotNull(listDefaults[kind]) + muxLists).distinct().ifEmpty { listOf(kind) }))
+    "clock" -> listOf(WidgetOption("form", listOf("plain", "pill")))
+    "date" -> listOf(WidgetOption("form", listOf("header", "long", "short")), WidgetOption("align", listOf("start", "end")))
+    "habits" -> listOf(WidgetOption("days", listOf("down", "across")))
+    "routine" -> listOf(WidgetOption("layout", listOf("row", "grid")))
     "view_title" -> listOf(WidgetOption("right", listOf("sync", "date", "none")))
     "timeline" -> listOf(
         WidgetOption("form", timelineForms),
@@ -141,6 +160,16 @@ fun DashboardWidget(spot: WidgetSpot) {
         }
         "clock" -> ClockWidget(spot)
         "date" -> DateWidget(spot)
+        "capture" -> CaptureWidget(spot)
+        "status" -> StatusWidget(spot)
+        "tasks_due" -> TasksDueWidget(spot)
+        "waiting" -> WaitingWidget(spot)
+        "important_dates" -> ImportantDatesWidget(spot)
+        "habits" -> HabitsWidget(spot)
+        "routine" -> RoutineWidget(spot)
+        "wheel" -> ControlWheel(spot)
+        "notebook_strip" -> NotebookStripWidget(spot)
+        "panel" -> PanelWidget(spot)
         "header_day_line", "header_type", "header_panel" -> HeaderBanner(spot)
         "timeline" -> TimelineWidget(spot)
         // A whole page, laid out inside the widget's cells as it is on its own screen: as in

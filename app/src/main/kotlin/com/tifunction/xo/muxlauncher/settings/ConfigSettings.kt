@@ -58,6 +58,30 @@ data class DashboardConfig(
     val widgets: Map<String, WidgetSizeConfig>,
     val pageWide: Int,
     val timeline: TimelineConfig,
+    // The μx list each D board widget shows unless its own List option says otherwise, by widget kind.
+    val lists: Map<String, String>,
+    // monday | sunday: the first day of the habits widget's week.
+    val weekStart: String,
+    val timerMinutes: Int,
+    // What each status button runs (wifi, bluetooth, light): a rail menu or a shortcut, by key.
+    val statusButtons: Map<String, String>,
+    val wheel: WheelConfig,
+)
+
+/**
+ * The control wheel: what each of its buttons runs. [ring] goes clockwise round the edge from
+ * [startAngle] degrees (clockwise from the right-hand side), [bar] along the diagonal bar from
+ * its lower left end, and [ends] are the bar's two ends, upper left then lower right. A slot
+ * is a key, read as dashboard/Wheel.kt explains; "" leaves its place empty.
+ */
+@Serializable
+data class WheelConfig(
+    val ring: List<String>,
+    val startAngle: Double,
+    val bar: List<String>,
+    val ends: List<String>,
+    // The icon of a shortcut in the wheel, by its key. A shortcut on the rail may use rail.icons instead.
+    val icons: Map<String, String>,
 )
 
 // The look a widget starts with. Each line is a kind under launcher.rules, by name.
@@ -297,6 +321,8 @@ data class Shortcut(
     val preset: String = "",
     val mode: String = "",
     val screen: String = "",
+    // For app_category: the kind of app, an Android category such as android.intent.category.APP_BROWSER.
+    val category: String = "",
 )
 
 /** The top of the rail: the buttons in order, the icon of a shortcut that stands there, and the menus. */
