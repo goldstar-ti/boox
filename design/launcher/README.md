@@ -485,6 +485,37 @@ The eight D boards are preset dashboards, full screen (`chrome: none`) and laid 
 - The control wheel's buttons are set in `config.yaml` under `launcher.dashboard.wheel`: `ring` (clockwise from `start_angle`), `bar` (the diagonal) and `ends` (the two larger buttons). A slot is a screen, a rail menu, a shortcut, one of back, next, page, new or chrome, or empty. A dashboard with a wheel has no corner arrow; the wheel's Chrome button shows the header and rail. A menu opened from the wheel stands beside the button.
 - The μx widgets read lists by key (`launcher.dashboard.lists`) and the check-ins from the `checkins` routes of `mux.local.yaml`. With no data a widget says so in words from `text.yaml`; it never shows sample content.
 
+### Background patterns (22 Dec 2026)
+
+The owner asked for μx's background patterns in the launcher, the simple kinds only. μx draws faint SVG patterns with the GeoPattern library, chosen per canvas and per widget (a "backdrop": kind, colour, strength).
+
+Where they go, all off until the owner picks one:
+
+- A dashboard's background: the Dashboard panel of the dashboard editor. It shows between the widgets only; each widget stands on paper, so no background runs under words.
+- A widget's backdrop and its header: the Pattern tab of the widget panel, with "Pattern on: Widget or Header". A pattern on the black strip takes a lighter default colour (`colour_on_ink`), since a dark one would not show on the ink.
+- Each choice is the kind (a grid of small framed previews, paged if they do not fit), the colour (every swatch of the colour system), the strength and the spacing (cells from one sign or line to the next), and for lines the direction. It is stored with the dashboard (`background`) or with the widget's look (`style.backdrop`, `style.headerPattern`) in `dashboards.json`.
+
+The kinds. Eight are GeoPattern's (`lib/pattern.js` of GeoPattern 1.2.3, MIT licence, copyright 2014 Jason Long and Brandon Mills, https://github.com/btmills/geopattern); the shapes, their proportions and their lattice are ported from its code. Lines and dots are the launcher's own. Left out as too busy: plaid, tessellation, mosaic squares, nested squares, overlapping circles, overlapping rings, concentric circles and octagons.
+
+| Kind | GeoPattern function | Drawn as |
+|---|---|---|
+| Plus signs (`plusSigns`) | `geoPlusSigns` | GeoPattern's plus (arms a third of its width) on its lattice, at 0.4 of its size, filled |
+| Crosses (`xes`) | `geoXes` | The same plus turned an eighth, on GeoPattern's lattice, at 0.4 of its size, filled |
+| Sine waves (`sineWaves`) | `geoSineWaves` | GeoPattern's curve as a 2 px line, a period of 8 gaps |
+| Hexagons | `geoHexagons` | The edges of GeoPattern's honeycomb |
+| Triangles | `geoTriangles` | The edges of GeoPattern's rows of triangles |
+| Squares | `geoSquares` | The edges: a grid, on the cell grid at whole cells |
+| Diamonds | `geoDiamonds` | The edges: two sets of diagonal lines |
+| Chevrons | `geoChevrons` | The zigzag edges between rows of chevrons |
+| Lines | (the launcher's) | Parallel lines across, down, rising or falling |
+| Dots | (the launcher's) | A dot at every crossing of a square grid, as on dotted paper |
+
+Made for e-ink: GeoPattern gives each of its 36 shapes its own fill (light or dark) and opacity from a hash, a patchwork that on the panel would be a noise of greys under the words. Here every shape is one ink, the chosen swatch, at one strength. GeoPattern's tiled kinds fit edge to edge, so one fill would be a flat grey: they are drawn by their edges, which GeoPattern also strokes. Its plus signs and crosses overlap their neighbours, so they are drawn smaller to stand apart. Two levels of ink were considered and not used: alternating fills would put a checkerboard of greys under the words.
+
+How it is drawn: one repeat of the pattern is drawn once into a small picture of whole pixels, without anti-aliasing so the copies meet with no seam, and a `ShaderBrush` repeats it over the area at the chosen strength. Every line is `patterns.line_px` (2 px, the panel's least) wide. A pattern behind words (a widget's backdrop and its header) is never drawn stronger than `patterns.text_cap` (0.4), and the panel offers no step above it there.
+
+Settings are under `launcher.patterns` in `config.yaml`; words under `patterns` in `text.yaml`. The geometry is `pattern/Pattern.kt` (tested), the look `pattern/PatternLook.kt`, the drawing `ui/pattern/PatternDraw.kt`, the panels and where patterns are laid `ui/dashboard/DashboardPatterns.kt`.
+
 ### App groups
 
 Home lists apps in three groups: Boox (apps that ship with the tablet), Apps (installed by the owner) and System (settings, keyboards, launchers). A group is a title row with its name, a count and an arrow, followed by app rows. The title row opens the group in full. Landscape stacks the three groups in the apps column above the Device panel. Portrait puts Boox on the left and Apps over System on the right. Group rules, hand-picked members and rows per orientation are in `yaml/config.yaml` under `apps.groups`. App names on the boards are placeholders.

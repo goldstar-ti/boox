@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
  * One dashboard: its [id], the [name] shown in its title, whether it keeps the header and the
  * rail ([chrome] "full") or fills the screen alone ("none"), and its widgets in each orientation.
  * Portrait and landscape are laid out apart, since a widget that suits one rarely fits the other.
+ * [background] is the pattern between the widgets; none until the owner picks one.
  */
 @Serializable
 data class Dashboard(
@@ -21,6 +22,7 @@ data class Dashboard(
     val chrome: String = "full",
     val portrait: List<Placement> = emptyList(),
     val landscape: List<Placement> = emptyList(),
+    val background: PatternChoice = PatternChoice(),
 ) {
     fun placements(landscape: Boolean): List<Placement> = if (landscape) this.landscape else portrait
 
@@ -76,6 +78,8 @@ data class LineChoice(
  * - [emptyRows]: the line over each row with nothing in it.
  * - [inset]: cells between the border and the ends of the divider lines. 0 runs them to the border.
  * - [padding]: cells between the border and the words.
+ * - [backdrop]: the pattern behind the widget's content.
+ * - [headerPattern]: the pattern on the widget's header, a black strip or an open title.
  */
 @Serializable
 data class StyleChoice(
@@ -86,6 +90,24 @@ data class StyleChoice(
     val emptyRows: LineChoice = LineChoice(),
     val inset: Double? = null,
     val padding: Double? = null,
+    val backdrop: PatternChoice = PatternChoice(),
+    val headerPattern: PatternChoice = PatternChoice(),
+)
+
+/**
+ * A background pattern the owner chose. [kind] is one of config.yaml patterns.kinds, or empty
+ * for none. [colour] is a swatch name, or empty for the default. [strength] (0 to 1) and [scale]
+ * (cells from one sign or line to the next) are null for the default; [angle] is the direction
+ * of the lines kind, or empty for the default. Every field has a default, so a dashboards.json
+ * written before patterns existed still loads, and an unchanged pattern is not written out.
+ */
+@Serializable
+data class PatternChoice(
+    val kind: String = "",
+    val colour: String = "",
+    val strength: Double? = null,
+    val scale: Double? = null,
+    val angle: String = "",
 )
 
 /** Every dashboard the owner has, in the order the title's arrows step through them. */

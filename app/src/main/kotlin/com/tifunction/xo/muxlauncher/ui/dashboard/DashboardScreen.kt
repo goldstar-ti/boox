@@ -21,6 +21,7 @@ import com.tifunction.xo.muxlauncher.dashboard.boardPreset
 import com.tifunction.xo.muxlauncher.dashboard.drawable
 import com.tifunction.xo.muxlauncher.dashboard.freeId
 import com.tifunction.xo.muxlauncher.dashboard.homePlacements
+import com.tifunction.xo.muxlauncher.pattern.patternLook
 import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
@@ -141,6 +142,10 @@ fun DashboardBody(dashboard: Dashboard, area: ScreenArea, home: Boolean, preset:
     val placements = dashboard.placements(landscape).ifEmpty { preset(area) }
     val shown = drawable(placements, Area(area.columns, area.rows)) { minSize(settings, it) }
 
+    // The dashboard's background pattern, drawn first so everything lies over it.
+    val background = patternLook(dashboard.background, settings, env.cellPx, underText = false, onInk = false)
+    DashboardBackground(area, background)
+
     // Press and hold an empty cell to edit. Drawn first, so the widgets lie over it and keep their own taps.
     Box(
         Modifier
@@ -158,7 +163,7 @@ fun DashboardBody(dashboard: Dashboard, area: ScreenArea, home: Boolean, preset:
     val inverted = remember(env) { env.inverted() }
     for (p in shown) {
         key(p.id) {
-            val look = widgetLook(defaults, p.style, env.rules, env.cellPx)
+            val look = widgetLook(defaults, p.style, env.rules, env.cellPx, settings)
             val column = area.firstColumn + p.column - 1
             val row = area.firstRow + p.row - 1
             if (p.option("tone", "paper") == "ink") {
@@ -167,9 +172,13 @@ fun DashboardBody(dashboard: Dashboard, area: ScreenArea, home: Boolean, preset:
                 Box(Modifier.cell(column, row, p.width, p.height).background(env.colours.ink))
                 val inset = if (p.width - 2 >= minSize(settings, p.widget).width) 1 else 0
                 val spot = WidgetSpot(p, column + inset, row, p.width - 2 * inset, p.height, landscape, look)
-                CompositionLocalProvider(LocalLauncher provides inverted, LocalWidgetLook provides look) { DashboardWidget(spot) }
+                CompositionLocalProvider(LocalLauncher provides inverted, LocalWidgetLook provides look) {
+                    WidgetBackdrop(spot, overBackground = background != null)
+                    DashboardWidget(spot)
+                }
             } else {
                 val spot = WidgetSpot(p, column, row, p.width, p.height, landscape, look)
+                WidgetBackdrop(spot, overBackground = background != null)
                 CompositionLocalProvider(LocalWidgetLook provides look) { DashboardWidget(spot) }
             }
         }

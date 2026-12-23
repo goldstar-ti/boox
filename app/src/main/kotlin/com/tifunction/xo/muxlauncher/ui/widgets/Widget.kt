@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.pattern.patternBehind
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.ruleBox
 import com.tifunction.xo.muxlauncher.ui.ruleEdges
@@ -97,6 +98,7 @@ fun Widget(
                     .fillMaxWidth()
                     .height(rowHeight)
                     .background(env.colours.ink)
+                    .patternBehind(look.headerPattern)
                     .tap(onStrip)
                     .padding(horizontal = padding.coerceAtLeast(4.dp)),
                 verticalAlignment = Alignment.CenterVertically,
@@ -109,6 +111,7 @@ fun Widget(
                 Modifier
                     .fillMaxWidth()
                     .height(rowHeight)
+                    .patternBehind(look.headerPattern)
                     .then(look.headerRule?.let { Modifier.ruleBottom(it, ink) } ?: Modifier)
                     .tap(onStrip)
                     .padding(horizontal = padding.coerceAtLeast(4.dp)),
@@ -143,7 +146,9 @@ private fun WidgetRowView(row: WidgetRow, kind: RowKind, look: WidgetLook, lineO
     val line = look.dividers?.takeUnless { lineOff }
     Row(
         modifier
-            .background(paper)
+            // Only a row drawn in reverse fills itself: the others are on the screen's paper
+            // already, and leaving them clear lets a widget's background pattern show behind them.
+            .then(if (row.inverted) Modifier.background(paper) else Modifier)
             .then(line?.let { Modifier.ruleTop(it, env.colours.ink, look.insetPx) } ?: Modifier)
             .tap(row.onClick)
             .padding(horizontal = cellsDp(look.paddingCells)),

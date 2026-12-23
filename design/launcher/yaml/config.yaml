@@ -226,6 +226,35 @@ launcher:
       ends: ["apps_all", "new"]
       icons: { calendar_memo: "memo", files_app: "files", browser_app: "globe", calendar_app: "calendar", apps_all: "apps" }
 
+  # ------------------------------------------------------------------ patterns
+  # Background patterns: faint geometric patterns behind a dashboard (the Dashboard panel), and
+  # behind a widget or its header (the Pattern tab of the widget panel). All are off until the
+  # owner picks one. Eight kinds are GeoPattern's, the library μx uses, drawn in one ink at one
+  # strength for e-ink; lines and dots are the launcher's own. See "Background patterns" in the
+  # design README.
+  patterns:
+    # The kinds the panels offer, in this order. GeoPattern's names, as μx stores them.
+    # plusSigns | xes | sineWaves | hexagons | triangles | squares | diamonds | chevrons | lines | dots
+    kinds: ["plusSigns", "xes", "sineWaves", "hexagons", "triangles", "squares", "diamonds", "chevrons", "lines", "dots"]
+    colour: "storm_ash"            # a swatch: the pattern's colour on paper until the owner picks one
+    colour_on_ink: "silver_steel"  # a swatch: the colour on a widget's black strip, where a dark one would not show
+    # How strong the pattern is: the share of its colour laid over what is under it, 0 to 1.
+    strengths: [0.1, 0.2, 0.3, 0.4, 0.6, 0.8]
+    strength: 0.3
+    # The most a pattern behind words is drawn at (a widget and its header), so the words stay
+    # easy to read. The panel offers no step above it there. A dashboard's background has no
+    # words over it and may take every step.
+    text_cap: 0.4
+    # Cells from one sign or line to the next. 2 cells is 5 mm on the panel.
+    scales: [1, 2, 3, 4, 6]
+    scale: 2
+    # The direction of the lines kind.
+    angles: ["horizontal", "vertical", "rising", "falling"]
+    angle: "horizontal"
+    line_px: 2                     # device pixels: the width of every line. 2 is the least the panel shows well
+    dot_px: 6                      # device pixels: the width of a dot
+    preview_strength: 0.6          # the strength of the small previews in the panel, so each kind is clear
+
   # ------------------------------------------------------------------ status
   status:
     show: true                 # the header clock and battery as a pair
