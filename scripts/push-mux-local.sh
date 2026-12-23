@@ -9,23 +9,17 @@
 # a folder no other app can read. run-as works on debug builds, which is what
 # run-on-tablet.sh installs. The launcher reads the file when it starts.
 #
-# ADB and TABLET_SERIAL override the defaults, as in run-on-tablet.sh.
+# ADB and TABLET_SERIAL override the defaults in common.sh.
 
 set -euo pipefail
 
-ADB="${ADB:-/mnt/c/Users/$USER/AppData/Local/Android/Sdk/platform-tools/adb.exe}"
-TABLET_SERIAL="${TABLET_SERIAL:-653f09af}"
-APP_ID="com.tifunction.xo.muxlauncher"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 FILE="${1:-$ROOT/local/mux.local.yaml}"
-
-fail() { echo "Error: $*" >&2; exit 1; }
 
 [ -f "$FILE" ] || fail "no file at $FILE. Copy scripts/mux.local.example.yaml there and fill it in."
 grep -q '\[' "$FILE" && fail "$FILE still has a [placeholder] in it."
 python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" "$FILE" || fail "$FILE is not valid YAML."
-# shellcheck source=find-tablet.sh
-source "$ROOT/scripts/find-tablet.sh"
 find_tablet
 
 echo "Copying the file into the launcher's private folder"

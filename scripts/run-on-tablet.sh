@@ -11,21 +11,12 @@
 # and the Windows adb server stop each other. Installing does not change which app is
 # the Home app.
 #
-# Each of these can be set before the command to override the default:
-#   JAVA_HOME      a JDK 17
-#   ADB            the Windows adb.exe, as a WSL path
-#   TABLET_SERIAL  the tablet's serial, as "adb devices" lists it over USB. Wireless debugging works too
+# JAVA_HOME, ADB and TABLET_SERIAL override the defaults in common.sh.
 
 set -euo pipefail
 
-JAVA_HOME="${JAVA_HOME:-$HOME/tools/jdk-17.0.21.1+2}"
-ADB="${ADB:-/mnt/c/Users/$USER/AppData/Local/Android/Sdk/platform-tools/adb.exe}"
-TABLET_SERIAL="${TABLET_SERIAL:-653f09af}"
-APP_ID="com.tifunction.xo.muxlauncher"
-export JAVA_HOME
-
-# The repo root is the folder above this script, wherever it is run from.
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 APK="$ROOT/app/build/outputs/apk/debug/app-debug.apk"
 
 run_tests=true
@@ -36,14 +27,10 @@ for arg in "$@"; do
     esac
 done
 
-fail() { echo "Error: $*" >&2; exit 1; }
-
 [ -x "$JAVA_HOME/bin/java" ] || fail "no JDK at $JAVA_HOME. Set JAVA_HOME to a JDK 17."
 [ -f "$ADB" ] || fail "no adb.exe at $ADB. Set ADB to the Windows adb.exe."
 
 echo "Checking the tablet is connected"
-# shellcheck source=find-tablet.sh
-source "$ROOT/scripts/find-tablet.sh"
 find_tablet
 
 tasks=(:app:assembleDebug)
@@ -81,7 +68,7 @@ echo "Opening the launcher"
 sleep 3
 if ! "$ADB" -s "$TABLET_SERIAL" shell pidof "$APP_ID" >/dev/null 2>&1; then
     echo "Error: the launcher stopped after opening. The crash log says:" >&2
-    "$ADB" -s "$TABLET_SERIAL" logcat -d -b crash | tr -d '\r' | grep -E "Exception|Error|Caused by" | head -10 >&2
+    last_crash | head -30 >&2
     exit 1
 fi
 

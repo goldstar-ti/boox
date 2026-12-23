@@ -74,7 +74,7 @@ The owner asked for dashboards they build on the tablet from widgets, for the co
 - Android project with one Compose Home activity, package `com.tifunction.xo.muxlauncher` (PR #5).
 - All four YAML files load into typed classes, strictly, with tests that read the shipped files (PRs #7 and #8). The tests run again whenever a YAML file changes.
 - `scripts/run-on-tablet.sh` tests, builds, installs and opens the app, and prints the crash if it stops (PR #12). It finds the tablet over USB or wireless debugging, says plainly when the install does not finish, and asks "Cloudflare tunnel disabled?" when the tablet is missing.
-- `Makefile` with `help`, `push` and `push-mux-local`.
+- `Makefile` with `help`, `test`, `build`, `push`, `push-quick`, `logs`, `push-mux-local`, `grant-secure-settings` and `revoke-secure-settings`. The scripts share `scripts/common.sh` (JDK, adb path, tablet serial, app id, reading the crash log).
 - 104 unit tests passed at the colour commit (`548b9e1`).
 
 ### Grid and type (steps 4 and 5, 15 Dec, PR #9)
