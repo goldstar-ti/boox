@@ -243,6 +243,15 @@ Screens as built, decided by the owner on 16 Dec 2026:
 - Live pane (concept B). The launcher hosts the Mux web app in a web view beside the native pane.
 - Mux as home (concept C). The launcher is a thin shell around the Mux Home canvas and injects device widgets.
 
+### The launcher API, the device token and the outbox (23 Dec 2026)
+
+Step one of μx parity (`docs/superpowers/specs/2026-12-23-mux-parity-design.md`). It replaces three things described above, once `mux.local.yaml` has an `api` block; without one the launcher works as before.
+
+- **One request for a sync.** The snapshot brings the day, the coming days and every list named under `api.views` and `api.dated`, all from the same moment. A list not named there is still fetched from its path under `lists`. Waiting is one, because the snapshot does not say since when an item has waited. The launcher asks which version of the API is there once each time it starts, and keeps the saved copy when it is not version 1.
+- **A device token.** `token` is sent with the API's routes and with no others, since Mux takes it nowhere else. If Mux turns the token down, or there is none, the session cookie is used. New task, Waiting and the check-ins still need the session.
+- **The outbox.** A tick, a tick undone and an Inbox line go into a file on the tablet first (`mux/MuxOutbox.kt`), and every sync starts by sending what is in it, oldest first. With no network the row shows the tick with "Not sent yet" beside it, and the tick goes with the next sync. Undoing a tick that was never sent takes it out again. A change Mux refuses is dropped and the title line says so. A new task is not queued: it needs a connection.
+- **A known limit.** If Mux takes an Inbox line and its answer is lost on the way back, the line is sent again and the Inbox has it twice. A request number that Mux remembers would end that; it is asked for in the next step.
+
 ## Parked
 
 - Bringing the GLM app into the launcher in some form. Noted, with no design yet.

@@ -16,6 +16,10 @@ url: "https://[YOUR MUX HOST]/[BASE PATH]"
 access_client_id: ""
 access_client_secret: ""
 
+# A device token, made on Mux's Devices page and shown there once. It is sent with the
+# routes under api and nothing else. Empty: those routes use the session cookie.
+token: ""
+
 # The sign-in form. The launcher posts it once per tap on Sign in and keeps only the
 # session cookie it gets back, never the password.
 sign_in:
@@ -25,11 +29,28 @@ sign_in:
   extra_fields: {}             # fields sent as they are, such as the kind of device
   cookie: "[SESSION COOKIE NAME]"
 
+# Mux's launcher API, version 1. snapshot answers with the day, the coming days and every
+# list named here in one request: views are Mux's saved lists, dated the lists Mux works
+# out from dates, size the most rows of each. act ticks an item done or undoes it: {id} is
+# the item's number and {action} is done or reopen. capture adds a line to the Inbox.
+# Leave the whole block out and the launcher uses lists, actions and today below.
+# Leave waiting out of views for now: the snapshot does not say since when an item has
+# waited, which the Waiting widget shows, so it is better fetched from its path in lists.
+api:
+  about: "/[API PATH]/about.json"
+  snapshot: "/[API PATH]/snapshot.json"
+  act: "/[API PATH]/items/{id}/{action}"
+  capture: "/[API PATH]/capture"
+  views: ["tasks", "projects", "duties", "someday"]
+  dated: ["overdue", "due_today", "picked", "week", "unscheduled", "tomorrow"]
+  size: 200
+
 # Each list the launcher shows, by key, and the path and query that fetch it.
 # {today} and {tomorrow} are replaced by the date, as 2026-12-16.
 # Keys the screens read: tasks, waiting, projects, duties, someday, overdue,
 # due_today, picked, week, unscheduled, tomorrow, and important_dates for the dashboards'
 # Important dates widget (config.yaml dashboard.lists). A key left out shows as not set up.
+# A list the snapshot brings (api above) is not fetched from its path here.
 lists:
   tasks: "/[PATH TO THE TASKS LIST]"
 

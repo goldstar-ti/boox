@@ -25,6 +25,12 @@ sealed interface MuxAnswer {
     }
 }
 
+/** What shows Mux who is asking: the session cookie, or a device token, which Mux takes on its API routes only. */
+sealed interface MuxKey {
+    data class Cookie(val value: String) : MuxKey
+    data class Token(val value: String) : MuxKey
+}
+
 /**
  * Plain requests to Mux with the platform's HttpURLConnection: the launcher makes a few GETs
  * and one sign-in POST, which needs no HTTP library. Every call blocks, so it is made off
@@ -32,15 +38,15 @@ sealed interface MuxAnswer {
  */
 class MuxClient(private val local: MuxLocal) {
 
-    /** GET [path] with the access headers and the session [cookie]. */
-    fun get(path: String, cookie: String?): MuxAnswer = request(path, cookie) { }
+    /** GET [path] with the access headers and [key]. */
+    fun get(path: String, key: MuxKey): MuxAnswer = request(path, key) { }
 
-    /** POST [fields] as a JSON object of strings to [path], with the session [cookie]. */
-    fun postJson(path: String, cookie: String, fields: Map<String, String>): MuxAnswer {
+    /** POST [fields] as a JSON object of strings to [path], with [key]. */
+    fun postJson(path: String, key: MuxKey, fields: Map<String, String>): MuxAnswer {
         val body = JsonObject(
             fields.mapValues { (_, value) -> JsonPrimitive(value) },
         ).toString()
-        return request(path, cookie) { connection ->
+        return request(path, key) { connection ->
             connection.requestMethod = "POST"
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json")
@@ -56,7 +62,7 @@ class MuxClient(private val local: MuxLocal) {
         val form = local.signIn
         val fields = mapOf(form.userField to user, form.passwordField to password) + form.extraFields
         val body = fields.entries.joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" }
-        val answer = request(form.path, cookie = null) { connection ->
+        val answer = request(form.path, key = null) { connection ->
             connection.requestMethod = "POST"
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
@@ -71,7 +77,7 @@ class MuxClient(private val local: MuxLocal) {
         }
     }
 
-    private fun request(path: String, cookie: String?, prepare: (HttpURLConnection) -> Unit): MuxAnswer {
+    private fun request(path: String, key: MuxKey?, prepare: (HttpURLConnection) -> Unit): MuxAnswer {
         val connection = try {
             URL(local.url + path).openConnection() as HttpURLConnection
         } catch (e: IOException) {
@@ -88,7 +94,11 @@ class MuxClient(private val local: MuxLocal) {
             }
             // Asking for JSON makes Mux answer 401, not a redirect to its sign-in page, without a cookie.
             connection.setRequestProperty("Accept", "application/json")
-            if (cookie != null) connection.setRequestProperty("Cookie", "${local.signIn.cookie}=$cookie")
+            when (key) {
+                is MuxKey.Cookie -> connection.setRequestProperty("Cookie", "${local.signIn.cookie}=${key.value}")
+                is MuxKey.Token -> connection.setRequestProperty("Authorization", "Bearer ${key.value}")
+                null -> {}
+            }
             prepare(connection)
 
             val code = connection.responseCode

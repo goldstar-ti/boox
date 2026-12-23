@@ -35,6 +35,9 @@ fun newTaskFields(title: String, due: LocalDate?, pick: Boolean, today: LocalDat
 sealed interface AddResult {
     data object Added : AddResult
     data class Refused(val detail: String) : AddResult
+
+    /** An Inbox line kept on the tablet, to be sent when Mux can be reached. */
+    data object Queued : AddResult
     data object Offline : AddResult
     data object SignedOut : AddResult
 }

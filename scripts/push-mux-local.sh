@@ -18,7 +18,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 FILE="${1:-$ROOT/local/mux.local.yaml}"
 
 [ -f "$FILE" ] || fail "no file at $FILE. Copy scripts/mux.local.example.yaml there and fill it in."
-grep -q '\[' "$FILE" && fail "$FILE still has a [placeholder] in it."
+# A placeholder is a word in capitals in square brackets; a list of names in brackets is not one.
+grep -q '\[[A-Z]' "$FILE" && fail "$FILE still has a [placeholder] in it."
 python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" "$FILE" || fail "$FILE is not valid YAML."
 find_tablet
 

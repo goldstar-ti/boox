@@ -20,9 +20,23 @@ From the afternoon chat of 17 Dec.
 - **Where the rail starts, asked for by the owner at about 17:00.** The owner could not choose between two mock-ups of the top right of Home, so it is a setting: `launcher.rail.start` in `config.yaml`. `strips` (the default) keeps the rail's first button level with the widgets' black strips and runs the view title on to the screen's right edge, so "Synced 12:03. Saved copy." ends flush with the rail and the header. `title` starts the rail one row higher, its top level with the title's text, and the title ends before the rail. Only a title on the screen's first row moves: Canvas on Home, Tasks, Plan on Today, This week on Diary, the apps screen and the right column of search (`ScreenArea.titleLastColumn` and `railFirstRow` in `ui/screen/LauncherFrame.kt`; `settings/RailCheck.kt` refuses any other value). Built and installed at 17:06 with `strips`, and checked by Claude in portrait screenshots of Home with each value. With `title` the button's top is about 8 device pixels under the top of the capitals, because the rail starts on a whole cell. Not checked: landscape. To switch, change the value and run `make push`.
 - **Rail changes, asked for by the owner at 15:05.** Built and installed at 15:17 (`65dc45f`; see "Rail and paging" under Done). Not built: the EinkWise panel's own choices (HD, Speed, Smooth, the colour modes, high contrast), and a screen that lists an app's openable activities; a shortcut to one is added by hand in `config.yaml`.
 - **App list entry, 17 Dec.** The manifest declared only the Home category, so the app was missing from the Boox app list and from Settings > Apps. A second intent filter with the LAUNCHER category now lists it as "muxlauncher", and the owner can pin a shortcut to the Boox home screen. Built and installed; the owner has not yet pinned it.
-- **A launcher API in Mux.** The owner decided at 14:58 that the launcher stays Mux's native client on the tablet, rather than a separate Mux app, and asked for a read and write API in Mux. It is written on a branch in Mux's own repository: one snapshot read (the day, the coming days, counts, picks and every list), done, reopen, pick and unpick for an item, and capture to the Inbox. It is not deployed and has never run, because Claude was not allowed to restart Mux. The launcher still reads the old routes. Claude wrote a prompt for a session in the Mux repository that reviews, deploys and tests it. There is no device token: sign-in stays the form and the session cookie.
+- **A launcher API in Mux.** The owner decided at 14:58 that the launcher stays Mux's native client on the tablet, rather than a separate Mux app, and asked for a read and write API in Mux. It is written on a branch in Mux's own repository: one snapshot read (the day, the coming days, counts, picks and every list), done, reopen, pick and unpick for an item, and capture to the Inbox. It has been live since 17 Dec, and Mux has had device tokens for it since 21 Dec. The launcher can use both from 23 Dec (see "μx parity").
 - **The Boox calendar memo.** It lives in the Boox calendar app, not in Notes, as one record a day. The rail's Memo button opens that app. The launcher can read the records through that app's provider, which needs no permission. Whether the strokes can be read or written is not known yet. If they can, the memo could be the one home for the diary.
 - **A Claude page.** The rail has Claude and Duet menus. A full page could also send them a diary page, a notebook or text, host their widgets and list their notifications. Neither app lets another app read its chats. Not built.
+
+## μx parity (23 Dec 2026, branch mux-parity)
+
+The design is `docs/superpowers/specs/2026-12-23-mux-parity-design.md`. Milestone 0, the base, by its own step numbers:
+
+- **0. A way past the access gateway without the VPN app: not started, waiting on the owner.** It needs a Cloudflare API token that may read and edit Access applications, policies and service tokens. The one tried on 23 Dec is for DNS only. Nothing was changed at Cloudflare.
+- **1. Device token, 2. the snapshot, 3. ticks and the Inbox line through the API, 4. the outbox: built, checked by unit tests only.** `mux/MuxSnapshot.kt`, `mux/MuxOutbox.kt`, `mux/MuxStore.kt`; "The launcher API, the device token and the outbox" in the design README says how they work. Never run on the tablet or against the real server. Pick and unpick are not sent yet, because no screen has a control for them.
+- **5. The μx web page screen and 6. the module list: not started.** Step 5 depends on what step 0 finds.
+
+To turn it on: `make push`, then `make push-mux-local`, in that order, since an older launcher refuses the new keys. `local/mux.local.yaml` has the `api` block; its `token` is empty, so the session cookie is used until the owner makes a token on μx's Devices page and puts it there.
+
+To try on the tablet, with a throwaway task: a sync shows every list as before; tick with Wi-Fi off, see "Not sent yet", turn Wi-Fi on, reopen the launcher and see the tick in μx; the same with an Inbox line; tick and untick with Wi-Fi off and see nothing sent.
+
+To ask of Mux in the next step: `waiting_since` in the snapshot's items, a route to make a task, and a request number on the Inbox line so one sent twice is kept once.
 
 ## Indicators (23 Dec 2026, branch indicators)
 
@@ -172,7 +186,7 @@ In a suggested order. The owner decides.
 2. **The calendar memo and the Claude page** (see "In progress").
 3. **Make the launcher the Home app**, then test a reboot and the Home button on the Boox taskbar. Other Boox launchers warn that a firmware update can reset the choice.
 4. **The tablet pass of the 16 Dec work, in both orientations** (checks under "Your to-dos").
-5. **Mux API**: deploy and test it in Mux, then switch the launcher to the snapshot, the item actions and capture. That unblocks a capture field and the Inbox widgets.
+5. **μx parity**: finish milestone 0 (see "μx parity"), then the modules one at a time.
 6. **Fix the problems found in review:**
    - The header says "No events today" beside a Day widget full of events: it means none left today. Show tomorrow's first event instead.
    - Tiles and the Diary say "1 pages": `pages_count` and the `meta_*` strings in `text.yaml` need a singular form.
@@ -303,14 +317,15 @@ From the review of the owner's screenshots on 16 Dec, the colour review, the loo
 
 ### Mux, accounts and files
 
-- Run the deploy prompt from the 17 Dec chat in a session in the Mux repository, so the launcher API is merged, deployed and tested. Then the launcher can switch to it.
+- Make a Cloudflare API token that may edit Access applications, policies and service tokens, for step 0 of μx parity.
+- Make a device token on μx's Devices page and put it in `local/mux.local.yaml` as `token`.
 - Optional: a Cloudflare Access service token in `local/mux.local.yaml`, so the tablet reaches μx with the VPN off. Then `make push-mux-local`.
 - Confirm the Boox screen size in the browser for Mux (a Mux-side record).
 - Copy any level entries typed on New notebook into `taxonomy.yaml` to keep them.
 
 ### Pull requests
 
-- Three are open against `main`: #13, #14 and #15. #14 carries #13's crash fix and #15 carries #14, so merging #15 covers all three. Then close #13 and #14.
+- #13 to #22 were merged into `main` on 23 Dec 2026. `mux-parity` is the open one.
 
 ### On the PC
 
