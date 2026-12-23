@@ -59,6 +59,7 @@ object SettingsParser {
         checkDashboard(settings.launcher.dashboard, settings.launcher.controls)
         checkPatterns(settings)
         checkRail(settings)
+        checkIndicators(settings)
         checkLogoEditor(settings)
         return settings
     }

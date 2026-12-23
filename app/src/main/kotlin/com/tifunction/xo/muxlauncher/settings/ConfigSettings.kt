@@ -41,6 +41,28 @@ data class LauncherConfig(
     val rail: RailMenus,
     val logoEditor: LogoEditorConfig,
     val controls: ControlsConfig,
+    val indicators: IndicatorsConfig,
+)
+
+// The indicators (23 Dec 2026). What each key means is written beside it in config.yaml.
+@Serializable
+data class IndicatorsConfig(
+    // What a tap on an indicator runs: a rail menu or a shortcut, by key. Indicators not listed do nothing.
+    val taps: Map<String, String>,
+    // The dBm at which Wi-Fi signal levels 1 to 4 begin.
+    val signalDbm: List<Int>,
+)
+
+/** The Indicators widget's starting run, by indicator key. */
+@Serializable
+data class DashboardIndicatorsConfig(
+    val start: List<String>,
+    // Cells an item takes in a run drawn as icons, across (width) and down (rows).
+    val iconCells: Int,
+    val iconRows: Int,
+    // Cells an item takes when drawn with words: at least this wide across, this many rows down.
+    val wordsCells: Int,
+    val wordsRows: Int,
 )
 
 // The logo editor (22 Dec 2026). What each key means is written beside it in config.yaml.
@@ -97,6 +119,7 @@ data class DashboardConfig(
     val timerMinutes: Int,
     // What each status button runs (wifi, bluetooth, light): a rail menu or a shortcut, by key.
     val statusButtons: Map<String, String>,
+    val indicators: DashboardIndicatorsConfig,
     val wheel: WheelConfig,
 )
 
@@ -327,7 +350,6 @@ data class HeaderConfig(
     val batterySecond: String,
     // The search field's width as a share of the screen's width.
     val searchWidth: Double,
-    val bluetoothDevices: Boolean,
 )
 
 @Serializable

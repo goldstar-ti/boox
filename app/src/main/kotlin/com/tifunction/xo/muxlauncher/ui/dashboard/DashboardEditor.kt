@@ -51,6 +51,8 @@ import com.tifunction.xo.muxlauncher.dashboard.freeId
 import com.tifunction.xo.muxlauncher.dashboard.moved
 import com.tifunction.xo.muxlauncher.dashboard.resized
 import com.tifunction.xo.muxlauncher.settings.TextCatalogue
+import com.tifunction.xo.muxlauncher.status.IndicatorGroup
+import com.tifunction.xo.muxlauncher.status.Indicators
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
@@ -295,7 +297,7 @@ fun DashboardEditor(
             .padding(horizontal = cellsDp(0.5)),
     ) {
         when (panel) {
-            "add" -> AddPanel(text, onAdd = { kind ->
+            "add" -> AddPanel(text, widthCells = place.width - 1.0, heightCells = place.height - 2.0, onAdd = { kind ->
                 val (w, h) = newSize(env.settings, kind)
                 val min = minSize(env.settings, kind)
                 // The new size if there is room for it, otherwise the smallest.
@@ -482,13 +484,46 @@ internal fun PanelTitle(words: String) {
     }
 }
 
-/** Every kind of widget, one a row. A tap adds one in the first place it fits. */
+/**
+ * Every kind of widget, in as many columns as the panel's width takes and a page at a time, since
+ * nothing scrolls: with every kind listed one a row, the list ran past the panel's foot and the
+ * kinds added last (the indicators, the header) could not be reached. A tap adds one in the first
+ * place it fits.
+ */
 @Composable
-private fun AddPanel(text: TextCatalogue, onAdd: (String) -> Unit) {
-    for (kind in widgetKinds) {
-        PanelButton(text.get("dashboard_widgets", kind), onClick = { onAdd(kind) })
+private fun AddPanel(text: TextCatalogue, widthCells: Double, heightCells: Double, onAdd: (String) -> Unit) {
+    val rowCells = LocalLauncher.current.settings.launcher.dashboard.panel.row + PANEL_BUTTON_GAP
+    val layout = addPanelLayout(widgetKinds.size, widthCells, heightCells, rowCells)
+    var page by remember { mutableStateOf(0) }
+    val shown = page.coerceIn(0, layout.pages - 1)
+    val onPage = widgetKinds.drop(shown * layout.perPage).take(layout.perPage)
+    // Down the first column, then down the next, so the list reads in the order widgetKinds gives it.
+    val down = (onPage.size + layout.columns - 1) / layout.columns
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(cellsDp(0.5))) {
+            for (column in onPage.chunked(maxOf(1, down))) {
+                Column(Modifier.weight(1f)) {
+                    for (kind in column) PanelButton(text.get("dashboard_widgets", kind), onClick = { onAdd(kind) })
+                }
+            }
+            repeat(layout.columns - onPage.chunked(maxOf(1, down)).size) { Spacer(Modifier.weight(1f)) }
+        }
+        // The pager at the foot, so it stays in one place from page to page.
+        Spacer(Modifier.weight(1f))
+        if (layout.pages > 1) {
+            Row(Modifier.fillMaxWidth().height(panelRow()), verticalAlignment = Alignment.CenterVertically) {
+                TabButton(text.get("dashboard", "add_previous"), selected = false, onClick = { page = (shown - 1 + layout.pages) % layout.pages }, modifier = Modifier.weight(1f).fillMaxHeight())
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    LText(text.get("dashboard", "add_page", mapOf("page" to "${shown + 1}", "pages" to "${layout.pages}")), role = "label")
+                }
+                TabButton(text.get("dashboard", "add_next"), selected = false, onClick = { page = (shown + 1) % layout.pages }, modifier = Modifier.weight(1f).fillMaxHeight())
+            }
+        }
     }
 }
+
+/** The gap under each of the panel's buttons, in cells (PanelButton's spacer). */
+private const val PANEL_BUTTON_GAP = 0.25
 
 /** The height of a row of buttons in the panel (dashboard.panel.row). */
 @Composable
@@ -498,7 +533,7 @@ internal fun panelRow(): Dp = cellsDp(LocalLauncher.current.settings.launcher.da
 @Composable
 private fun PanelButton(label: String, onClick: () -> Unit) {
     TabButton(label = label, selected = false, onClick = onClick, modifier = Modifier.fillMaxWidth().height(panelRow()))
-    Spacer(Modifier.height(cellsDp(0.25)))
+    Spacer(Modifier.height(cellsDp(PANEL_BUTTON_GAP)))
 }
 
 /** What text.yaml dashboard_help says [key] does, or "" when it says nothing or the explanations are off. */
@@ -615,87 +650,103 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
     }
     Spacer(Modifier.height(cellsDp(dashboard.panel.gap)))
 
-    when (tab) {
-        "place" -> {
-            SettingGroup(text.get("dashboard", "move"), helpFor("move")) {
-                ArrowPad { dc, dr -> onChange(moved(p, dc, dr, others, grid)) }
-            }
-            val (newWidth, newHeight) = newSize(env.settings, p.widget)
-            SettingGroup(text.get("dashboard", "width_name"), helpFor("width")) {
-                SliderControl(
-                    value = p.width.toDouble(),
-                    default = newWidth.toDouble(),
-                    config = SliderConfig(min.width.toDouble(), maxOf(min.width, grid.columns - p.column + 1).toDouble(), 1.0, 1.0),
-                    onChange = { onChange(resized(p, it.roundToInt(), p.height, min, others, grid)) },
-                    rowHeight = panelRow(),
-                    unit = text.get("controls", "cells"),
-                )
-            }
-            SettingGroup(text.get("dashboard", "height_name"), helpFor("height")) {
-                SliderControl(
-                    value = p.height.toDouble(),
-                    default = newHeight.toDouble(),
-                    config = SliderConfig(min.height.toDouble(), maxOf(min.height, grid.rows - p.row + 1).toDouble(), 1.0, 1.0),
-                    onChange = { onChange(resized(p, p.width, it.roundToInt(), min, others, grid)) },
-                    rowHeight = panelRow(),
-                    unit = text.get("controls", "cells"),
-                )
-            }
-            PanelButton(text.get("dashboard", "remove"), onClick = onRemove)
-        }
-        "header" -> {
-            ChoiceRow(
-                text.get("dashboard", "header"),
-                listOf("strip", "open", "none").map { it to text.get("dashboard", "header_$it") },
-                look.header,
-                helpFor("header"),
-            ) { restyle(style.copy(header = it)) }
-            TextRow(text.get("dashboard", "title"), p.title, text.get("dashboard_widgets", p.widget), helpFor("title")) { onChange(p.copy(title = it)) }
-            if (look.header == "open") LineRows(text.get("dashboard", "header_rule"), helpFor("header_rule"), style.headerRule, look.headerRule) { restyle(style.copy(headerRule = it)) }
-        }
-        "lines" -> {
-            LineRows(text.get("dashboard", "border"), helpFor("border"), style.border, look.border) { restyle(style.copy(border = it)) }
-            // Only a widget made of rows has row lines, empty rows and a margin to set.
-            if (p.widget in rowKinds) {
-                LineRows(text.get("dashboard", "dividers"), helpFor("dividers"), style.dividers, look.dividers) { restyle(style.copy(dividers = it)) }
-                LineRows(text.get("dashboard", "empty_rows"), helpFor("empty_rows"), style.emptyRows, look.emptyRows) { restyle(style.copy(emptyRows = it)) }
-                ChoiceRow(
-                    text.get("dashboard", "inset"),
-                    dashboard.insets.map { cellsWords(it) to cellsWords(it) },
-                    cellsWords(style.inset ?: defaults.inset),
-                    helpFor("inset"),
-                ) { picked -> restyle(style.copy(inset = dashboard.insets.first { cellsWords(it) == picked })) }
-            }
-            if (p.widget !in unpaddedKinds) {
-                SettingGroup(text.get("dashboard", "padding"), helpFor("padding")) {
+    // The pattern tab pages its own kinds; every other tab is paged by PagedRows when it is too tall.
+    if (tab == "pattern") {
+        WidgetPatternTab(p, look, onChange)
+        return
+    }
+    PagedRows(key = "${p.id}/$tab", modifier = Modifier.fillMaxSize()) {
+        when (tab) {
+            "place" -> {
+                SettingGroup(text.get("dashboard", "move"), helpFor("move")) {
+                    ArrowPad { dc, dr -> onChange(moved(p, dc, dr, others, grid)) }
+                }
+                val (newWidth, newHeight) = newSize(env.settings, p.widget)
+                SettingGroup(text.get("dashboard", "width_name"), helpFor("width")) {
                     SliderControl(
-                        value = style.padding ?: defaults.padding,
-                        default = defaults.padding,
-                        config = env.settings.launcher.controls.padding,
-                        onChange = { restyle(style.copy(padding = it)) },
+                        value = p.width.toDouble(),
+                        default = newWidth.toDouble(),
+                        config = SliderConfig(min.width.toDouble(), maxOf(min.width, grid.columns - p.column + 1).toDouble(), 1.0, 1.0),
+                        onChange = { onChange(resized(p, it.roundToInt(), p.height, min, others, grid)) },
                         rowHeight = panelRow(),
                         unit = text.get("controls", "cells"),
                     )
                 }
+                SettingGroup(text.get("dashboard", "height_name"), helpFor("height")) {
+                    SliderControl(
+                        value = p.height.toDouble(),
+                        default = newHeight.toDouble(),
+                        config = SliderConfig(min.height.toDouble(), maxOf(min.height, grid.rows - p.row + 1).toDouble(), 1.0, 1.0),
+                        onChange = { onChange(resized(p, p.width, it.roundToInt(), min, others, grid)) },
+                        rowHeight = panelRow(),
+                        unit = text.get("controls", "cells"),
+                    )
+                }
+                PanelButton(text.get("dashboard", "remove"), onClick = onRemove)
             }
-            PanelButton(text.get("dashboard", "look_reset")) { restyle(StyleChoice()) }
-        }
-        "options" -> {
-            for (option in widgetOptions(p.widget, muxListKeys(), env.settings.launcher.dashboard.lists)) {
+            "header" -> {
                 ChoiceRow(
-                    text.get("dashboard_options", option.key),
-                    option.values.map { it to optionWords(text, option.key, it) },
-                    p.option(option.key, option.values.first()),
-                    helpFor("option_${option.key}"),
-                ) { onChange(p.copy(options = p.options + (option.key to it))) }
+                    text.get("dashboard", "header"),
+                    listOf("strip", "open", "none").map { it to text.get("dashboard", "header_$it") },
+                    look.header,
+                    helpFor("header"),
+                ) { restyle(style.copy(header = it)) }
+                TextRow(text.get("dashboard", "title"), p.title, text.get("dashboard_widgets", p.widget), helpFor("title")) { onChange(p.copy(title = it)) }
+                if (look.header == "open") LineRows(text.get("dashboard", "header_rule"), helpFor("header_rule"), style.headerRule, look.headerRule) { restyle(style.copy(headerRule = it)) }
             }
-            if (p.widget == "date" && p.option("form", "header") == "lines") DateLineRows(p, onChange)
+            "lines" -> {
+                LineRows(text.get("dashboard", "border"), helpFor("border"), style.border, look.border) { restyle(style.copy(border = it)) }
+                // Only a widget made of rows has row lines, empty rows and a margin to set.
+                if (p.widget in rowKinds) {
+                    LineRows(text.get("dashboard", "dividers"), helpFor("dividers"), style.dividers, look.dividers) { restyle(style.copy(dividers = it)) }
+                    LineRows(text.get("dashboard", "empty_rows"), helpFor("empty_rows"), style.emptyRows, look.emptyRows) { restyle(style.copy(emptyRows = it)) }
+                    ChoiceRow(
+                        text.get("dashboard", "inset"),
+                        dashboard.insets.map { cellsWords(it) to cellsWords(it) },
+                        cellsWords(style.inset ?: defaults.inset),
+                        helpFor("inset"),
+                    ) { picked -> restyle(style.copy(inset = dashboard.insets.first { cellsWords(it) == picked })) }
+                }
+                if (p.widget !in unpaddedKinds) {
+                    SettingGroup(text.get("dashboard", "padding"), helpFor("padding")) {
+                        SliderControl(
+                            value = style.padding ?: defaults.padding,
+                            default = defaults.padding,
+                            config = env.settings.launcher.controls.padding,
+                            onChange = { restyle(style.copy(padding = it)) },
+                            rowHeight = panelRow(),
+                            unit = text.get("controls", "cells"),
+                        )
+                    }
+                }
+                PanelButton(text.get("dashboard", "look_reset")) { restyle(StyleChoice()) }
+            }
+            "options" -> {
+                for (option in widgetOptions(p.widget, muxListKeys(), env.settings.launcher.dashboard.lists)) {
+                    // A help written for this kind of widget comes first; the option's own help is the fallback.
+                    val help = helpFor("option_${option.key}_${p.widget}").ifEmpty { helpFor("option_${option.key}") }
+                    val chosen = p.options[option.key] ?: optionStart(env.settings, p, option.key) ?: option.values.first()
+                    fun pick(value: String) = onChange(p.copy(options = p.options + (option.key to value)))
+                    if (p.widget == "indicator" && option.key == "item") {
+                        IndicatorPicker(chosen, help, ::pick)
+                    } else {
+                        ChoiceRow(
+                            text.get("dashboard_options", option.key),
+                            option.values.map { it to optionWords(text, p.widget, option.key, it) },
+                            chosen,
+                            help,
+                            ::pick,
+                        )
+                    }
+                }
+                if (p.widget == "date" && p.option("form", "header") == "lines") DateLineRows(p, onChange)
+                if (p.widget == "indicators") IndicatorRows(p, onChange)
+            }
+            "colour" -> {
+                ColourRows(text.get("dashboard", "fill"), helpFor("fill"), style.fill, text.get("dashboard", "colour_none")) { restyle(style.copy(fill = it)) }
+                ColourRows(text.get("dashboard", "border_colour"), helpFor("border_colour"), style.borderColour, text.get("dashboard", "colour_default")) { restyle(style.copy(borderColour = it)) }
+            }
         }
-        "colour" -> {
-            ColourRows(text.get("dashboard", "fill"), helpFor("fill"), style.fill, text.get("dashboard", "colour_none")) { restyle(style.copy(fill = it)) }
-            ColourRows(text.get("dashboard", "border_colour"), helpFor("border_colour"), style.borderColour, text.get("dashboard", "colour_default")) { restyle(style.copy(borderColour = it)) }
-        }
-        "pattern" -> WidgetPatternTab(p, look, onChange)
     }
 }
 
@@ -703,8 +754,10 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
 internal fun cellsWords(cells: Double): String = if (cells == cells.toInt().toDouble()) "${cells.toInt()}" else "$cells"
 
 /** A value's words from text.yaml dashboard_options, or the value itself (a μx list's key is shown by its name). */
-private fun optionWords(text: TextCatalogue, option: String, value: String): String = when {
+private fun optionWords(text: TextCatalogue, kind: String, option: String, value: String): String = when {
     option == "list" -> listName(text, value)
+    // Some words differ by kind of widget: "lines" is "Your lines" on the Date widget and "Two lines" on the indicators.
+    "${option}_${value}_$kind" in text.keys("dashboard_options") -> text.get("dashboard_options", "${option}_${value}_$kind")
     "${option}_$value" in text.keys("dashboard_options") -> text.get("dashboard_options", "${option}_$value")
     else -> value
 }
@@ -798,6 +851,92 @@ private fun DateLineRows(p: Placement, onChange: (Placement) -> Unit) {
     if (lines.size > 1) {
         PanelButton(text.get("dashboard", "date_line_remove")) {
             save(lines.filterIndexed { i, _ -> i != index })
+            at = (index - 1).coerceAtLeast(0)
+        }
+    }
+}
+
+// Buttons per row where a long list of choices is laid out in rows (the indicators, their groups and slots).
+private const val CHOICES_PER_ROW = 3
+
+/** Choices in rows of [CHOICES_PER_ROW], the one in use black. A short last row leaves its end empty, so every button is one width. */
+@Composable
+private fun ChoiceGrid(values: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
+    for (row in values.chunked(CHOICES_PER_ROW)) {
+        Row(Modifier.fillMaxWidth().height(panelRow()), horizontalArrangement = Arrangement.spacedBy(cellsDp(0.25))) {
+            for ((value, words) in row) {
+                TabButton(label = words, selected = value == chosen, onClick = { onPick(value) }, modifier = Modifier.weight(1f).fillMaxHeight())
+            }
+            repeat(CHOICES_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+/**
+ * Chooses one indicator from the catalogue: the group first (Time, Power, Network and so on),
+ * then the indicators of that group, so 46 names do not stand in one list. The group opens at
+ * the chosen indicator's.
+ */
+@Composable
+private fun IndicatorPicker(chosen: String, help: String, onPick: (String) -> Unit) {
+    val text = LocalLauncher.current.settings.text
+    var group by remember(chosen) { mutableStateOf(Indicators.spec(chosen)?.group ?: IndicatorGroup.entries.first()) }
+    SettingGroup(text.get("dashboard", "indicator_group"), helpFor("indicator_group")) {
+        ChoiceGrid(IndicatorGroup.entries.map { it.key to text.get("indicator_groups", it.key) }, group.key) { picked ->
+            group = IndicatorGroup.entries.first { it.key == picked }
+        }
+    }
+    SettingGroup(text.get("dashboard_options", "item"), help) {
+        ChoiceGrid(
+            Indicators.all.filter { it.group == group }.map { it.key to text.get("indicators", "${it.key}_name") },
+            chosen,
+            onPick,
+        )
+    }
+}
+
+/**
+ * The Indicators widget's run: which slot to change (or add one), which indicator stands in it,
+ * moving it earlier or later, and removing it. A widget with no run of its own shows
+ * config.yaml's starting run, and the first change copies it into the widget.
+ */
+@Composable
+private fun IndicatorRows(p: Placement, onChange: (Placement) -> Unit) {
+    val text = LocalLauncher.current.settings.text
+    val config = LocalLauncher.current.settings.launcher.dashboard.indicators
+    val items = p.items.ifEmpty { config.start }
+    var at by remember(p.id) { mutableStateOf(0) }
+    val index = at.coerceIn(0, items.size - 1)
+    fun save(list: List<String>) = onChange(p.copy(items = list))
+
+    SettingGroup(text.get("dashboard", "indicator_slot"), helpFor("indicator_slot")) {
+        val picks = items.indices.map { "$it" to "${it + 1}" } + ("add" to text.get("dashboard", "indicator_slot_add"))
+        ChoiceGrid(picks, "$index") { picked ->
+            if (picked == "add") {
+                // The first indicator in catalogue order that the run does not have yet, or the chosen one again.
+                save(items + (Indicators.all.map { it.key }.firstOrNull { it !in items } ?: items[index]))
+                at = items.size
+            } else {
+                at = picked.toInt()
+            }
+        }
+    }
+    IndicatorPicker(items[index], helpFor("option_item")) { picked -> save(items.toMutableList().also { it[index] = picked }) }
+    SettingGroup("", helpFor("indicator_move")) {
+        ChoiceButtons(
+            listOf("earlier" to text.get("dashboard", "indicator_earlier"), "later" to text.get("dashboard", "indicator_later")),
+            "",
+        ) { picked ->
+            val to = if (picked == "earlier") index - 1 else index + 1
+            if (to in items.indices) {
+                save(items.toMutableList().also { it[index] = it[to]; it[to] = items[index] })
+                at = to
+            }
+        }
+    }
+    if (items.size > 1) {
+        PanelButton(text.get("dashboard", "indicator_remove")) {
+            save(items.filterIndexed { i, _ -> i != index })
             at = (index - 1).coerceAtLeast(0)
         }
     }

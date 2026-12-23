@@ -7,6 +7,14 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- The indicators (status/Indicators.kt). Each asks the owner on its first tap and shows
+         "Tap to allow" until then. Bluetooth devices lists the names of connected devices; Wi-Fi
+         network reads the network's name, which Android keeps behind the location permission.
+         The coarse permission is asked together with the fine one, as Android requires. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <!-- The Day and week widgets read the calendars the Google account keeps on the tablet.
          Android asks the owner the first time. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
@@ -84,5 +92,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The Notifications indicator counts the notifications on the tablet. Android binds this
+             service only after the owner turns on Notification access for the app, and only the
+             system may bind it. -->
+        <service
+            android:name=".status.NotificationCounter"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

@@ -123,9 +123,56 @@ class DashboardTest {
             text.get("dashboard_widgets", kind)
             for (option in widgetOptions(kind, listOf("tasks"))) {
                 text.get("dashboard_options", option.key)
-                if (option.key != "list") for (value in option.values) text.get("dashboard_options", "${option.key}_$value")
+                // The words of a list's or an indicator's values are not in text.yaml's options: μx names them, the catalogue does.
+                if (option.key != "list" && option.key != "item") for (value in option.values) text.get("dashboard_options", "${option.key}_$value")
             }
         }
+    }
+
+    // A dashboards.json written before the Indicators widget had its own run has no items; it still loads.
+    @Test
+    fun aPlacementReadsWithAndWithoutItsItems() {
+        val set = DashboardSet(listOf(Dashboard(id = "b", name = "B", portrait = listOf(widget("a", 1, 1, 10, 4).copy(widget = "indicators", items = listOf("wifi", "battery"))))))
+        val json = encodeDashboards(set)
+        assertTrue(json.contains("\"items\""))
+        assertEquals(set, decodeDashboards(json))
+
+        val plain = DashboardSet(listOf(Dashboard(id = "b", name = "B", portrait = listOf(widget("a", 1, 1, 10, 4)))))
+        val without = encodeDashboards(plain)
+        assertFalse(without.contains("\"items\""))
+        assertEquals(emptyList<String>(), decodeDashboards(without).dashboards.single().portrait.single().items)
+    }
+
+    // The three indicator widgets have a size, a name and words for every option value, and the item option lists every indicator.
+    @Test
+    fun theIndicatorWidgetsAreComplete() {
+        val text = settings.text
+        for (kind in listOf("indicator", "indicators", "header")) {
+            assertTrue("$kind is a widget kind", kind in widgetKinds)
+            assertTrue("$kind has a size", settings.launcher.dashboard.widgets[kind] != null)
+            assertTrue("$kind is named", text.get("dashboard_widgets", kind).isNotEmpty())
+        }
+        assertTrue("header is unpadded", "header" in com.tifunction.xo.muxlauncher.ui.dashboard.unpaddedKinds)
+        val item = widgetOptions("indicator", emptyList()).first { it.key == "item" }
+        assertEquals(com.tifunction.xo.muxlauncher.status.Indicators.all.map { it.key }, item.values)
+        assertEquals("battery", com.tifunction.xo.muxlauncher.ui.dashboard.optionDefault("indicator", "item"))
+        // Two of the form words differ from the Date widget's "Your lines".
+        assertEquals("Two lines", text.get("dashboard_options", "form_lines_indicator"))
+        for (key in listOf("option_item", "option_form_indicator", "option_form_indicators", "option_style", "indicator_slot")) {
+            assertTrue("dashboard_help has $key", key in text.keys("dashboard_help"))
+        }
+    }
+
+    // The Indicator widget's form starts as the header draws that indicator, and the Header widget's style as config.yaml says.
+    @Test
+    fun optionsThatStartFromSomethingElse() {
+        fun indicator(item: String?) = widget("a", 1, 1, 4, 3).copy(widget = "indicator", options = if (item == null) emptyMap() else mapOf("item" to item))
+        assertEquals("icon", com.tifunction.xo.muxlauncher.ui.dashboard.optionValue(settings, indicator("wifi"), "form"))
+        assertEquals("lines", com.tifunction.xo.muxlauncher.ui.dashboard.optionValue(settings, indicator("storage"), "form"))
+        assertEquals("lines", com.tifunction.xo.muxlauncher.ui.dashboard.optionValue(settings, indicator(null), "form"))
+        assertEquals("icon_words", com.tifunction.xo.muxlauncher.ui.dashboard.optionValue(settings, indicator("wifi").copy(options = mapOf("form" to "icon_words")), "form"))
+        val header = widget("h", 1, 1, 60, 4).copy(widget = "header")
+        assertEquals(settings.launcher.header.style, com.tifunction.xo.muxlauncher.ui.dashboard.optionValue(settings, header, "style"))
     }
 
     // With nothing changed, a widget looks as the launcher always drew it: the frame, the row rule and the dotted empty rule.

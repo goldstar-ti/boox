@@ -52,6 +52,9 @@ data class Placement(
     val style: StyleChoice = StyleChoice(),
     // The Date widget's own lines, for its "lines" form. Empty uses config.yaml dashboard.date_lines.start.
     val lines: List<DateLine> = emptyList(),
+    // The Indicators widget's own run, by indicator key. Empty uses config.yaml dashboard.indicators.start.
+    // It has a default, so a dashboards.json written before this field existed still loads.
+    val items: List<String> = emptyList(),
 ) {
     val lastColumn get() = column + width - 1
     val lastRow get() = row + height - 1

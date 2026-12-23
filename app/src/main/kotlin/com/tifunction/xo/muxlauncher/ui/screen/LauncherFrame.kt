@@ -15,15 +15,11 @@ import androidx.compose.ui.Modifier
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.CellGrid
 import com.tifunction.xo.muxlauncher.ui.grid.cell
-import com.tifunction.xo.muxlauncher.ui.home.FramedHeader
-import com.tifunction.xo.muxlauncher.ui.home.FramedHeaderLayout
+import com.tifunction.xo.muxlauncher.ui.home.HeaderBlock
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
-import com.tifunction.xo.muxlauncher.ui.home.LightHeader
 import com.tifunction.xo.muxlauncher.ui.home.Rail
 import com.tifunction.xo.muxlauncher.ui.home.RailMenuPanel
 import com.tifunction.xo.muxlauncher.ui.home.RailScreen
-import com.tifunction.xo.muxlauncher.ui.home.headerRunKeys
-import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 
 /**
  * The cells a screen has for its own content: under the header, left of the rail and above
@@ -93,16 +89,6 @@ fun LauncherFrame(
 
         val header = settings.launcher.header
         val framed = header.style == "framed"
-        val keys = headerRunKeys(landscape)
-        val frame = FramedHeaderLayout(layout, header.frameRows, header.widths.getValue("clock"))
-
-        // Where each item of the header run starts, packed to the right. In the framed header
-        // the clock has its own block, so it leaves the run and the run ends before that block.
-        val run = if (framed) {
-            packHeaderRun(keys - "clock", header.widths, lastColumn = frame.runLastColumn, firstColumn = frame.runFirstColumn)
-        } else {
-            packHeaderRun(keys, header.widths, lastColumn = layout.bandLastColumn, firstColumn = layout.runFirstColumn)
-        }
 
         val railStart = settings.launcher.rail.start
         val area = if (!chrome) {
@@ -170,11 +156,16 @@ fun LauncherFrame(
                 RailMenuPanel(railColumn = layout.railColumn, railFirstRow = 1, columns = layout.columns, lastRow = rows)
                 return@CellGrid
             }
-            if (framed) {
-                FramedHeader(frame, run, showClock = "clock" in keys)
-            } else {
-                LightHeader(layout, run)
-            }
+            // The framed header runs to the screen's right edge, over the rail; the light band stops before it.
+            HeaderBlock(
+                style = header.style,
+                firstColumn = layout.bandFirstColumn,
+                lastColumn = if (framed) layout.columns else layout.bandLastColumn,
+                firstRow = layout.bandRow,
+                rows = header.frameRows,
+                landscape = landscape,
+                shareOf = layout.columns,
+            )
 
             // config.yaml rail.start: level with the widgets' black strips, or one row higher.
             val railRow = railFirstRow(railStart, area.firstRow)

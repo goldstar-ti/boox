@@ -163,7 +163,7 @@ private fun DayLineBanner(spot: WidgetSpot, facts: BannerFacts) {
     if (spot.height < TALL_CELLS) {
         val run = packHeaderRun(listOf("date", "tasks", "wifi", "bluetooth", "battery"), widths, lastColumn = last, firstColumn = first + 6 + 12)
         run.forEachIndexed { index, (key, column) ->
-            HeaderItem(key, first = index == 0, modifier = Modifier.cell(column, spot.row, widths.getValue(key), band))
+            HeaderItem(key, first = index == 0, modifier = Modifier.cell(column, spot.row, widths.getValue(key), band), column = column, row = spot.row)
         }
         val lineStart = first + 6
         val lineEnd = (run.firstOrNull()?.second ?: (last + 1)) - 2
@@ -173,7 +173,7 @@ private fun DayLineBanner(spot: WidgetSpot, facts: BannerFacts) {
 
     val run = packHeaderRun(listOf("date", "tasks", "wifi", "bluetooth", "battery", "clock"), widths, lastColumn = last, firstColumn = first + 6)
     run.forEachIndexed { index, (key, column) ->
-        HeaderItem(key, first = index == 0, modifier = Modifier.cell(column, spot.row, widths.getValue(key), band))
+        HeaderItem(key, first = index == 0, modifier = Modifier.cell(column, spot.row, widths.getValue(key), band), column = column, row = spot.row)
     }
     // The second band: "Today" and what is to come, then the day line to the right edge.
     val lineRow = spot.row + band + 1

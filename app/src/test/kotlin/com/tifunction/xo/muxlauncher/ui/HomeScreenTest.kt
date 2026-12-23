@@ -4,6 +4,8 @@ import com.tifunction.xo.muxlauncher.settings.Settings
 import com.tifunction.xo.muxlauncher.settings.SettingsParser
 import com.tifunction.xo.muxlauncher.ui.home.FramedHeaderLayout
 import com.tifunction.xo.muxlauncher.ui.home.HomeBody
+import com.tifunction.xo.muxlauncher.ui.home.LightHeaderLayout
+import com.tifunction.xo.muxlauncher.ui.home.headerKeysFor
 import com.tifunction.xo.muxlauncher.ui.tasks.weightedHeights
 import com.tifunction.xo.muxlauncher.ui.widgets.rowsThatFit
 import com.tifunction.xo.muxlauncher.ui.home.HomeLayout
@@ -267,5 +269,90 @@ class HomeScreenTest {
             assertEquals(items, run.map { it.first })
             assertTrue(run.first().second >= frame.runFirstColumn)
         }
+    }
+
+    // The layouts made from explicit bounds are the screen header's, for the screen's bounds.
+    @Test
+    fun boundedFramedLayoutMatchesTheScreenHeader() {
+        val header = settings.launcher.header
+        for (landscape in listOf(false, true)) {
+            val layout = HomeLayout(landscape, settings.grid, header.searchWidth)
+            val screen = FramedHeaderLayout(layout, header.frameRows, header.widths.getValue("clock"))
+            val bounded = FramedHeaderLayout.inBounds(layout.bandFirstColumn, layout.columns, layout.bandRow, header.frameRows, header, layout.columns)
+            assertEquals(screen.row, bounded.row)
+            assertEquals(screen.rows, bounded.rows)
+            assertEquals(screen.firstColumn, bounded.firstColumn)
+            assertEquals(screen.lastColumn, bounded.lastColumn)
+            assertEquals(screen.logoColumn, bounded.logoColumn)
+            assertEquals(screen.logoWidth, bounded.logoWidth)
+            assertEquals(screen.clockColumn, bounded.clockColumn)
+            assertEquals(screen.clockWidth, bounded.clockWidth)
+            assertEquals(screen.panelColumn, bounded.panelColumn)
+            assertEquals(screen.panelWidth, bounded.panelWidth)
+            assertEquals(screen.searchColumn, bounded.searchColumn)
+            assertEquals(screen.searchWidth, bounded.searchWidth)
+            assertEquals(screen.runFirstColumn, bounded.runFirstColumn)
+            assertEquals(screen.runLastColumn, bounded.runLastColumn)
+            assertEquals(screen.runRows, bounded.runRows)
+        }
+    }
+
+    @Test
+    fun boundedLightLayoutMatchesTheScreenHeader() {
+        val header = settings.launcher.header
+        for (landscape in listOf(false, true)) {
+            val layout = HomeLayout(landscape, settings.grid, header.searchWidth)
+            val bounded = LightHeaderLayout.inBounds(layout.bandFirstColumn, layout.bandLastColumn, layout.bandRow, header, layout.columns)
+            assertEquals(layout.bandRow, bounded.bandRow)
+            assertEquals(layout.bandRows, bounded.bandRows)
+            assertEquals(layout.bandFirstColumn, bounded.bandFirstColumn)
+            assertEquals(layout.bandLastColumn, bounded.bandLastColumn)
+            assertEquals(layout.logoColumn, bounded.logoColumn)
+            assertEquals(layout.logoWidth, bounded.logoWidth)
+            assertEquals(layout.logoRows, bounded.logoRows)
+            assertEquals(layout.runFirstColumn, bounded.runFirstColumn)
+            assertEquals(layout.clearRow, bounded.clearRow)
+            assertEquals(layout.searchRow, bounded.searchRow)
+            assertEquals(layout.searchColumn, bounded.searchColumn)
+            assertEquals(layout.searchWidth, bounded.searchWidth)
+            // The layout the screen draws with is the same.
+            val fromScreen = layout.lightHeader()
+            assertEquals(layout.searchWidth, fromScreen.searchWidth)
+            assertEquals(layout.runFirstColumn, fromScreen.runFirstColumn)
+        }
+    }
+
+    // A narrower block drops items from the left after the date, and keeps the date and the clock.
+    @Test
+    fun aNarrowerHeaderBlockDropsItemsFromTheLeftAfterTheDate() {
+        val header = settings.launcher.header
+        val keys = header.itemsLandscape
+        val wide = FramedHeaderLayout.inBounds(2, 80, 1, header.frameRows, header, 80)
+        val narrow = FramedHeaderLayout.inBounds(2, 50, 1, header.frameRows, header, 49)
+        val wideRun = com.tifunction.xo.muxlauncher.ui.home.framedRun(wide, keys, header.widths).map { it.first }
+        val narrowRun = com.tifunction.xo.muxlauncher.ui.home.framedRun(narrow, keys, header.widths)
+        assertTrue(narrowRun.size < wideRun.size)
+        assertEquals("date", narrowRun.first().first)
+        // What stays is the tail of the wide run, in order.
+        assertEquals(wideRun.takeLast(narrowRun.size - 1), narrowRun.drop(1).map { it.first })
+        assertTrue(narrowRun.first().second >= narrow.runFirstColumn)
+        assertTrue(narrowRun.all { it.first != "clock" })
+    }
+
+    @Test
+    fun headerKeysKeepLightAndRefreshAndDropUnknownKeys() {
+        val listed = listOf("date", "light", "refresh", "timer", "nonsense", "tasks", "sync", "battery", "clock")
+        assertEquals(
+            listOf("date", "light", "refresh", "tasks", "sync", "battery", "clock"),
+            headerKeysFor(listed, muxOn = true, statusShow = true, clockOn = true, batteryOn = true),
+        )
+        assertEquals(
+            listOf("date", "light", "refresh", "clock"),
+            headerKeysFor(listed, muxOn = false, statusShow = true, clockOn = true, batteryOn = false),
+        )
+        assertEquals(
+            listOf("date", "light", "refresh", "tasks", "sync"),
+            headerKeysFor(listed, muxOn = true, statusShow = false, clockOn = true, batteryOn = true),
+        )
     }
 }
