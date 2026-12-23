@@ -34,8 +34,8 @@ class SettingsParserTest {
     }
 
     @Test
-    fun hasTheNineTypeRoles() {
-        val expected = setOf("clock", "heading", "subheading", "title", "body", "meta", "label", "numeral", "button")
+    fun hasTheTenTypeRoles() {
+        val expected = setOf("clock", "heading", "subheading", "title", "body", "meta", "label", "numeral", "menu", "button")
         assertEquals(expected, settings.type.roles.keys)
     }
 
@@ -137,6 +137,29 @@ class SettingsParserTest {
             fail("a colour that is not a swatch should throw")
         } catch (expected: IllegalArgumentException) {
             assertTrue(expected.message!!.contains("launcher.look.accent"))
+        }
+    }
+
+    @Test
+    fun rulesKeepTheirOrderOfWeight() {
+        // The weight says how much a line holds together: a group's rule is the heaviest,
+        // a frame's is next, and a row's is the lightest and never under 2 device pixels.
+        val rules = settings.launcher.rules
+        assertTrue(rules.group.width > rules.frame.width)
+        assertTrue(rules.frame.width > rules.row.width)
+        assertTrue(rules.row.width >= 2)
+    }
+
+    @Test
+    fun aLineTypeTheLauncherCannotDrawIsAnError() {
+        val original = read("config.yaml")
+        val withTypo = original.replace("line: \"dots\"", "line: \"dotty\"")
+        assertTrue("the test's replace found nothing to change", withTypo != original)
+        try {
+            SettingsParser.parse(read("text.yaml"), withTypo, read("type.yaml"), read("taxonomy.yaml"))
+            fail("a line type that is not solid, dashed or dots should throw")
+        } catch (expected: IllegalArgumentException) {
+            assertTrue(expected.message!!.contains("launcher.rules.empty"))
         }
     }
 }

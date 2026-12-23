@@ -32,7 +32,7 @@ import com.tifunction.xo.muxlauncher.ui.screen.ShowOnRail
 import com.tifunction.xo.muxlauncher.ui.screen.turnPage
 import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.pageOf
-import com.tifunction.xo.muxlauncher.ui.widgets.ruleTop
+import com.tifunction.xo.muxlauncher.ui.ruleTop
 import com.tifunction.xo.muxlauncher.ui.widgets.tap
 import java.time.LocalDate
 import java.time.ZoneId
@@ -85,7 +85,7 @@ fun SearchScreen(area: ScreenArea, query: String) {
         page = shownApps.page,
         pages = shownApps.pages,
         onTurn = { appPage = turnPage(shownApps.page, shownApps.pages, it, wrap) },
-        modifier = Modifier.cell(rightColumn, area.firstRow, rightWidth, 2),
+        modifier = Modifier.cell(rightColumn, area.firstRow, area.titleWidth(rightColumn), 2),
     )
 
     if (notebooks.isEmpty()) {
@@ -133,7 +133,7 @@ private fun ResultsTitle(title: String, count: Int, page: Int, pages: Int, onTur
 private fun NotebookResult(notebook: Notebook, note: String, onClick: () -> Unit, modifier: Modifier) {
     val env = LocalLauncher.current
     Row(
-        modifier.ruleTop(env.rulePx, env.colours.ink).tap(onClick).padding(horizontal = 4.dp),
+        modifier.ruleTop(env.rules.row, env.colours.ink).tap(onClick).padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

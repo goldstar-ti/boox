@@ -40,14 +40,20 @@ data class MuxTodayRoutes(
 )
 
 /**
- * Ticking a task done. [close] and [reopen] are paths with {id} where the item's number goes.
- * [closeBody] is sent as a JSON object with the close, such as the resolution Mux records.
+ * Writing to Mux. [close] and [reopen] tick a task done and undo it: paths with {id} where
+ * the item's number goes, and [closeBody] is sent as a JSON object with the close, such as
+ * the resolution Mux records. [create] makes a new item, sent [createBody] (such as the kind
+ * of item) with its title and dates. [capture] adds a line to the Inbox. A path left empty
+ * turns its button off.
  */
 @Serializable
 data class MuxActions(
     val close: String = "",
     val closeBody: Map<String, String> = emptyMap(),
     val reopen: String = "",
+    val create: String = "",
+    val createBody: Map<String, String> = emptyMap(),
+    val capture: String = "",
 )
 
 @Serializable

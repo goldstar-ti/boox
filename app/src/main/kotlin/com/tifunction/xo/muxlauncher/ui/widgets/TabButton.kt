@@ -16,7 +16,7 @@ fun TabButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: M
     Box(
         modifier
             .background(if (selected) env.colours.ink else env.colours.paper)
-            .ruleBox(env.rulePx, env.colours.ink)
+            .ruleBox(env.rules.frame, env.colours.ink)
             .tap(onClick),
         contentAlignment = Alignment.Center,
     ) {

@@ -13,7 +13,6 @@ import com.tifunction.xo.muxlauncher.ui.tasks.stackHeights
 import com.tifunction.xo.muxlauncher.ui.widgets.ComingWidget
 import com.tifunction.xo.muxlauncher.ui.widgets.DayWidget
 import com.tifunction.xo.muxlauncher.ui.widgets.MuxListWidget
-import com.tifunction.xo.muxlauncher.ui.widgets.SplitRule
 import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.muxSyncWords
 import java.time.LocalDate
@@ -26,7 +25,7 @@ data class Slot(val key: String, val column: Int, val width: Int)
 
 /**
  * Where Today's widgets go, from the C3 Today and plan boards, cut to the widgets that have
- * a source: the Today view (Day and Duties, Tasks and Overdue), a rule, then the Plan view.
+ * a source: the Today view (Day and Duties, Tasks and Overdue), a clear cell, then the Plan view.
  * Each inner list is one column, stacked top to bottom.
  */
 class TodayLayout(val area: ScreenArea) {
@@ -71,11 +70,10 @@ fun TodayScreen(area: ScreenArea) {
         right = dayWords(today),
         modifier = Modifier.cell(area.firstColumn, area.firstRow, layout.todayWidth, 2),
     )
-    SplitRule(Modifier.cell(layout.ruleColumn, area.firstRow, 1, area.rows))
     ViewTitle(
         title = text.get("mux", "view_plan"),
         right = muxSyncWords().ifEmpty { text.get("mux", "week", mapOf("week" to "${today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)}")) },
-        modifier = Modifier.cell(layout.planColumn, area.firstRow, layout.planWidth, 2),
+        modifier = Modifier.cell(layout.planColumn, area.firstRow, area.titleWidth(layout.planColumn), 2),
     )
 
     val top = area.firstRow + 2

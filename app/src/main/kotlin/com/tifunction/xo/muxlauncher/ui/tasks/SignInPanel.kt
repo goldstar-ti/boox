@@ -93,7 +93,7 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, secr
             cursorBrush = SolidColor(env.colours.ink),
             visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
             keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text),
-            modifier = Modifier.fillMaxWidth().height(cellsDp(2)).ruleBox(env.rulePx, env.colours.ink).padding(horizontal = 8.dp),
+            modifier = Modifier.fillMaxWidth().height(cellsDp(2)).ruleBox(env.rules.frame, env.colours.ink).padding(horizontal = 8.dp),
             decorationBox = { field -> Box(contentAlignment = Alignment.CenterStart) { field() } },
         )
     }

@@ -23,6 +23,7 @@ data class LauncherConfig(
     val colours: ColoursConfig,
     val type: TypeChoiceConfig,
     val size: SizeConfig,
+    val rules: RulesConfig,
     val status: StatusConfig,
     val header: HeaderConfig,
     val icons: IconsConfig,
@@ -88,8 +89,27 @@ data class TypeChoiceConfig(
 data class SizeConfig(
     val textScale: Double,
     val chromeScale: Double,
-    val rule: Int,
     val touchMin: Int,
+)
+
+// The five kinds of line. What each one stands for is written beside it in config.yaml.
+@Serializable
+data class RulesConfig(
+    val frame: RuleConfig,
+    val group: RuleConfig,
+    val row: RuleConfig,
+    val empty: RuleConfig,
+    val part: RuleConfig,
+)
+
+@Serializable
+data class RuleConfig(
+    // Device pixels.
+    val width: Int,
+    // solid, dashed or dots.
+    val line: String,
+    // Cells from one dash or dot to the next.
+    val pitch: Double,
 )
 
 @Serializable
@@ -233,11 +253,19 @@ data class Shortcut(
 /** The top of the rail: the buttons in order, the icon of a shortcut that stands there, and the menus. */
 @Serializable
 data class RailMenus(
+    // strips | title: where the first button starts. See config.yaml rail.start.
+    val start: String,
     val top: List<String>,
     val menuWidth: Int,
     val menuRow: Int,
+    // Cells the title at the top of an open menu is tall, and the swatch it is drawn in.
+    val menuTitle: Int,
+    val menuTitleColour: String,
     val icons: Map<String, String> = emptyMap(),
     val menus: Map<String, RailMenu>,
+    // What the New button at the foot of the rail opens: a menu, a shortcut, or "" for the
+    // New notebook screen (or a Quick notebook when the name builder is off).
+    val newButton: String = "",
 )
 
 @Serializable

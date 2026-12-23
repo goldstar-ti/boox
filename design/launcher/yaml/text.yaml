@@ -360,6 +360,31 @@ launcher:
     edit_canvas: "Edit canvas"
 
   # The rail's menus (config.yaml rail.menus), by key. Keep each short: the rail is 3 cells wide.
+  # The New task screen (the New menu's Task and Inbox line).
+  new_task:
+    title_task: "New task"
+    title_inbox: "New Inbox line"
+    to_task: "Task"
+    to_inbox: "Inbox"
+    field: "Title"
+    due: "Due"
+    due_none: "No date"
+    due_today: "Today"
+    due_tomorrow: "Tomorrow"
+    due_next_week: "Next week"                      # the coming Monday
+    pick_today: "Pick for today"
+    inbox_hint: "It goes to the Inbox in μx, to be sorted there."
+    cancel: "Cancel"
+    add: "Add"
+    adding: "Adding"
+    added_task: "Added to μx: {title}"
+    added_inbox: "Added to the Inbox: {title}"
+    refused: "μx did not add it: {detail}"
+    no_detail: "it gave no reason."
+    offline: "μx could not be reached. Nothing was added."
+    no_route: "Adding is not set up."
+    no_route_hint: "mux.local.yaml on the tablet names no route for a new task or an Inbox line. See scripts/mux.local.example.yaml."
+
   rail_menus:
     light: "Light"
     refresh: "Refresh"
@@ -367,6 +392,17 @@ launcher:
     duet: "Duet"
     apps: "Apps"
     tools: "Tools"
+    new: "New"
+
+  # The title at the top of each open rail menu, by the menu's key. Drawn in capitals.
+  rail_menu_titles:
+    light: "Front light"
+    refresh: "Refresh mode"
+    claude: "Claude"
+    duet: "Duet"
+    apps: "Apps"
+    tools: "Tools"
+    new: "New"
 
   # What each shortcut is called (config.yaml shortcuts), by key. "short" names are for a
   # shortcut that stands on the rail itself. A refresh shortcut is named under refresh_modes.
@@ -392,7 +428,13 @@ launcher:
     shizuku: "Open Shizuku"
     shizuku_start: "Start Shizuku"
     naviball: "NaviBall"
-    on_mark: "on"                                   # after a switch that is on
+    new_task: "Task"                                # a new task in μx
+    capture_inbox: "Inbox line"                     # a line for μx's Inbox, sorted there later
+    new_notebook: "Notebook"                        # the New notebook screen
+    quick_notebook: "Quick note"                    # a Quick notebook, made at once
+    new_event: "Event"                              # the calendar app's new event screen
+    diary_page: "Diary page"                        # the Diary screen, to write today's page
+    on_mark: "•"                                    # at the right of a menu row that is on: a switch that is on, the refresh mode in use
 
   rail:
     label: "Launcher"
@@ -413,6 +455,8 @@ launcher:
     page: "{page} / {pages}"
     new_note: "New note"
     new_note_short: "Note"                          # C2, under the plus on the narrow rail
+    new_short: "New"                                # under the plus when it opens the New menu (rail.new_button)
+    new_long: "New task, note or event"
 
   refresh_modes:
     # Names the launcher shows for each refresh mode. The left side is fixed.

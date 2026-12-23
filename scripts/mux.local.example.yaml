@@ -32,12 +32,18 @@ sign_in:
 lists:
   tasks: "/[PATH TO THE TASKS LIST]"
 
-# Ticking a task done. {id} is replaced by the item's number. close_body is sent as a
-# JSON object with the close. Leave close or reopen empty and the tick boxes do nothing.
+# Writing to Mux. {id} is replaced by the item's number. close_body is sent as a JSON
+# object with the close. Leave close or reopen empty and the tick boxes do nothing.
+# create makes a new task: create_body is sent with the title, due_on and planned_on.
+# capture adds a line to the Inbox, sent as {text}. Leave either empty and the New menu
+# does not offer it.
 actions:
   close: "/[PATH TO CLOSE AN ITEM, WITH {id}]"
   close_body: {}               # such as the resolution the close records
   reopen: "/[PATH TO REOPEN AN ITEM, WITH {id}]"
+  create: "/[PATH TO CREATE AN ITEM]"
+  create_body: {}              # such as the kind of item
+  capture: "/[PATH TO ADD AN INBOX LINE]"
 
 # The routes of Mux's Today module. day gives today's entries (picked and due tasks,
 # duties, appointments), coming the days after it. With both set, the Day, Tomorrow and

@@ -31,6 +31,7 @@ import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.home.HomeScreen
 import com.tifunction.xo.muxlauncher.ui.home.RailScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LauncherFrame
+import com.tifunction.xo.muxlauncher.ui.newtask.NewTaskScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LocalWake
 import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
@@ -106,6 +107,7 @@ class MainActivity : ComponentActivity() {
                             when (val extra = navigator.extra) {
                                 is ExtraScreen.Apps -> AppsScreen(area, extra.group)
                                 is ExtraScreen.NewNotebook -> NewNotebookScreen(area, extra.kind)
+                                is ExtraScreen.NewTask -> NewTaskScreen(area, extra.inbox)
                                 null -> when (navigator.screen) {
                                     RailScreen.Home -> HomeScreen(area)
                                     RailScreen.Tasks -> TasksScreen(area)

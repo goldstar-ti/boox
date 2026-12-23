@@ -15,10 +15,18 @@ val shortcutKinds: Map<String, (Shortcut) -> List<String>> = mapOf(
     "light" to { s -> listOf(s.preset) },
     "refresh" to { s -> listOf(s.mode) },
     "screen" to { s -> listOf(s.screen) },
+    "calendar_event" to { _ -> emptyList() },
 )
 
-/** The launcher screens a "screen" shortcut can open. */
-val shortcutScreens = listOf("apps", "pinned")
+/** Where the rail's first button may start (config.yaml rail.start). */
+val railStarts = listOf("strips", "title")
+
+/**
+ * The launcher screens a "screen" shortcut can open: all apps, the pinned apps, a new task
+ * in μx, a line for μx's Inbox, the New notebook screen (as a pen notebook), a Quick
+ * notebook made at once, and the Diary screen.
+ */
+val shortcutScreens = listOf("apps", "pinned", "new_task", "capture", "new_notebook", "quick_notebook", "diary")
 
 /**
  * Checks the shortcuts and the rail's menus as the files load, the same way an unknown key
@@ -51,6 +59,7 @@ fun checkRail(settings: Settings) {
     for ((key, menu) in rail.menus) {
         require(key !in shortcuts) { "launcher.rail.menus.$key has the same key as a shortcut" }
         require(key in text.keys("rail_menus")) { "text.yaml rail_menus has no words for $key" }
+        require(key in text.keys("rail_menu_titles")) { "text.yaml rail_menu_titles has no title for $key" }
         require(menu.icon in ChromeIcons.tabler) { "launcher.rail.menus.$key: no icon called ${menu.icon}" }
         require(menu.items.isNotEmpty()) { "launcher.rail.menus.$key has no items" }
         for (item in menu.items) require(item in shortcuts) { "launcher.rail.menus.$key: \"$item\" is not a shortcut" }
@@ -62,5 +71,10 @@ fun checkRail(settings: Settings) {
         require(icon in ChromeIcons.tabler) { "launcher.rail.icons.$key: no icon called $icon" }
         require("${key}_short" in text.keys("shortcuts")) { "text.yaml shortcuts has no ${key}_short, the short name for the rail" }
     }
-    require(rail.menuWidth > 0 && rail.menuRow > 0) { "launcher.rail: menu_width and menu_row must be more than 0" }
+    // The New button at the foot of the rail: a menu, a shortcut, or "" for the New notebook screen.
+    require(rail.newButton.isEmpty() || rail.newButton in rail.menus || rail.newButton in shortcuts) {
+        "launcher.rail.new_button: \"${rail.newButton}\" is neither a menu nor a shortcut"
+    }
+    require(rail.start in railStarts) { "launcher.rail.start is \"${rail.start}\", which is not one of $railStarts" }
+    require(rail.menuWidth > 0 && rail.menuRow > 0 && rail.menuTitle > 0) { "launcher.rail: menu_width, menu_row and menu_title must be more than 0" }
 }

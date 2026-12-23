@@ -32,7 +32,7 @@ launcher:
   # The colour system for the Note Air6 C: twelve greys and eight muted accents. Every colour
   # the launcher draws is one of these swatches (apart from the logo's identity colours in type.yaml),
   # named by ink and paper below, look.accent,
-  # header.divider_colour, header.rule_colour, grid.overlay_colour and logo.ink in type.yaml.
+  # header.divider_colour, header.rule_colour, rail.menu_title_colour, grid.overlay_colour and logo.ink in type.yaml.
   # A name that is not a swatch stops the app when the files load, with the key in the error.
   #
   # Black and white first. The greys carry a slight slate tint, and the panel can show a tint
@@ -94,8 +94,24 @@ launcher:
   size:
     text_scale: 1.0            # 0.8 to 1.5. Text only.
     chrome_scale: 1.0          # 0.8 to 1.5. Rail, buttons, row heights, thumbnails, icons.
-    rule: 2                    # px, 2 to 6. Never below 2, which reads too light on e-ink.
     touch_min: 48              # dp. Smallest target. A pen can go lower; a finger cannot.
+
+  # ------------------------------------------------------------------ rules
+  # Every line the launcher draws under the header is one of these five. The weight says how
+  # much a line holds together and the line type says what it stands for, so the same kind
+  # of line means the same thing on every screen.
+  #   width  device pixels, 2 to 8. Never below 2, which reads too light on e-ink.
+  #          For dots it is the width of one dot.
+  #   line   solid | dashed | dots. dots are round.
+  #   pitch  cells from one dash or dot to the next. Half a cell puts the dots of every row
+  #          under each other, as on dotted paper. Not used by solid.
+  # The header keeps its own strokes: header.frame_stroke, and its light rules at the frame's width.
+  rules:
+    frame: { width: 4, line: "solid", pitch: 0 }     # the edge of a box or a control: a widget, a thumbnail, a tab, a field, a menu, a tick box
+    group: { width: 6, line: "solid", pitch: 0 }     # over the title of a group in a list with no box: Boox, Apps, System
+    row:   { width: 2, line: "solid", pitch: 0 }     # over a row that holds something
+    empty: { width: 4, line: "dots", pitch: 0.5 }    # over a row with nothing in it
+    part:  { width: 2, line: "dashed", pitch: 0.5 }  # between the parts of one box or control: the New group's buttons, the weeks of the month, the tools under the diary page
 
   # ------------------------------------------------------------------ status
   status:
@@ -119,7 +135,7 @@ launcher:
     # light: the band the owner drew on 15 Dec 2026, black on white with a light rule under the run.
     # framed: the owner's mock-up of 16 Dec 2026. A black frame holds the whole header: the logo and the
     # clock stand in white on black blocks at its ends, and the search field and the run sit on white
-    # between them. Only the logo and the clock are white on black, so the small text stays black on white.
+    # between them. The frame runs to the screen's right edge, over the rail. Only the logo and the clock are white on black, so the small text stays black on white.
     style: "framed"
     frame_rows: 4              # framed: rows the frame takes. The logo is 3.5 cells, so 4 leaves a quarter cell over and under it
     frame_stroke: 3            # framed: dp, the black line along the top and bottom of the white part
@@ -132,7 +148,7 @@ launcher:
     # Wi-Fi and Bluetooth are drawn as an icon, not words, so 3 cells is enough.
     widths: { date: 8, clock: 9, battery: 5, wifi: 3, bluetooth: 3, light: 6, refresh: 5, storage: 5, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
     align: "bottom"            # bottom stands both lines on the band's bottom edge | top hangs them from its top edge
-    divider: "/"               # the character between two items. "" draws none
+    divider: ""                # the character between two items, such as "/". "" draws none (owner, 17 Dec 2026)
     divider_colour: "storm_ash"    # a swatch from colours. The nearest to the #808080 on the boards. Check it on the panel in the fast refresh modes
     divider_opacity: 0.5       # 0 to 1, applied to divider_colour. 0.5 on storm_ash shows as a light grey
     divider_size: 27           # dp at text scale 1
@@ -148,8 +164,9 @@ launcher:
     rule: "items"
     rule_colour: "cloud_steel"     # a swatch from colours. The nearest to the #BFBFBF on the boards, a quarter of black. Check on the panel that it does not break up
     battery_second: "charge_mah"   # second line of the battery item: charge_mah | current_ma | none
-    # The search field: its width as a share of the screen, rounded to whole cells. It has no box, only a
-    # stroke under it in rule_colour. light puts it under the logo, framed puts it in the frame after the logo.
+    # The search field: its width as a share of the screen, rounded to whole cells. It is a magnifying glass
+    # and what is typed: no box, no stroke and no words in it. light puts it under the logo, framed puts it
+    # in the frame after the logo, on the line of the Wi-Fi and Bluetooth icons.
     search_width: 0.22
     bluetooth_devices: false   # true shows how many devices are connected, and asks for the Nearby devices permission
 
@@ -260,7 +277,11 @@ launcher:
   #                 once from a computer (make grant-secure-settings); without it, runs "fallback"
   #   light         a front light preset (eink.front_light.presets), or custom, or off
   #   refresh       sets this app's refresh mode
-  #   screen        a launcher screen: apps (every app) or pinned (the pinned apps)
+  #   screen        a launcher screen: apps (every app), pinned (the pinned apps), new_task
+  #                 (a new task in μx), capture (a line for μx's Inbox), new_notebook (the New
+  #                 notebook screen), quick_notebook (a Quick notebook at once) or diary
+  #   calendar_event  the calendar app's own screen for a new event (Android's documented
+  #                 insert route; the owner saves the event there)
   # Every package, activity, action and id below was read from the app's own manifest or
   # shortcut list on the tablet (17 Dec 2026), not guessed. A firmware or app update can change them.
   shortcuts:
@@ -288,6 +309,13 @@ launcher:
     wireless_debugging: { open: "global_setting", setting: "adb_wifi_enabled", fallback: "developer_options" }
     shizuku: { open: "app", package: "af.shizuku.plus.api" }
     shizuku_start: { open: "broadcast", package: "af.shizuku.plus.api", receiver: "af.shizuku.manager.receiver.ManualStartReceiver", action: "af.shizuku.plus.api.START" }
+    # The New menu (21 Dec 2026), which the New button at the foot of the rail opens (rail.new_button).
+    new_task: { open: "screen", screen: "new_task" }
+    capture_inbox: { open: "screen", screen: "capture" }
+    new_notebook: { open: "screen", screen: "new_notebook" }
+    quick_notebook: { open: "screen", screen: "quick_notebook" }
+    new_event: { open: "calendar_event" }
+    diary_page: { open: "screen", screen: "diary" }
     naviball:
       open: "switch"
       setting: "floating_button_status_key"
@@ -301,11 +329,24 @@ launcher:
   # shortcut from "shortcuts" above (which then needs an icon here under "icons").
   # A menu opens a list beside its button; a row runs a shortcut and closes the list.
   # The screens, paging and New note buttons under them are fixed.
-  # Room: each button is 3 cells. Landscape has room for 9 here, portrait for 16.
+  # Room: each button is 3 cells. Landscape has room for 7 here, with no cell to spare, and portrait for 13.
   rail:
+    # Where the rail's first button starts, and where the words at the right end of a view's
+    # title line (such as "Synced 12:03. Saved copy.") end. The owner is trying both (17 Dec 2026).
+    #   strips  the first button stands level with the widgets' black strips, two rows under the
+    #           view's title. The title line runs to the screen's right edge, over the rail, so
+    #           its words end flush with the rail and the header.
+    #   title   the first button starts one row higher, its top level with the title's text.
+    #           The title line ends one cell before the rail.
+    start: "strips"
     top: ["light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools"]
-    menu_width: 12             # cells
-    menu_row: 2                # cells a row of a menu is tall
+    # A menu is an ink panel with paper words (the owner's choice from five mock-ups, 17 Dec 2026):
+    # a grey title in capitals over a grey rule, rows with no rule between them, and the row that
+    # is on drawn on paper with a dot at its right. Its words are in the "menu" role in type.yaml.
+    menu_width: 14             # cells
+    menu_row: 3                # cells a row of a menu is tall
+    menu_title: 2              # cells the title at the top of a menu is tall
+    menu_title_colour: "fog_pewter"   # a swatch from colours: the title and the rule under it, on the ink
     icons: { calendar_memo: "calendar" }
     menus:
       light: { icon: "light", items: ["light_bright", "light_soft", "light_custom", "light_off"] }
@@ -314,6 +355,10 @@ launcher:
       duet: { icon: "microphone", items: ["duet_open", "duet_text", "duet_talk"] }
       apps: { icon: "apps", items: ["apps_pinned", "apps_all"] }
       tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options"] }
+      new: { icon: "new", items: ["new_task", "capture_inbox", "new_notebook", "quick_notebook", "new_event", "diary_page"] }
+    # What the New button at the foot of the rail opens: a menu or a shortcut by its key.
+    # "" opens the New notebook screen, as before 21 Dec 2026.
+    new_button: "new"
 
   # ------------------------------------------------------------------ pen
   pen:

@@ -17,22 +17,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.ruleBox
+import com.tifunction.xo.muxlauncher.ui.ruleTop
 
 // A widget, as the C3 boards draw it (widget() and ROW in tools/build_boards.py): a black
 // strip 2 cells tall with the title in white, then rows of 2 cells, each with a rule along
-// its top. The widget has a rule down each side and along the bottom, and no rule of its
-// own on top, so widgets stacked with no cells between them share their lines.
+// its top: the light row rule over a row that holds something, and the dotted empty rule
+// over a row that holds nothing. The widget has the frame rule down each side and along the
+// bottom, and no rule of its own on top, so widgets stacked with no cells between them
+// share their lines.
 
 /** How a row is laid out. The names follow the row kinds on the boards. */
 enum class RowKind {
@@ -125,7 +126,7 @@ private fun WidgetRowView(row: WidgetRow, kind: RowKind, modifier: Modifier) {
     Row(
         modifier
             .background(paper)
-            .ruleTop(env.rulePx, env.colours.ink)
+            .ruleTop(env.rules.row, env.colours.ink)
             .tap(row.onClick)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -148,7 +149,7 @@ private fun WidgetRowView(row: WidgetRow, kind: RowKind, modifier: Modifier) {
 @Composable
 private fun BlankRow(modifier: Modifier) {
     val env = LocalLauncher.current
-    Box(modifier.ruleTop(env.rulePx, env.colours.ink))
+    Box(modifier.ruleTop(env.rules.empty, env.colours.ink))
 }
 
 // A box of one cell with a rule round it, filled when the task is done.
@@ -159,13 +160,8 @@ private fun TickBox(done: Boolean) {
         Modifier
             .size(cellsDp(1))
             .background(if (done) env.colours.ink else env.colours.paper)
-            .ruleBox(env.rulePx, env.colours.ink),
+            .ruleBox(env.rules.frame, env.colours.ink),
     )
-}
-
-/** A rule along the top edge, inside the component's cells. */
-fun Modifier.ruleTop(rulePx: Int, color: Color): Modifier = drawBehind {
-    drawRect(color, Offset.Zero, Size(size.width, rulePx.toFloat()))
 }
 
 /** A tap with no ripple: e-ink shows no animation, and a ripple would only leave a ghost. */

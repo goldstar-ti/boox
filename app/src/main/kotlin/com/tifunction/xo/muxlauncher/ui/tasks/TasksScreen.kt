@@ -88,7 +88,7 @@ fun TasksScreen(area: ScreenArea) {
     ViewTitle(
         title = text.get("mux", "tasks"),
         right = muxSyncWords(),
-        modifier = Modifier.cell(area.firstColumn, area.firstRow, area.columns, 2),
+        modifier = Modifier.cell(area.firstColumn, area.firstRow, area.titleWidth(area.firstColumn), 2),
     )
     val top = area.firstRow + 2
 

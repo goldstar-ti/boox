@@ -61,7 +61,7 @@ design/launcher/
     text.yaml        every string the launcher draws
     config.yaml      every setting, matching the tweaks on the canvas
     taxonomy.yaml    the levels, entries, pattern and presets notebook names are built from
-    type.yaml        Roboto Flex: the nine type roles and every axis value of each, the logo, the font catalogue
+    type.yaml        Roboto Flex: the ten type roles and every axis value of each, the logo, the font catalogue
   prompts/
     update-header.md   a prompt for Claude Code that builds the chosen header in the app
 ```
@@ -153,7 +153,7 @@ Each artboard exposes tweaks in the canvas editor. `yaml/config.yaml` carries th
 | Display font, Text font | `type.display`, `type.text` | the 21 families on the Type sheet |
 | Text scale | `size.text_scale` | 0.8 to 1.5 |
 | Chrome scale | `size.chrome_scale` | 0.8 to 1.5 |
-| Rule | `size.rule` | 2 to 6 px |
+| Rules | `rules.frame`, `rules.group`, `rules.row`, `rules.empty`, `rules.part` | width 2 to 8 device pixels; line solid, dashed or dots; pitch in cells |
 | Icons | `icons.show` | icon and word, icon, word, monogram and word |
 | Icon set | `icons.set`, `icons.phosphor_weight` | Tabler, Phosphor regular, bold, fill |
 | Icon stroke | `icons.tabler_stroke` | 1 to 2.5 |
@@ -397,6 +397,41 @@ What changed against C2:
 - Home in landscape gained a Device panel under the apps (sample), and shows 12 notebooks per page with larger thumbnails.
 - These boards have no chrome scale tweak, since the cell fixes every size. Text scale still applies.
 
+### Rules: five kinds of line (17 Dec 2026)
+
+The owner asked on 17 Dec 2026 for the rail's strokes and the upright rule between two views to go, and for lines that vary in weight and type, used the same way everywhere. Until then every line was one solid stroke of 4 device pixels, so a full screen of empty widget rows read as a wall of bars.
+
+The rule the app follows: the weight says how much a line holds together, and the line type says what it stands for. A component never picks a width or a dash of its own. It asks for one of five kinds, and `config.yaml` (`launcher.rules`) says how each looks.
+
+| Kind | Line | Width | Stands for | Where |
+|---|---|---|---|---|
+| `group` | solid | 6 px | the start of a group in a list with no box | the Boox, Apps and System titles |
+| `frame` | solid | 4 px | the edge of a box or a control | widgets, thumbnails, tabs, the New group, fields, the rail menu, tick boxes |
+| `row` | solid | 2 px | a row that holds something | widget rows, app rows, search results, rail menu rows |
+| `empty` | round dots, one every half cell | 4 px | a row with nothing in it | the blank rows of every widget |
+| `part` | dashes, one every half cell | 2 px | a division inside one box or control | between the New group's buttons, the weeks of the month, over the tools under the diary page |
+
+Widths are in device pixels, which settles the old question of 2 dp or 2 device pixels: the frame stays at the 4 px it was drawn at, and a row is 2 px, the least the panel shows well.
+
+What it draws on:
+
+- Tables in print use a heavy rule to open a table and a light one inside it, and no upright rules at all. The same order is used here: group, frame, row.
+- Interface guides ask for fewer borders: where space or a filled block already parts two things, a line between them is noise. That is why the rail has no strokes (the clear space between its two groups and the black selected button do the work) and why no rule stands between two views (the widgets' own frames mark the edge).
+- A line type should carry one meaning. Dashes for a boundary that is softer than a frame, and dots for a place where something can go, are how planners and forms use them. Half a cell between dots lines the dots of every row up under each other, as on Japanese dotted paper.
+
+The rail's first button stands level with the widgets' black strips, two rows under the header. That leaves landscape room for exactly the seven top buttons it has, with no clear cell between them and Home. An eighth would not fit.
+
+Where the rail starts is a setting, `launcher.rail.start` (17 Dec 2026), because the owner wanted to compare two ways of lining up the top right of a screen:
+
+| Value | Rail's first button | View title on the first row |
+| --- | --- | --- |
+| `strips` (default) | Level with the widgets' black strips, two rows under the title | Runs on over the rail to the screen's right edge, so its words end flush with the rail and the header |
+| `title` | One row higher, its top level with the title's text | Ends one cell before the rail |
+
+With `title` the rail gains a row, so landscape has one clear cell under the top buttons. The rail starts on a whole cell, so its top sits about 8 device pixels under the top of the title's capitals.
+
+Not done: the boards still draw the old strokes; the header keeps its own (`header.frame_stroke`, and its light rules at the frame's width).
+
 ### Rail menus and shortcuts (17 Dec 2026)
 
 The owner took Tune, Light and Clean off the rail (Tune and Clean are on the Boox toolbar) and asked for menus, a Calendar memo button, Claude and Duet, and buttons for wireless debugging, Shizuku and the NaviBall.
@@ -404,7 +439,7 @@ The owner took Tune, Light and Clean off the rail (Tune and Clean are on the Boo
 The top of the rail is now a list in `config.yaml` (`launcher.rail.top`). An entry is a menu or a shortcut.
 
 - A shortcut (`launcher.shortcuts`) is one thing to do: open an app or one of its screens, open a link in an app, run one of an app's own shortcuts, open an Android settings screen, send an action to an app, flip a switch another app owns, turn an Android global setting on or off, set a front light preset, set the refresh mode, or open a launcher screen. The comment above `shortcuts` in `config.yaml` lists the kinds.
-- A menu (`launcher.rail.menus`) is an icon and a list of shortcuts. A tap on its button opens the list beside the rail, level with the button; a tap on a row runs it and closes the list; a tap anywhere else, or Back, closes it. A row that is on (a switch, the refresh mode in use, Off while the light is off) is drawn black.
+- A menu (`launcher.rail.menus`) is an icon and a list of shortcuts. A tap on its button opens the list beside the rail, level with the button; a tap on a row runs it and closes the list; a tap anywhere else, or Back, closes it. The owner chose the look from five mock-ups on 17 Dec 2026 (number 4, without its dashed lines and with a dot in place of the tick): an ink panel 14 cells wide with paper words in the Menu role (22 dp, weight 500), a grey title in capitals over a grey row rule (`text.yaml` `rail_menu_titles`, `rail.menu_title_colour`), rows 3 cells tall with no rule between them, and the row that is on (a switch, the refresh mode in use, Off while the light is off) drawn on paper, inset a quarter cell, with a dot at its right (`shortcuts.on_mark`). Before this the panel was paper with black rows and a rule under each.
 - Words are in `text.yaml` under `rail_menus` and `shortcuts`. Loading stops on a menu row that is not a shortcut, a kind the app does not have, a missing word or a missing icon.
 
 As shipped: Light (Bright, Soft, Custom, Off), Refresh (the five modes; the button shows the one in use), Memo, Claude (open, New chat, Artifacts, Code, Usage), Duet (open, Text Claude, Talk to Claude), Apps (Pinned apps, All apps) and Tools (Wireless debugging, Start Shizuku, Open Shizuku, NaviBall, Developer options). The apps screen has a Pinned tab.
@@ -439,11 +474,11 @@ The New notebook screen builds a name from four levels, one tap each: Area, Topi
 
 Not settled: which notes app holds the notebooks. Boox publishes no API for the built-in Notes app, but its code shows routes to list, open and create notebooks from another app, and all three worked with adb (see "Measured on the device"). A new notebook can be given its name and folder. The type and template are still picked on the Notes app's own screen, one tap after the launcher hands over.
 
-### Type: Roboto Flex, nine roles
+### Type: Roboto Flex, ten roles
 
 Every C3 board is set in Roboto Flex. The earlier pages keep Oswald and Inter Tight as drawn.
 
-Text on screen belongs to one of nine roles: Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral and Button. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
+Text on screen belongs to one of ten roles: Clock, Heading, Subheading, Title, Body, Meta, Label, Numeral, Menu and Button. Menu was added on 17 Dec 2026 for the rows of a rail menu and is not on the boards. A role carries a size, line height, tracking, capitals and a value for each of the thirteen axes (wght, wdth, opsz, GRAD, slnt, XTRA, XOPQ, YOPQ, YTLC, YTUC, YTAS, YTDE, YTFI). `yaml/type.yaml` holds all of it, with ranges and step sizes.
 
 | Role | Size | wght | wdth | Used for |
 |---|---|---|---|---|
@@ -455,6 +490,7 @@ Text on screen belongs to one of nine roles: Clock, Heading, Subheading, Title, 
 | Meta | 11 | 420 | 90 | Counts and dates in rows, with a taller lowercase (YTLC 530) |
 | Label | 10 | 650 | 78 | Rail labels and tags, capitals |
 | Numeral | 14 | 650 | 66 | Times, calendar days |
+| Menu | 22 | 500 | 88 | Rows of a rail menu, paper on ink |
 | Button | 12 | 620 | 88 | Buttons and tabs |
 
 How the boards do it, as a guide for the app:
@@ -639,6 +675,17 @@ Notes on the battery's second line. A device that does not report a property ret
 Notes on the Bluetooth count. Android has no single public call that lists every connected device of every kind, so the count is left for a later step and the first build shows line one only.
 
 Three things to check on the tablet. The rule is a light grey at 2 px and the slashes a mid grey, and either may look faint or uneven in the fast refresh modes. The clock at weight 900 redraws a large black area each minute, so watch for ghosting around it. The owner's drawing does not load Roboto Flex, so the clock's width there is that of a stand-in font: in Roboto Flex at weight 900 the clock fills its 9 cells.
+
+### Framed header, changes of 17 Dec 2026
+
+The owner asked for four changes after seeing the rail without strokes:
+
+- The frame runs to the screen's last column, over the rail, which now starts lower down. The clock's block ends on the screen's right edge. In portrait the clock's block is columns 51 to 60 and the run ends on column 50.
+- No slash between the items (`header.divider: ""`). The slash settings are kept, so a character there brings it back.
+- The search field has no stroke under it and no words in it. It is a magnifying glass and whatever is typed. The strings `search_placeholder` and `search_placeholder_local` stay in `text.yaml` and are not read.
+- The magnifying glass is the size of the Wi-Fi and Bluetooth icons (`icons.size`) and stands on their line.
+
+What is written about these four points under "Framed header (16 Dec 2026)" describes the header before this.
 
 ### Fonts: variable families by type
 

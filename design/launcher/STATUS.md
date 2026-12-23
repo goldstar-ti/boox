@@ -8,12 +8,16 @@ Each feature is marked with what is known about it on the tablet:
 - **Installed**: it is on the tablet, but nobody has tried it there.
 - **Not installed**: it is in the code only.
 
-The tablet has the build of `65dc45f`, installed on 17 Dec 2026 at 15:17. On the evening of 16 Dec the owner sent screenshots of Home, Today, Tasks, Diary and New notebook in both portrait and landscape; those screens count as seen, as they were then. Controls that need a tap, a key or a setting change have not been tried unless marked.
+The tablet has the build of `29bcdba`, installed by the owner with `make push` on 21 Dec 2026 at 09:04, with the secure-settings grant given the same morning. On the evening of 16 Dec the owner sent screenshots of Home, Today, Tasks, Diary and New notebook in both portrait and landscape; those screens count as seen, as they were then. Controls that need a tap, a key or a setting change have not been tried unless marked.
 
 ## In progress on 17 Dec 2026
 
 From the afternoon chat of 17 Dec.
 
+- **Rail menu look, asked for by the owner at about 17:05.** The menu's words were too small and did not stand out. Claude drew five mock-ups over the owner's 17:04 screenshot; the owner chose number 4, with no lines between the rows and a dot in place of the tick. Built and installed at 17:50: an ink panel 14 cells wide (`rail.menu_width`), a grey "REFRESH MODE" style title 2 cells tall over a grey rule (`rail.menu_title`, `rail.menu_title_colour: fog_pewter`, words in `text.yaml` `rail_menu_titles`), rows 3 cells tall (`rail.menu_row`) in the new Menu type role (22 dp, weight 500), and the row that is on drawn on paper with "•" at its right (`shortcuts.on_mark`, which was the word "on" after a switch). `ui/home/RailMenu.kt`; `settings/RailCheck.kt` checks every menu has a title. Checked by Claude in a portrait screenshot of the Refresh menu. Not checked: landscape, and the other menus.
+- **Rules, asked for by the owner at about 16:40.** Built and installed at 16:49, and checked by Claude in screenshots of Home and Diary in portrait; the owner has not said what they think. The rail has no strokes and starts level with the widgets' black strips. The upright rule between two views is gone on Home, Today and Diary. Every other line is one of five kinds in `config.yaml` under `launcher.rules` (group, frame, row, empty, part), drawn by `ui/Rules.kt`; "Rules: five kinds of line" in the design README has the table and the reasons. `size.rule` is gone. Not checked: landscape, where the rail's seven top buttons now fit with no cell to spare; Today, Tasks, search, the rail menus and New notebook. The boards still draw the old strokes.
+- **Framed header, asked for by the owner at about 16:52.** Built and installed at 16:54, and checked by Claude in a portrait screenshot of Home. The frame runs to the screen's right edge, over the rail. The slashes between items are off (`header.divider: ""`). The search field is a magnifying glass alone, with no stroke and no words, on the line of the Wi-Fi and Bluetooth icons. Not checked: landscape, and typing in the field.
+- **Where the rail starts, asked for by the owner at about 17:00.** The owner could not choose between two mock-ups of the top right of Home, so it is a setting: `launcher.rail.start` in `config.yaml`. `strips` (the default) keeps the rail's first button level with the widgets' black strips and runs the view title on to the screen's right edge, so "Synced 12:03. Saved copy." ends flush with the rail and the header. `title` starts the rail one row higher, its top level with the title's text, and the title ends before the rail. Only a title on the screen's first row moves: Canvas on Home, Tasks, Plan on Today, This week on Diary, the apps screen and the right column of search (`ScreenArea.titleLastColumn` and `railFirstRow` in `ui/screen/LauncherFrame.kt`; `settings/RailCheck.kt` refuses any other value). Built and installed at 17:06 with `strips`, and checked by Claude in portrait screenshots of Home with each value. With `title` the button's top is about 8 device pixels under the top of the capitals, because the rail starts on a whole cell. Not checked: landscape. To switch, change the value and run `make push`.
 - **Rail changes, asked for by the owner at 15:05.** Built and installed at 15:17 (`65dc45f`; see "Rail and paging" under Done). Not built: the EinkWise panel's own choices (HD, Speed, Smooth, the colour modes, high contrast), and a screen that lists an app's openable activities; a shortcut to one is added by hand in `config.yaml`.
 - **App list entry, 17 Dec.** The manifest declared only the Home category, so the app was missing from the Boox app list and from Settings > Apps. A second intent filter with the LAUNCHER category now lists it as "muxlauncher", and the owner can pin a shortcut to the Boox home screen. Built and installed; the owner has not yet pinned it.
 - **A launcher API in Mux.** The owner decided at 14:58 that the launcher stays Mux's native client on the tablet, rather than a separate Mux app, and asked for a read and write API in Mux. It is written on a branch in Mux's own repository: one snapshot read (the day, the coming days, counts, picks and every list), done, reopen, pick and unpick for an item, and capture to the Inbox. It is not deployed and has never run, because Claude was not allowed to restart Mux. The launcher still reads the old routes. Claude wrote a prompt for a session in the Mux repository that reviews, deploys and tests it. There is no device token: sign-in stays the form and the session cookie.
@@ -41,7 +45,7 @@ From the afternoon chat of 17 Dec.
 ### Grid and type (steps 4 and 5, 15 Dec, PR #9)
 
 - `ui/grid/CellGrid.kt` places components by column, row, width and height in cells. A cell is 31 device pixels, not 62 as the docs first said.
-- The nine type roles are Roboto Flex variation settings, sized in dp so the system text size cannot shrink them. Seen.
+- The nine type roles are Roboto Flex variation settings, sized in dp so the system text size cannot shrink them. Seen. A tenth, Menu, was added on 17 Dec for the rail menus.
 
 ### Header
 
@@ -55,6 +59,7 @@ From the afternoon chat of 17 Dec.
 - Four places: Home, Today, Tasks and Diary, with one shared frame for every screen (`dfcf009`). Seen.
 - Back and Next turn the screen's main list, with a real page count; the volume keys turn the same page; a sideways swipe of three cells turns it when `paging.swipe` is on (`2260719`, `5f05e77`). Installed.
 - New note opens New notebook as Pen, or makes a Quick notebook. Seen.
+- New menu, 21 Dec: the New button at the foot of the rail is labelled New and opens a menu (`launcher.rail.new_button: "new"`; `""` brings back New notebook): Task, Inbox line, Notebook, Quick note, Event and Diary page. Task and Inbox line open the New task screen (`ui/newtask/NewTaskScreen.kt`): a title typed with the keyboard, Task or Inbox, a due day (no date, today, tomorrow, next Monday) and Pick for today; Add sends one request, clears the field for the next one, and says what happened. A task goes to the tracker's own create route as `kind: task`; an Inbox line to the launcher API's capture route. Both routes are new keys under `actions` in `mux.local.yaml` (`create`, `create_body`, `capture`), read in Mux's code over ssh, not guessed. Event opens the calendar app's new event screen with Android's documented insert intent; on the tablet that is Google Calendar. `mux/NewTask.kt` is tested. Installed with `mux.local.yaml` pushed; nothing has been sent to μx, by Claude or the owner.
 - The top of the rail is a list in `config.yaml` (`launcher.rail.top`) of menus and shortcuts, built on 17 Dec in place of Tune, Light, the refresh mode button and Clean. Light (Bright, Soft, Custom, Off), Refresh (the five SDK modes), Memo (the Boox calendar memo), Claude (open, New chat, Artifacts, Code, Usage), Duet (open, Text Claude, Talk to Claude), Apps (Pinned apps, All apps) and Tools (Wireless debugging, Start Shizuku, Open Shizuku, NaviBall, Developer options). A menu opens beside its button; a row runs a shortcut. The apps screen has a Pinned tab. `shortcuts/ShortcutRunner.kt`, `ui/home/RailMenu.kt`, `settings/RailCheck.kt` (tested). The kinds of shortcut and where each value was read from are under "Rail menus and shortcuts" in the design README. Installed, not tried: no menu has been opened on the tablet, by the owner or by Claude. The NaviBall actions were tried with `adb` and work.
 - To check on the tablet: each menu opens beside its button in both orientations and closes on a tap outside; Bright and Soft give a sensible light (their values are the launcher's own, in `eink.front_light.presets`); Start Shizuku starts it; the Claude links land on the right screens; Text Claude and Talk to Claude open Duet only, until the launcher is the Home app. Wireless debugging opens Developer options until `make grant-secure-settings` is run once.
 
@@ -89,7 +94,7 @@ From the afternoon chat of 17 Dec.
 ### Diary
 
 - The Diary screen: today's page on the left, the week's events on the right, a month that marks written days, and Entries (`7c11e53`). Seen in both orientations before the pen page.
-- Writing the page in the launcher with the pen (`e4b644b`, `diary.write_in: launcher`): `TouchHelper` from `onyxsdk-pen` 1.5.9 on a SurfaceView, falling back to ordinary stylus events. Undo, Clear (two taps), Today and Notes; the eraser end takes whole strokes. One plain-text file a day in the app's own folder. Installed, not tried: there are no diary files on the tablet yet.
+- Writing the page in the launcher with the pen (`e4b644b`, `diary.write_in: launcher`): `TouchHelper` from `onyxsdk-pen` 1.5.9 on a SurfaceView, falling back to ordinary stylus events. Undo, Clear (two taps), Today and Notes; the eraser end takes whole strokes. One plain-text file a day in the app's own folder. Tried by the owner on 21 Dec: the pen writes, and Undo and Clear work. Not yet reported: whether the clock still changes while the page is up, lag, and a page read in the other orientation.
 
 ### Colour and icons
 
@@ -140,7 +145,7 @@ In a suggested order. The owner decides.
    - The clock runs on a timer that may stop in deep sleep. The system's minute broadcast would fix it and follow time zone changes.
    - With every header item built, the framed header's run is too wide; next drops in portrait. Shorten `items_portrait` and `items_landscape`. The test meant to catch this uses an old list.
    - A sync that failed hours ago looks almost the same as a fresh one, and nothing starts a sync by hand.
-   - The row strokes are too heavy (owner, 16 Dec). `size.rule: 2` is drawn as 2 dp, about 4 device pixels, while the docs say 2 device pixels.
+   - The row strokes were too heavy (owner, 16 Dec). Changed on 17 Dec: a row's rule is 2 device pixels and an empty row's is dotted (`launcher.rules`). For the owner to confirm on the tablet.
    - `look.invert_selected` is loaded and nothing reads it.
    - With the VPN off, sync shows only "Saved copy" and does not say the gateway stopped it.
 7. **Settings and appearance module.** The owner asked for it on 16 Dec with a stroke weight and colour option, and chose the widest first version: appearance (stroke weight and colour per kind of line, palette, fills, text and chrome scale), the header (style, items, clock size) and Home (blocks, app group rows). It opens from a gear on the rail and a "Launcher settings" row in the System group. The chat stopped while Claude was reading code; nothing was built.
@@ -225,12 +230,11 @@ From the review of the owner's screenshots on 16 Dec, the colour review, the loo
 ### On the tablet, in both orientations
 
 - **Rail menus**: each Refresh mode acts, the five names match the E-Ink Centre's, and the mode survives leaving and returning to the launcher. Then the other menus, as listed under "Rail and paging". Run `make grant-secure-settings` once first, or Wireless debugging opens Developer options. If an Onyx call seems to do nothing, logcat with the tag `Onyx` shows why.
-- **Diary pen**:
-  - the pen writes without lag;
-  - the line stays the same after you lift the pen;
+- **Diary pen** (writing, Undo and Clear work, 21 Dec):
   - the clock, buttons and rail still update while the page is up;
-  - Undo and Clear show at once;
+  - no lag, and the line stays the same after you lift the pen;
   - a page written in portrait reads properly in landscape.
+- **New menu** (the New button at the foot of the rail): add a throwaway task with a due day and Pick for today, check it in μx and that it shows in the launcher's lists after the sync; add a throwaway Inbox line; then Notebook, Quick note, Event (opens Google Calendar's new event screen) and Diary page. Check the menu sits beside the button in both orientations.
 - **Header**: the last notebook opens on a tap; the sync item; the mAh figure against "Charge counter" in `adb shell dumpsys battery`; turn Wi-Fi and Bluetooth off and on and watch the items follow.
 - **Search**: notebooks on the left, apps on the right; opening a result or Back clears it.
 - **Rail**: Back, Next and the count; the volume keys; a sideways swipe (turn `paging.swipe` on first).
@@ -258,6 +262,7 @@ From the review of the owner's screenshots on 16 Dec, the colour review, the loo
 - Whether "text and chrome scale separately" stays a rule. `size.chrome_scale` is not read, and the C3 boards dropped the chrome scale.
 - How to reach the Type and Fonts screens once Tune leaves the rail, if you still want them.
 - Whether the Bluetooth item should count connected devices (needs the Nearby devices permission).
+- Where the rail starts: level with the widgets' strips, with the title's words flush right (`rail.start: strips`, the default), or level with the title's text (`title`).
 - A device token in Mux, or the session cookie as now.
 - Whether the Settings and appearance module is still wanted, with the scope you chose on 16 Dec.
 

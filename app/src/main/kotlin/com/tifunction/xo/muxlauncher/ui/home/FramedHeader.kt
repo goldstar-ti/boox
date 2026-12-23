@@ -60,9 +60,8 @@ fun FramedHeader(frame: FramedHeaderLayout, run: List<Pair<String, Int>>, showCl
         FramedClock(Modifier.cell(frame.clockColumn, frame.row, frame.clockWidth, frame.rows))
     }
 
-    // The field's line stands half a cell above the frame's line.
-    val lift = header.frameStroke.dp + with(LocalDensity.current) { (env.cellPx / 2).toDp() }
-    SearchField(Modifier.cell(frame.searchColumn, frame.searchRow, frame.searchWidth, 2).padding(bottom = lift))
+    // In the run's rows, so the magnifying glass stands on the same line as the run's icons.
+    SearchField(Modifier.cell(frame.searchColumn, frame.row, frame.searchWidth, frame.runRows))
 }
 
 // The logo in white, centred in its black block. With the three-colour logo the colours stay.

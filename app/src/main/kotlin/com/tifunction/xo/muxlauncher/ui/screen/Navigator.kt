@@ -18,6 +18,9 @@ sealed interface ExtraScreen {
 
     /** The name builder for a new notebook of [kind] (pen, text or infinite). */
     data class NewNotebook(val kind: String) : ExtraScreen
+
+    /** A new task in μx, or a line for its Inbox when [inbox] is true. */
+    data class NewTask(val inbox: Boolean) : ExtraScreen
 }
 
 /**

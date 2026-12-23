@@ -14,7 +14,7 @@ import com.tifunction.xo.muxlauncher.ui.widgets.ViewTitle
 import com.tifunction.xo.muxlauncher.ui.widgets.muxSyncWords
 
 /**
- * The canvas on Home: the μx widgets right of the rule, under a view title with the sync
+ * The canvas on Home: the μx widgets right of the notebooks and apps, under a view title with the sync
  * time. The same widgets as on Today and Tasks, so a tick here shows there too.
  */
 @Composable
@@ -26,7 +26,7 @@ fun HomeCanvas(body: HomeBody) {
     ViewTitle(
         title = text.get("mux", "view_canvas"),
         right = muxSyncWords(),
-        modifier = Modifier.cell(body.canvasColumn, body.titleRow, body.canvasWidth, 2),
+        modifier = Modifier.cell(body.canvasColumn, body.titleRow, body.area.titleWidth(body.canvasColumn), 2),
     )
     for (column in body.canvas) {
         val heights = weightedHeights(body.area.lastRow - body.canvasRow + 1, column.widgets.map { it.weight })
