@@ -192,6 +192,10 @@ launcher:
       rail_screens: { size: [3, 15], min: [3, 3] }   # Home, Today, Tasks, Diary and Boards
       rail_nav: { size: [3, 14], min: [3, 3] }       # Back, the page count, Next and New
       app_list: { size: [28, 30], min: [14, 6] }
+      # Indicators and the header as widgets (23 Dec 2026).
+      indicator: { size: [4, 3], min: [2, 2] }
+      indicators: { size: [24, 3], min: [3, 2] }
+      header: { size: [60, 4], min: [30, 4] }
     # A whole page as a widget is laid out as on the portrait screen, or as on the landscape
     # screen once the widget is at least this many cells wide.
     page_wide: 70
@@ -239,6 +243,9 @@ launcher:
       wifi: "wifi_panel"
       bluetooth: "bluetooth_settings"
       light: "light"
+    # The Indicators widget (23 Dec 2026): the run a new one starts with, by indicator key, in order.
+    indicators:
+      start: ["wifi", "bluetooth", "battery", "light", "refresh", "storage"]
     # The control wheel of the D boards: the rail drawn as a round cluster. Each slot names
     # what its button runs, read in this order:
     #   ""                       no button in that place
@@ -317,6 +324,61 @@ launcher:
     battery: true
     battery_form: "icon_and_percent"   # icon_and_percent | percent | words
 
+  # ------------------------------------------------------------------ indicators
+  # The indicators (23 Dec 2026): small readings of the tablet that the header and the Indicator
+  # and Indicators widgets show. The catalogue is status/Indicators.kt; the words are in text.yaml
+  # under indicators. The key must be one of the catalogue's.
+  indicators:
+    # What a tap on each indicator runs: a menu under rail.menus, or a shortcut, by its key. An
+    # indicator that is not listed does nothing when tapped. Light and Refresh open their rail menus.
+    taps:
+      date: "calendar_app"
+      next: "calendar_app"
+      alarm: "alarms_show"
+      inbox: "capture_inbox"
+      battery: "power_usage"
+      charging: "power_usage"
+      battery_charge: "power_usage"
+      battery_current: "power_usage"
+      battery_temp: "power_usage"
+      battery_voltage: "power_usage"
+      battery_health: "power_usage"
+      battery_cycles: "power_usage"
+      battery_saver: "battery_saver_settings"
+      wifi: "wifi_panel"
+      wifi_signal: "wifi_settings"
+      wifi_speed: "wifi_settings"
+      internet: "wifi_settings"
+      vpn: "vpn_settings"
+      metered: "wifi_settings"
+      data_saver: "data_usage_settings"
+      airplane: "airplane_settings"
+      ip_address: "wifi_settings"
+      wifi_name: "wifi_settings"
+      bluetooth: "bluetooth_settings"
+      bluetooth_devices: "bluetooth_settings"
+      dnd: "dnd_settings"
+      ringer: "sound_settings"
+      volume: "sound_settings"
+      headphones: "sound_settings"
+      light: "light"
+      refresh: "refresh"
+      rotation_lock: "display_settings"
+      screen_timeout: "display_settings"
+      storage: "storage_settings"
+      memory: "device_info_settings"
+      uptime: "device_info_settings"
+      location: "location_settings"
+      keyboard: "input_method_settings"
+      usb_debugging: "developer_options"
+      wireless_debugging: "wireless_debugging"
+      system: "device_info_settings"
+      notifications: "notification_access"
+    # Wi-Fi signal as a level from 0 to 4, so the panel redraws when the level changes and not at every
+    # change of the raw figure. The four numbers are the dBm at which level 1, 2, 3 and 4 begin; below
+    # the first is level 0. They are fixed here, as Android's own split is not available outside Android.
+    signal_dbm: [-88, -77, -66, -55]
+
   # ------------------------------------------------------------------ header
   # The header band on the C3 screens. The owner drew it by hand on 15 Dec 2026 ("portrait header" on the
   # canvas), and the two "C3 Header as chosen" boards put that drawing on the cell grid.
@@ -331,14 +393,23 @@ launcher:
     style: "framed"
     frame_rows: 4              # framed: rows the frame takes. The logo is 3.5 cells, so 4 leaves a quarter cell over and under it
     frame_stroke: 3            # framed: dp, the black line along the top and bottom of the white part
-    # Item keys: date, next, notebook, storage, wifi, bluetooth, light, refresh, battery, tasks, inbox,
-    # timer, sync, clock. Remove a key to hide that item. A key whose source is not built yet is skipped.
+    # Item keys: any indicator key (the list is in text.yaml under indicators, and status/Indicators.kt
+    # has them in order: date, next, notebook, storage, wifi, bluetooth, light, refresh, battery, tasks,
+    # inbox, sync, clock, and the rest), or timer. Every key needs a width below. Remove a key to hide that item. A key whose source is not built yet is skipped.
     # A list too wide for the band loses items from the left, after the date.
     items_portrait: ["date", "next", "tasks", "wifi", "bluetooth", "battery", "clock"]
     items_landscape: ["date", "notebook", "storage", "next", "tasks", "wifi", "bluetooth", "light", "battery", "clock"]
     # Width of each item in cells. Items take whole cells, so a longer value needs a wider item.
     # Wi-Fi and Bluetooth are drawn as an icon, not words, so 3 cells is enough.
-    widths: { date: 8, clock: 9, battery: 5, wifi: 3, bluetooth: 3, light: 6, refresh: 5, storage: 5, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6 }
+    widths: {
+      date: 8, clock: 9, battery: 5, wifi: 3, bluetooth: 3, light: 6, refresh: 5, storage: 5, next: 7, notebook: 9, tasks: 6, inbox: 5, timer: 5, sync: 6,
+      # The other indicators (23 Dec 2026): icon form 3, short words 5, longer words 6 to 9.
+      alarm: 5, charging: 6, battery_charge: 6, battery_current: 6, battery_temp: 5, battery_voltage: 5, battery_health: 6,
+      battery_cycles: 5, battery_saver: 5, wifi_signal: 5, wifi_speed: 6, internet: 5, vpn: 5, metered: 6, data_saver: 5,
+      airplane: 6, ip_address: 9, wifi_name: 9, bluetooth_devices: 8, dnd: 6, ringer: 5, volume: 5, headphones: 6,
+      rotation_lock: 6, screen_timeout: 5, memory: 5, uptime: 6, location: 5, keyboard: 8, usb_debugging: 6,
+      wireless_debugging: 6, system: 8, notifications: 6,
+    }
     align: "bottom"            # bottom stands both lines on the band's bottom edge | top hangs them from its top edge
     divider: ""                # the character between two items, such as "/". "" draws none (owner, 17 Dec 2026)
     divider_colour: "storm_ash"    # a swatch from colours. The nearest to the #808080 on the boards. Check it on the panel in the fast refresh modes
@@ -531,6 +602,25 @@ launcher:
     rail_pin: { open: "screen", screen: "rail_pin" }
     rail_show: { open: "screen", screen: "rail_show" }
     rail_hide: { open: "screen", screen: "rail_hide" }
+    # Settings screens the indicators open when tapped (23 Dec 2026). Each action is a public constant
+    # of Android's Settings class (read from android.jar, API 37): ACTION_WIFI_SETTINGS and so on.
+    # SHOW_ALARMS is AlarmClock.ACTION_SHOW_ALARMS and POWER_USAGE_SUMMARY is Intent.ACTION_POWER_USAGE_SUMMARY.
+    # Android has no public action for the Data saver screen, so its indicator opens Data usage.
+    wifi_settings: { open: "settings", action: "android.settings.WIFI_SETTINGS" }
+    battery_saver_settings: { open: "settings", action: "android.settings.BATTERY_SAVER_SETTINGS" }
+    power_usage: { open: "settings", action: "android.intent.action.POWER_USAGE_SUMMARY" }
+    storage_settings: { open: "settings", action: "android.settings.INTERNAL_STORAGE_SETTINGS" }
+    location_settings: { open: "settings", action: "android.settings.LOCATION_SOURCE_SETTINGS" }
+    sound_settings: { open: "settings", action: "android.settings.SOUND_SETTINGS" }
+    vpn_settings: { open: "settings", action: "android.settings.VPN_SETTINGS" }
+    dnd_settings: { open: "settings", action: "android.settings.ZEN_MODE_PRIORITY_SETTINGS" }
+    display_settings: { open: "settings", action: "android.settings.DISPLAY_SETTINGS" }
+    data_usage_settings: { open: "settings", action: "android.settings.DATA_USAGE_SETTINGS" }
+    airplane_settings: { open: "settings", action: "android.settings.AIRPLANE_MODE_SETTINGS" }
+    device_info_settings: { open: "settings", action: "android.settings.DEVICE_INFO_SETTINGS" }
+    input_method_settings: { open: "settings", action: "android.settings.INPUT_METHOD_SETTINGS" }
+    alarms_show: { open: "settings", action: "android.intent.action.SHOW_ALARMS" }
+    notification_access: { open: "settings", action: "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS" }
     naviball:
       open: "switch"
       setting: "floating_button_status_key"

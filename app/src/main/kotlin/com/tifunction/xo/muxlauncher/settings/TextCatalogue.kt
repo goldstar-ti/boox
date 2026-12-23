@@ -20,18 +20,23 @@ class TextCatalogue(private val sections: Map<String, Map<String, String>>) {
     fun get(section: String, key: String, values: Map<String, String> = emptyMap()): String {
         val template = sections[section]?.get(key)
             ?: throw IllegalArgumentException("text.yaml has no string at launcher.$section.$key")
-        val filled = placeholder.replace(template) { match ->
-            values[match.groupValues[1]]
-                ?: throw IllegalArgumentException("launcher.$section.$key needs a value for {${match.groupValues[1]}}")
-        }
-        return filled
+        return fillPlaceholders(template, values, "launcher.$section.$key")
     }
 
     fun sectionNames(): Set<String> = sections.keys
 
     fun keys(section: String): Set<String> = sections[section]?.keys ?: emptySet()
-
-    private companion object {
-        val placeholder = Regex("""\{([a-z_0-9]+)\}""")
-    }
 }
+
+private val placeholder = Regex("""\{([a-z_0-9]+)\}""")
+
+/**
+ * Replaces each {name} in [template] with its value in [values]; a value no {name} asks for is
+ * ignored. A {name} without a value throws, naming [where]. A top-level function, so the
+ * indicators' words (status/IndicatorWords.kt) fill templates the same way text.yaml's do.
+ */
+fun fillPlaceholders(template: String, values: Map<String, String>, where: String = "a template"): String =
+    placeholder.replace(template) { match ->
+        values[match.groupValues[1]]
+            ?: throw IllegalArgumentException("$where needs a value for {${match.groupValues[1]}}")
+    }
