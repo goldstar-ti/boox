@@ -86,7 +86,8 @@ fun NewTaskScreen(area: ScreenArea, inbox: Boolean) {
             }
             return
         }
-        mux.status == MuxStatus.SignedOut -> {
+        // A task still needs a session, even when the device token does the rest.
+        mux.status == MuxStatus.SignedOut || !inbox && mux.createNeedsSession -> {
             SignInPanel(Modifier.cell(first, top, 24, 20))
             return
         }
@@ -112,6 +113,10 @@ fun NewTaskScreen(area: ScreenArea, inbox: Boolean) {
                     text.get("new_task", if (toInbox) "added_inbox" else "added_task", mapOf("title" to words))
                 }
                 is AddResult.Refused -> text.get("new_task", "refused", mapOf("detail" to result.detail.ifEmpty { text.get("new_task", "no_detail") }))
+                AddResult.Queued -> {
+                    title = ""
+                    text.get("new_task", "queued_inbox", mapOf("title" to words))
+                }
                 AddResult.Offline -> text.get("new_task", "offline")
                 // The screen shows the sign-in in place of the form, so there is nothing to say here.
                 AddResult.SignedOut -> ""

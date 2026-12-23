@@ -552,7 +552,7 @@ launcher:
   #   refresh       sets this app's refresh mode
   #   screen        a launcher screen: apps (every app), pinned (the pinned apps), new_task
   #                 (a new task in μx), capture (a line for μx's Inbox), new_notebook (the New
-  #                 notebook screen), quick_notebook (a Quick notebook at once), diary,
+  #                 notebook screen), quick_notebook (a Quick notebook at once), today, tasks, diary,
   #                 edit_dashboard (edit the dashboard on screen), edit_logo (the logo
   #                 editor) or search (shows the header with the search field and the keyboard)
   #   calendar_event  the calendar app's own screen for a new event (Android's documented
@@ -593,6 +593,10 @@ launcher:
     new_event: { open: "calendar_event" }
     diary_page: { open: "screen", screen: "diary" }
     edit_dashboard: { open: "screen", screen: "edit_dashboard" }
+    # The screens the μx menu opens (24 Dec 2026), named by mux_modules below.
+    mux_today: { open: "screen", screen: "today" }
+    mux_tasks: { open: "screen", screen: "tasks" }
+    mux_diary: { open: "screen", screen: "diary" }
     # The control wheel and the status buttons of the D boards (22 Dec 2026). app_category opens
     # the app Android has as the default for that kind (Intent.makeMainSelectorActivity), so
     # no package is named. Android has no such kind for a reader, so the wheel's reader place is empty.
@@ -650,7 +654,7 @@ launcher:
     #   title   the first button starts one row higher, its top level with the title's text.
     #           The title line ends one cell before the rail.
     start: "strips"
-    top: ["light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools"]
+    top: ["light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools", "mux"]
     # A menu is an ink panel with paper words (the owner's choice from five mock-ups, 17 Dec 2026):
     # a grey title in capitals over a grey rule, rows with no rule between them, and the row that
     # is on drawn on paper with a dot at its right. Its words are in the "menu" role in type.yaml.
@@ -668,6 +672,7 @@ launcher:
       tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options", "edit_logo"] }
       rail_mode: { icon: "dashboard", items: ["rail_pin", "rail_show", "rail_hide"] }   # opened by the μx logo widget
       new: { icon: "new", items: ["new_task", "capture_inbox", "new_notebook", "quick_notebook", "new_event", "diary_page", "edit_dashboard"] }
+      mux: { icon: "check", modules: true }   # its rows are the native modules of mux_modules, in order
     # What the New button at the foot of the rail opens: a menu or a shortcut by its key.
     # "" opens the New notebook screen, as before 21 Dec 2026.
     new_button: "new"
@@ -751,6 +756,22 @@ launcher:
     # Kinds of item whose tick box does nothing, because a mis-tap would close a whole
     # container. Close those in μx.
     no_tick_kinds: ["project", "goal", "milestone"]
+
+  # The μx modules, in the order of the μx menu on the rail (24 Dec 2026), and how each opens:
+  #   native  the launcher has a screen for it. "shortcut" names the shortcut that opens it,
+  #           and the menu's row has that shortcut's words
+  #   web     no screen yet. It will open as a μx web page. That page is not built, so a web
+  #           module has no row in the menu for now
+  # When a module gets a screen of its own, change it to native and name its shortcut.
+  mux_modules:
+    inbox: { open: "native", shortcut: "capture_inbox" }   # adds a line; sorting the Inbox is still done in μx
+    today: { open: "native", shortcut: "mux_today" }
+    items: { open: "native", shortcut: "mux_tasks" }
+    diary: { open: "native", shortcut: "mux_diary" }
+    checkins: { open: "web" }
+    routine: { open: "web" }
+    reviews: { open: "web" }
+    notes: { open: "web" }
 
   # ------------------------------------------------------------------ logo_editor
   # The logo editor (22 Dec 2026), opened from the Tools menu on the rail (shortcut edit_logo).

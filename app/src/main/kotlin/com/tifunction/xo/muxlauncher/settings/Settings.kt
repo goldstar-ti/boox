@@ -49,7 +49,7 @@ object SettingsParser {
         val taxonomy = yaml.decodeFromString(TaxonomyFile.serializer(), taxonomyYaml)
         val settings = Settings(
             text = TextCatalogue(text.launcher),
-            launcher = config.launcher,
+            launcher = config.launcher.withModuleRows(),
             grid = config.grid,
             type = type.type,
             taxonomy = taxonomy.taxonomy,
@@ -58,6 +58,7 @@ object SettingsParser {
         checkRules(settings.launcher.rules)
         checkDashboard(settings.launcher.dashboard, settings.launcher.controls)
         checkPatterns(settings)
+        checkMuxModules(config.launcher)
         checkRail(settings)
         checkIndicators(settings)
         checkLogoEditor(settings)

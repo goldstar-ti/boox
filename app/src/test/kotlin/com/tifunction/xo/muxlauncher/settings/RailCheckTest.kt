@@ -22,7 +22,7 @@ class RailCheckTest {
         val settings = parse()
         val rail = settings.launcher.rail
         // Tune, Light and Clean left the rail on 17 Dec 2026; these stand there now.
-        assertEquals(listOf("light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools"), rail.top)
+        assertEquals(listOf("light", "refresh", "calendar_memo", "claude", "duet", "apps", "tools", "mux"), rail.top)
         assertTrue("calendar_memo" in settings.launcher.shortcuts)
         // Every row of every menu has words.
         for (menu in rail.menus.values) for (item in menu.items) {
@@ -77,6 +77,31 @@ class RailCheckTest {
         val broken = read("text.yaml").replace("    naviball: \"NaviBall\"\n", "")
         val error = assertThrows(IllegalArgumentException::class.java) { parse(text = broken) }
         assertTrue(error.message!!.contains("naviball"))
+    }
+
+    @Test
+    fun theMuxMenuListsTheNativeModulesInOrder() {
+        val launcher = parse().launcher
+        assertEquals(listOf("capture_inbox", "mux_today", "mux_tasks", "mux_diary"), launcher.rail.menus.getValue("mux").items)
+        // A web module is in the list, and has no row until its page can open.
+        assertEquals("web", launcher.muxModules.getValue("notes").open)
+        // Other menus keep their own rows.
+        assertEquals(listOf("apps_pinned", "apps_all"), launcher.rail.menus.getValue("apps").items)
+    }
+
+    @Test
+    fun aModuleThatCannotOpenStopsTheLoad() {
+        fun messageFor(from: String, to: String): String {
+            val config = read("config.yaml")
+            assertTrue(from in config)
+            return assertThrows(IllegalArgumentException::class.java) { parse(config = config.replace(from, to)) }.message!!
+        }
+        val today = "today: { open: \"native\", shortcut: \"mux_today\" }"
+        assertTrue(messageFor(today, "today: { open: \"app\" }").contains("mux_modules.today"))
+        assertTrue(messageFor(today, "today: { open: \"native\" }").contains("not a shortcut"))
+        assertTrue(messageFor(today, "today: { open: \"native\", shortcut: \"mux_diary\" }").contains("same shortcut"))
+        assertTrue(messageFor("notes: { open: \"web\" }", "notes: { open: \"web\", shortcut: \"mux_today\" }").contains("mux_modules.notes"))
+        assertTrue(messageFor("modules: true }", "modules: true, items: [\"new_task\"] }").contains("menus.mux"))
     }
 
     @Test

@@ -105,6 +105,7 @@ fun TasksDueWidget(spot: WidgetSpot) {
                     )
                 }
                 LText(item.title, role = "title", weight = 560.0, struck = done, modifier = Modifier.weight(1f))
+                if (mux.isWaiting(item)) LText(text.get("mux", "not_sent"), role = "meta")
             }
         }
     }

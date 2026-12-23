@@ -274,7 +274,10 @@ launcher:
     sign_in_gateway: "The access gateway in front of μx stopped the request, so the password was not checked. Add the access token to μx.local.yaml."
     sign_in_unreachable: "μx could not be reached, so the password was not checked."
     tick_refused: "μx did not change that task. It may need a note or a file: open it in μx."
-    tick_offline: "Not changed: μx could not be reached."
+    not_sent: "Not sent yet"                        # on a row whose tick waits for the network
+    capture_refused: "μx did not take this Inbox line: {text}"
+    session_needed: "Some lists need a sign-in. Open New, Task to sign in."
+    api_version: "μx has changed. Update the launcher. Showing the saved copy."
     due_short: "{day} {month}"                      # 16 Dec, the note on a task with a due date
     page_short: "{page} / {pages}"                  # on a widget strip with more than one page
     calendar_off: "Calendar access is off. Allow it in Settings, Apps."
@@ -378,6 +381,7 @@ launcher:
     adding: "Adding"
     added_task: "Added to μx: {title}"
     added_inbox: "Added to the Inbox: {title}"
+    queued_inbox: "Kept on the tablet. It is sent when μx can be reached: {title}"
     refused: "μx did not add it: {detail}"
     no_detail: "it gave no reason."
     offline: "μx could not be reached. Nothing was added."
@@ -393,6 +397,7 @@ launcher:
     tools: "Tools"
     rail_mode: "Rail"
     new: "New"
+    mux: "μx"
 
   # The indicators (23 Dec 2026), by key, each with five strings:
   #   name         what the picker calls it
@@ -712,6 +717,7 @@ launcher:
     tools: "Tools"
     rail_mode: "Rail"
     new: "New"
+    mux: "μx"
 
   # What each shortcut is called (config.yaml shortcuts), by key. "short" names are for a
   # shortcut that stands on the rail itself. A refresh shortcut is named under refresh_modes.
@@ -743,6 +749,9 @@ launcher:
     quick_notebook: "Quick note"                    # a Quick notebook, made at once
     new_event: "Event"                              # the calendar app's new event screen
     diary_page: "Diary page"                        # the Diary screen, to write today's page
+    mux_today: "Today"                              # the μx menu's rows
+    mux_tasks: "Tasks"
+    mux_diary: "Diary"
     edit_dashboard: "Edit dashboard"                # edit the dashboard on screen, or Home
     # The control wheel and the status buttons of the D boards (22 Dec 2026).
     files_app: "Files"
