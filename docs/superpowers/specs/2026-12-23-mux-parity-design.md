@@ -13,7 +13,7 @@ What already exists:
   - The launcher API v1 has been live since 17 Dec: `about.json`, `snapshot.json`, `items/{id}/{done|reopen|pick|unpick}` and `capture`. STATUS.md wrongly says it is not deployed.
   - Device tokens work only on `/x/<plugin>/api/` paths.
   - About 120 routes across 12 modules, many of them JSON for Mux's own screens.
-- **Mux's decisions.** Two of Mux.s decisions say no Mux screen is built twice. Parity reverses that, so Mux's log needs a new decision.
+- **Mux's decisions.** Two of Mux's decisions say no Mux screen is built twice. Parity reverses that, so Mux's log needs a new decision.
 
 ## Decisions taken with the owner (23 Dec 2026)
 
@@ -26,7 +26,7 @@ Approaches considered:
 | Approach | Verdict |
 |---|---|
 | A. v1 API per module, device token, native screens | The end state. It cannot break when Mux's screens change, and it needs no password or VPN on the tablet. |
-| B. Mux's existing screen routes with the cookie | Rejected. It breaks whenever a Mux screen changes, it keeps the password, the cookie and the VPN, and it undoes the reason Mux.s API was made. |
+| B. Mux's existing screen routes with the cookie | Rejected. It breaks whenever a Mux screen changes, it keeps the password, the cookie and the VPN, and it undoes the reason Mux's API was made. |
 | C. A, with web pages for modules not yet native | Chosen. Everything is reachable now, and modules go native one at a time. |
 
 ## Goals, non-goals, anti-goals
@@ -34,7 +34,7 @@ Approaches considered:
 - **Goal:** every daily μx action can be done in the launcher, on data the web app shows at once, and the reverse.
 - **Non-goals for now:** the setup screens built natively (they open as web pages); push notifications (μx's reminders stay with the phone and the web app); Undo and the Bin in the launcher.
 - **Anti-goals:**
-  - The launcher must never hold rules of its own that can disagree with μx. Every write goes through a μx service, as Mux.s API rules require.
+  - The launcher must never hold rules of its own that can disagree with μx. Every write goes through a μx service, as Mux's API rules require.
   - No scrolling screens and no animation in the native parts.
   - Nothing private about Mux goes in this repo: addresses, routes and tokens stay in `mux.local.yaml`.
 
