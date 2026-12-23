@@ -868,6 +868,9 @@ launcher:
     bar_full: "Full screen"                         # edits with no header and no rail, or with them again
     bar_done: "Done"
     add_title: "Add a widget"
+    add_previous: "Previous"                        # the Add panel's pager, when the kinds take more than one page
+    add_next: "Next"
+    add_page: "{page} / {pages}"
     no_room: "No room for that widget. Make another smaller first."
     tab_place: "Place"
     tab_header: "Header"
