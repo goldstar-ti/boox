@@ -9,6 +9,7 @@ import android.os.Process
 import android.provider.CalendarContract
 import android.provider.Settings
 import android.util.Log
+import com.tifunction.xo.muxlauncher.eink.EinkChoices
 import com.tifunction.xo.muxlauncher.eink.Onyx
 import com.tifunction.xo.muxlauncher.settings.LightPreset
 import com.tifunction.xo.muxlauncher.settings.Shortcut
@@ -28,6 +29,12 @@ class ShortcutRunner(
     // Opens a launcher screen by its name in config.yaml (see shortcutScreens in RailCheck.kt).
     private val openScreen: (String) -> Unit,
 ) {
+    /** Runs the shortcut called [key]. False when it could not be run. A light or refresh shortcut that ran is remembered in EinkChoices, for the rail's buttons. */
+    fun run(key: String, shortcut: Shortcut): Boolean = run(shortcut).also { ran ->
+        if (ran && shortcut.open == "light") EinkChoices.light = key
+        if (ran && shortcut.open == "refresh") EinkChoices.refresh = shortcut.mode
+    }
+
     /** Runs [shortcut]. False when it could not be run. */
     fun run(shortcut: Shortcut): Boolean = try {
         when (shortcut.open) {

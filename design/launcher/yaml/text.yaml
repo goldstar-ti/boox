@@ -249,7 +249,6 @@ launcher:
     synced: "Synced {time}. Showing the saved copy."
     synced_short: "Synced {time}. Saved copy."
     never_synced: "Not synced yet. Open μx once on this network."
-    live: "Live"
     live_pane_label: "μx live"
     reload: "Reload μx"
     timer: "Timer {elapsed}"                        # Timer 00:42
@@ -393,6 +392,7 @@ launcher:
     duet: "Duet"
     apps: "Apps"
     tools: "Tools"
+    rail_mode: "Rail"
     new: "New"
 
   # The title at the top of each open rail menu, by the menu's key. Drawn in capitals.
@@ -403,6 +403,7 @@ launcher:
     duet: "Duet"
     apps: "Apps"
     tools: "Tools"
+    rail_mode: "Rail"
     new: "New"
 
   # What each shortcut is called (config.yaml shortcuts), by key. "short" names are for a
@@ -446,10 +447,16 @@ launcher:
     apps_all_short: "Apps"
     wifi_panel: "Wi-Fi"
     bluetooth_settings: "Bluetooth"
+    edit_logo: "Edit the logo"                      # the logo editor
+    rail_pin: "Pin the rail"                        # beside a full-screen dashboard
+    rail_show: "Show the rail"                      # over a full-screen dashboard, until Back
+    rail_hide: "Hide the rail"
     on_mark: "•"                                    # at the right of a menu row that is on: a switch that is on, the refresh mode in use
 
   rail:
     label: "Launcher"
+    # The Light button when the light matches no preset: its brightness from 0 to 100.
+    light_level: "{brightness}%"
     # What a screen reader says for a rail menu button, and what is shown when a shortcut cannot run.
     menu_open: "Open the {menu} menu"
     menu_close: "Close the menu"
@@ -505,6 +512,30 @@ launcher:
     bar_add: "Add"
     bar_widget: "Widget"
     bar_board: "Dashboard"
+    fill: "Background"                              # the colour behind a widget or a dashboard
+    border_colour: "Border colour"
+    colour_none: "None"                             # no colour behind it
+    colour_default: "Ink"                           # the border in the launcher's ink
+    # The Date widget's own lines (form "Your lines").
+    date_line: "Line"
+    date_line_add: "Add a line"
+    date_line_remove: "Remove this line"
+    date_format: "Format"
+    date_font: "Font"
+    date_weight: "Weight"
+    date_align: "Align"
+    date_align_start: "Left"
+    date_align_centre: "Centre"
+    date_align_end: "Right"
+    date_colour: "Colour"
+    role_clock: "Clock"
+    role_heading: "Heading"
+    role_numeral: "Numeral"
+    role_title: "Title"
+    role_body: "Body"
+    role_label: "Label"
+    opacity_of: "{name} opacity"
+    bar_full: "Full screen"                         # edits with no header and no rail, or with them again
     bar_done: "Done"
     add_title: "Add a widget"
     no_room: "No room for that widget. Make another smaller first."
@@ -512,6 +543,7 @@ launcher:
     tab_header: "Header"
     tab_lines: "Lines"
     tab_options: "Options"
+    tab_colour: "Colour"
     tab_pattern: "Pattern"
     move: "Move"
     left: "Left"
@@ -549,6 +581,76 @@ launcher:
     preset_reset: "Start again from the preset"     # a dashboard that came with the launcher, such as D1
     delete: "Delete this dashboard"
     delete_sure: "Tap again to delete it"
+    full_screen: "Full screen"                      # on the Boards title: hides the header and the rail round this dashboard
+    pick_board: "Choose a dashboard"                # what a screen reader says for the picker on the Boards title
+    panel_roll_up: "Roll the panel up"              # what a screen reader says for the up triangle on the panel's top strip
+    panel_restore: "Bring the panel back"           # the down triangle on a rolled-up panel
+    panel_close: "Close the panel"                  # the cross on the panel's top strip
+    panel_resize: "Drag to resize the panel"        # what a screen reader says for the square at its corner
+    width_name: "Width"
+    height_name: "Height"
+    arrow_up: "\u2191"                              # the four arrows of Move, laid out as on a keyboard
+    arrow_left: "\u2190"
+    arrow_down: "\u2193"
+    arrow_right: "\u2192"
+    move_up: "Move up one cell"
+    move_left: "Move left one cell"
+    move_down: "Move down one cell"
+    move_right: "Move right one cell"
+
+  # What each setting of the editor's panels does, under its name (config.yaml dashboard.panel.help).
+  # Keep each to two short lines: the column is 10 cells wide. Options are option_ and their key.
+  dashboard_help:
+    move: "One cell at a time, where there is room."
+    width: "In cells. It stops where another widget is."
+    height: "In cells. It stops where another widget is."
+    header: "Strip: white on black. Open: black over a line."
+    title: "Leave empty for the widget's own name."
+    header_rule: "The line under an open header."
+    border: "The line round the widget."
+    dividers: "The line over each row that holds something."
+    empty_rows: "The line over each empty row."
+    inset: "Cells between the border and the ends of the lines."
+    padding: "Cells between the border and the words."
+    name: "Shown on the Boards title."
+    chrome: "Full screen hides the header and the rail."
+    pattern_where: "Behind the whole widget, or on its header."
+    strength: "How dark the pattern is, in per cent."
+    strength_under_text: "How dark, in per cent. Behind words it stops at {cap}."
+    scale: "Cells from one mark to the next."
+    angle: "Which way the lines run."
+    option_list: "The μx list it shows."
+    option_form: "How it is drawn. Your lines: up to four lines you write yourself, each with its own font, weight, colour and alignment."
+    date_line: "Which line to change. Add a line puts a copy of this one under the last."
+    date_format: "Python's strftime codes: %A Monday, %a Mon, %-d 22, %d 22 with a zero, %B December, %b Dec, %-m 12, %Y 2026, %y 26, %H:%M 14:05, %-I 2, %p PM, %V the ISO week, %-j the day of the year, %u the weekday as 1 to 7. Other words are written as they are."
+    date_font: "The type role the line is set in. Its size follows from the role and the widget's height."
+    date_weight: "How heavy the line is, from 300 (light) to 900 (black)."
+    date_colour: "Ink, or a swatch of the colour system and how opaque it is."
+    option_align: "Which side the lines stand on."
+    option_days: "Which way the days run."
+    option_layout: "A row of steps, or a grid."
+    option_right: "What the right of the title shows."
+    option_orientation: "Which way the day runs."
+    option_labels: "Words before or after the line."
+    option_now: "How the time now is marked."
+    option_coming: "The next days' events at the foot."
+    option_entries: "A list of the day's items beside it."
+    fill: "The colour behind the widget."
+    border_colour: "The colour of the border line."
+    board_fill: "The colour under the dashboard and its pattern."
+    option_tone: "Ink swaps black and white."
+    option_apps: "Every app by name, or the pinned apps."
+    option_run: "Which way the buttons run."
+
+  # Controls the panels share: the slider for opacities and sizes.
+  controls:
+    picker_open: "\u25BE"                          # the down triangle at the right of a picker
+    minus: "\u2212"
+    plus: "+"
+    reset: "Reset"
+    percent: "%"
+    cells: ""                                       # after a width or height; empty writes nothing
+    slider: "{name} {value}"                        # what a screen reader says for a slider
 
   # The kinds of widget, as the Add list names them.
   dashboard_widgets:
@@ -577,6 +679,11 @@ launcher:
     wheel: "Control wheel"
     notebook_strip: "Notebooks strip"
     panel: "Blank panel"
+    logo: "μx logo"
+    rail_top: "Rail: menus"
+    rail_screens: "Rail: screens"
+    rail_nav: "Rail: pages and New"
+    app_list: "App list"
 
   # A widget's own options: the option's name, then each value as option_value.
   dashboard_options:
@@ -614,6 +721,7 @@ launcher:
     form_header: "As the header"
     form_long: "Long"
     form_short: "Short"
+    form_lines: "Your lines"
     form_plain: "Plain"
     form_pill: "Pill"
     align: "Align"
@@ -625,6 +733,12 @@ launcher:
     layout: "Layout"
     layout_row: "Row"
     layout_grid: "Grid"
+    apps: "Apps"
+    apps_all: "All"
+    apps_pinned: "Pinned"
+    run: "Direction"
+    run_down: "Down"
+    run_across: "Across"
 
   # The widgets of the D boards (22 Dec 2026): full-screen dashboards with a control wheel.
   board_widgets:
@@ -755,3 +869,162 @@ launcher:
     on: "On"
     off: "Off"
     none_next: "Nothing"
+
+  # The logo editor (22 Dec 2026), from the Tools menu. Its wording follows μx's logo editor.
+  logo_editor:
+    title: "Logo"
+    close: "Close"
+    cancel: "Cancel"
+    done: "Done"
+    locked: "This version is locked. Duplicate it to change it."
+    identity: "Identity"
+    live_mark: "Live"                                 # beside the live version in the list
+    bar_live: "{name} \u00b7 Live"                     # the bar's version name, when that version is live
+    minus: "\u2212"                                    # the buttons that take a step off a number
+    plus: "+"                                         # and add one
+    duplicate: "Duplicate"
+    rename: "Rename"
+    delete: "Delete"
+    delete_title: "Delete {name}?"
+    make_live: "Make live"
+    make_live_anyway: "Make live anyway"
+    reset: "Back to the identity"
+    reset_body: "The logo you started with goes live again. Your versions stay."
+    reset_done: "The identity is live again."
+    live_warn_body: "It has {count} warnings. Make it live anyway?"
+    live_stop_body: "It cannot go live yet: {count} problems need fixing first. They are listed under Checks."
+    live_done: "{name} is live."
+    copy_name: "{name} copy"
+    name: "Name"
+    version_count: "{number} / {count}"               # the page of the versions list
+    previous_page: "Previous page"
+    next_page: "Next page"
+    undo: "Undo"
+    redo: "Redo"
+    # The three designs.
+    design_light: "Light"
+    design_dark: "Dark"
+    design_mono: "One colour"
+    follow: "Follow the light design"
+    # The panel's tabs.
+    mode_versions: "Versions"
+    mode_x: "The x"
+    mode_mu: "Micro sign"
+    mode_tile: "Tile"
+    mode_background: "Background"
+    # The x.
+    part_through: "Through line"
+    part_held_a: "Held line, top left"
+    part_held_b: "Held line, bottom right"
+    part_mu: "The micro sign"
+    tab_through: "Through"
+    tab_held_a: "Top left"
+    tab_held_b: "Bottom right"
+    mirror: "Keep the held lines a pair"
+    point: "Point {number} of {count}"
+    point_x: "Across"
+    point_y: "Down"
+    point_r: "Corner"
+    add_point: "Add point"
+    remove_point: "Remove point"
+    previous_point: "Previous"
+    next_point: "Next"
+    fill: "Fill"
+    stroke: "Line"
+    stroke_width: "Line width"
+    cap: "Line ends"
+    cap_round: "Round"
+    cap_butt: "Flat"
+    cap_square: "Square"
+    opacity: "Opacity"
+    fill_opacity: "Fill opacity"
+    stroke_opacity: "Line opacity"
+    # Colours. A swatch is shown as its colour; these name the logo's roles and the empty choice.
+    colour_title: "Colour"
+    paint_through: "Through colour"
+    paint_held: "Held colour"
+    paint_mu: "Micro sign colour"
+    paint_tile: "Tile colour"
+    paint_none: "None"
+    paint_own: "Own colour"                           # a colour read from an imported file
+    "on": "On"
+    "off": "Off"
+    # The micro sign.
+    mu_show: "Show"
+    mu_weight: "Weight"
+    weight_300: "Light"
+    weight_100: "Thin"
+    mu_thicken: "Thicken"
+    mu_scale: "Size"
+    mu_dx: "Across"
+    mu_dy: "Down"
+    shadow: "Shadow"
+    shadow_dx: "Shadow across"
+    shadow_dy: "Shadow down"
+    # The tile.
+    tile_shape: "Shape"
+    shape_rounded: "Rounded"
+    shape_square: "Square"
+    shape_circle: "Circle"
+    tile_radius: "Corners"
+    clip: "Keep inside the tile"
+    # The background.
+    start_from: "Start from"
+    start_rounded: "Rounded"
+    start_pill: "Pill"
+    start_circle: "Circle"
+    start_square: "Square"
+    start_hexagon: "Hexagon"
+    start_shield: "Shield"
+    start_star: "Star"
+    start_bubble: "Bubble"
+    tool: "Tool"
+    tool_select: "Select"
+    tool_pathedit: "Edit points"
+    tool_rect: "Rectangle"
+    tool_ellipse: "Ellipse"
+    tool_line: "Line"
+    tool_path: "Path"
+    arrange: "Arrange"
+    shapes: "Shapes"
+    file: "File"
+    group: "Group"
+    ungroup: "Ungroup"
+    front: "To front"
+    back: "To back"
+    up: "Forward"
+    down: "Backward"
+    join: "Join"
+    cut: "Cut out"
+    overlap: "Keep overlap"
+    remove: "Remove"
+    import: "Import SVG"
+    export: "Export SVG"
+    export_name: "logo-{design}.svg"                  # the file name Export suggests
+    nothing_selected: "Tap a shape to select it."
+    selected_count: "{count} selected"
+    join_failed: "Select two or more filled shapes. Lines do not join."
+    import_bad: "That file is not an SVG this editor can read."
+    import_large: "That file is over {kb} KB."
+    export_done: "The logo is saved."
+    export_failed: "The file could not be saved."
+    # Checks and sizes, under the stage.
+    checks: "Checks"
+    checks_none: "No problems."
+    check_line: "{kind}. {design}: {message}"         # Stop. Light: The gap ... is closed.
+    check_stop: "Stop"
+    check_warn: "Warning"
+    checks_more: "+{count} more"
+    size_header: "Header"
+    size_rail: "Rail"
+    size_icon: "Icon"
+    # The guards' messages.
+    guard_rising: "The through line must rise from bottom left to top right."
+    guard_gap: "The gap between the through line and a held line is closed."
+    guard_grid: "A point is outside the grid."
+    guard_points: "A line needs 2 to 32 points, a closed shape 3 to 32."
+    guard_gap_warn: "The gap is {gap} units. Under {limit} it closes in a 16 px tab."
+    guard_clear: "The x reaches into its clear space."
+    guard_angle: "The through line is {deg} degrees off 45."
+    guard_contrast: "{part} is {ratio}:1 on the tile, under {limit}:1."
+    guard_mu_touch: "The micro sign is within half a unit of the x."

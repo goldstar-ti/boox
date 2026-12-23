@@ -1,5 +1,7 @@
 package com.tifunction.xo.muxlauncher.settings
 
+import com.tifunction.xo.muxlauncher.logo.Svg
+import com.tifunction.xo.muxlauncher.logo.SvgAllow
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlNamingStrategy
@@ -54,14 +56,15 @@ object SettingsParser {
         )
         checkColours(settings)
         checkRules(settings.launcher.rules)
-        checkDashboard(settings.launcher.dashboard)
+        checkDashboard(settings.launcher.dashboard, settings.launcher.controls)
         checkPatterns(settings)
         checkRail(settings)
+        checkLogoEditor(settings)
         return settings
     }
 
     // Dashboard settings that would draw nothing sensible stop the app as the files load.
-    private fun checkDashboard(dashboard: DashboardConfig) {
+    private fun checkDashboard(dashboard: DashboardConfig, controls: ControlsConfig) {
         val at = "launcher.dashboard"
         val kinds = listOf("frame", "group", "row", "empty", "part")
         val style = dashboard.style
@@ -76,6 +79,18 @@ object SettingsParser {
         }
         val t = dashboard.timeline
         require(t.firstHour in 0..23 && t.lastHour in (t.firstHour + 1)..24) { "$at.timeline: first_hour and last_hour must be 0 to 24, first before last" }
+        val lines = dashboard.dateLines
+        require(lines.max in 1..8 && lines.start.size in 1..lines.max) { "$at.date_lines: max must be 1 to 8, and start must list 1 to max lines" }
+        require(lines.roles.isNotEmpty() && lines.roles.values.all { it > 0 } && lines.fill in 0.1..1.0) { "$at.date_lines: each role's share must be above 0, and fill from 0.1 to 1" }
+        require(lines.weights.isNotEmpty() && lines.weights.all { it in 100..1000 }) { "$at.date_lines.weights: each must be from 100 to 1000" }
+        for (line in lines.start) require(line.role in lines.roles) { "$at.date_lines.start: role \"${line.role}\" is not one of roles" }
+        val panel = dashboard.panel
+        require(panel.minWidth in 8..panel.width && panel.minHeight in 8..panel.height) { "$at.panel: min_width and min_height must be from 8 to width and height" }
+        require(panel.row >= 1.5 && panel.gap >= 0 && panel.label >= 4) { "$at.panel: row must be at least 1.5 cells, gap at least 0 and label at least 4" }
+        require(panel.tint in 0.0..1.0) { "$at.panel.tint: must be from 0 to 1" }
+        for ((name, slider) in listOf("opacity" to controls.opacity, "padding" to controls.padding)) {
+            require(slider.min < slider.max && slider.step > 0 && slider.buttonStep > 0) { "launcher.controls.$name: min must be below max, and step and button_step above 0" }
+        }
     }
 
     // Pattern settings that would draw nothing, or a pattern the panel could not name, stop the
@@ -92,10 +107,8 @@ object SettingsParser {
             require(settings.palette.has(name)) { "$at.$key is \"$name\", which is not a swatch under launcher.colours in config.yaml" }
         }
         val share = 0.0..1.0
-        require(p.strengths.isNotEmpty() && p.strengths.all { it > 0 && it in share }) { "$at.strengths: each must be above 0 and at most 1" }
-        require(p.strength in p.strengths) { "$at.strength: ${p.strength} is not one of strengths" }
+        require(p.strength in share) { "$at.strength: must be from 0 to 1" }
         require(p.textCap > 0 && p.textCap in share) { "$at.text_cap: must be above 0 and at most 1" }
-        require(p.strengths.any { it <= p.textCap }) { "$at.strengths: at least one must be at or below text_cap, for patterns behind words" }
         require(p.previewStrength > 0 && p.previewStrength in share) { "$at.preview_strength: must be above 0 and at most 1" }
         require(p.scales.isNotEmpty() && p.scales.all { it > 0 }) { "$at.scales: each must be above 0 cells" }
         require(p.scale in p.scales) { "$at.scale: ${p.scale} is not one of scales" }
@@ -147,6 +160,38 @@ object SettingsParser {
         )
         for ((key, name) in named) {
             require(settings.palette.has(name)) { "$key is \"$name\", which is not a swatch under launcher.colours in config.yaml" }
+        }
+    }
+
+    // The logo editor's limits must make sense, its start shapes must be SVG the editor keeps,
+    // and every name it shows must have words in text.yaml.
+    private fun checkLogoEditor(settings: Settings) {
+        val at = "launcher.logo_editor"
+        val e = settings.launcher.logoEditor
+        val g = e.guards
+        require(g.gapStop >= 0 && g.gapWarn > g.gapStop) { "$at.guards: gap_warn must be above gap_stop, and gap_stop 0 or more" }
+        require(g.angleWarn in 0.0..45.0) { "$at.guards.angle_warn: must be from 0 to 45" }
+        require(g.contrastMark in 1.0..21.0 && g.contrastMu in 1.0..21.0) { "$at.guards: a contrast ratio is from 1 to 21" }
+        require(e.undoSteps >= 1) { "$at.undo_steps: must be 1 or more" }
+        require(e.snap in 0.0..8.0 && e.nudge > 0 && e.nudge <= 8) { "$at: snap is from 0 to 8, nudge above 0 and at most 8" }
+        require(e.sizeStep > 0 && e.sizeStep <= 8 && e.percentStep in 1..50) { "$at: size_step is above 0 and at most 8, percent_step from 1 to 50" }
+        require(e.importMaxKb in 1..1024) { "$at.import_max_kb: must be from 1 to 1024" }
+        require(e.thickenMax in 0.0..8.0) { "$at.thicken_max: must be from 0 to 8" }
+        require(e.penTolerance > 0) { "$at.pen_tolerance: must be above 0" }
+        require(settings.palette.has(e.shapeFill)) { "$at.shape_fill is \"${e.shapeFill}\", which is not a swatch under launcher.colours" }
+        require(e.lineWidth > 0 && e.lineWidth <= 30) { "$at.line_width: must be above 0 and at most 30" }
+        require(e.shapeOpacity in 0..100) { "$at.shape_opacity: must be from 0 to 100" }
+        val words = settings.text.keys("logo_editor")
+        for ((name, cells) in e.sizes) {
+            require(cells > 0) { "$at.sizes.$name: must be above 0" }
+            require("size_$name" in words) { "$at.sizes.$name has no words: add size_$name under logo_editor in text.yaml" }
+        }
+        for ((name, svg) in e.startShapes) {
+            val el = runCatching { Svg.parse(svg) }.getOrNull()?.singleOrNull()
+            require(el != null && SvgAllow.clean(el) == el && el.children.isEmpty()) {
+                "$at.start_shapes.$name: must be one SVG shape element the editor keeps"
+            }
+            require("start_$name" in words) { "$at.start_shapes.$name has no words: add start_$name under logo_editor in text.yaml" }
         }
     }
 }

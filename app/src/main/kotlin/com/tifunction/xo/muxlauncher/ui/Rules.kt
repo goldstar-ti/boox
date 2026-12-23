@@ -128,3 +128,24 @@ fun Modifier.ruleBox(rule: Rule, color: Color): Modifier = drawBehind {
     drawRule(rule, color, Offset.Zero, size.height, upright = true)
     drawRule(rule, color, Offset(size.width - w, 0f), size.height, upright = true)
 }
+
+/**
+ * Marks at the four corners, just outside the box, each [lengthPx] along both edges. The editor
+ * marks the selected widget with them, so the widget's own border, or the lack of one, still shows.
+ */
+fun Modifier.cornerMarks(rule: Rule, color: Color, lengthPx: Float): Modifier = drawWithContent {
+    drawContent()
+    val w = rule.widthPx.toFloat()
+    val gap = w * 2
+    val left = -gap - w
+    val top = -gap - w
+    val right = size.width + gap
+    val bottom = size.height + gap
+    val solid = Rule(rule.widthPx, RuleLine.Solid, rule.pitchPx)
+    for ((x, y) in listOf(left to top, right to top, left to bottom, right to bottom)) {
+        val across = if (x == left) x else x + w - lengthPx
+        val down = if (y == top) y else y + w - lengthPx
+        drawRule(solid, color, Offset(across, y), lengthPx, upright = false)
+        drawRule(solid, color, Offset(x, down), lengthPx, upright = true)
+    }
+}

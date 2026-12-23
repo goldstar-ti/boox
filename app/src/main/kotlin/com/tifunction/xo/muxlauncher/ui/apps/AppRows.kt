@@ -27,6 +27,8 @@ import com.tifunction.xo.muxlauncher.apps.AppUse
 import com.tifunction.xo.muxlauncher.apps.AppUses
 import com.tifunction.xo.muxlauncher.apps.DeviceApps
 import com.tifunction.xo.muxlauncher.apps.groupApps
+import com.tifunction.xo.muxlauncher.apps.letterMarks
+import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.home.startSafely
@@ -81,11 +83,12 @@ fun rememberAppUses(): Map<String, AppUse> {
 }
 
 /**
- * One app as a row of 2 cells: its icon and its label, with a rule along the top. A tap opens
- * it, then calls [onOpened].
+ * One app as a row of 2 cells: its icon and its label, with a rule along the top when [rule]
+ * is on. A tap opens it, then calls [onOpened]. [markPinned] off leaves out the Pinned mark,
+ * on a list that holds only pinned apps.
  */
 @Composable
-fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
+fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}, rule: Boolean = true, markPinned: Boolean = true) {
     val context = LocalContext.current
     val env = LocalLauncher.current
     val iconPx = (env.cellPx * 1.5f).toInt()
@@ -110,7 +113,7 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
     val source = remember { MutableInteractionSource() }
     Row(
         modifier
-            .ruleTop(env.rules.row, env.colours.ink)
+            .then(if (rule) Modifier.ruleTop(env.rules.row, env.colours.ink) else Modifier)
             .combinedClickable(
                 interactionSource = source,
                 indication = null,
@@ -130,7 +133,7 @@ fun AppRow(entry: AppEntry, modifier: Modifier, onOpened: () -> Unit = {}) {
             }
         }
         LText(entry.label, role = "body", modifier = Modifier.weight(1f))
-        if (pinned) LText(env.settings.text.get("apps", "pinned_mark"), role = "meta")
+        if (pinned && markPinned) LText(env.settings.text.get("apps", "pinned_mark"), role = "meta")
     }
 }
 
@@ -151,3 +154,38 @@ fun GroupTitle(group: AppGroup, onOpen: () -> Unit, modifier: Modifier) {
         ChromeIcon("fwd", env.cellPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
     }
 }
+
+/**
+ * [apps] down [columns] columns of [rows] app rows, each column [width] cells wide with a cell
+ * between columns, from [firstColumn], [firstRow]. No rules between the rows. With [letters]
+ * on, each column keeps 2 cells at its left for the letter an app is listed under, shown where
+ * a letter starts and at the top of each column.
+ */
+@Composable
+fun AppColumns(
+    apps: List<AppEntry>,
+    firstColumn: Int,
+    firstRow: Int,
+    columns: Int,
+    width: Int,
+    rows: Int,
+    letters: Boolean,
+    markPinned: Boolean,
+) {
+    if (rows < 1 || columns < 1) return
+    val marks = if (letters) letterMarks(apps.map { it.label }, rows) else emptyList()
+    val gutter = if (letters) LETTER_CELLS else 0
+    apps.take(columns * rows).forEachIndexed { index, app ->
+        val column = firstColumn + (index / rows) * (width + 1)
+        val row = firstRow + 2 * (index % rows)
+        marks.getOrNull(index)?.let { letter ->
+            Box(Modifier.cell(column, row, gutter, 2), contentAlignment = Alignment.Center) {
+                LText(letter, role = "subheading")
+            }
+        }
+        AppRow(app, Modifier.cell(column + gutter, row, width - gutter, 2), rule = false, markPinned = markPinned)
+    }
+}
+
+// The column of letters at the left of each column of apps, in cells.
+private const val LETTER_CELLS = 2

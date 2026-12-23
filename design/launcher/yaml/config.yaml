@@ -144,7 +144,19 @@ launcher:
     # The choices the widget panel offers on the tablet.
     line_widths: [2, 3, 4, 6, 8]       # device pixels. Never below 2, which reads too light on e-ink
     insets: [0, 0.5, 1, 2]             # cells
-    paddings: [0, 0.5, 1]              # cells
+    # The editor's panel (owner, 22 Dec 2026: more room, movable and resizable, tinted). It opens
+    # on the side away from the selected widget; drag its title to move it and the black square
+    # at its bottom right to resize it. The place it was left in is kept until the launcher restarts.
+    panel:
+      width: 32                # cells, the width it opens at
+      height: 44               # cells, the height it opens at. Never taller than the screen
+      min_width: 24            # cells, the narrowest it can be made
+      min_height: 16           # cells, the shortest it can be made
+      row: 2.5                 # cells, the height of a row of buttons
+      gap: 0.75                # cells between two settings
+      label: 10                # cells, the column with each setting's name and its explanation
+      help: true               # an explanation under each setting's name, from text.yaml dashboard_help
+      tint: 0.2                # 0 to 1, the share of ink laid over the panel's paper, so it reads as the editor
     # Every kind of widget: the size a new one takes and the smallest it can be, [width, height] in cells.
     # Its name on the tablet is in text.yaml under dashboard_widgets, by the same key.
     widgets:
@@ -174,9 +186,30 @@ launcher:
       wheel: { size: [19, 19], min: [15, 15] }
       notebook_strip: { size: [36, 10], min: [24, 8] }
       panel: { size: [6, 6], min: [1, 1] }
+      # The μx logo, which opens the rail menu, the rail's three parts and the app list (22 Dec 2026).
+      logo: { size: [8, 4], min: [3, 2] }
+      rail_top: { size: [3, 24], min: [3, 3] }       # the rail's menus and shortcuts (rail.top)
+      rail_screens: { size: [3, 15], min: [3, 3] }   # Home, Today, Tasks, Diary and Boards
+      rail_nav: { size: [3, 14], min: [3, 3] }       # Back, the page count, Next and New
+      app_list: { size: [28, 30], min: [14, 6] }
     # A whole page as a widget is laid out as on the portrait screen, or as on the landscape
     # screen once the widget is at least this many cells wide.
     page_wide: 70
+    # The Date widget's "Your lines" form (owner, 22 Dec 2026): up to max lines, each written with
+    # Python's strftime codes (%A the weekday, %-d the day, %B the month, %V the ISO week, %-j the
+    # day of the year; dashboard/DateFormat.kt lists them all), in a type role and weight from
+    # the lists below, a colour and an alignment. A new widget starts with these lines.
+    date_lines:
+      max: 4
+      # Each type role offered, with its size as a share of the widget's height. The lines are
+      # scaled down together when their shares add up to more than fill.
+      roles: { clock: 1.0, heading: 0.8, numeral: 0.8, title: 0.7, body: 0.5, label: 0.35 }
+      fill: 0.85
+      weights: [300, 400, 500, 700, 900]
+      start:
+        - { format: "%A", role: "title", weight: 900 }
+        - { format: "%-d %B %Y", role: "body", weight: 300 }
+        - { format: "Week %V · Day %-j", role: "label", weight: 700 }
     # The day timelines (the E boards of the header banner canvas).
     timeline:
       first_hour: 6            # the hour the day starts at, 0 to 23
@@ -239,11 +272,11 @@ launcher:
     colour: "storm_ash"            # a swatch: the pattern's colour on paper until the owner picks one
     colour_on_ink: "silver_steel"  # a swatch: the colour on a widget's black strip, where a dark one would not show
     # How strong the pattern is: the share of its colour laid over what is under it, 0 to 1.
-    strengths: [0.1, 0.2, 0.3, 0.4, 0.6, 0.8]
+    # The panel sets it with the opacity control (controls.opacity), as a percentage.
     strength: 0.3
     # The most a pattern behind words is drawn at (a widget and its header), so the words stay
-    # easy to read. The panel offers no step above it there. A dashboard's background has no
-    # words over it and may take every step.
+    # easy to read. The control still goes to 100; a stronger value is drawn at this, and the
+    # panel's explanation says so. A dashboard's background has no words over it and is not held back.
     text_cap: 0.4
     # Cells from one sign or line to the next. 2 cells is 5 mm on the panel.
     scales: [1, 2, 3, 4, 6]
@@ -254,6 +287,23 @@ launcher:
     line_px: 2                     # device pixels: the width of every line. 2 is the least the panel shows well
     dot_px: 6                      # device pixels: the width of a dot
     preview_strength: 0.6          # the strength of the small previews in the panel, so each kind is clear
+
+  # ------------------------------------------------------------------ controls
+  # Controls shared by the panels.
+  controls:
+    # Every opacity setting (a pattern's strength, the logo editor's opacities): a slider with
+    # minus and plus, a box to type the value, and Reset, which is grey while the value is the default.
+    opacity:
+      min: 0                   # per cent
+      max: 100                 # per cent
+      step: 0.05               # the slider and a typed value land on a multiple of this
+      button_step: 1           # how far minus and plus move it
+    # A widget's padding, the cells between its border and what it draws (owner, 22 Dec 2026).
+    padding:
+      min: 0                   # cells
+      max: 10                  # cells
+      step: 0.01
+      button_step: 0.25
 
   # ------------------------------------------------------------------ status
   status:
@@ -402,6 +452,10 @@ launcher:
       presets:
         bright: { brightness: 70, warmth: 20 }
         soft: { brightness: 30, warmth: 60 }
+      # The Light button names the preset the tablet's light matches, each value within this
+      # many points of it; any other setting (one made in the Boox control centre) shows as its
+      # brightness, such as 29%.
+      match_within: 3
 
   # ------------------------------------------------------------------ shortcuts
   # Things a rail button or a rail menu row can do, by key. The words shown for each are in
@@ -421,8 +475,9 @@ launcher:
   #   refresh       sets this app's refresh mode
   #   screen        a launcher screen: apps (every app), pinned (the pinned apps), new_task
   #                 (a new task in μx), capture (a line for μx's Inbox), new_notebook (the New
-  #                 notebook screen), quick_notebook (a Quick notebook at once), diary, or
-  #                 search (shows the header with the search field and the keyboard)
+  #                 notebook screen), quick_notebook (a Quick notebook at once), diary,
+  #                 edit_dashboard (edit the dashboard on screen), edit_logo (the logo
+  #                 editor) or search (shows the header with the search field and the keyboard)
   #   calendar_event  the calendar app's own screen for a new event (Android's documented
   #                 insert route; the owner saves the event there)
   #   app_category  the default app of a kind Android names (category), such as the browser
@@ -469,6 +524,13 @@ launcher:
     calendar_app: { open: "app_category", category: "android.intent.category.APP_CALENDAR" }
     wifi_panel: { open: "settings", action: "android.settings.panel.action.WIFI" }
     bluetooth_settings: { open: "settings", action: "android.settings.BLUETOOTH_SETTINGS" }
+    edit_logo: { open: "screen", screen: "edit_logo" }   # the logo editor (logo_editor below)
+    # The rail over a full-screen dashboard, from the μx logo widget's menu (22 Dec 2026). Pin
+    # keeps it beside the dashboard, Show lays it over the dashboard until the next screen or
+    # Back, Hide takes it away.
+    rail_pin: { open: "screen", screen: "rail_pin" }
+    rail_show: { open: "screen", screen: "rail_show" }
+    rail_hide: { open: "screen", screen: "rail_hide" }
     naviball:
       open: "switch"
       setting: "floating_button_status_key"
@@ -507,7 +569,8 @@ launcher:
       claude: { icon: "spark", items: ["claude_open", "claude_new", "claude_artifacts", "claude_code", "claude_usage"] }
       duet: { icon: "microphone", items: ["duet_open", "duet_text", "duet_talk"] }
       apps: { icon: "apps", items: ["apps_pinned", "apps_all"] }
-      tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options"] }
+      tools: { icon: "settings", items: ["wireless_debugging", "shizuku_start", "shizuku", "naviball", "developer_options", "edit_logo"] }
+      rail_mode: { icon: "dashboard", items: ["rail_pin", "rail_show", "rail_hide"] }   # opened by the μx logo widget
       new: { icon: "new", items: ["new_task", "capture_inbox", "new_notebook", "quick_notebook", "new_event", "diary_page", "edit_dashboard"] }
     # What the New button at the foot of the rail opens: a menu or a shortcut by its key.
     # "" opens the New notebook screen, as before 21 Dec 2026.
@@ -592,6 +655,47 @@ launcher:
     # Kinds of item whose tick box does nothing, because a mis-tap would close a whole
     # container. Close those in μx.
     no_tick_kinds: ["project", "goal", "milestone"]
+
+  # ------------------------------------------------------------------ logo_editor
+  # The logo editor (22 Dec 2026), opened from the Tools menu on the rail (shortcut edit_logo).
+  # Ported from μx's logo editor. The versions are kept in logo.json in the app's own folder;
+  # the identity is never stored, it is built from the code and type.yaml (logo.mu_weight).
+  # Every length is in units of the logo's 64 unit grid.
+  logo_editor:
+    # The checks run on every change. A stop keeps a version from going live until it is fixed;
+    # a warning asks first. These are μx's limits.
+    guards:
+      gap_warn: 5.2            # a gap between the through line and a held line under this warns: it closes in a 16 px tab
+      gap_stop: 0.5            # a gap of this or less stops
+      angle_warn: 15           # degrees the through line may lean off 45 before it warns
+      contrast_mark: 3.0       # the least contrast ratio of each part of the x against the tile
+      contrast_mu: 4.5         # the least contrast ratio of the micro sign against the tile
+    undo_steps: 100            # changes Undo can take back while the editor is open
+    snap: 0.5                  # a dragged point or shape lands on a multiple of this; 0 keeps two decimals
+    nudge: 0.1                 # how far the minus and plus buttons move a point or the micro sign
+    size_step: 0.5             # how far minus and plus change a line width, a corner or the thickening
+    percent_step: 5            # how far minus and plus change an opacity, the micro sign's size or the tile's corners, in per cent
+    import_max_kb: 64          # the largest SVG file Import reads, as μx
+    thicken_max: 3.0           # the heaviest the micro sign may be made. μx allows 1.5; the header's identity uses 1.6
+    pen_tolerance: 0.3         # how closely a path drawn with the pen or a finger is kept: smaller keeps more points
+    shape_fill: "fjord_blue"   # the fill a new shape starts with: a swatch from colours
+    shape_opacity: 25          # per cent, the new shape's fill opacity
+    line_width: 2              # the width a new line or path drawn on the background starts with
+    # The sizes preview: the header at type.yaml logo.height_cells, then these, in cells tall.
+    # Each name's words are in text.yaml under logo_editor as size_<name>.
+    sizes: { rail: 3, icon: 1 }
+    # The shapes under Start from on the Background tab, as μx has them: one SVG element each on
+    # the 64 grid, with no colour (a new shape takes shape_fill). Each name's words are in
+    # text.yaml under logo_editor as start_<name>.
+    start_shapes:
+      rounded: '<rect x="4" y="4" width="56" height="56" rx="12"/>'
+      pill: '<rect x="2" y="18" width="60" height="28" rx="14"/>'
+      circle: '<circle cx="32" cy="32" r="29"/>'
+      square: '<rect x="4" y="4" width="56" height="56"/>'
+      hexagon: '<polygon points="32,3 57.11,17.5 57.11,46.5 32,61 6.89,46.5 6.89,17.5"/>'
+      shield: '<path d="M32 3 L58 12 V30 C58 46 46 56 32 61 C18 56 6 46 6 30 V12 Z"/>'
+      star: '<polygon points="32,3 39.1,22.2 59.6,23 43.5,35.8 49,55.5 32,44.2 15,55.5 20.5,35.8 4.4,23 24.9,22.2"/>'
+      bubble: '<path d="M10 6 H54 A6 6 0 0 1 60 12 V42 A6 6 0 0 1 54 48 H26 L14 59 V48 H10 A6 6 0 0 1 4 42 V12 A6 6 0 0 1 10 6 Z"/>'
 
 # C3: the cell grid. One cell is 31 device pixels on the 1860 x 2480 panel (density 300), which is 16.53 dp.
 # Every component is placed by column, row, width and height in cells, with its strokes inside those cells.

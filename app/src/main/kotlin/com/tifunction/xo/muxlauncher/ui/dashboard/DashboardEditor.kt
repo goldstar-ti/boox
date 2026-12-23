@@ -7,11 +7,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import com.tifunction.xo.muxlauncher.settings.SliderConfig
+import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
+import com.tifunction.xo.muxlauncher.ui.widgets.tap
+import com.tifunction.xo.muxlauncher.ui.widgets.SliderControl
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -30,6 +40,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.tifunction.xo.muxlauncher.dashboard.Area
 import com.tifunction.xo.muxlauncher.dashboard.Dashboard
+import com.tifunction.xo.muxlauncher.dashboard.DateLine
 import com.tifunction.xo.muxlauncher.dashboard.boardPreset
 import com.tifunction.xo.muxlauncher.dashboard.LineChoice
 import com.tifunction.xo.muxlauncher.dashboard.Placement
@@ -44,6 +55,7 @@ import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
+import com.tifunction.xo.muxlauncher.ui.cornerMarks
 import com.tifunction.xo.muxlauncher.ui.ruleEdges
 import com.tifunction.xo.muxlauncher.ui.ruleTop
 import com.tifunction.xo.muxlauncher.ui.screen.ScreenArea
@@ -58,7 +70,13 @@ import kotlin.math.roundToInt
 // shows where it will land, drawn solid where it fits and dotted where it does not, so the
 // panel redraws a frame and not the widgets. Lifting the pen puts the widget there if it fits.
 // The bar along the bottom (or the top, when the selected widget is at the bottom) opens the
-// panels: Add, Widget (its place, header, lines and options), Dashboard, and Done.
+// panels: Add, Widget (its place, header, lines and options), Dashboard, and Done. A press held
+// on a widget, here or on the dashboard itself, selects it and opens its panel.
+//
+// The panel is tinted (dashboard.panel.tint) so it reads as the editor, not as a widget. Drag its
+// top strip to move it and the black square at its bottom right to resize it; it opens where it
+// was left until the launcher restarts. Each setting has its name and, under it, a line or two
+// from text.yaml dashboard_help that says what it does.
 //
 // Every change is saved at once, so there is no Save and nothing to lose.
 
@@ -81,8 +99,11 @@ fun DashboardEditor(
     val grid = Area(area.columns, area.rows)
     val mirrored = env.settings.launcher.look.hand == "left"
 
-    var selectedId by remember { mutableStateOf<String?>(null) }
-    var panel by remember { mutableStateOf("") }
+    val navigator = LocalNavigator.current
+    // A press held on a widget opened the editor: start with it selected and its panel open.
+    val target = remember { navigator.takeEditTarget() }
+    var selectedId by remember { mutableStateOf(target) }
+    var panel by remember { mutableStateOf(if (target != null) "widget" else "") }
     var preview by remember { mutableStateOf<Placement?>(null) }
     val selected = placements.firstOrNull { it.id == selectedId }
 
@@ -97,12 +118,26 @@ fun DashboardEditor(
     // Outlines, and the taps and drags on them.
     for (p in placements) {
         val isSelected = p.id == selectedId
-        val outline = if (isSelected) env.rules.group else env.rules.part
+        // The selected widget is marked at its corners, outside it, so its own border shows as it is.
         Box(
             Modifier
                 .cell(col(p.column), row(p.row), p.width, p.height)
-                .ruleEdges(outline, env.colours.ink, top = true)
-                .pointerInput(p.id) { detectTapGestures(onTap = { selectedId = p.id }) }
+                .then(
+                    if (isSelected) {
+                        Modifier.cornerMarks(env.rules.group, env.colours.ink, env.cellPx.toFloat())
+                    } else {
+                        Modifier.ruleEdges(env.rules.part, env.colours.ink, top = true)
+                    },
+                )
+                .pointerInput(p.id) {
+                    detectTapGestures(
+                        onTap = { selectedId = p.id },
+                        onLongPress = {
+                            selectedId = p.id
+                            panel = "widget"
+                        },
+                    )
+                }
                 .then(
                     if (!isSelected) {
                         Modifier
@@ -178,7 +213,8 @@ fun DashboardEditor(
     // The bar: along the bottom, or along the top when the selected widget reaches the bottom rows.
     val barAtTop = selected != null && selected.lastRow > grid.rows - 4
     val barRow = if (barAtTop) area.firstRow else area.lastRow - 1
-    val labels = listOf("add", "widget", "board", "done")
+    // Full screen hides the header and the rail while editing, and shows them again (owner, 22 Dec 2026).
+    val labels = listOf("add", "widget", "board", "full", "done")
     val buttonWidth = minOf(8, (area.columns - (labels.size - 1)) / labels.size)
     Box(
         Modifier
@@ -191,10 +227,11 @@ fun DashboardEditor(
         val enabled = key != "widget" || selected != null
         TabButton(
             label = text.get("dashboard", "bar_$key"),
-            selected = panel == key,
+            selected = if (key == "full") navigator.editFullScreen else panel == key,
             onClick = {
                 when {
                     key == "done" -> onDone()
+                    key == "full" -> navigator.editFullScreen = !navigator.editFullScreen
                     !enabled -> {}
                     else -> panel = if (panel == key) "" else key
                 }
@@ -205,18 +242,56 @@ fun DashboardEditor(
 
     if (panel.isEmpty()) return
 
-    // The panel takes the side away from the selected widget, above or below the bar.
-    val panelWidth = minOf(28, area.columns)
-    val onRight = selected == null || (selected.column + selected.width / 2) <= grid.columns / 2
-    val panelColumn = if (onRight) area.lastColumn - panelWidth + 1 else area.firstColumn
-    val panelRow = if (barAtTop) area.firstRow + 2 else area.firstRow
-    val panelRows = area.rows - 2
-    Column(
+    // The panel: where the owner left it, or on the side away from the selected widget, kept clear of the bar.
+    val config = env.settings.launcher.dashboard.panel
+    val top = if (barAtTop) area.firstRow + 2 else area.firstRow
+    val bottom = if (barAtTop) area.lastRow else area.lastRow - 2
+    val room = PanelRoom(area.firstColumn, area.lastColumn, top, bottom, config.minWidth, config.minHeight)
+    val place = room.fit(
+        navigator.editorPanel?.let { PanelPlace(it[0], it[1], it[2], it[3]) } ?: run {
+            val width = minOf(config.width, area.columns)
+            val onRight = selected == null || (selected.column + selected.width / 2) <= grid.columns / 2
+            PanelPlace(if (onRight) area.lastColumn - width + 1 else area.firstColumn, top, width, config.height)
+        },
+    )
+    var panelPreview by remember { mutableStateOf<PanelPlace?>(null) }
+    val keep = { next: PanelPlace -> navigator.editorPanel = room.fit(next).let { listOf(it.column, it.row, it.width, it.height) } }
+
+    // Rolled up, the panel is its top strip alone; the arrow on the strip brings it back at its size.
+    var rolled by remember { mutableStateOf(false) }
+    val shownHeight = if (rolled) 2 else place.height
+    // Taps on the panel's own space go nowhere, so they never reach the widgets under it.
+    Box(
         Modifier
-            .cell(panelColumn, panelRow, panelWidth, panelRows)
+            .cell(place.column, place.row, place.width, shownHeight)
             .background(env.colours.paper)
+            .background(env.colours.ink.copy(alpha = config.tint.toFloat()))
             .ruleEdges(env.rules.frame, env.colours.ink, top = true)
-            .pointerInput(Unit) { detectTapGestures { } }
+            .pointerInput(Unit) { detectTapGestures { } },
+    )
+    // The top strip carries the panel's title: drag it to move the panel.
+    val title = when (panel) {
+        "add" -> text.get("dashboard", "add_title")
+        "widget" -> selected?.let { it.title.ifEmpty { text.get("dashboard_widgets", it.widget) } } ?: ""
+        "board" -> text.get("dashboard", "board_title")
+        else -> ""
+    }
+    PanelHandle(
+        title = title,
+        rolled = rolled,
+        onRoll = { rolled = !rolled },
+        onClose = { panel = "" },
+        modifier = Modifier.cell(place.column, place.row, place.width, 2),
+        onDrag = { dc, dr -> panelPreview = room.fit(place.copy(column = place.column + dc * if (mirrored) -1 else 1, row = place.row + dr)) },
+        onEnd = {
+            panelPreview?.let(keep)
+            panelPreview = null
+        },
+    )
+    if (!rolled) Column(
+        Modifier
+            .cell(place.column, place.row + 2, place.width, place.height - 2)
+            .clipToBounds()
             .padding(horizontal = cellsDp(0.5)),
     ) {
         when (panel) {
@@ -266,7 +341,138 @@ fun DashboardEditor(
             )
         }
     }
+    // The square at the bottom right: drag it to resize the panel.
+    if (!rolled) Box(
+        Modifier
+            .cell(place.column + place.width - 2, place.row + place.height - 2, 2, 2)
+            .background(env.colours.ink)
+            .semantics { contentDescription = text.get("dashboard", "panel_resize") }
+            .pointerInput(place) {
+                var travel = Offset.Zero
+                detectDragGestures(
+                    onDragStart = { travel = Offset.Zero },
+                    onDragEnd = {
+                        panelPreview?.let(keep)
+                        panelPreview = null
+                    },
+                    onDragCancel = { panelPreview = null },
+                ) { change, amount ->
+                    change.consume()
+                    travel += amount
+                    val dc = (travel.x / env.cellPx).roundToInt() * if (mirrored) -1 else 1
+                    val dr = (travel.y / env.cellPx).roundToInt()
+                    val next = room.fit(place.copy(width = place.width + dc, height = place.height + dr))
+                    if (next != panelPreview) panelPreview = next
+                }
+            },
+    )
+    // Where the panel will land while it is dragged.
+    panelPreview?.let { next ->
+        Box(Modifier.cell(next.column, next.row, next.width, if (rolled) 2 else next.height).ruleEdges(env.rules.group, env.colours.ink, top = true))
+    }
 }
+
+/** The panel's place on the screen's grid, in cells. */
+data class PanelPlace(val column: Int, val row: Int, val width: Int, val height: Int)
+
+/** The cells the panel may take, and its least size. Pure, for the tests. */
+data class PanelRoom(val firstColumn: Int, val lastColumn: Int, val firstRow: Int, val lastRow: Int, val minWidth: Int, val minHeight: Int) {
+    /** [place] made no smaller than the least and no larger than the room, then moved inside it. */
+    fun fit(place: PanelPlace): PanelPlace {
+        val columns = lastColumn - firstColumn + 1
+        val rows = lastRow - firstRow + 1
+        val width = place.width.coerceIn(minOf(minWidth, columns), columns)
+        val height = place.height.coerceIn(minOf(minHeight, rows), rows)
+        return PanelPlace(
+            column = place.column.coerceIn(firstColumn, lastColumn - width + 1),
+            row = place.row.coerceIn(firstRow, lastRow - height + 1),
+            width = width,
+            height = height,
+        )
+    }
+}
+
+/**
+ * The panel's top strip, in ink: the panel's title, then a triangle that rolls the panel up to
+ * this strip (pointing down when rolled up, to bring it back) and a cross that closes it.
+ * [onDrag] gets the cells moved so far.
+ */
+@Composable
+private fun PanelHandle(
+    title: String,
+    rolled: Boolean,
+    onRoll: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier,
+    onDrag: (Int, Int) -> Unit,
+    onEnd: () -> Unit,
+) {
+    val env = LocalLauncher.current
+    val text = env.settings.text
+    Row(
+        modifier
+            .background(env.colours.ink)
+            .pointerInput(Unit) {
+                var travel = Offset.Zero
+                detectDragGestures(
+                    onDragStart = { travel = Offset.Zero },
+                    onDragEnd = onEnd,
+                    onDragCancel = onEnd,
+                ) { change, amount ->
+                    change.consume()
+                    travel += amount
+                    onDrag((travel.x / env.cellPx).roundToInt(), (travel.y / env.cellPx).roundToInt())
+                }
+            }
+            .padding(start = cellsDp(0.5)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LText(title, role = "label", color = env.colours.paper, modifier = Modifier.weight(1f))
+        // Drawn, not typed: the font has no triangles or cross of its own, and the fallback's
+        // differ in size. Each mark fills the same square (owner, 22 Dec 2026).
+        for ((mark, action) in listOf(
+            (if (rolled) "down" else "up") to onRoll,
+            "close" to onClose,
+        )) {
+            val words = text.get("dashboard", when (mark) { "down" -> "panel_restore"; "up" -> "panel_roll_up"; else -> "panel_close" })
+            Box(
+                Modifier.width(cellsDp(2)).fillMaxHeight().tap(action).semantics { contentDescription = words },
+                contentAlignment = Alignment.Center,
+            ) {
+                PanelMark(mark, env.colours.paper, env.rules.frame.widthPx.toFloat(), Modifier.size(cellsDp(PANEL_MARK)))
+            }
+        }
+    }
+}
+
+/** A solid triangle pointing "up" or "down", or a "close" cross, filling [modifier]'s square. */
+@Composable
+private fun PanelMark(mark: String, colour: androidx.compose.ui.graphics.Color, strokePx: Float, modifier: Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        when (mark) {
+            "close" -> {
+                drawLine(colour, Offset(0f, 0f), Offset(w, h), strokePx)
+                drawLine(colour, Offset(w, 0f), Offset(0f, h), strokePx)
+            }
+            else -> {
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    if (mark == "up") {
+                        moveTo(w / 2, 0f); lineTo(w, h); lineTo(0f, h)
+                    } else {
+                        moveTo(0f, 0f); lineTo(w, 0f); lineTo(w / 2, h)
+                    }
+                    close()
+                }
+                drawPath(path, colour)
+            }
+        }
+    }
+}
+
+// The square each mark on the panel's top strip fills, in cells.
+private const val PANEL_MARK = 0.9
 
 @Composable
 internal fun PanelTitle(words: String) {
@@ -279,47 +485,68 @@ internal fun PanelTitle(words: String) {
 /** Every kind of widget, one a row. A tap adds one in the first place it fits. */
 @Composable
 private fun AddPanel(text: TextCatalogue, onAdd: (String) -> Unit) {
-    PanelTitle(text.get("dashboard", "add_title"))
     for (kind in widgetKinds) {
         PanelButton(text.get("dashboard_widgets", kind), onClick = { onAdd(kind) })
     }
 }
 
+/** The height of a row of buttons in the panel (dashboard.panel.row). */
+@Composable
+internal fun panelRow(): Dp = cellsDp(LocalLauncher.current.settings.launcher.dashboard.panel.row)
+
 /** A row of the panel that does one thing when tapped. */
 @Composable
 private fun PanelButton(label: String, onClick: () -> Unit) {
-    TabButton(label = label, selected = false, onClick = onClick, modifier = Modifier.fillMaxWidth().height(cellsDp(2)))
+    TabButton(label = label, selected = false, onClick = onClick, modifier = Modifier.fillMaxWidth().height(panelRow()))
+    Spacer(Modifier.height(cellsDp(0.25)))
 }
 
-/** A setting with its values side by side: the one in use is black. */
+/** What text.yaml dashboard_help says [key] does, or "" when it says nothing or the explanations are off. */
 @Composable
-internal fun ChoiceRow(label: String, values: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(cellsDp(2)), verticalAlignment = Alignment.CenterVertically) {
-        LText(label, role = "label", modifier = Modifier.width(cellsDp(7)))
+internal fun helpFor(key: String): String {
+    val settings = LocalLauncher.current.settings
+    if (!settings.launcher.dashboard.panel.help || key !in settings.text.keys("dashboard_help")) return ""
+    return settings.text.get("dashboard_help", key, mapOf("cap" to "${(settings.launcher.patterns.textCap * 100).roundToInt()}"))
+}
+
+/**
+ * One setting: its name, and under it what it does ([help]), in a column on the left; its
+ * controls on the right, one row under another. A gap (dashboard.panel.gap) follows it.
+ */
+@Composable
+internal fun SettingGroup(label: String, help: String = "", content: @Composable () -> Unit) {
+    val config = LocalLauncher.current.settings.launcher.dashboard.panel
+    Row(Modifier.fillMaxWidth().padding(bottom = cellsDp(config.gap)), verticalAlignment = Alignment.Top) {
+        Column(Modifier.width(cellsDp(config.label)).padding(end = cellsDp(0.5), top = cellsDp(0.25))) {
+            if (label.isNotEmpty()) LText(label, role = "label")
+            if (help.isNotEmpty()) LText(help, role = "meta", modifier = Modifier.padding(top = cellsDp(0.2)), maxLines = 4)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(cellsDp(0.25))) { content() }
+    }
+}
+
+/** A setting's values side by side: the one in use is black. */
+@Composable
+internal fun ChoiceButtons(values: List<Pair<String, String>>, chosen: String, onPick: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().height(panelRow()), horizontalArrangement = Arrangement.spacedBy(cellsDp(0.25))) {
         for ((value, words) in values) {
             TabButton(label = words, selected = value == chosen, onClick = { onPick(value) }, modifier = Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
 
-/** A row of buttons that each do one thing. */
+/** A setting with its values side by side, under its name and explanation. */
 @Composable
-private fun ActionRow(label: String, actions: List<Pair<String, () -> Unit>>) {
-    Row(Modifier.fillMaxWidth().height(cellsDp(2)), verticalAlignment = Alignment.CenterVertically) {
-        LText(label, role = "label", modifier = Modifier.width(cellsDp(7)))
-        for ((words, action) in actions) {
-            TabButton(label = words, selected = false, onClick = action, modifier = Modifier.weight(1f).fillMaxHeight())
-        }
-    }
+internal fun ChoiceRow(label: String, values: List<Pair<String, String>>, chosen: String, help: String = "", onPick: (String) -> Unit) {
+    SettingGroup(label, help) { ChoiceButtons(values, chosen, onPick) }
 }
 
 /** A line of text the owner types: the widget's title or the dashboard's name. */
 @Composable
-private fun TextRow(label: String, value: String, hint: String, onValue: (String) -> Unit) {
+private fun TextRow(label: String, value: String, hint: String, help: String, onValue: (String) -> Unit) {
     val env = LocalLauncher.current
-    Row(Modifier.fillMaxWidth().height(cellsDp(2)), verticalAlignment = Alignment.CenterVertically) {
-        LText(label, role = "label", modifier = Modifier.width(cellsDp(7)))
-        Box(Modifier.weight(1f).fillMaxHeight().ruleBottom(env.rules.row, env.colours.ink), contentAlignment = Alignment.CenterStart) {
+    SettingGroup(label, help) {
+        Box(Modifier.fillMaxWidth().height(panelRow()).ruleBottom(env.rules.row, env.colours.ink), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) LText(hint, role = "body", color = env.colours.divider)
             BasicTextField(
                 value = value,
@@ -334,6 +561,34 @@ private fun TextRow(label: String, value: String, hint: String, onValue: (String
     }
 }
 
+/**
+ * Four arrows laid out as on a keyboard: up over left, down and right. Each moves the widget one
+ * cell, when there is room for it there.
+ */
+@Composable
+private fun ArrowPad(onMove: (Int, Int) -> Unit) {
+    val text = LocalLauncher.current.settings.text
+    val row = panelRow()
+    @Composable
+    fun Key(key: String, dc: Int, dr: Int) = TabButton(
+        label = text.get("dashboard", "arrow_$key"),
+        selected = false,
+        onClick = { onMove(dc, dr) },
+        modifier = Modifier.width(cellsDp(3.5)).height(row).semantics { contentDescription = text.get("dashboard", "move_$key") },
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(cellsDp(0.25))) {
+        Row(horizontalArrangement = Arrangement.spacedBy(cellsDp(0.25))) {
+            Spacer(Modifier.width(cellsDp(3.5)))
+            Key("up", 0, -1)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(cellsDp(0.25))) {
+            Key("left", -1, 0)
+            Key("down", 0, 1)
+            Key("right", 1, 0)
+        }
+    }
+}
+
 /** The selected widget's panel, in tabs: its place and size, its header, its lines, its own options, and its patterns. */
 @Composable
 private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onChange: (Placement) -> Unit, onRemove: () -> Unit) {
@@ -341,48 +596,51 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
     val text = env.settings.text
     val dashboard = env.settings.launcher.dashboard
     var tab by remember { mutableStateOf("place") }
-    val look = widgetLook(dashboard.style, p.style, env.rules, env.cellPx)
+    val defaults = styleDefaults(p.widget, dashboard.style)
+    val look = widgetLook(defaults, p.style, env.rules, env.cellPx)
     val min = minSize(env.settings, p.widget)
     val style = p.style
     fun restyle(change: StyleChoice) = onChange(p.copy(style = change))
 
-    PanelTitle(p.title.ifEmpty { text.get("dashboard_widgets", p.widget) })
     val tabs = buildList {
         add("place"); add("header"); add("lines")
         if (widgetOptions(p.widget, emptyList()).isNotEmpty()) add("options")
+        add("colour")
         add("pattern")
     }
-    Row(Modifier.fillMaxWidth().height(cellsDp(2))) {
+    Row(Modifier.fillMaxWidth().height(panelRow()).padding(top = cellsDp(0.25))) {
         for (key in tabs) {
             TabButton(label = text.get("dashboard", "tab_$key"), selected = tab == key, onClick = { tab = key }, modifier = Modifier.weight(1f).fillMaxHeight())
         }
     }
+    Spacer(Modifier.height(cellsDp(dashboard.panel.gap)))
 
     when (tab) {
         "place" -> {
-            ActionRow(
-                text.get("dashboard", "move"),
-                listOf(
-                    text.get("dashboard", "left") to { onChange(moved(p, -1, 0, others, grid)) },
-                    text.get("dashboard", "up") to { onChange(moved(p, 0, -1, others, grid)) },
-                    text.get("dashboard", "down") to { onChange(moved(p, 0, 1, others, grid)) },
-                    text.get("dashboard", "right") to { onChange(moved(p, 1, 0, others, grid)) },
-                ),
-            )
-            ActionRow(
-                text.get("dashboard", "width", mapOf("cells" to "${p.width}")),
-                listOf(
-                    text.get("dashboard", "less") to { onChange(resized(p, p.width - 1, p.height, min, others, grid)) },
-                    text.get("dashboard", "more") to { onChange(resized(p, p.width + 1, p.height, min, others, grid)) },
-                ),
-            )
-            ActionRow(
-                text.get("dashboard", "height", mapOf("cells" to "${p.height}")),
-                listOf(
-                    text.get("dashboard", "less") to { onChange(resized(p, p.width, p.height - 1, min, others, grid)) },
-                    text.get("dashboard", "more") to { onChange(resized(p, p.width, p.height + 1, min, others, grid)) },
-                ),
-            )
+            SettingGroup(text.get("dashboard", "move"), helpFor("move")) {
+                ArrowPad { dc, dr -> onChange(moved(p, dc, dr, others, grid)) }
+            }
+            val (newWidth, newHeight) = newSize(env.settings, p.widget)
+            SettingGroup(text.get("dashboard", "width_name"), helpFor("width")) {
+                SliderControl(
+                    value = p.width.toDouble(),
+                    default = newWidth.toDouble(),
+                    config = SliderConfig(min.width.toDouble(), maxOf(min.width, grid.columns - p.column + 1).toDouble(), 1.0, 1.0),
+                    onChange = { onChange(resized(p, it.roundToInt(), p.height, min, others, grid)) },
+                    rowHeight = panelRow(),
+                    unit = text.get("controls", "cells"),
+                )
+            }
+            SettingGroup(text.get("dashboard", "height_name"), helpFor("height")) {
+                SliderControl(
+                    value = p.height.toDouble(),
+                    default = newHeight.toDouble(),
+                    config = SliderConfig(min.height.toDouble(), maxOf(min.height, grid.rows - p.row + 1).toDouble(), 1.0, 1.0),
+                    onChange = { onChange(resized(p, p.width, it.roundToInt(), min, others, grid)) },
+                    rowHeight = panelRow(),
+                    unit = text.get("controls", "cells"),
+                )
+            }
             PanelButton(text.get("dashboard", "remove"), onClick = onRemove)
         }
         "header" -> {
@@ -390,24 +648,36 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
                 text.get("dashboard", "header"),
                 listOf("strip", "open", "none").map { it to text.get("dashboard", "header_$it") },
                 look.header,
+                helpFor("header"),
             ) { restyle(style.copy(header = it)) }
-            TextRow(text.get("dashboard", "title"), p.title, text.get("dashboard_widgets", p.widget)) { onChange(p.copy(title = it)) }
-            if (look.header == "open") LineRows(text.get("dashboard", "header_rule"), style.headerRule, look.headerRule) { restyle(style.copy(headerRule = it)) }
+            TextRow(text.get("dashboard", "title"), p.title, text.get("dashboard_widgets", p.widget), helpFor("title")) { onChange(p.copy(title = it)) }
+            if (look.header == "open") LineRows(text.get("dashboard", "header_rule"), helpFor("header_rule"), style.headerRule, look.headerRule) { restyle(style.copy(headerRule = it)) }
         }
         "lines" -> {
-            LineRows(text.get("dashboard", "border"), style.border, look.border) { restyle(style.copy(border = it)) }
-            LineRows(text.get("dashboard", "dividers"), style.dividers, look.dividers) { restyle(style.copy(dividers = it)) }
-            LineRows(text.get("dashboard", "empty_rows"), style.emptyRows, look.emptyRows) { restyle(style.copy(emptyRows = it)) }
-            ChoiceRow(
-                text.get("dashboard", "inset"),
-                dashboard.insets.map { cellsWords(it) to cellsWords(it) },
-                cellsWords(style.inset ?: dashboard.style.inset),
-            ) { picked -> restyle(style.copy(inset = dashboard.insets.first { cellsWords(it) == picked })) }
-            ChoiceRow(
-                text.get("dashboard", "padding"),
-                dashboard.paddings.map { cellsWords(it) to cellsWords(it) },
-                cellsWords(style.padding ?: dashboard.style.padding),
-            ) { picked -> restyle(style.copy(padding = dashboard.paddings.first { cellsWords(it) == picked })) }
+            LineRows(text.get("dashboard", "border"), helpFor("border"), style.border, look.border) { restyle(style.copy(border = it)) }
+            // Only a widget made of rows has row lines, empty rows and a margin to set.
+            if (p.widget in rowKinds) {
+                LineRows(text.get("dashboard", "dividers"), helpFor("dividers"), style.dividers, look.dividers) { restyle(style.copy(dividers = it)) }
+                LineRows(text.get("dashboard", "empty_rows"), helpFor("empty_rows"), style.emptyRows, look.emptyRows) { restyle(style.copy(emptyRows = it)) }
+                ChoiceRow(
+                    text.get("dashboard", "inset"),
+                    dashboard.insets.map { cellsWords(it) to cellsWords(it) },
+                    cellsWords(style.inset ?: defaults.inset),
+                    helpFor("inset"),
+                ) { picked -> restyle(style.copy(inset = dashboard.insets.first { cellsWords(it) == picked })) }
+            }
+            if (p.widget !in unpaddedKinds) {
+                SettingGroup(text.get("dashboard", "padding"), helpFor("padding")) {
+                    SliderControl(
+                        value = style.padding ?: defaults.padding,
+                        default = defaults.padding,
+                        config = env.settings.launcher.controls.padding,
+                        onChange = { restyle(style.copy(padding = it)) },
+                        rowHeight = panelRow(),
+                        unit = text.get("controls", "cells"),
+                    )
+                }
+            }
             PanelButton(text.get("dashboard", "look_reset")) { restyle(StyleChoice()) }
         }
         "options" -> {
@@ -416,8 +686,14 @@ private fun WidgetPanel(p: Placement, others: List<Placement>, grid: Area, onCha
                     text.get("dashboard_options", option.key),
                     option.values.map { it to optionWords(text, option.key, it) },
                     p.option(option.key, option.values.first()),
+                    helpFor("option_${option.key}"),
                 ) { onChange(p.copy(options = p.options + (option.key to it))) }
             }
+            if (p.widget == "date" && p.option("form", "header") == "lines") DateLineRows(p, onChange)
+        }
+        "colour" -> {
+            ColourRows(text.get("dashboard", "fill"), helpFor("fill"), style.fill, text.get("dashboard", "colour_none")) { restyle(style.copy(fill = it)) }
+            ColourRows(text.get("dashboard", "border_colour"), helpFor("border_colour"), style.borderColour, text.get("dashboard", "colour_default")) { restyle(style.copy(borderColour = it)) }
         }
         "pattern" -> WidgetPatternTab(p, look, onChange)
     }
@@ -433,30 +709,34 @@ private fun optionWords(text: TextCatalogue, option: String, value: String): Str
     else -> value
 }
 
-/** Three rows for one line: shown or hidden, its type, and its width. */
+/** One line's setting: shown or hidden, then, when shown, its type and its width. */
 @Composable
-private fun LineRows(label: String, choice: LineChoice, drawn: com.tifunction.xo.muxlauncher.ui.Rule?, onChange: (LineChoice) -> Unit) {
+private fun LineRows(label: String, help: String, choice: LineChoice, drawn: com.tifunction.xo.muxlauncher.ui.Rule?, onChange: (LineChoice) -> Unit) {
     val env = LocalLauncher.current
     val text = env.settings.text
-    ChoiceRow(label, listOf("show" to text.get("dashboard", "show"), "hide" to text.get("dashboard", "hide")), if (drawn != null) "show" else "hide") {
-        onChange(choice.copy(show = it == "show"))
+    SettingGroup(label, help) {
+        ChoiceButtons(listOf("show" to text.get("dashboard", "show"), "hide" to text.get("dashboard", "hide")), if (drawn != null) "show" else "hide") {
+            onChange(choice.copy(show = it == "show"))
+        }
+        if (drawn != null) {
+            val type = drawn.line.name.lowercase()
+            ChoiceButtons(listOf("solid", "dashed", "dots").map { it to text.get("dashboard", "line_$it") }, type) { onChange(choice.copy(line = it)) }
+            ChoiceButtons(env.settings.launcher.dashboard.lineWidths.map { "$it" to "$it" }, "${drawn.widthPx}") { onChange(choice.copy(width = it.toInt())) }
+        }
     }
-    if (drawn == null) return
-    val type = drawn.line.name.lowercase()
-    ChoiceRow("", listOf("solid", "dashed", "dots").map { it to text.get("dashboard", "line_$it") }, type) { onChange(choice.copy(line = it)) }
-    ChoiceRow("", env.settings.launcher.dashboard.lineWidths.map { "$it" to "$it" }, "${drawn.widthPx}") { onChange(choice.copy(width = it.toInt())) }
 }
 
 /** The dashboard's panel: its name, whether it keeps the header and the rail, starting again or deleting it, and its background pattern. */
 @Composable
 private fun BoardPanel(dashboard: Dashboard, home: Boolean, onChange: (Dashboard) -> Unit, onReset: () -> Unit, onDelete: () -> Unit) {
     val text = LocalLauncher.current.settings.text
-    PanelTitle(text.get("dashboard", "board_title"))
-    TextRow(text.get("dashboard", "name"), dashboard.name, "") { onChange(dashboard.copy(name = it)) }
+    Spacer(Modifier.height(cellsDp(0.5)))
+    TextRow(text.get("dashboard", "name"), dashboard.name, "", helpFor("name")) { onChange(dashboard.copy(name = it)) }
     ChoiceRow(
         text.get("dashboard", "chrome"),
         listOf("full" to text.get("dashboard", "chrome_full"), "none" to text.get("dashboard", "chrome_none")),
         dashboard.chrome,
+        helpFor("chrome"),
     ) { onChange(dashboard.copy(chrome = it)) }
     if (home) {
         PanelButton(text.get("dashboard", "home_reset"), onClick = onReset)
@@ -466,5 +746,59 @@ private fun BoardPanel(dashboard: Dashboard, home: Boolean, onChange: (Dashboard
         var sure by remember { mutableStateOf(false) }
         PanelButton(text.get("dashboard", if (sure) "delete_sure" else "delete")) { if (sure) onDelete() else sure = true }
     }
+    ColourRows(text.get("dashboard", "fill"), helpFor("board_fill"), dashboard.fill, text.get("dashboard", "colour_none")) { onChange(dashboard.copy(fill = it)) }
     BoardPatternRows(dashboard, onChange)
+}
+
+/**
+ * The Date widget's lines, for its "lines" form: which line to change (or add one, up to
+ * date_lines.max), then that line's format, type role, weight, alignment and colour, and
+ * removing it. A widget that has no lines of its own shows config.yaml's starting lines, and the
+ * first change copies them into the widget.
+ */
+@Composable
+private fun DateLineRows(p: Placement, onChange: (Placement) -> Unit) {
+    val env = LocalLauncher.current
+    val text = env.settings.text
+    val config = env.settings.launcher.dashboard.dateLines
+    val lines = p.lines.ifEmpty { config.start }
+    var at by remember(p.id) { mutableStateOf(0) }
+    val index = at.coerceIn(0, lines.size - 1)
+    val line = lines[index]
+    fun save(list: List<DateLine>) = onChange(p.copy(lines = list))
+    fun change(new: DateLine) = save(lines.toMutableList().also { it[index] = new })
+    val picks = lines.indices.map { "$it" to "${it + 1}" } +
+        if (lines.size < config.max) listOf("add" to text.get("dashboard", "date_line_add")) else emptyList()
+    ChoiceRow(text.get("dashboard", "date_line"), picks, "$index", helpFor("date_line")) { picked ->
+        if (picked == "add") {
+            save(lines + line)
+            at = lines.size
+        } else {
+            at = picked.toInt()
+        }
+    }
+    TextRow(text.get("dashboard", "date_format"), line.format, "", helpFor("date_format")) { change(line.copy(format = it)) }
+    ChoiceRow(
+        text.get("dashboard", "date_font"),
+        config.roles.keys.map { it to text.get("dashboard", "role_$it") },
+        line.role,
+        helpFor("date_font"),
+    ) { change(line.copy(role = it)) }
+    ChoiceRow(text.get("dashboard", "date_weight"), config.weights.map { "$it" to "$it" }, "${line.weight}", helpFor("date_weight")) {
+        change(line.copy(weight = it.toInt()))
+    }
+    ChoiceRow(
+        text.get("dashboard", "date_align"),
+        listOf("start", "centre", "end").map { it to text.get("dashboard", "date_align_$it") },
+        line.align,
+    ) { change(line.copy(align = it)) }
+    ColourRows(text.get("dashboard", "date_colour"), helpFor("date_colour"), line.colour, text.get("dashboard", "colour_default")) {
+        change(line.copy(colour = it))
+    }
+    if (lines.size > 1) {
+        PanelButton(text.get("dashboard", "date_line_remove")) {
+            save(lines.filterIndexed { i, _ -> i != index })
+            at = (index - 1).coerceAtLeast(0)
+        }
+    }
 }

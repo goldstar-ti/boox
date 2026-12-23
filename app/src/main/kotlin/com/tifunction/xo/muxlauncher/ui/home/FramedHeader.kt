@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
 import com.tifunction.xo.muxlauncher.ui.grid.cell
-import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
+import com.tifunction.xo.muxlauncher.ui.logo.LogoGround
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
 import com.tifunction.xo.muxlauncher.ui.status.rememberClockTime
 
@@ -64,22 +64,14 @@ fun FramedHeader(frame: FramedHeaderLayout, run: List<Pair<String, Int>>, showCl
     SearchField(Modifier.cell(frame.searchColumn, frame.row, frame.searchWidth, frame.runRows))
 }
 
-// The logo in white, centred in its black block. With the three-colour logo the colours stay.
+// The logo's Dark design, centred in its black block: in white, or with the three-colour logo
+// in its colours (see logoInks).
 @Composable
 private fun FramedLogo(modifier: Modifier) {
     val env = LocalLauncher.current
     val logo = env.settings.type.logo
-    val colours = if (logo.colour == "full") {
-        env.colours.logoFull
-    } else {
-        LogoColours.ink(env.colours.paper)
-    }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        MuxLogo(
-            heightPx = (logo.heightCells * env.cellPx).toInt(),
-            colours = colours,
-            muWeight = logo.muWeight.toFloat(),
-        )
+        MuxLogo(heightPx = (logo.heightCells * env.cellPx).toInt(), ground = LogoGround.INK)
     }
 }
 

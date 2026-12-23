@@ -95,6 +95,8 @@ fun LText(
     lineHeight: Double? = null,
     // A line through the words, for a task that is done.
     struck: Boolean = false,
+    // Lines it may take, wrapping at spaces; past the last the words end in an ellipsis.
+    maxLines: Int = 1,
 ) {
     val env = LocalLauncher.current
     BasicText(
@@ -104,8 +106,8 @@ fun LText(
             color = color,
             textDecoration = if (struck) TextDecoration.LineThrough else null,
         ),
-        maxLines = 1,
-        softWrap = false,
+        maxLines = maxLines,
+        softWrap = maxLines > 1,
         overflow = TextOverflow.Ellipsis,
     )
 }

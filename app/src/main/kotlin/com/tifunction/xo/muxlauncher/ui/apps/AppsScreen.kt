@@ -85,9 +85,16 @@ fun AppsScreen(area: ScreenArea, group: String?) {
     if (groups != null && apps.isEmpty()) {
         LText(text.get("apps", if (showPinned) "empty" else "none"), role = "body", modifier = Modifier.cell(area.firstColumn, top, area.columns, 2))
     }
-    shown.items.forEachIndexed { index, app ->
-        val column = index / grid.rows
-        val row = index % grid.rows
-        AppRow(app, Modifier.cell(area.firstColumn + column * (grid.width + 1), top + 2 * row, grid.width, 2))
-    }
+    // No rules between the rows (owner, 22 Dec 2026). Sorted by name, each column has the
+    // letters at its left; the Pinned tab, which holds only pinned apps, has no Pinned marks.
+    AppColumns(
+        apps = shown.items,
+        firstColumn = area.firstColumn,
+        firstRow = top,
+        columns = grid.columns,
+        width = grid.width,
+        rows = grid.rows,
+        letters = !showPinned && order == "name",
+        markPinned = !showPinned,
+    )
 }

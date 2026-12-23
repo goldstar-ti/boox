@@ -21,6 +21,9 @@ sealed interface ExtraScreen {
 
     /** A new task in μx, or a line for its Inbox when [inbox] is true. */
     data class NewTask(val inbox: Boolean) : ExtraScreen
+
+    /** The logo editor. It takes the whole screen, with no header and no rail. */
+    data object Logo : ExtraScreen
 }
 
 /**
@@ -60,14 +63,53 @@ class Navigator {
     /** True while the dashboard on screen is being edited. */
     var editing by mutableStateOf(false)
 
+    /** True while the dashboard is edited full screen, with no header and no rail. Kept until the launcher restarts. */
+    var editFullScreen by mutableStateOf(false)
+
     /** The dashboard the Boards screen shows, by id. Empty shows the first. */
     var board by mutableStateOf("")
 
     /** True when a dashboard that hides the header and the rail has been asked to show them, until the next screen. */
     var chromeShown by mutableStateOf(false)
 
+    /**
+     * The rail over a full-screen dashboard, from the μx logo widget's menu. Pinned keeps it
+     * beside the dashboard until it is hidden; shown lays it over the dashboard until the next
+     * screen or Back.
+     */
+    var railPinned by mutableStateOf(false)
+    var railShown by mutableStateOf(false)
+
+    /** The rail menu's three rows: "pin", "show" or "hide". */
+    fun railMode(mode: String) {
+        closeMenu()
+        railPinned = mode == "pin"
+        railShown = mode == "show"
+    }
+
+    /** The widget, by id, the editor opens with selected and its panel open. Null opens it with none. */
+    var editTarget by mutableStateOf<String?>(null)
+        private set
+
+    /**
+     * Where the editor's panel was left on the screen's grid, as column, row, width and height in
+     * cells, so it opens there again until the launcher restarts. Null opens it at its default place.
+     */
+    var editorPanel by mutableStateOf<List<Int>?>(null)
+
+    /** The widget the editor should open with, taken once: a later Edit opens with none. */
+    fun takeEditTarget(): String? = editTarget.also { editTarget = null }
+
+    /** A long press on a widget: edits its dashboard with that widget selected and its panel open. */
+    fun editWidget(id: String) {
+        closeMenu()
+        editTarget = id
+        editing = true
+    }
+
     /** Starts editing the dashboard on screen. From a screen that is not a dashboard, edits Home. */
     fun edit() {
+        editTarget = null
         if (screen != RailScreen.Home && screen != RailScreen.Boards) screen = RailScreen.Home
         extra = null
         query = ""
@@ -112,6 +154,7 @@ class Navigator {
         closeMenu()
         editing = false
         chromeShown = false
+        railShown = false
     }
 
     fun open(to: ExtraScreen) {
@@ -120,19 +163,20 @@ class Navigator {
         closeMenu()
     }
 
-    /** Back closes an open rail menu first, then ends editing, then hides a header shown over a full-screen dashboard, then clears a search, then closes an extra screen, then returns to Home. */
+    /** Back closes an open rail menu first, then ends editing, then hides a header shown over a full-screen dashboard, then a rail shown over it, then clears a search, then closes an extra screen, then returns to Home. */
     fun back() {
         when {
             menu != null -> closeMenu()
             editing -> editing = false
             chromeShown -> chromeShown = false
+            railShown -> railShown = false
             query.isNotEmpty() -> query = ""
             extra != null -> extra = null
             else -> screen = RailScreen.Home
         }
     }
 
-    val canGoBack: Boolean get() = menu != null || editing || chromeShown || query.isNotEmpty() || extra != null || screen != RailScreen.Home
+    val canGoBack: Boolean get() = menu != null || editing || chromeShown || railShown || query.isNotEmpty() || extra != null || screen != RailScreen.Home
 }
 
 val LocalNavigator = staticCompositionLocalOf<Navigator> { error("Navigator is missing above this component") }

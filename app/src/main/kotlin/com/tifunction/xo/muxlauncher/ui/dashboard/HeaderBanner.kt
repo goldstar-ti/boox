@@ -28,7 +28,7 @@ import com.tifunction.xo.muxlauncher.ui.home.clockValues
 import com.tifunction.xo.muxlauncher.ui.home.nextUp
 import com.tifunction.xo.muxlauncher.ui.home.packHeaderRun
 import com.tifunction.xo.muxlauncher.ui.home.taskCounts
-import com.tifunction.xo.muxlauncher.ui.logo.LogoColours
+import com.tifunction.xo.muxlauncher.ui.logo.LogoGround
 import com.tifunction.xo.muxlauncher.ui.logo.MuxLogo
 import com.tifunction.xo.muxlauncher.ui.ruleBottom
 import com.tifunction.xo.muxlauncher.ui.ruleStart
@@ -65,9 +65,8 @@ fun HeaderBanner(spot: WidgetSpot) {
         "header_panel" -> PanelBanner(spot, facts)
         else -> DayLineBanner(spot, facts)
     }
-    // A banner has its own rules, so the default border is not drawn round it; a border the
-    // owner turns on in the widget's panel is.
-    if (spot.placement.style.border.show == true) Box(spot.modifier.widgetBorder(spot))
+    // A banner has its own rules, so it starts with no border (styleDefaults); a border the owner
+    // turns on in the widget's panel is drawn by WidgetFrame.
 }
 
 /** What the banners show, read once for the three. */
@@ -300,7 +299,7 @@ private fun PanelBanner(spot: WidgetSpot, facts: BannerFacts) {
     }
     val logoCells = 5
     Box(Modifier.cell(spot.column, spot.row, logoCells, minOf(4, spot.height)).padding(cellsDp(0.5)), contentAlignment = Alignment.Center) {
-        MuxLogo(heightPx = (minOf(logo.heightCells, minOf(4, spot.height) - 1.0) * env.cellPx).toInt(), colours = LogoColours.ink(paper), muWeight = logo.muWeight.toFloat())
+        MuxLogo(heightPx = (minOf(logo.heightCells, minOf(4, spot.height) - 1.0) * env.cellPx).toInt(), ground = LogoGround.INK)
     }
 
     if (spot.height < TALL_CELLS) {
