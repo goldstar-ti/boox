@@ -60,9 +60,9 @@ fun parseColour(hex: String): Color {
 }
 
 /**
- * One line of text in one of the nine roles. Capitals come from the role. [sizeDp] and
- * [weight] change the role's size or wght for this use only, as the design does for the
- * bold date and the page count.
+ * One line of text in one of the nine roles. Capitals come from the role. [sizeDp], [weight],
+ * [trackingEm] and [lineHeight] change the role's values for this use only, as the design
+ * does for the bold date, the page count and the header clock.
  */
 @Composable
 fun LText(
@@ -72,12 +72,14 @@ fun LText(
     color: Color = Color.Black,
     sizeDp: Double? = null,
     weight: Double? = null,
+    trackingEm: Double? = null,
+    lineHeight: Double? = null,
 ) {
     val env = LocalLauncher.current
     BasicText(
         text = if (env.type.caps(role)) text.uppercase() else text,
         modifier = modifier,
-        style = env.type.style(role, sizeDp, weight).copy(color = color),
+        style = env.type.style(role, sizeDp, weight, trackingEm, lineHeight).copy(color = color),
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Ellipsis,

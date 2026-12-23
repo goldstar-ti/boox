@@ -4,7 +4,8 @@ package com.tifunction.xo.muxlauncher.ui.icons
 // 24 x 24 units, drawn as 2-unit strokes with round ends.
 //
 // Tabler Icons 3.58.0, MIT licence. Copied from design/launcher/tools/icons.json, which the
-// design boards are built from, so the app and the boards draw the same shapes.
+// design boards are built from, so the app and the boards draw the same shapes. To add one,
+// add it to CHROME in tools/match_icons.py, run the matcher, then copy its path here.
 // The key is the name the design uses (config.yaml, icons.chrome).
 object ChromeIcons {
     val tabler: Map<String, String> = mapOf(
@@ -22,5 +23,10 @@ object ChromeIcons {
         "battery" to "M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2 M7 10l0 4 M10 10l0 4 M13 10l0 4",   // battery-3
         "fwd" to "M9 6l6 6l-6 6",   // chevron-right
         "prev" to "M15 6l-6 6l6 6",   // chevron-left
+        "wifi" to "M12 18l.01 0 M9.172 15.172a4 4 0 0 1 5.656 0 M6.343 12.343a8 8 0 0 1 11.314 0 M3.515 9.515c4.686 -4.687 12.284 -4.687 17 0",   // wifi
+        "wifinone" to "M12 18l.01 0",   // wifi-0
+        "wifioff" to "M12 18l.01 0 M9.172 15.172a4 4 0 0 1 5.656 0 M6.343 12.343a7.963 7.963 0 0 1 3.864 -2.14m4.163 .155a7.965 7.965 0 0 1 3.287 2 M3.515 9.515a12 12 0 0 1 3.544 -2.455m3.101 -.92a12 12 0 0 1 10.325 3.374 M3 3l18 18",   // wifi-off
+        "bluetooth" to "M7 8l10 8l-5 4l0 -16l5 4l-10 8",   // bluetooth
+        "bluetoothoff" to "M3 3l18 18 M16.438 16.45l-4.438 3.55v-8m0 -4v-4l5 4l-2.776 2.22m-2.222 1.779l-5 4",   // bluetooth-off
     )
 }

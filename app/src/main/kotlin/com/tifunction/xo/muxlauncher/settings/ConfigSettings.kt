@@ -90,6 +90,11 @@ data class StatusConfig(
 // layout yet; it still draws the earlier C3 header. These values are read so the file loads.
 @Serializable
 data class HeaderConfig(
+    // light | framed
+    val style: String,
+    // framed: rows the frame takes, and the dp of its line along the white part.
+    val frameRows: Int,
+    val frameStroke: Double,
     // Item keys in order, such as date, next, wifi, battery, clock.
     val itemsPortrait: List<String>,
     val itemsLandscape: List<String>,
@@ -98,6 +103,8 @@ data class HeaderConfig(
     val align: String,
     val divider: String,
     val dividerColour: String,
+    // 0 to 1, applied to dividerColour.
+    val dividerOpacity: Double,
     val dividerSize: Double,
     val dividerWeight: Int,
     val dividerBeforeFirst: Boolean,
@@ -107,6 +114,8 @@ data class HeaderConfig(
     val rule: String,
     val ruleColour: String,
     val batterySecond: String,
+    // The search field's width as a share of the screen's width.
+    val searchWidth: Double,
     val bluetoothDevices: Boolean,
 )
 

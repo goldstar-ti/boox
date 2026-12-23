@@ -40,6 +40,8 @@ data class LogoConfig(
     val heightCells: Double,
     val colour: String,
     val ink: String,
+    // Extra weight for the micro sign, in the drawing's units.
+    val muWeight: Double,
     val full: LogoColours,
 )
 
