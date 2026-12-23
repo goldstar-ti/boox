@@ -51,7 +51,7 @@ The `Makefile` at the repo root lists its targets with `make` or `make help`. Ev
 
 Every push runs `.github/workflows/apk.yml`: the unit tests, the debug build, and a prerelease named `apk-<branch>` that holds the APK, replaced on each push, at `https://github.com/goldstar-ti/boox/releases/tag/apk-<branch>`. The owner installs from there on the tablet when away from the computer (22 Dec 2026), so push after every change and check the run is green (`gh run list`). The APK is signed with the owner's debug key (repository secret `DEBUG_KEYSTORE_B64`, the base64 of `~/.android/debug.keystore`; the run stops if the APK's certificate is any other), so it installs over a copy from `make push`; removing the app instead would delete the diary pages.
 
-It uses the Windows `adb.exe` (serial `653f09af`; over wireless debugging adb lists it as `adb-653f09af-...._adb-tls-connect._tcp`, and `scripts/find-tablet.sh` accepts either), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults, which live in `scripts/common.sh`. Installing does not change the Home role.
+It uses the Windows `adb.exe` (serial `653f09af`; over wireless debugging adb lists it as `adb-653f09af-...._adb-tls-connect._tcp`, and over network adb by its address, such as `192.168.1.20:5555`; `scripts/find-tablet.sh` accepts all three, asking a device listed by address for its serial), because the Linux `adb` fights its server, and copies the APK to a Windows path first. `JAVA_HOME`, `ADB` and `TABLET_SERIAL` override its defaults, which live in `scripts/common.sh`. Installing does not change the Home role.
 
 ## How to work
 
