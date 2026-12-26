@@ -752,6 +752,45 @@ launcher:
     # container. Close those in μx.
     no_tick_kinds: ["project", "goal", "milestone"]
 
+  # ------------------------------------------------------------------ browse
+  # The Browse page (26 Dec 2026): everything on the tablet in one list, to group, filter and
+  # sort. The button left of the header's search field opens it; typing in the search field
+  # while it is open narrows the list. Words are in text.yaml under browse.
+  browse:
+    icon: "filter"             # the header button's icon, a name from the icon set
+    # Where the items come from, in this order. notebooks | apps | mux | calendar | diary
+    sources: ["notebooks", "apps", "mux", "calendar", "diary"]
+    # The facets the page offers, in this order. A facet is offered only when the items on
+    # screen have from 2 to max_values values in it.
+    #   kind, source, when, area, topic, tag, folder, pinned, hidden,
+    #   app_group, mux_list, mux_kind, mux_status
+    facets: ["when", "kind", "area", "topic", "tag", "folder", "source", "app_group", "mux_list", "mux_kind", "mux_status", "pinned"]
+    max_values: 30
+    calendar_days_back: 30     # calendar events from this many days ago
+    calendar_days_ahead: 60    # to this many days ahead
+    value_cells: 12            # the width of a column of values (Groups and Columns layouts)
+    item_min_cells: 20         # the Columns layout shows no more columns than leave the items this wide
+    table_value_cells: 6       # the width of one count column in the Table layout
+    tile: [8, 8]               # a tile's width and height in cells, when a view shows tiles
+    default_view: "Recent"     # the view the page opens with, by name
+    # The views that ship with the app. Views saved on the tablet are kept beside them in the
+    # app's own folder (views.json); one with the same name takes the place of one here.
+    #   layout: groups | columns | table
+    #   facets: in order. groups groups by the first; columns shows each; table puts the
+    #           first down the side and the second across.
+    #   picks:  values chosen already, by facet. Within a facet any value matches; across
+    #           facets every facet must match.
+    #   sort:   newest | oldest | title | kind
+    views:
+      - { name: "Recent", layout: "groups", facets: ["when", "kind", "area"], picks: {}, sort: "newest", tiles: false }
+      - { name: "By kind", layout: "columns", facets: ["kind", "when"], picks: {}, sort: "newest", tiles: false }
+      - { name: "By area", layout: "columns", facets: ["area", "topic", "kind"], picks: {}, sort: "title", tiles: false }
+      - { name: "Kind by month", layout: "table", facets: ["kind", "when"], picks: {}, sort: "newest", tiles: false }
+      - { name: "Notebooks", layout: "groups", facets: ["folder", "when"], picks: { kind: ["notebook"] }, sort: "newest", tiles: true }
+      - { name: "Pinned", layout: "groups", facets: ["kind"], picks: { pinned: ["yes"] }, sort: "title", tiles: false }
+      - { name: "All apps", layout: "groups", facets: ["app_group"], picks: { kind: ["app", "setting"] }, sort: "title", tiles: false }
+      - { name: "Hidden", layout: "groups", facets: ["kind"], picks: { hidden: ["yes"] }, sort: "title", tiles: false }
+
   # ------------------------------------------------------------------ logo_editor
   # The logo editor (22 Dec 2026), opened from the Tools menu on the rail (shortcut edit_logo).
   # Ported from μx's logo editor. The versions are kept in logo.json in the app's own folder;

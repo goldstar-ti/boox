@@ -1,6 +1,7 @@
 package com.tifunction.xo.muxlauncher.settings
 
 import kotlinx.serialization.SerialName
+import com.tifunction.xo.muxlauncher.browse.BrowseView
 import kotlinx.serialization.Serializable
 
 // These classes mirror config.yaml one for one. A property named like the YAML key
@@ -37,6 +38,7 @@ data class LauncherConfig(
     val diary: DiaryConfig,
     val apps: AppsConfig,
     val mux: MuxConfig,
+    val browse: BrowseConfig,
     val shortcuts: Map<String, Shortcut>,
     val rail: RailMenus,
     val logoEditor: LogoEditorConfig,
@@ -497,6 +499,23 @@ data class DiaryConfig(
     // The width of the pen's line and of the eraser's path, in device pixels.
     val penWidth: Double,
     val eraserWidth: Double,
+)
+
+// The Browse page (26 Dec 2026). What each key means is written beside it in config.yaml.
+@Serializable
+data class BrowseConfig(
+    val icon: String,
+    val sources: List<String>,
+    val facets: List<String>,
+    val maxValues: Int,
+    val calendarDaysBack: Int,
+    val calendarDaysAhead: Int,
+    val valueCells: Int,
+    val itemMinCells: Int,
+    val tableValueCells: Int,
+    val tile: List<Int>,
+    val defaultView: String,
+    val views: List<BrowseView>,
 )
 
 @Serializable

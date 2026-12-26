@@ -1,5 +1,11 @@
 package com.tifunction.xo.muxlauncher.settings
 
+import com.tifunction.xo.muxlauncher.browse.BrowseView
+import com.tifunction.xo.muxlauncher.browse.KNOWN_FACETS
+import com.tifunction.xo.muxlauncher.browse.KNOWN_SOURCES
+import com.tifunction.xo.muxlauncher.browse.LAYOUTS
+import com.tifunction.xo.muxlauncher.browse.SORT_ORDERS
+import com.tifunction.xo.muxlauncher.ui.icons.ChromeIcons
 import com.tifunction.xo.muxlauncher.logo.Svg
 import com.tifunction.xo.muxlauncher.logo.SvgAllow
 import com.charleskorn.kaml.Yaml
@@ -61,6 +67,7 @@ object SettingsParser {
         checkRail(settings)
         checkIndicators(settings)
         checkLogoEditor(settings)
+        checkBrowse(settings)
         return settings
     }
 
@@ -194,5 +201,38 @@ object SettingsParser {
             }
             require("start_$name" in words) { "$at.start_shapes.$name has no words: add start_$name under logo_editor in text.yaml" }
         }
+    }
+
+    // The Browse page's settings and views, and the rules in taxonomy.yaml assign, must name
+    // facets, layouts and sorts the page knows, and every facet must have words in text.yaml.
+    private fun checkBrowse(settings: Settings) {
+        val at = "launcher.browse"
+        val b = settings.launcher.browse
+        require(b.icon in ChromeIcons.tabler) { "$at.icon is \"${b.icon}\", which is not an icon in the set" }
+        for (source in b.sources) require(source in KNOWN_SOURCES) { "$at.sources: \"$source\" is not one of ${KNOWN_SOURCES.joinToString()}" }
+        val words = settings.text.keys("browse_facets")
+        for (facet in b.facets) {
+            require(facet in KNOWN_FACETS) { "$at.facets: \"$facet\" is not one of ${KNOWN_FACETS.joinToString()}" }
+            require(facet in words) { "$at.facets: \"$facet\" has no words: add it under browse_facets in text.yaml" }
+        }
+        require(b.maxValues >= 2) { "$at.max_values: must be 2 or more" }
+        require(b.calendarDaysBack >= 0 && b.calendarDaysAhead >= 0) { "$at: calendar_days_back and calendar_days_ahead must be 0 or more" }
+        require(b.valueCells >= 4 && b.itemMinCells >= 8 && b.tableValueCells >= 3) { "$at: value_cells must be 4 or more, item_min_cells 8 or more, table_value_cells 3 or more" }
+        require(b.tile.size == 2 && b.tile.all { it >= 4 }) { "$at.tile: must be a width and a height of 4 cells or more" }
+        require(b.views.any { it.name == b.defaultView }) { "$at.default_view: no view is called \"${b.defaultView}\"" }
+        require(b.views.map { it.name }.toSet().size == b.views.size) { "$at.views: two views have the same name" }
+        for (view in b.views) checkBrowseView(view, "$at.views \"${view.name}\"")
+        for (rule in settings.taxonomy.assign) {
+            require(rule.facet in KNOWN_FACETS) { "taxonomy.assign: \"${rule.facet}\" is not one of ${KNOWN_FACETS.joinToString()}" }
+        }
+    }
+
+    /** Throws if [view] names a layout, sort or facet the page does not know. Saved views are checked as they load too. */
+    fun checkBrowseView(view: BrowseView, at: String) {
+        require(view.layout in LAYOUTS) { "$at: layout \"${view.layout}\" is not one of ${LAYOUTS.joinToString()}" }
+        require(view.sort in SORT_ORDERS) { "$at: sort \"${view.sort}\" is not one of ${SORT_ORDERS.joinToString()}" }
+        require(view.facets.isNotEmpty()) { "$at: name one facet or more" }
+        require(view.layout != "table" || view.facets.size >= 2) { "$at: a table needs two facets" }
+        for (facet in view.facets + view.picks.keys) require(facet in KNOWN_FACETS) { "$at: \"$facet\" is not one of ${KNOWN_FACETS.joinToString()}" }
     }
 }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
+import com.tifunction.xo.muxlauncher.ui.screen.ExtraScreen
 import com.tifunction.xo.muxlauncher.ui.screen.LocalNavigator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -348,6 +349,22 @@ fun SearchField(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            // The Browse page's button, left of the glass, where the owner asked for it. On the page itself it is drawn
+            // in reverse, and a tap closes the page.
+            val browsing = navigator.extra == ExtraScreen.Browse
+            Box(
+                Modifier
+                    .then(if (browsing) Modifier.background(env.colours.ink) else Modifier)
+                    .tap { if (browsing) navigator.back() else navigator.open(ExtraScreen.Browse) }
+                    .semantics { contentDescription = text.get("browse", "button") },
+            ) {
+                ChromeIcon(
+                    env.settings.launcher.browse.icon,
+                    iconPx,
+                    env.settings.launcher.icons.tablerStroke,
+                    if (browsing) env.colours.paper else env.colours.ink,
+                )
+            }
             Box(Modifier.semantics { contentDescription = text.get("header", "search_label") }) {
                 ChromeIcon("search", iconPx, env.settings.launcher.icons.tablerStroke, env.colours.ink)
             }
