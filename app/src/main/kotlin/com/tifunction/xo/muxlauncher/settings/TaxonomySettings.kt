@@ -1,5 +1,6 @@
 package com.tifunction.xo.muxlauncher.settings
 
+import com.tifunction.xo.muxlauncher.browse.AssignRule
 import kotlinx.serialization.Serializable
 
 // These classes mirror taxonomy.yaml: the parts a notebook name is built from.
@@ -28,6 +29,8 @@ data class TaxonomyConfig(
     val then: AfterCreate,
     val presets: List<NamePreset>,
     val unfiled: UnfiledConfig,
+    // Rules that give an Area, Topic and tags to items on the Browse page.
+    val assign: List<AssignRule>,
 )
 
 @Serializable

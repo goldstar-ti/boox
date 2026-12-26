@@ -24,6 +24,9 @@ sealed interface ExtraScreen {
 
     /** The logo editor. It takes the whole screen, with no header and no rail. */
     data object Logo : ExtraScreen
+
+    /** The Browse page: everything on the tablet, to group, filter and sort. The header's search field narrows it. */
+    data object Browse : ExtraScreen
 }
 
 /**

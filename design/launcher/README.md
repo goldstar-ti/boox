@@ -793,6 +793,46 @@ The indicators are small readings of the tablet: the header's items and the Indi
 
 Not tried on the tablet. A rail menu opened from an item of a Header widget may open a few cells off, since the header does not know where the widget stands on the screen.
 
+### Browse (26 Dec 2026)
+
+The owner forgets the names of things, so the header search alone was not enough. They asked for one page that holds everything on the tablet and can be grouped, filtered, sorted and drilled into, by time, kind and subject, with pictures where an item has one.
+
+The research of 18 Dec found this is faceted browsing, as Flamenco, mSpace, Stuff I've Seen, Datasette, Obsidian Bases and Anytype do it, and that no app covers Boox Notes, the apps, the calendar and μx together. The page follows their rules:
+
+1. Every value has its count, and no value is offered that would list nothing.
+2. The picks so far are a trail; a tap on one removes it.
+3. Picks inside one facet are "or"; across facets they are "and". So a facet's counts are worked out as if that facet had no picks.
+4. Words typed in the header's search field narrow the page and keep the picks.
+5. The order of the facets can be changed.
+6. When is always offered and Newest is the default sort.
+7. A facet is offered only when the items have from 2 to `max_values` (30) values in it.
+8. A view is a saved set of facets, picks, sort, layout and rows or tiles.
+
+There is no library: a few hundred items are counted with Kotlin's `groupingBy` and `filter`.
+
+| Part | Where |
+|---|---|
+| The button, left of the search glass | `SearchField` in `ui/home/Header.kt`; icon `browse.icon` (Tabler filter, Phosphor funnel) |
+| Items, facets, counts, views, tags | `browse/` (no Android in it; tested in `BrowseTest.kt` and `SourcesTest.kt`) |
+| One reader per source | `browse/Sources.kt`, read on screen by `ui/browse/BrowseItems.kt` |
+| The page, its layouts and panels | `ui/browse/BrowseScreen.kt`, `BrowseParts.kt`, `BrowsePanels.kt` |
+| Settings | `launcher.browse` in `config.yaml`; `assign` in `taxonomy.yaml`; words under `browse` and `browse_*` in `text.yaml` |
+| Saved views and hand tags | `views.json` and `tags.json` in the app's `files/browse` folder, which an install over the top keeps |
+
+Sources: notebooks in use (Notes), apps and settings shortcuts, μx items from the saved lists, calendar events from `calendar_days_back` to `calendar_days_ahead`, and the launcher's diary pages. Pictures, screenshots and documents are the next step; they need the photos permission and all files access.
+
+The three layouts, switched by the buttons under the title:
+
+- **Groups**: the first facet's values with counts on the left, the items on the right.
+- **Columns**: one column of values for each facet in the view, as many as leave the items `item_min_cells` wide, with arrows to move a column left or right; the items on the right.
+- **Table**: the first facet down the side, the second across, a count in each cell. A tap on a count lists those items under the table; a tap again clears it.
+
+The "Group by" row lists the view's facets in ink, then the others worth offering. A tap on one in the view makes it the first (what Groups groups by); a tap on another adds it; press and hold on one in the view takes it out.
+
+Area and Topic: notebooks take theirs from their folder (or a name built by New notebook in the root folder). Everything else takes them from the rules under `assign` in `taxonomy.yaml`, and the owner can set them by hand. The order of precedence: by hand, the item's own, the first matching rule. Tags add up from all three.
+
+Press and hold on an item opens its menu: Open, Area, Topic, Tags, Pin, Hide and Details. Pin on an app pins it the launcher's way, so it shows in Pinned on Home too; pinning anything else is kept in `tags.json`. A hidden item leaves every view but Hidden.
+
 ### Fonts: variable families by type
 
 The Fonts screen (`C3-fonts.dc.html`, reached from the Family row on the Type screen) picks the family for a role, a group of roles or all of them.

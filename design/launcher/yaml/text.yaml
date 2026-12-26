@@ -64,6 +64,112 @@ launcher:
     previous: "Previous results"
     next: "Next results"
 
+  # The Browse page: everything on the tablet, to group, filter and sort.
+  browse:
+    button: "Browse everything"           # the header button, read aloud
+    title: "{view}"                       # the page title: the view's name
+    count: "{count}"
+    page: "{page} / {pages}"
+    previous: "Previous page"
+    next: "Next page"
+    reading: "Reading the tablet."
+    empty: "Nothing here."
+    nothing_matches: "Nothing matches {query}."
+    views: "Views"
+    save: "Save view"
+    save_title: "Save this view"
+    save_name: "Name"
+    save_done: "Save"
+    delete: "Delete view"
+    cancel: "Cancel"
+    sort: "Sort: {sort}"
+    rows: "Rows"
+    tiles: "Tiles"
+    facets: "Group by"
+    trail_none: "Everything"
+    trail_pick: "{facet}: {values}"
+    trail_join: ", "
+    clear: "Clear"
+    move_left: "Move left"
+    move_right: "Move right"
+    all: "All"
+    meta: "{kind} · {date}"
+    table_corner: "{rows} / {columns}"        # the Table layout's corner: the facet down the side, then across
+    date: "{day} {month} {year}"
+    diary_title: "Diary {weekday} {day} {month} {year}"
+    # The menu a held item opens.
+    hold_area: "Area"
+    hold_topic: "Topic"
+    hold_tags: "Tags"
+    hold_pin: "Pin"
+    hold_unpin: "Unpin"
+    hold_hide: "Hide"
+    hold_unhide: "Show again"
+    hold_details: "Details"
+    hold_open: "Open"
+    edit_new: "New"                       # beside the field for a new area, topic or tag
+    edit_clear: "Clear"
+    edit_done: "Done"
+    details_id: "Id"
+    details_changed: "Changed"
+    details_never: "Not known"
+
+  # What each kind of item is called on the Browse page.
+  browse_kinds:
+    notebook: "Notebook"
+    app: "App"
+    setting: "Setting"
+    mux_item: "μx item"
+    event: "Event"
+    diary_page: "Diary page"
+
+  # Where items come from.
+  browse_sources:
+    notes: "Notes"
+    apps: "Apps"
+    mux: "μx"
+    calendar: "Calendar"
+    launcher: "Launcher"
+
+  # The facets, as their headings.
+  browse_facets:
+    kind: "Kind"
+    source: "Source"
+    when: "When"
+    area: "Area"
+    topic: "Topic"
+    tag: "Tag"
+    folder: "Folder"
+    pinned: "Pinned"
+    hidden: "Hidden"
+    app_group: "App group"
+    mux_list: "μx list"
+    mux_kind: "μx kind"
+    mux_status: "μx status"
+    none: "Unfiled"                       # an item with no value in a facet
+    "yes": "Yes"
+
+  # The When facet's groups.
+  browse_when:
+    coming: "Coming"
+    today: "Today"
+    week: "This week"
+    month: "This month"
+    year: "This year"
+    older: "Older"
+    none: "No date"
+
+  browse_layouts:
+    groups: "Groups"
+    columns: "Columns"
+    table: "Table"
+
+  browse_sort:
+    newest: "Newest"
+    oldest: "Oldest"
+    title: "Title"
+    kind: "Kind"
+
   notebooks:
     title: "Notebooks"
     tab_recent: "Recent"
