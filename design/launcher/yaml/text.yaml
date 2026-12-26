@@ -122,6 +122,9 @@ launcher:
     mux_item: "μx item"
     event: "Event"
     diary_page: "Diary page"
+    picture: "Picture"
+    screenshot: "Screenshot"
+    calendar_memo: "Calendar memo"
 
   # Where items come from.
   browse_sources:
@@ -130,6 +133,7 @@ launcher:
     mux: "μx"
     calendar: "Calendar"
     launcher: "Launcher"
+    pictures: "Pictures"
 
   # The facets, as their headings.
   browse_facets:

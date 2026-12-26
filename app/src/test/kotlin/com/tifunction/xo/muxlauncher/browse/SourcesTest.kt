@@ -3,6 +3,7 @@ package com.tifunction.xo.muxlauncher.browse
 import com.tifunction.xo.muxlauncher.apps.AppEntry
 import com.tifunction.xo.muxlauncher.apps.AppGroup
 import com.tifunction.xo.muxlauncher.apps.AppUse
+import com.tifunction.xo.muxlauncher.media.PictureRow
 import com.tifunction.xo.muxlauncher.mux.MuxItem
 import com.tifunction.xo.muxlauncher.notes.Notebook
 import org.junit.Assert.assertEquals
@@ -68,5 +69,30 @@ class SourcesTest {
         val items = diaryItems(setOf(LocalDate.of(2026, 12, 17)), ZoneOffset.UTC) { "Diary $it" }
         assertEquals("Diary 2026-12-17", items.single().title)
         assertEquals(Open.DiaryDay("2026-12-17"), items.single().open)
+    }
+
+    @Test
+    fun picturesLeaveOutTemplatesAndTakeTheirKindFromTheirFolder() {
+        fun pic(id: Long, name: String, folder: String, taken: Long? = null) =
+            PictureRow(id, "content://media/external/images/media/$id", name, folder, "image/png", taken, 5_000L)
+        val rows = listOf(
+            pic(1, "Screenshot_1.png", "Pictures/Screenshots/", taken = 9_000L),
+            pic(2, "20261204_1.png", "note/memo/20261204/"),
+            pic(3, "Grid.png", "Notebook/Templates/PNG/"),
+            pic(4, "Photo.jpg", "DCIM/Camera/"),
+            pic(5, "loose.png", ""),
+        )
+        val kinds = listOf(PictureKind("Pictures/Screenshots/", "screenshot"), PictureKind("note/memo/", "calendar_memo"))
+        val items = pictureItems(rows, listOf("notebook/templates/"), kinds).associateBy { it.id }
+        assertEquals(setOf("picture:1", "picture:2", "picture:4", "picture:5"), items.keys)
+        assertEquals("screenshot", items.getValue("picture:1").kind)
+        assertEquals(9_000L, items.getValue("picture:1").changedAt)
+        assertEquals("Screenshot_1", items.getValue("picture:1").title)
+        assertEquals("calendar_memo", items.getValue("picture:2").kind)
+        assertEquals(listOf("note/memo/20261204"), items.getValue("picture:2").fields[FACET_FOLDER])
+        assertEquals("picture", items.getValue("picture:4").kind)
+        assertEquals(5_000L, items.getValue("picture:4").changedAt)
+        assertNull(items.getValue("picture:5").fields[FACET_FOLDER])
+        assertEquals(Open.File("content://media/external/images/media/4", "image/png"), items.getValue("picture:4").open)
     }
 }

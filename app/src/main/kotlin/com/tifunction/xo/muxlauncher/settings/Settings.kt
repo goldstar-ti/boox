@@ -215,6 +215,12 @@ object SettingsParser {
             require(facet in KNOWN_FACETS) { "$at.facets: \"$facet\" is not one of ${KNOWN_FACETS.joinToString()}" }
             require(facet in words) { "$at.facets: \"$facet\" has no words: add it under browse_facets in text.yaml" }
         }
+        val kinds = settings.text.keys("browse_kinds")
+        for (rule in b.pictureKinds) {
+            require(rule.folder.endsWith("/")) { "$at.picture_kinds: the folder \"${rule.folder}\" must end in \"/\"" }
+            require(rule.kind in kinds) { "$at.picture_kinds: \"${rule.kind}\" has no words: add it under browse_kinds in text.yaml" }
+        }
+        for (folder in b.leaveOut) require(folder.endsWith("/")) { "$at.leave_out: the folder \"$folder\" must end in \"/\"" }
         require(b.maxValues >= 2) { "$at.max_values: must be 2 or more" }
         require(b.calendarDaysBack >= 0 && b.calendarDaysAhead >= 0) { "$at: calendar_days_back and calendar_days_ahead must be 0 or more" }
         require(b.valueCells >= 4 && b.itemMinCells >= 8 && b.tableValueCells >= 3) { "$at: value_cells must be 4 or more, item_min_cells 8 or more, table_value_cells 3 or more" }

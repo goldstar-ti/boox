@@ -1,6 +1,11 @@
 package com.tifunction.xo.muxlauncher.ui.browse
 
 import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import android.content.Intent
 import android.net.Uri
 import android.provider.CalendarContract
@@ -21,6 +26,9 @@ import com.tifunction.xo.muxlauncher.browse.diaryItems
 import com.tifunction.xo.muxlauncher.browse.eventItems
 import com.tifunction.xo.muxlauncher.browse.muxItems
 import com.tifunction.xo.muxlauncher.browse.notebookItems
+import com.tifunction.xo.muxlauncher.browse.pictureItems
+import com.tifunction.xo.muxlauncher.media.DevicePictures
+import com.tifunction.xo.muxlauncher.media.PictureRow
 import com.tifunction.xo.muxlauncher.calendar.CalendarLoad
 import com.tifunction.xo.muxlauncher.calendar.rememberEvents
 import com.tifunction.xo.muxlauncher.ink.InkStore
@@ -74,6 +82,9 @@ fun rememberBrowseItems(pinsChanged: Int): BrowseItems {
         else appItems(groups, allPinned(env.settings.launcher.apps.pinned, AppPins.held(context)), AppUses.read(context))
     }
 
+    val pictureRows = if ("pictures" in sources) rememberPictures() else emptyList()
+    val pictures = remember(pictureRows) { pictureItems(pictureRows, config.leaveOut, config.pictureKinds) }
+
     // The saved lists are Compose state, so a sync shows here when it lands.
     val mux = LocalMux.current
     val muxLists = if ("mux" in sources) mux.lists.toMap() else emptyMap()
@@ -98,10 +109,33 @@ fun rememberBrowseItems(pinsChanged: Int): BrowseItems {
     }
 
     // Each source in the order config.yaml names it.
-    val bySource = mapOf("notebooks" to notebooks, "apps" to apps, "mux" to muxRead, "calendar" to eventRead, "diary" to diary)
-    val items = remember(notebooks, apps, muxRead, eventRead, diary) { sources.flatMap { bySource[it].orEmpty() } }
+    val bySource = mapOf("notebooks" to notebooks, "apps" to apps, "pictures" to pictures, "mux" to muxRead, "calendar" to eventRead, "diary" to diary)
+    val items = remember(notebooks, apps, pictures, muxRead, eventRead, diary) { sources.flatMap { bySource[it].orEmpty() } }
     val reading = notesLoad is NotebookLoad.Reading || groups == null
     return BrowseItems(items, remember(rows) { rows.associateBy { it.id } }, reading)
+}
+
+/**
+ * The pictures the media store lists, read again each time the launcher comes to the front.
+ * The first time, Android asks the owner to allow access to photos, as the calendar does; if
+ * the owner says no, Android does not ask again and the page lists no pictures.
+ */
+@Composable
+private fun rememberPictures(): List<PictureRow> {
+    val context = LocalContext.current
+    val wake = LocalWake.current
+    // Goes up when the owner answers, so the pictures are read straight away.
+    var answered by remember { mutableIntStateOf(0) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { answered += 1 }
+    LaunchedEffect(Unit) {
+        if (!DevicePictures.allowed(context)) ask.launch(DevicePictures.PERMISSION)
+    }
+    val rows by produceState(emptyList<PictureRow>(), wake, answered) {
+        if (DevicePictures.allowed(context)) {
+            value = withContext(Dispatchers.IO) { runCatching { DevicePictures.all(context.contentResolver) }.getOrDefault(emptyList()) }
+        }
+    }
+    return rows
 }
 
 // The diary's folder, as DiaryScreen keeps it.

@@ -70,7 +70,7 @@ val KNOWN_FACETS = listOf(
 )
 
 /** Every source the page can read. */
-val KNOWN_SOURCES = listOf("notebooks", "apps", "mux", "calendar", "diary")
+val KNOWN_SOURCES = listOf("notebooks", "apps", "pictures", "mux", "calendar", "diary")
 
 /**
  * The values of [facet] with their counts, among the items [view] would list if [facet] itself

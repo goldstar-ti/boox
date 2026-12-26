@@ -2,6 +2,7 @@ package com.tifunction.xo.muxlauncher.settings
 
 import kotlinx.serialization.SerialName
 import com.tifunction.xo.muxlauncher.browse.BrowseView
+import com.tifunction.xo.muxlauncher.browse.PictureKind
 import kotlinx.serialization.Serializable
 
 // These classes mirror config.yaml one for one. A property named like the YAML key
@@ -510,6 +511,8 @@ data class BrowseConfig(
     val maxValues: Int,
     val calendarDaysBack: Int,
     val calendarDaysAhead: Int,
+    val leaveOut: List<String>,
+    val pictureKinds: List<PictureKind>,
     val valueCells: Int,
     val itemMinCells: Int,
     val tableValueCells: Int,

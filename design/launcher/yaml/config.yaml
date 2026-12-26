@@ -758,8 +758,10 @@ launcher:
   # while it is open narrows the list. Words are in text.yaml under browse.
   browse:
     icon: "filter"             # the header button's icon, a name from the icon set
-    # Where the items come from, in this order. notebooks | apps | mux | calendar | diary
-    sources: ["notebooks", "apps", "mux", "calendar", "diary"]
+    # Where the items come from, in this order. notebooks | apps | pictures | mux | calendar | diary
+    # pictures are the pictures Android's media store lists (screenshots, saved pictures, the
+    # calendar memo's pages); Android asks once for the photos permission.
+    sources: ["notebooks", "apps", "pictures", "mux", "calendar", "diary"]
     # The facets the page offers, in this order. A facet is offered only when the items on
     # screen have from 2 to max_values values in it.
     #   kind, source, when, area, topic, tag, folder, pinned, hidden,
@@ -768,6 +770,15 @@ launcher:
     max_values: 30
     calendar_days_back: 30     # calendar events from this many days ago
     calendar_days_ahead: 60    # to this many days ahead
+    # Pictures and files in a folder that starts with one of these are left out: templates,
+    # screensavers and wallpapers, which the owner did not make. A folder is named from the top
+    # of the tablet's storage and ends in "/".
+    leave_out: ["Notebook/Templates/", "noteTemplate/", "Screensaver/", "Pictures/Resplash/"]
+    # A picture's kind, by the folder it is in; the first that matches wins, and any other
+    # picture is of kind picture. Each kind needs words under browse_kinds in text.yaml.
+    picture_kinds:
+      - { folder: "Pictures/Screenshots/", kind: "screenshot" }
+      - { folder: "note/memo/", kind: "calendar_memo" }
     value_cells: 12            # the width of a column of values (Groups and Columns layouts)
     item_min_cells: 20         # the Columns layout shows no more columns than leave the items this wide
     table_value_cells: 6       # the width of one count column in the Table layout
@@ -787,6 +798,7 @@ launcher:
       - { name: "By area", layout: "columns", facets: ["area", "topic", "kind"], picks: {}, sort: "title", tiles: false }
       - { name: "Kind by month", layout: "table", facets: ["kind", "when"], picks: {}, sort: "newest", tiles: false }
       - { name: "Notebooks", layout: "groups", facets: ["folder", "when"], picks: { kind: ["notebook"] }, sort: "newest", tiles: true }
+      - { name: "Pictures", layout: "groups", facets: ["kind", "folder", "when"], picks: { source: ["pictures"] }, sort: "newest", tiles: true }
       - { name: "Pinned", layout: "groups", facets: ["kind"], picks: { pinned: ["yes"] }, sort: "title", tiles: false }
       - { name: "All apps", layout: "groups", facets: ["app_group"], picks: { kind: ["app", "setting"] }, sort: "title", tiles: false }
       - { name: "Hidden", layout: "groups", facets: ["kind"], picks: { hidden: ["yes"] }, sort: "title", tiles: false }

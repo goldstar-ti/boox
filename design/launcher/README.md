@@ -819,7 +819,7 @@ There is no library: a few hundred items are counted with Kotlin's `groupingBy` 
 | Settings | `launcher.browse` in `config.yaml`; `assign` in `taxonomy.yaml`; words under `browse` and `browse_*` in `text.yaml` |
 | Saved views and hand tags | `views.json` and `tags.json` in the app's `files/browse` folder, which an install over the top keeps |
 
-Sources: notebooks in use (Notes), apps and settings shortcuts, μx items from the saved lists, calendar events from `calendar_days_back` to `calendar_days_ahead`, and the launcher's diary pages. Pictures, screenshots and documents are the next step; they need the photos permission and all files access.
+Sources: notebooks in use (Notes), apps and settings shortcuts, pictures, μx items from the saved lists, calendar events from `calendar_days_back` to `calendar_days_ahead`, and the launcher's diary pages. Pictures (27 Dec) are read from Android's media store, which needs the photos permission, asked once. A picture's kind comes from its folder (`picture_kinds`: screenshot, calendar memo page, else picture), and folders under `leave_out` (templates, screensavers, wallpapers) are left out. Documents are the next step; they need all files access.
 
 The three layouts, switched by the buttons under the title:
 

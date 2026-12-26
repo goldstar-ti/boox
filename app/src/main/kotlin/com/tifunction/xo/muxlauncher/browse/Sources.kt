@@ -4,6 +4,7 @@ import com.tifunction.xo.muxlauncher.apps.AppGroup
 import com.tifunction.xo.muxlauncher.apps.AppUse
 import com.tifunction.xo.muxlauncher.apps.useKey
 import com.tifunction.xo.muxlauncher.calendar.Event
+import com.tifunction.xo.muxlauncher.media.PictureRow
 import com.tifunction.xo.muxlauncher.mux.MuxItem
 import com.tifunction.xo.muxlauncher.notes.Notebook
 import com.tifunction.xo.muxlauncher.notes.STATUS_IN_USE
@@ -12,6 +13,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlinx.serialization.Serializable
 
 // Each source's own records turned into Items. These functions are pure: the screen reads the
 // records (ui/browse/BrowseSources.kt) and hands them here, so the tests can check the mapping.
@@ -123,6 +125,33 @@ fun muxItems(lists: Map<String, List<MuxItem>>, zone: ZoneId): List<Item> {
         )
     }
 }
+
+/** A rule from config.yaml (browse.picture_kinds): a picture in [folder] is of [kind]. */
+@Serializable
+data class PictureKind(val folder: String, val kind: String)
+
+/**
+ * The pictures, less those in a folder that starts with one of [leaveOut] (templates and
+ * screensavers, which the owner did not make). A picture's kind is the first of [kinds] whose
+ * folder it is in, or else "picture". Its folder facet is its folder without the last "/", and
+ * its time is when it was taken, or else when it was last changed.
+ */
+fun pictureItems(rows: List<PictureRow>, leaveOut: List<String>, kinds: List<PictureKind>): List<Item> =
+    rows.filter { row -> leaveOut.none { row.folder.startsWith(it, ignoreCase = true) } }.map { row ->
+        Item(
+            id = "picture:${row.id}",
+            title = row.name.substringBeforeLast('.').ifBlank { row.name },
+            kind = kinds.firstOrNull { row.folder.startsWith(it.folder, ignoreCase = true) }?.kind ?: "picture",
+            source = "pictures",
+            changedAt = row.takenAt ?: row.modifiedAt,
+            fields = buildMap {
+                val folder = row.folder.trimEnd('/')
+                if (folder.isNotEmpty()) put(FACET_FOLDER, listOf(folder))
+            },
+            thumbnail = Thumbnail.Media(row.uri),
+            open = Open.File(row.uri, row.mime),
+        )
+    }
 
 /** Calendar events, each at its start. */
 fun eventItems(events: List<Event>, zone: ZoneId): List<Item> = events.map { event ->
