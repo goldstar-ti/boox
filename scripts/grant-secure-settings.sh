@@ -9,19 +9,12 @@
 # global setting on the tablet, so grant it only if you want the shortcut. --revoke takes
 # it away again. Without the grant the shortcut opens Developer options.
 #
-# ADB and TABLET_SERIAL override the defaults, as in run-on-tablet.sh.
+# ADB and TABLET_SERIAL override the defaults in common.sh.
 
 set -euo pipefail
 
-ADB="${ADB:-/mnt/c/Users/$USER/AppData/Local/Android/Sdk/platform-tools/adb.exe}"
-TABLET_SERIAL="${TABLET_SERIAL:-653f09af}"
-APP_ID="com.tifunction.xo.muxlauncher"
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-
-fail() { echo "Error: $*" >&2; exit 1; }
-
-# shellcheck source=find-tablet.sh
-source "$ROOT/scripts/find-tablet.sh"
+# shellcheck source=common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 find_tablet
 
 if [ "${1:-}" = "--revoke" ]; then

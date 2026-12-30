@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.tifunction.xo.muxlauncher.ui.LText
 import com.tifunction.xo.muxlauncher.ui.LocalLauncher
+import com.tifunction.xo.muxlauncher.ui.inCapitals
 import com.tifunction.xo.muxlauncher.ui.grid.cell
 import com.tifunction.xo.muxlauncher.ui.ruleBox
 import kotlin.math.ceil
@@ -36,7 +37,7 @@ fun pickerCells(names: List<String>): Int {
     val caps = env.type.caps("button")
     return remember(names, style) {
         val widest = names.maxOfOrNull { name ->
-            val words = if (caps) name.uppercase() else name
+            val words = if (caps) inCapitals(name) else name
             // Two characters of room: one each side of the words.
             measurer.measure("0${words}0", style).size.width
         } ?: 0

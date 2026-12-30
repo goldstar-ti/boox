@@ -70,6 +70,8 @@ fun rememberShortcutRunner(): RailShortcuts {
                 "quick_notebook" -> context.startQuickNotebook(env.settings.taxonomy)
                 "edit_dashboard" -> navigator.edit()
                 "edit_logo" -> navigator.open(ExtraScreen.Logo)
+                "today" -> navigator.go(RailScreen.Today)
+                "tasks" -> navigator.go(RailScreen.Tasks)
                 "diary" -> navigator.go(RailScreen.Diary)
                 "search" -> navigator.startSearch()
                 "rail_pin" -> navigator.railMode("pin")

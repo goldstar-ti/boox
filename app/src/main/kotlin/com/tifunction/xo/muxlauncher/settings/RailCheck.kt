@@ -27,11 +27,11 @@ val railStarts = listOf("strips", "title")
 /**
  * The launcher screens a "screen" shortcut can open: all apps, the pinned apps, a new task
  * in μx, a line for μx's Inbox, the New notebook screen (as a pen notebook), a Quick
- * notebook made at once, the Diary screen, editing the dashboard on screen (Home from any other
+ * notebook made at once, the Today, Tasks and Diary screens, editing the dashboard on screen (Home from any other
  * screen), the header's search field (shown over a full-screen dashboard, ready to type in), the
  * logo editor, and the rail over a full-screen dashboard: pinned beside it, shown over it, or hidden.
  */
-val shortcutScreens = listOf("apps", "pinned", "new_task", "capture", "new_notebook", "quick_notebook", "diary", "edit_dashboard", "search", "edit_logo", "rail_pin", "rail_show", "rail_hide")
+val shortcutScreens = listOf("apps", "pinned", "new_task", "capture", "new_notebook", "quick_notebook", "today", "tasks", "diary", "edit_dashboard", "search", "edit_logo", "rail_pin", "rail_show", "rail_hide")
 
 /**
  * Checks the shortcuts and the rail's menus as the files load, the same way an unknown key
@@ -83,6 +83,31 @@ fun checkRail(settings: Settings) {
     require(rail.start in railStarts) { "launcher.rail.start is \"${rail.start}\", which is not one of $railStarts" }
     require(rail.menuWidth > 0 && rail.menuRow > 0 && rail.menuTitle > 0) { "launcher.rail: menu_width, menu_row and menu_title must be more than 0" }
     checkBoardWidgets(settings)
+}
+
+/** How the launcher can open a μx module (config.yaml mux_modules). */
+val moduleKinds = listOf("native", "web")
+
+/**
+ * Checks the μx modules as the files load, on the settings as written, before the μx menu's
+ * rows are filled in: a native module must name a shortcut, since that is its row; a web one
+ * must not, since the shortcut would never be used; and the menu must not list rows of its own.
+ */
+fun checkMuxModules(launcher: LauncherConfig) {
+    for ((key, module) in launcher.muxModules) {
+        val at = "launcher.mux_modules.$key"
+        require(module.open in moduleKinds) { "$at: open is \"${module.open}\", which is not one of $moduleKinds" }
+        if (module.open == "native") {
+            require(module.shortcut in launcher.shortcuts) { "$at: \"${module.shortcut}\" is not a shortcut" }
+        } else {
+            require(module.shortcut.isEmpty()) { "$at: a web module has no shortcut" }
+        }
+    }
+    val rows = launcher.muxModules.values.map { it.shortcut }.filter { it.isNotEmpty() }
+    require(rows.size == rows.toSet().size) { "launcher.mux_modules: two modules name the same shortcut" }
+    for ((key, menu) in launcher.rail.menus) {
+        require(!menu.modules || menu.items.isEmpty()) { "launcher.rail.menus.$key: a menu with modules on takes its rows from mux_modules, so it lists no items" }
+    }
 }
 
 /** The first days a week can start on, for the habits widget (config.yaml dashboard.week_start). */

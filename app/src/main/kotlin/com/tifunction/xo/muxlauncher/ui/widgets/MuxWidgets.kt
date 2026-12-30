@@ -59,7 +59,7 @@ fun MuxItemsWidget(title: String, items: List<MuxItem>, rows: Int, modifier: Mod
             val done = item.closedAt != null || item.doneToday
             WidgetRow(
                 title = item.title,
-                note = dueNote(item),
+                note = if (mux.isWaiting(item)) text.get("mux", "not_sent") else dueNote(item),
                 done = done,
                 // The box ticks the task done in Mux, and a second tap undoes it.
                 onTick = if (mux.canTick && item.id != null && item.kind !in noTick) ({ scope.launch { mux.setDone(item, !done) } }) else null,
@@ -90,7 +90,7 @@ fun muxSyncWords(): String {
     val text = LocalLauncher.current.settings.text
     val mux = LocalMux.current
     val time = mux.syncedAt?.let { "%02d:%02d".format(it.hour, it.minute) }
-    mux.notice?.let { return text.get("mux", it) }
+    mux.notice?.let { return text.get("mux", it.key, it.values) }
     return when {
         mux.status == MuxStatus.NotSetUp || mux.status == MuxStatus.SignedOut -> ""
         time == null -> text.get("mux", "never_synced")

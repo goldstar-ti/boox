@@ -20,9 +20,15 @@ data class MuxLocal(
     // when no gateway stands in front of Mux: then the headers are not sent.
     val accessClientId: String = "",
     val accessClientSecret: String = "",
+    // A device token made on Mux's Devices page, sent with the api routes below and with
+    // nothing else, since Mux takes it nowhere else. Empty: those routes use the session cookie.
+    val token: String = "",
     val signIn: SignInForm,
     // A list key (tasks, waiting, overdue and the rest) to the path and query that fetch it.
-    val lists: Map<String, String>,
+    // With api set, only a list the snapshot is not asked for is fetched from its path here.
+    val lists: Map<String, String> = emptyMap(),
+    // Mux's launcher API. Left out, every list is fetched from its own path, as before.
+    val api: MuxApiRoutes = MuxApiRoutes(),
     // The routes that tick a task done and undo it. Left out, the tick boxes do nothing.
     val actions: MuxActions = MuxActions(),
     // The routes of Mux's Today module. Left out, Today is made from the lists above.
@@ -30,6 +36,27 @@ data class MuxLocal(
     // The routes of Mux's check-ins. Left out, the routine and habits widgets say they are not set up.
     val checkins: MuxCheckinRoutes = MuxCheckinRoutes(),
 )
+
+/**
+ * Mux's launcher API: [snapshot] answers with the day, the coming days, the saved lists
+ * ([views]) and the lists worked out from dates ([dated]), at most [size] rows of each.
+ * [about] says which version of the API is there. [act] ticks an item done or undoes it: a path
+ * with {id} for the item's number and {action} for done or reopen. [capture] adds a line to
+ * the Inbox. An empty act or capture leaves that to the route under actions.
+ */
+@Serializable
+data class MuxApiRoutes(
+    val about: String = "",
+    val snapshot: String = "",
+    val act: String = "",
+    val capture: String = "",
+    val views: List<String> = emptyList(),
+    val dated: List<String> = emptyList(),
+    val size: Int = 200,
+) {
+    /** The lists the snapshot brings, or none when there is no snapshot route. */
+    val listKeys: Set<String> get() = if (snapshot.isEmpty()) emptySet() else (views + dated).toSet()
+}
 
 /**
  * Mux's check-ins: [today] gives the day's check-in cards, [habits] a few weeks of check-ins

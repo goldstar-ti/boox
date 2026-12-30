@@ -12,6 +12,8 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Where the launcher stands with Mux. */
@@ -46,7 +48,11 @@ class MuxStore(private val filesDir: File) {
     private val checkinsFile = File(folder, "checkins-today.json")
     private val habitsFile = File(folder, "checkins-habits.json")
 
-    val lists = mutableStateMapOf<String, List<MuxItem>>()
+    private val snapshotFile = File(folder, "snapshot.json")
+    private val outbox = MuxOutbox(File(folder, "outbox.json"))
+
+    // The lists as Mux last sent them. The widgets read them through list(), which adds the changes waiting to be sent.
+    private val lists = mutableStateMapOf<String, List<MuxItem>>()
 
     /** Today from Mux's Today module, or null when mux.local.yaml has no today routes or nothing has synced. */
     var day by mutableStateOf<MuxDay?>(null)
@@ -71,14 +77,34 @@ class MuxStore(private val filesDir: File) {
         private set
 
     /**
-     * A line for the owner after a tick did not go through, as a key in text.yaml's mux
-     * group, or null. Shown where the sync time goes, until the next tick or sync.
+     * A line for the owner when Mux refused a change or its API is one the launcher cannot
+     * read, or null. Shown where the sync time goes, until the next sync that goes through.
      */
-    var notice by mutableStateOf<String?>(null)
+    var notice by mutableStateOf<MuxNotice?>(null)
         private set
 
-    // Items with a tick on its way to Mux, so a second tap does not send it twice.
-    private val changing = mutableStateMapOf<Long, Boolean>()
+    /** The changes waiting to be sent, as the outbox holds them. */
+    private var pending by mutableStateOf<List<PendingWrite>>(emptyList())
+
+    // The waiting changes a sync has already failed to send. Only these are marked on their
+    // rows: with a network a change is gone in a moment, and marking it would redraw the row twice.
+    private var unsent by mutableStateOf<Set<Long>>(emptySet())
+
+    // True when a session cookie is saved.
+    private var hasSession by mutableStateOf(false)
+
+    // True once Mux has answered 401 to the device token. The session cookie is used in its place until the launcher starts again.
+    @Volatile
+    private var tokenRefused = false
+
+    // True once the API has said it is a version this launcher reads. Asked once each time the launcher starts.
+    private var versionChecked = false
+
+    // One sync at a time, so a change is never sent by two of them.
+    private val syncing = Mutex()
+
+    // How each Inbox line that left the outbox ended, by its key, for capture() to read.
+    private val captured = HashMap<Long, AddResult>()
 
     private var local: MuxLocal? = null
 
@@ -92,7 +118,7 @@ class MuxStore(private val filesDir: File) {
                 Log.w(TAG, "mux.local.yaml could not be read: $e")
                 null
             }
-            val saved = read?.lists?.keys.orEmpty().mapNotNull { key ->
+            val saved = read?.let { it.lists.keys + it.api.listKeys }.orEmpty().mapNotNull { key ->
                 val file = File(folder, "$key.json")
                 if (!file.exists()) null else runCatching { key to parseMuxPage(file.readText()) }.getOrNull()
             }
@@ -113,89 +139,189 @@ class MuxStore(private val filesDir: File) {
                 habitsFile.takeIf { routes?.habits?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxHabits(it.readText()) }.getOrNull() },
             )
         }
+        // The saved snapshot is newer than any list saved on its own by an earlier version.
+        val snapshot = withContext(Dispatchers.IO) {
+            snapshotFile.takeIf { read?.api?.snapshot?.isNotEmpty() == true && it.exists() }?.let { runCatching { parseMuxSnapshot(it.readText()) }.getOrNull() }
+        }
+        val (waiting, session) = withContext(Dispatchers.IO) { outbox.all() to sessionFile.exists() }
+        pending = waiting
+        unsent = waiting.map { it.key }.toSet()
+        hasSession = session
         local = read
         lists.putAll(saved)
-        day = savedDay
-        coming = savedComing
+        snapshot?.let { lists.putAll(it.lists) }
+        day = snapshot?.day ?: savedDay
+        coming = snapshot?.coming ?: savedComing
         checkins = savedCheckins
         habits = savedHabits
         syncedAt = synced?.let { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), ZoneId.systemDefault()) }
         status = when {
             read == null -> MuxStatus.NotSetUp
-            !sessionFile.exists() -> MuxStatus.SignedOut
+            !session && read.token.isEmpty() -> MuxStatus.SignedOut
             else -> MuxStatus.Offline
         }
     }
 
-    /** Fetches every list mux.local.yaml names. Does nothing until the owner has signed in. */
-    suspend fun sync() {
-        val local = local ?: return
-        if (status == MuxStatus.SignedOut) return
+    /**
+     * Sends the changes waiting in the outbox, then fetches everything again. Does nothing
+     * until there is a session cookie or a device token to show Mux.
+     */
+    suspend fun sync() = syncing.withLock {
+        val local = local ?: return@withLock
+        if (status == MuxStatus.SignedOut) return@withLock
         val client = MuxClient(local)
 
-        val result = withContext(Dispatchers.IO) {
-            var cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return@withContext SyncResult.SignedOut
-            val fetched = HashMap<String, List<MuxItem>>()
-            for ((key, path) in local.lists) {
-                when (val answer = client.get(fillDates(path, java.time.LocalDate.now()), cookie)) {
-                    is MuxAnswer.Ok -> {
-                        // Mux renews the cookie now and then. Keep the newest one.
-                        answer.newCookie?.let { cookie = it; sessionFile.writeText(it) }
-                        val items = runCatching { parseMuxPage(answer.body) }.getOrElse {
-                            Log.w(TAG, "List $key did not parse: $it")
-                            return@withContext SyncResult.Failed
-                        }
-                        File(folder, "$key.json").writeText(answer.body)
-                        fetched[key] = items
-                    }
-                    MuxAnswer.SignedOut -> return@withContext SyncResult.SignedOut
-                    is MuxAnswer.Failed -> {
-                        Log.w(TAG, "Sync stopped at $key: ${answer.why}")
-                        return@withContext SyncResult.Failed
-                    }
-                }
-            }
-            // Mux's Today module and its check-ins, each read like a list and saved the same way.
-            var fetchedDay: MuxDay? = null
-            var fetchedComing: MuxComing? = null
-            var fetchedCheckins: MuxCheckins? = null
-            var fetchedHabits: MuxHabits? = null
-            val routes = listOf(
-                local.today.day to dayFile,
-                local.today.coming to comingFile,
-                local.checkins.today to checkinsFile,
-                local.checkins.habits to habitsFile,
-            )
-            for ((path, file) in routes) {
-                if (path.isEmpty()) continue
-                when (val answer = client.get(path, cookie)) {
-                    is MuxAnswer.Ok -> {
-                        answer.newCookie?.let { cookie = it; sessionFile.writeText(it) }
-                        val parsed = runCatching {
-                            when (file) {
-                                dayFile -> fetchedDay = parseMuxDay(answer.body)
-                                comingFile -> fetchedComing = parseMuxComing(answer.body)
-                                checkinsFile -> fetchedCheckins = parseMuxCheckins(answer.body)
-                                else -> fetchedHabits = parseMuxHabits(answer.body)
-                            }
-                        }
-                        if (parsed.isFailure) {
-                            Log.w(TAG, "Today route $path did not parse: ${parsed.exceptionOrNull()}")
-                            return@withContext SyncResult.Failed
-                        }
-                        file.writeText(answer.body)
-                    }
-                    MuxAnswer.SignedOut -> return@withContext SyncResult.SignedOut
-                    is MuxAnswer.Failed -> {
-                        Log.w(TAG, "Sync stopped at $path: ${answer.why}")
-                        return@withContext SyncResult.Failed
-                    }
-                }
-            }
-            syncedFile.writeText(System.currentTimeMillis().toString())
-            SyncResult.Synced(fetched, fetchedDay, fetchedComing, fetchedCheckins, fetchedHabits)
+        // Nothing is sent to an API of another version: it may read a change differently.
+        val version = withContext(Dispatchers.IO) { checkVersion(local, client) }
+        if (version != null) {
+            unsent = pending.map { it.key }.toSet()
+            return@withLock finish(version, refused = null)
         }
 
+        val report = withContext(Dispatchers.IO) {
+            sendOutbox(outbox, refusedMeansDone = local.api.act.isNotEmpty()) { send(local, client, it) }
+        }
+        val refused = applyReport(report)
+        when (report.stoppedBy) {
+            null -> finish(withContext(Dispatchers.IO) { fetch(local, client) }, refused)
+            MuxAnswer.SignedOut -> finish(SyncResult.SignedOut, refused)
+            else -> {
+                Log.w(TAG, "Outbox stopped: ${(report.stoppedBy as? MuxAnswer.Failed)?.why}")
+                finish(SyncResult.Failed, refused)
+            }
+        }
+    }
+
+    // Null when the API can be used (or none is set up), else how the sync ends.
+    private fun checkVersion(local: MuxLocal, client: MuxClient): SyncResult? {
+        if (versionChecked || local.api.about.isEmpty()) return null
+        return when (val answer = callApi(local) { client.get(local.api.about, it) }) {
+            is MuxAnswer.Ok -> {
+                val version = runCatching { parseMuxAbout(answer.body).api }.getOrDefault(0)
+                if (version != MUX_API_VERSION) return SyncResult.OtherVersion
+                versionChecked = true
+                null
+            }
+            MuxAnswer.SignedOut -> SyncResult.SignedOut
+            is MuxAnswer.Failed -> {
+                Log.w(TAG, "Sync stopped at the API's version: ${answer.why}")
+                SyncResult.Failed
+            }
+        }
+    }
+
+    // One waiting change as a request: through the API when mux.local.yaml names its route, else through the older one.
+    private fun send(local: MuxLocal, client: MuxClient, write: PendingWrite): MuxAnswer {
+        val api = local.api
+        val actions = local.actions
+        if (write.action == PendingWrite.CAPTURE) {
+            val body = mapOf("text" to write.text)
+            return if (api.capture.isNotEmpty()) callApi(local) { client.postJson(api.capture, it, body) }
+            else callSession { client.postJson(actions.capture, it, body) }
+        }
+        if (api.act.isNotEmpty()) {
+            val path = api.act.replace("{id}", "${write.item}").replace("{action}", write.action)
+            return callApi(local) { client.postJson(path, it, emptyMap()) }
+        }
+        return if (write.action == PendingWrite.DONE) {
+            callSession { client.postJson(actions.close.replace("{id}", "${write.item}"), it, actions.closeBody) }
+        } else {
+            callSession { client.postJson(actions.reopen.replace("{id}", "${write.item}"), it, emptyMap()) }
+        }
+    }
+
+    // Shows what sending the outbox did. Gives back a notice when Mux refused something.
+    private fun applyReport(report: OutboxReport): MuxNotice? {
+        // The change goes into the lists before it leaves pending, so the row does not flick back in between.
+        for (write in report.sent) {
+            if (write.item == null) captured[write.key] = AddResult.Added
+            for ((key, items) in lists.toMap()) {
+                if (items.any { it.id == write.item }) lists[key] = items.map { if (it.id == write.item) it.after(write) else it }
+            }
+        }
+        var notice: MuxNotice? = null
+        for ((write, answer) in report.refused) {
+            Log.w(TAG, "Mux refused ${write.action} on ${write.item}: ${answer.why}")
+            if (write.item == null) captured[write.key] = AddResult.Refused(muxDetail(answer.why))
+            notice = if (write.item == null) MuxNotice("capture_refused", mapOf("text" to write.text)) else MuxNotice("tick_refused")
+        }
+        pending = outbox.all()
+        unsent = pending.map { it.key }.toSet()
+        return notice
+    }
+
+    // Everything the screens show: the snapshot when the API is set up, then the lists and routes it does not cover.
+    private fun fetch(local: MuxLocal, client: MuxClient): SyncResult {
+        val fetched = HashMap<String, List<MuxItem>>()
+        var fetchedDay: MuxDay? = null
+        var fetchedComing: MuxComing? = null
+        var fetchedCheckins: MuxCheckins? = null
+        var fetchedHabits: MuxHabits? = null
+
+        val usesApi = local.api.snapshot.isNotEmpty()
+        if (usesApi) {
+            when (val answer = callApi(local) { client.get(snapshotPath(local.api), it) }) {
+                is MuxAnswer.Ok -> {
+                    val snapshot = runCatching { parseMuxSnapshot(answer.body) }.getOrElse {
+                        Log.w(TAG, "The snapshot did not parse: $it")
+                        return SyncResult.Failed
+                    }
+                    if (snapshot.api != MUX_API_VERSION) return SyncResult.OtherVersion
+                    if (snapshot.unknown.isNotEmpty()) Log.w(TAG, "Mux has no list called ${snapshot.unknown}")
+                    snapshotFile.writeText(answer.body)
+                    fetched.putAll(snapshot.lists)
+                    fetchedDay = snapshot.day
+                    fetchedComing = snapshot.coming
+                }
+                MuxAnswer.SignedOut -> return SyncResult.SignedOut
+                is MuxAnswer.Failed -> {
+                    Log.w(TAG, "Sync stopped at the snapshot: ${answer.why}")
+                    return SyncResult.Failed
+                }
+            }
+        }
+
+        // The routes only the session cookie reaches: a path, and what to do with its answer.
+        val rest = buildList<Pair<String, (String) -> Unit>> {
+            for ((key, path) in local.lists) {
+                if (key in local.api.listKeys) continue
+                add(fillDates(path, LocalDate.now()) to { body ->
+                    fetched[key] = parseMuxPage(body)
+                    File(folder, "$key.json").writeText(body)
+                })
+            }
+            if (!usesApi) {
+                add(local.today.day to { body -> fetchedDay = parseMuxDay(body); dayFile.writeText(body) })
+                add(local.today.coming to { body -> fetchedComing = parseMuxComing(body); comingFile.writeText(body) })
+            }
+            add(local.checkins.today to { body -> fetchedCheckins = parseMuxCheckins(body); checkinsFile.writeText(body) })
+            add(local.checkins.habits to { body -> fetchedHabits = parseMuxHabits(body); habitsFile.writeText(body) })
+        }.filter { (path, _) -> path.isNotEmpty() }
+
+        var needsSession = false
+        for ((path, take) in rest) {
+            when (val answer = callSession { client.get(path, it) }) {
+                is MuxAnswer.Ok -> runCatching { take(answer.body) }.onFailure {
+                    Log.w(TAG, "$path did not parse: $it")
+                    return SyncResult.Failed
+                }
+                MuxAnswer.SignedOut -> {
+                    // With the API the snapshot is here already, so only these lists stay as they were.
+                    if (!usesApi) return SyncResult.SignedOut
+                    needsSession = true
+                    break
+                }
+                is MuxAnswer.Failed -> {
+                    Log.w(TAG, "Sync stopped at $path: ${answer.why}")
+                    return SyncResult.Failed
+                }
+            }
+        }
+        syncedFile.writeText(System.currentTimeMillis().toString())
+        return SyncResult.Synced(fetched, fetchedDay, fetchedComing, fetchedCheckins, fetchedHabits, needsSession)
+    }
+
+    private suspend fun finish(result: SyncResult, refused: MuxNotice?) {
         when (result) {
             is SyncResult.Synced -> {
                 lists.putAll(result.lists)
@@ -203,16 +329,50 @@ class MuxStore(private val filesDir: File) {
                 result.coming?.let { coming = it }
                 result.checkins?.let { checkins = it }
                 result.habits?.let { habits = it }
-                notice = null
+                if (result.needsSession) loseSession()
+                notice = refused ?: if (result.needsSession) MuxNotice("session_needed") else null
                 syncedAt = LocalDateTime.now()
                 status = MuxStatus.Synced
             }
             SyncResult.SignedOut -> {
-                withContext(Dispatchers.IO) { sessionFile.delete() }
+                loseSession()
                 status = MuxStatus.SignedOut
+                refused?.let { notice = it }
             }
-            SyncResult.Failed -> status = MuxStatus.Offline
+            SyncResult.OtherVersion -> {
+                status = MuxStatus.Offline
+                notice = MuxNotice("api_version")
+            }
+            SyncResult.Failed -> {
+                status = MuxStatus.Offline
+                refused?.let { notice = it }
+            }
         }
+    }
+
+    // A request to one of the API's routes, with the device token when there is one. A token Mux
+    // turns down gives way to the session cookie.
+    private fun callApi(local: MuxLocal, call: (MuxKey) -> MuxAnswer): MuxAnswer {
+        if (local.token.isNotEmpty() && !tokenRefused) {
+            val answer = call(MuxKey.Token(local.token))
+            if (answer != MuxAnswer.SignedOut) return answer
+            Log.w(TAG, "Mux did not accept the device token")
+            tokenRefused = true
+        }
+        return callSession(call)
+    }
+
+    // A request with the session cookie. Mux renews the cookie now and then, and the newest one is kept.
+    private fun callSession(call: (MuxKey) -> MuxAnswer): MuxAnswer {
+        val cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return MuxAnswer.SignedOut
+        val answer = call(MuxKey.Cookie(cookie))
+        if (answer is MuxAnswer.Ok) answer.newCookie?.let { sessionFile.writeText(it) }
+        return answer
+    }
+
+    private suspend fun loseSession() {
+        withContext(Dispatchers.IO) { sessionFile.delete() }
+        hasSession = false
     }
 
     /**
@@ -233,67 +393,52 @@ class MuxStore(private val filesDir: File) {
             }
         }
         withContext(Dispatchers.IO) { sessionFile.writeText(cookie) }
+        hasSession = true
         status = MuxStatus.Offline
         sync()
         return SignInResult.Done
     }
 
+    private val signedIn: Boolean get() = status != MuxStatus.SignedOut && status != MuxStatus.NotSetUp
+
     /** True when mux.local.yaml names the routes that tick a task done and undo it. */
     val canTick: Boolean
-        get() = local?.actions?.let { it.close.isNotEmpty() && it.reopen.isNotEmpty() } == true &&
-            status != MuxStatus.SignedOut && status != MuxStatus.NotSetUp
+        get() = signedIn && local?.let { it.api.act.isNotEmpty() || it.actions.close.isNotEmpty() && it.actions.reopen.isNotEmpty() } == true
 
     /**
-     * Ticks [item] done, or undoes the tick when [done] is false: one request to Mux, then
-     * every list that holds the item shows the change, then a sync brings the lists up to
-     * date. When Mux says no (the task needs a note or a file, say) the lists are left as
-     * they were and [notice] says why.
+     * Ticks [item] done, or undoes the tick when [done] is false. The change goes into the
+     * outbox, so the row shows it at once, and a sync sends it. With no network it waits there
+     * for the next sync. When Mux refuses it (the task needs a note or a file, say) the row
+     * goes back to what it was and [notice] says why.
      */
     suspend fun setDone(item: MuxItem, done: Boolean) {
-        val local = local ?: return
         val id = item.id ?: return
-        if (!canTick || changing[id] == true) return
-        changing[id] = true
-        notice = null
-        val actions = local.actions
-        val answer = withContext(Dispatchers.IO) {
-            val cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return@withContext MuxAnswer.SignedOut
-            val client = MuxClient(local)
-            if (done) {
-                client.postJson(actions.close.replace("{id}", "$id"), cookie, actions.closeBody)
-            } else {
-                client.postJson(actions.reopen.replace("{id}", "$id"), cookie, emptyMap())
-            }
+        // A second tap while the first is on its way does nothing.
+        if (!canTick || syncing.isLocked && pending.any { it.item == id }) return
+        pending = withContext(Dispatchers.IO) {
+            outbox.addAction(if (done) PendingWrite.DONE else PendingWrite.REOPEN, id)
+            outbox.all()
         }
-        changing.remove(id)
-        when (answer) {
-            is MuxAnswer.Ok -> {
-                val closedAt = if (done) Instant.now().toString() else null
-                for ((key, items) in lists.toMap()) {
-                    if (items.any { it.id == id }) {
-                        lists[key] = items.map { if (it.id == id) it.copy(closedAt = closedAt, doneToday = done) else it }
-                    }
-                }
-                sync()
-            }
-            MuxAnswer.SignedOut -> {
-                withContext(Dispatchers.IO) { sessionFile.delete() }
-                status = MuxStatus.SignedOut
-            }
-            is MuxAnswer.Failed -> {
-                Log.w(TAG, "Tick on $id not sent: ${answer.why}")
-                notice = if (answer.refused) "tick_refused" else "tick_offline"
-            }
-        }
+        sync()
     }
 
-    /** True when mux.local.yaml names the route that makes a new item, and the launcher is signed in. */
-    val canCreate: Boolean
-        get() = local?.actions?.create?.isNotEmpty() == true && status != MuxStatus.SignedOut && status != MuxStatus.NotSetUp
+    /** True when a change to [item] could not be sent yet, for its row to say so. */
+    fun isWaiting(item: MuxItem): Boolean = item.id != null && pending.any { it.item == item.id && it.key in unsent }
 
-    /** True when mux.local.yaml names the route that adds a line to the Inbox, and the launcher is signed in. */
+    /** True when mux.local.yaml names the route that makes a new item, and there is a session to use it with. */
+    val canCreate: Boolean
+        get() = signedIn && hasSession && local?.actions?.create?.isNotEmpty() == true
+
+    /**
+     * True when the launcher reaches Mux with its device token but has no session, which a new
+     * task still needs: Mux's API has no route for one yet.
+     */
+    val createNeedsSession: Boolean
+        get() = signedIn && !hasSession && local?.actions?.create?.isNotEmpty() == true
+
+    /** True when mux.local.yaml names the route that adds a line to the Inbox, and the launcher can use it. */
     val canCapture: Boolean
-        get() = local?.actions?.capture?.isNotEmpty() == true && status != MuxStatus.SignedOut && status != MuxStatus.NotSetUp
+        get() = signedIn && local?.let { it.api.capture.isNotEmpty() || it.actions.capture.isNotEmpty() && hasSession } == true
 
     /**
      * Makes a task in Mux called [title], due on [due] (or with no date) and picked for today
@@ -304,36 +449,37 @@ class MuxStore(private val filesDir: File) {
         val local = local ?: return AddResult.Offline
         if (!canCreate) return AddResult.Offline
         val fields = newTaskFields(title, due, pick, LocalDate.now(), local.actions.createBody)
-        return afterAdd(send(local) { client, cookie -> client.postJson(local.actions.create, cookie, fields) })
+        val answer = withContext(Dispatchers.IO) { callSession { MuxClient(local).postJson(local.actions.create, it, fields) } }
+        return when (answer) {
+            is MuxAnswer.Ok -> {
+                sync()
+                AddResult.Added
+            }
+            MuxAnswer.SignedOut -> {
+                loseSession()
+                // The device token still reads and ticks without a session.
+                if (local.token.isEmpty() || tokenRefused) status = MuxStatus.SignedOut
+                AddResult.SignedOut
+            }
+            is MuxAnswer.Failed -> {
+                Log.w(TAG, "New item not added: ${answer.why}")
+                if (answer.refused) AddResult.Refused(muxDetail(answer.why)) else AddResult.Offline
+            }
+        }
     }
 
-    /** Adds [text] as a line in Mux's Inbox, to be sorted there later. Like [addTask], one request and then a sync. */
+    /**
+     * Adds [text] as a line in Mux's Inbox, to be sorted there later. With no network it waits
+     * in the outbox. If Mux took the line and its answer was lost, it is sent again and the
+     * Inbox has it twice: Mux has no way yet to know the two are one, and a line twice is
+     * better than a line lost.
+     */
     suspend fun capture(text: String): AddResult {
-        val local = local ?: return AddResult.Offline
         if (!canCapture) return AddResult.Offline
-        return afterAdd(send(local) { client, cookie -> client.postJson(local.actions.capture, cookie, mapOf("text" to text.trim())) })
-    }
-
-    // One request with the saved session, off the main thread.
-    private suspend fun send(local: MuxLocal, call: (MuxClient, String) -> MuxAnswer): MuxAnswer = withContext(Dispatchers.IO) {
-        val cookie = sessionFile.takeIf { it.exists() }?.readText()?.trim() ?: return@withContext MuxAnswer.SignedOut
-        call(MuxClient(local), cookie)
-    }
-
-    private suspend fun afterAdd(answer: MuxAnswer): AddResult = when (answer) {
-        is MuxAnswer.Ok -> {
-            sync()
-            AddResult.Added
-        }
-        MuxAnswer.SignedOut -> {
-            withContext(Dispatchers.IO) { sessionFile.delete() }
-            status = MuxStatus.SignedOut
-            AddResult.SignedOut
-        }
-        is MuxAnswer.Failed -> {
-            Log.w(TAG, "New item not added: ${answer.why}")
-            if (answer.refused) AddResult.Refused(muxDetail(answer.why)) else AddResult.Offline
-        }
+        val key = withContext(Dispatchers.IO) { outbox.addCapture(text.trim()) }
+        pending = outbox.all()
+        sync()
+        return captured.remove(key) ?: AddResult.Queued
     }
 
     /** True when mux.local.yaml names the check-ins route the routine widget reads. */
@@ -355,24 +501,29 @@ class MuxStore(private val filesDir: File) {
         return runCatching { java.net.URL(java.net.URL(local.url + "/"), path).toString() }.getOrNull()
     }
 
-    /** True when mux.local.yaml names the list [key]. */
-    fun hasList(key: String): Boolean = local?.lists?.containsKey(key) == true
+    /** True when mux.local.yaml names the list [key], in its own right or as part of the snapshot. */
+    fun hasList(key: String): Boolean = key in listKeys
 
     /** The keys of every list mux.local.yaml names, for the dashboard's choice of list. Empty when μx is not set up. */
-    val listKeys: List<String> get() = local?.lists?.keys?.toList().orEmpty()
+    val listKeys: List<String> get() = local?.let { it.lists.keys + it.api.listKeys }?.toList().orEmpty()
 
-    /** The list for [key], or null when mux.local.yaml does not name it. */
-    fun list(key: String): List<MuxItem>? = if (local?.lists?.containsKey(key) == true) lists[key].orEmpty() else null
+    /** The list for [key] with the changes still to be sent, or null when mux.local.yaml does not name it. */
+    fun list(key: String): List<MuxItem>? = if (hasList(key)) withPending(lists[key].orEmpty(), pending) else null
 
     private sealed interface SyncResult {
+        /** [needsSession]: the snapshot came, and a list outside it needs a sign-in. */
         data class Synced(
             val lists: Map<String, List<MuxItem>>,
             val day: MuxDay?,
             val coming: MuxComing?,
             val checkins: MuxCheckins?,
             val habits: MuxHabits?,
+            val needsSession: Boolean,
         ) : SyncResult
         data object SignedOut : SyncResult
+
+        /** Mux's API is a version this launcher does not read. */
+        data object OtherVersion : SyncResult
         data object Failed : SyncResult
     }
 
@@ -380,6 +531,9 @@ class MuxStore(private val filesDir: File) {
         const val TAG = "MuxStore"
     }
 }
+
+/** A line for the owner: a key in text.yaml's mux group and the values for its placeholders. */
+data class MuxNotice(val key: String, val values: Map<String, String> = emptyMap())
 
 /**
  * How a sign-in ended. Only [Refused] means Mux checked the password and said no; the

@@ -100,7 +100,7 @@ fun LText(
 ) {
     val env = LocalLauncher.current
     BasicText(
-        text = if (env.type.caps(role)) text.uppercase() else text,
+        text = if (env.type.caps(role)) inCapitals(text) else text,
         modifier = modifier,
         style = env.type.style(role, sizeDp, weight, trackingEm, lineHeight).copy(
             color = color,
