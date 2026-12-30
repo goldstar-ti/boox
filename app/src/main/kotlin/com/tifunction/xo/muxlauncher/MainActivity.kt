@@ -49,6 +49,7 @@ import com.tifunction.xo.muxlauncher.ui.screen.RailPaging
 import com.tifunction.xo.muxlauncher.ui.apps.AppsScreen
 import com.tifunction.xo.muxlauncher.ui.newnotebook.NewNotebookScreen
 import com.tifunction.xo.muxlauncher.ui.search.SearchScreen
+import com.tifunction.xo.muxlauncher.ui.browse.BrowseScreen
 
 // ComponentActivity is the plain base class Compose needs. We avoid AppCompatActivity
 // because the launcher uses no AppCompat widgets, so it would only add weight.
@@ -131,7 +132,8 @@ class MainActivity : ComponentActivity() {
                             cornerArrow = !logoEditor,
                         ) { area ->
                             // A search in the header shows its results in place of the screen.
-                            if (navigator.query.isNotBlank()) {
+                            // On the Browse page the search field narrows the page instead.
+                            if (navigator.query.isNotBlank() && navigator.extra != ExtraScreen.Browse) {
                                 SearchScreen(area, navigator.query)
                                 return@LauncherFrame
                             }
@@ -140,6 +142,7 @@ class MainActivity : ComponentActivity() {
                                 is ExtraScreen.NewNotebook -> NewNotebookScreen(area, extra.kind)
                                 is ExtraScreen.NewTask -> NewTaskScreen(area, extra.inbox)
                                 ExtraScreen.Logo -> LogoEditorScreen(area, onClose = { navigator.back() })
+                                ExtraScreen.Browse -> BrowseScreen(area, navigator.query)
                                 null -> when (navigator.screen) {
                                     RailScreen.Home -> if (settings.launcher.dashboard.home) HomeDashboard(area) else HomeScreen(area)
                                     RailScreen.Boards -> BoardsScreen(area, fullScreen = !chrome)

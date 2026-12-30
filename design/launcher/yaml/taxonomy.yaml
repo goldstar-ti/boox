@@ -93,3 +93,18 @@ taxonomy:
   # listed on the taxonomy screen so they can be renamed in one pass.
   unfiled:
     show_count: true
+
+  # The Browse page gives everything on the tablet an Area and a Topic, as notebook names have.
+  # Notebooks take theirs from their folder and name. These rules give them to everything else:
+  # an item whose facet has the value gets the area, topic and tags. For folder the value is
+  # the start of a path, so "Pictures/" covers "Pictures/Screenshots/" too. The first rule that
+  # matches sets the area and topic; every rule that matches adds its tags. What is set by hand
+  # on the tablet (hold an item) wins over a rule.
+  #   facet: kind | source | folder | app_group | mux_list | mux_kind | mux_status
+  # Every entry is a generic sample. Replace them with your own.
+  assign:
+    - { facet: "kind", value: "diary_page", area: "Personal", topic: "Journal" }
+    - { facet: "kind", value: "event", tags: ["calendar"] }
+    - { facet: "app_group", value: "Boox", area: "Tablet" }
+    - { facet: "app_group", value: "System", area: "Tablet", topic: "Settings" }
+    - { facet: "mux_list", value: "inbox", tags: ["to sort"] }
